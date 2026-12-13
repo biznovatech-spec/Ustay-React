@@ -11,12 +11,25 @@ ARG VITE_CLOUDINARY_CLOUD_NAME
 ENV VITE_CLOUDINARY_CLOUD_NAME=$VITE_CLOUDINARY_CLOUD_NAME
 ARG VITE_CLOUDINARY_UPLOAD_PRESET
 ENV VITE_CLOUDINARY_UPLOAD_PRESET=$VITE_CLOUDINARY_UPLOAD_PRESET
-RUN test -n "$VITE_API_URL" || (echo "Falta VITE_API_URL en Build Args" >&2; exit 1)
 RUN pnpm run build
 
 # la imagen sin privilegios escucha en 8080 y no necesita root
 FROM nginxinc/nginx-unprivileged:1.29-alpine
 COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
+COPY --chmod=755 <<'EOF' /docker-entrypoint.d/40-ustay.sh
+#!/bin/sh
+set -eu
+url=${VITE_API_URL:-}
+file=/usr/share/nginx/html/runtime-config.js
+if [ -z "$url" ]; then
+  echo 'globalThis.USTAY_API_URL = "";' > "$file"
+elif [ "$(printf '%s' "$url" | tr -cd 'A-Za-z0-9./:_-')" = "$url" ] && printf '%s' "$url" | grep -Eq '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/.*)?$'; then
+  printf 'globalThis.USTAY_API_URL = "%s";\n' "${url%/}" > "$file"
+else
+  echo 'VITE_API_URL debe ser una URL HTTP o HTTPS válida' >&2
+  exit 1
+fi
+EOF
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --retries=3 CMD wget -qO- http://127.0.0.1:8080/salud || exit 1
