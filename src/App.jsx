@@ -31,6 +31,7 @@ import SecurityProfile from './presentation/components/profile/SecurityProfile';
 import NotificationsProfile from './presentation/components/profile/NotificationsProfile';
 import LanguageProfile from './presentation/components/profile/LanguageProfile';
 import RequestPartner from './presentation/components/profile/RequestPartner';
+import Inspecciones from './presentation/components/profile/Inspecciones';
 import PartnerRequests from './presentation/components/profile/PartnerRequests';
 import HelpCenter from './presentation/components/profile/HelpCenter';
 
@@ -45,7 +46,7 @@ function AppContent() {
   const path = location.pathname;
 
   // el header se oculta solo dentro del panel IMS del partner
-  const showHeaderFooter = !user || (rolId && [1, 2, 3].includes(rolId));
+  const showHeaderFooter = !user || (rolId && [1, 2, 3, ROLES.INSPECTOR].includes(rolId));
 
   const hideHeaderFooterInIMS = rolId === ROLES.PARTNER && path.startsWith('/IMS');
 
@@ -74,6 +75,7 @@ function AppContent() {
           <Route path="language" element={<LanguageProfile />} />
           <Route path="request-partner" element={<RequestPartner />} />
           <Route path="help-center" element={<HelpCenter />} />
+          {rolId === ROLES.INSPECTOR && <Route path="inspecciones" element={<Inspecciones />} />}
           {rolId === ROLES.ADMINISTRADOR && (
             <Route path="partner-requests" element={<PartnerRequests />} />
           )}

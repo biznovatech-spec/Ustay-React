@@ -33,3 +33,11 @@ export const deleteProperty = async (id) => {
 };
 
 export const getZonas = () => api.get('/propiedad/zonas');
+
+export const solicitarVerificacion = (id) =>
+  api.post('/propiedad/' + id + '/verificacion', {}, { auth: true });
+
+export const pendientes = () => api.get('/propiedad/pendientes', { auth: true });
+
+export const resolver = (id, resultado, observaciones) =>
+  api.put('/propiedad/' + id + '/verificacion', { resultado, observaciones }, { auth: true });

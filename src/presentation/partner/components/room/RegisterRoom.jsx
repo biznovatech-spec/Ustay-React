@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { StepProgress, WizardNav } from '@/presentation/components/common/form';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { useRegistroCuarto } from './register-room/useRegistroCuarto';
@@ -17,8 +16,8 @@ import {
 
 const PASOS = 8;
 
-const RegisterRoom = ({ propiedadId }) => {
-  const navegar = useNavigate();
+const RegisterRoom = ({ propiedadId, onClose }) => {
+
   const { user } = useAuth();
   const [paso, setPaso] = useState(1);
   const [aceptado, setAceptado] = useState(false);
@@ -26,7 +25,7 @@ const RegisterRoom = ({ propiedadId }) => {
 
   const { datos, servicios, imagenes } = formulario;
   const siguiente = () => setPaso((p) => Math.min(p + 1, PASOS + 1));
-  const atras = () => setPaso((p) => Math.max(p - 1, 1));
+  const atras = () => paso === 1 ? onClose() : setPaso((p) => Math.max(p - 1, 1));
 
   // cada paso dice que pintar y cuando deja avanzar
   const pasos = {
@@ -83,7 +82,7 @@ const RegisterRoom = ({ propiedadId }) => {
   if (paso > PASOS) {
     return (
       <div className="max-w-4xl mx-auto p-4 bg-white rounded shadow">
-        <Listo nombre={user?.nombre || ''} onVolver={() => navegar('/IMS/room')} />
+        <Listo nombre={user?.nombre || ''} onVolver={onClose} />
       </div>
     );
   }

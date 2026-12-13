@@ -58,6 +58,9 @@ export default function ProfileNav() {
       <h1 className="px-3 text-lg font-bold text-secondary">{t('perfil.configuracion')}</h1>
       <Grupo items={CUENTA} />
       <hr className="border-gray-200" />
+      {rol === ROLES.INSPECTOR && (
+        <NavLink to="inspecciones" className={enlace}><MdOutlineFactCheck /> Verificar propiedades</NavLink>
+      )}
       <Grupo items={ayuda} />
     </nav>
   );

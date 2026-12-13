@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { estadoPropiedad } from '../components/property/estado';
 import PropertyHeader from '../components/PropertyHeader';
 import RoomCard from '../components/room/RoomCard';
 import {
@@ -26,6 +27,7 @@ export default function RoomContent() {
         setPropiedades(
           (datos.propiedades || []).map((p) => ({
             id: p.propiedad_id,
+            verificada: estadoPropiedad(p.estado_verificacion) === 'Verificado',
             direccion: p.direccion || p.direccion_completa || `Propiedad ${p.propiedad_id}`,
           }))
         )
@@ -46,22 +48,23 @@ export default function RoomContent() {
     activo: Boolean(partnerId),
   });
 
+  const seleccion = propiedades.find(p => p.id === propiedadId);
   const cuartos = datos?.cuartos || [];
 
   return (
     <div className='mb-4'>
       <PropertyHeader
         title='Cuartos'
-        descripcion='Registra tu propiedad, verifícalo y empieza a publicar los inmuebles que hay dentro de este.'
+        descripcion='Selecciona una propiedad verificada para registrar nuevos cuartos.'
       />
 
       {!mostrarRegistro && (
-        <div className='flex justify-between mt-2 mx-22'>
-          <div>
+        <div className='mx-auto max-w-7xl flex flex-wrap gap-3 justify-between p-4'>
+          <div className="min-w-0">
             <select
               name='property'
               id='property'
-              className='border p-2 rounded-md'
+              className='max-w-full border p-2 rounded-md'
               value={propiedadId || ''}
               onChange={(evento) => {
                 const valor = evento.target.value;
@@ -75,10 +78,12 @@ export default function RoomContent() {
                 </option>
               ))}
             </select>
+            {seleccion && !seleccion.verificada && <p className="mt-2 text-sm text-amber-800">Esta propiedad requiere verificación.</p>}
           </div>
           <div>
             <button
-              className='border px-4 py-2 rounded bg-white hover:bg-gray-100 shadow text-black font-semibold'
+              className='border px-4 py-2 rounded bg-white hover:bg-gray-100 shadow text-black font-semibold disabled:opacity-50 disabled:cursor-not-allowed'
+              disabled={!seleccion?.verificada}
               onClick={() => {
                 if (!propiedadId) {
                   alert('Selecciona una propiedad antes de registrar un cuarto');
@@ -95,7 +100,7 @@ export default function RoomContent() {
 
       {mostrarRegistro ? (
         <RegisterRoom
-          onClose={() => setMostrarRegistro(false)}
+          onClose={() => { setMostrarRegistro(false); recargar(); }}
           hasRooms={cuartos.length > 0}
           propiedadId={propiedadId}
         />

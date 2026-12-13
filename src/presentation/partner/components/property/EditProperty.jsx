@@ -1,3 +1,4 @@
+import { estadoPropiedad } from './estado';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { updateProperty, getPropertyById } from '@/infrastructure/services/property.service';
@@ -93,9 +94,14 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
     }
   };
 
+  const estado = estadoPropiedad(propiedad?.estado_verificacion);
+  if (!propiedad) return <p className="p-6">{error || 'Cargando propiedad…'}</p>;
+  if (['Pendiente', 'En consulta'].includes(estado)) {
+    return <div className="p-6">Edición bloqueada durante la revisión. <button className="underline" onClick={() => navegar('/IMS/property')}>Volver</button></div>;
+  }
   return (
-    <div className="max-w-6xl mx-auto bg-white p-6 rounded flex gap-8">
-      <div className="w-2/3">
+    <div className="max-w-6xl mx-auto bg-white p-6 rounded flex flex-col gap-8 lg:flex-row">
+      <div className="w-full lg:w-2/3">
         <h1 className="text-2xl font-bold mb-4 text-center">Editar Propiedad</h1>
         <form id="edit-property-form" onSubmit={guardar}>
           <TextInput
@@ -165,10 +171,11 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
           <TextInput
             label="Estado de verificación"
             className="bg-gray-100"
-            value={propiedad?.estado_verificacion || ''}
+            value={estado}
             readOnly
           />
 
+          <p className="text-sm text-gray-600">Si cambias la dirección, la ubicación o el número de pisos de una propiedad verificada, deberás solicitar otra verificación.</p>
           <Field label="Ubicación en el mapa">
             <MapSelector selectedCoords={coords} onSelect={setCoords} />
             {coords && (
@@ -182,10 +189,10 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
         </form>
       </div>
 
-      <div className="w-1/3 bg-gray-50 rounded p-4 h-fit">
+      <div className="w-full lg:w-1/3 bg-gray-50 rounded p-4 h-fit">
         <div className="mb-4">
           <span className="font-semibold">Estado:</span>{' '}
-          <span className="text-red-500">{propiedad?.estado_verificacion || 'No verificado'}</span>
+          <span className={estado === 'Verificado' ? 'text-emerald-700' : 'text-red-600'}>{estado}</span>
         </div>
         <button
           type="button"

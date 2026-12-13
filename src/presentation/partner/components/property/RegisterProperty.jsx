@@ -94,7 +94,7 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
     const nombre = [user?.nombre, user?.apellido_pa].filter(Boolean).join(' ');
     return (
       <div className="max-w-5xl mx-auto mt-2 bg-white p-4 rounded shadow">
-        <Listo nombre={nombre} onVolver={() => navegar('/IMS/property')} />
+        <Listo nombre={nombre} onVolver={onClose} />
       </div>
     );
   }

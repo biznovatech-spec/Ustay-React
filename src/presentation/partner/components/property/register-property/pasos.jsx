@@ -121,7 +121,7 @@ export const Listo = ({ nombre, onVolver }) => (
       </div>
       <div className="font-bold mb-1">¿Cómo funciona la verificación?</div>
       <ul className="text-sm mb-2 list-disc pl-5">
-        <li>Un inspector visita la propiedad cuando la solicitas.</li>
+        <li>Tu solicitud aparecerá en la bandeja de los inspectores.</li>
         <li>Revisa condiciones generales, servicios, seguridad y que todo coincida con lo registrado.</li>
         <li>Si está en orden, la propiedad queda habilitada para publicar cuartos.</li>
       </ul>

@@ -1,37 +1,41 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { getPropertyById } from '@/infrastructure/services/property.service';
+import { estadoPropiedad } from './estado';
+import { getPropertyByUuid, getPropertyById } from '@/infrastructure/services/property.service';
 import ROOM from '@/presentation/assets/img/room.png';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { PropertyDetailSkeleton } from '@/presentation/components/common/skeleton';
 import { Rating } from '@/presentation/components/common/Rating';
 
 const PropertyRoomDetail = () => {
-  const { id } = useParams();
+  const { id, uuid } = useParams();
   const [property, setProperty] = useState(null);
+  const [error, setError] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     const load = async () => {
       try {
-        const data = await getPropertyById(id);
+        const data = await (uuid ? getPropertyByUuid(uuid) : getPropertyById(id));
         setProperty(data.propiedad);
       } catch (err) {
-        console.error('Error loading property', err);
+        setError(err.message || 'No se pudo cargar la propiedad');
       }
     };
     load();
-  }, [id]);
+  }, [id, uuid]);
 
+  if (error) return <p role="alert" className="p-6">{error}</p>;
   if (!property) return <PropertyDetailSkeleton />;
 
+  const estado = estadoPropiedad(property.estado_verificacion);
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2">
         <div className="grid grid-cols-3 gap-2 mb-6">
-          <img src={ROOM} className="w-full h-40 object-cover rounded" alt="" />
-          <img src={ROOM} className="w-full h-40 object-cover rounded" alt="" />
-          <img src={ROOM} className="w-full h-40 object-cover rounded" alt="" />
+          {[property.foto, property.foto_2, property.foto_3].map((url, i) => (
+            <img key={i} src={url || ROOM} className="w-full h-40 object-cover rounded" alt="" />
+          ))}
         </div>
 
         <div className="bg-white p-6 rounded-lg shadow">
@@ -55,7 +59,7 @@ const PropertyRoomDetail = () => {
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-500">Cant. Cuartos</p>
-              <p className="font-semibold text-lg">{property.n_cuarto}</p>
+              <p className="font-semibold text-lg">{property.cuartos?.length ?? 0}</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-500">Zona</p>
@@ -63,18 +67,18 @@ const PropertyRoomDetail = () => {
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-500">Verificación</p>
-              <p className="font-semibold text-lg">{property.estado_verificacion}</p>
+              <p className="font-semibold text-lg">{estado}</p>
             </div>
           </div>
 
           <div className="mt-6">
-            <MapSelector
+            {property.latitud != null && property.longitud != null && <MapSelector
               selectedCoords={{
                 lat: parseFloat(property.latitud),
                 lng: parseFloat(property.longitud),
               }}
               readOnly={true}
-            />
+            />}
           </div>
 
           <div className="mt-6">
@@ -95,14 +99,14 @@ const PropertyRoomDetail = () => {
 
       <div>
         <div className="bg-secondary text-white p-4 rounded-lg">
-          <button
+          {['Verificado', 'No verificado', 'Rechazado'].includes(estado) && <button
             onClick={() => navigate(`/IMS/property/editar-propiedad/${property.propiedad_id}`)}
             className="w-full mb-2 bg-white text-secondary py-2 rounded font-semibold"
           >
             Editar
-          </button>
-          <button className="w-full border border-white py-2 rounded">
-            Compartir
+          </button>}
+          <button className="w-full border border-white py-2 rounded" onClick={() => navigate('/IMS/property')}>
+            Volver a propiedades
           </button>
         </div>
 

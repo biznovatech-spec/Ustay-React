@@ -1,3 +1,4 @@
+import { FaHome } from 'react-icons/fa';
 import { Link, useLocation } from 'react-router-dom';
 
 const menuItems = [
@@ -13,22 +14,19 @@ export default function NavBar() {
   const location = useLocation();
 
   return (
-    <nav className="flex border-gray-300 mx-8">
+    <nav className="mx-auto grid grid-cols-3 md:flex max-w-7xl overflow-x-auto bg-white px-3 sm:px-8">
       {menuItems.map(({ name, to, color }) => {
-        const isActive = location.pathname === to;
+        const isActive = location.pathname === to || location.pathname.startsWith(to + '/') || (location.pathname === '/IMS' && to.endsWith('dashboard'));
         return (
           <Link
             key={name}
             to={to}
-            className="relative flex-1 text-center py-1 font-semibold text-black no-underline"
+            aria-current={isActive ? 'page' : undefined}
+            style={{ borderColor: color }}
+            className="flex min-w-0 flex-1 items-center justify-center gap-2 border-b-4 px-1 py-3 text-xs sm:text-sm font-semibold text-gray-900 hover:bg-gray-50 aria-[current=page]:bg-gray-100 aria-[current=page]:font-bold"
           >
+            {to.endsWith('dashboard') && <FaHome style={{ color }} />}
             {name}
-            {isActive && (
-              <span
-                className="absolute bottom-0 left-0 right-0 h-1"
-                style={{ backgroundColor: color }}
-              />
-            )}
           </Link>
         );
       })}

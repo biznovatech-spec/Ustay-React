@@ -1,211 +1,74 @@
-import { MdOutlineModeEdit } from 'react-icons/md';
-import { PiTrash } from 'react-icons/pi';
-import { deleteProperty } from '@/infrastructure/services/property.service';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Alert from '@/presentation/components/common/Alert';
-import { CAPAS } from '@/shared/capas';
+import { Link } from 'react-router-dom';
+import { MdOutlineModeEdit, MdOutlineHome } from 'react-icons/md';
+import { PiTrash } from 'react-icons/pi';
+import { deleteProperty, solicitarVerificacion } from '@/infrastructure/services/property.service';
+import ConfirmModal from '../ConfirmModal';
+import { estadoPropiedad } from './estado';
 
-const statusStyles = {
+const colores = {
+  Verificado: 'text-emerald-700',
+  Pendiente: 'text-amber-700',
+  Rechazado: 'text-red-700',
   'No verificado': 'text-red-600',
-  Pendiente: 'text-gray-600',
-  Verificado: 'text-green-600',
 };
 
-const statusButton = {
-  'No verificado': {
-    label: 'Verificar',
-    className: 'bg-black text-white px-4 py-1 rounded hover:bg-gray-700',
-  },
-  Pendiente: {
-    label: 'Pendiente',
-    className: 'bg-gray-400 text-white px-4 py-1 rounded cursor-not-allowed',
-  },
-  Verificado: {
-    label: 'Verificado',
-    className: '',
-  },
-};
+export default function PropertyRoomCard({ propiedad, numero, onCambio }) {
+  const { propiedad_id: id, foto, n_pisos, direccion_completa, direccion, motivo_rechazo } = propiedad;
+  const estado = estadoPropiedad(propiedad.estado_verificacion);
+  const solicitar = ['No verificado', 'Rechazado'].includes(estado);
+  const [confirmar, setConfirmar] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState('');
+  const [sinFoto, setSinFoto] = useState(false);
+  const titulo = propiedad.nombre || 'Propiedad ' + numero;
+  const icono = 'grid size-10 place-items-center rounded border border-gray-400 text-lg hover:bg-gray-100';
 
-const normalizeStatus = (s) => {
-  if (!s) return 'No verificado';
-  const v = s.toLowerCase();
-  if (v === 'aprobada') return 'Verificado';
-  if (v === 'pendiente' || v.includes('revisión')) return 'Pendiente';
-  if (v === 'rechazada') return 'No verificado';
-  return 'No verificado';
-};
-
-const short = (d) =>
-  d ? d.trim().split(' ').slice(0, 2).join(' ') : 'Propiedad';
-
-const PropertyRoomCard = ({
-  id,
-  foto = null,
-  descripcion = 'Propiedad',
-  nombre,
-  direccion_completa,
-  n_pisos = 1,
-  estado_verificacion = 'no verificado',
-  onDeleted,
-  propertyData,
-}) => {
-  const [property] = useState({
-    id,
-    foto,
-    descripcion,
-    nombre,
-    direccion_completa,
-    n_pisos,
-    estado_verificacion,
-    ...propertyData,
-  });
-  const [loading, setLoading] = useState(false);
-  const [showAlert, setShowAlert] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
-
-  const navigate = useNavigate();
-  const status = normalizeStatus(property.estado_verificacion);
-
-  /* ---------- Navegar al detalle ---------- */
-  const goToDetail = () => {
-    if (!loading) navigate(`/IMS/property/${property.uuid || property.id}`);
-  };
-
-  /* ---------- Delete ---------- */
-  const handleDelete = async (e) => {
-    e.stopPropagation();
-    setShowConfirm(false);
-    setLoading(true);
+  async function ejecutar(borrar) {
+    setConfirmar(false);
+    setOcupado(true);
+    setError('');
     try {
-      await deleteProperty(property.propiedad_id || property.id);
-      onDeleted?.(property.id);
-      setShowAlert(true);
-      setTimeout(() => setShowAlert(false), 1800);
-    } catch (err) {
-      alert('Error al eliminar la propiedad', err);
+      await (borrar ? deleteProperty(id) : solicitarVerificacion(id));
+      await onCambio(borrar);
+    } catch (e) {
+      setError(e.message || 'No se pudo completar la operación');
     } finally {
-      setLoading(false);
+      setOcupado(false);
     }
-  };
+  }
 
   return (
-    <div
-      onClick={goToDetail}
-      className="bg-white rounded-lg overflow-hidden w-80 min-w-[20rem] max-w-[20rem] m-auto mb-4 cursor-pointer hover:shadow-md transition"
-    >
-      {showAlert && (
-        <Alert
-          message="Propiedad eliminada correctamente"
-          onClose={() => setShowAlert(false)}
-          type="success"
-        />
-      )}
-
-      {showConfirm && (
-        <div className={`fixed inset-0 ${CAPAS.modal} flex items-center justify-center bg-black/30`}>
-          <div className="bg-white p-6 rounded shadow-lg text-center">
-            <p className="mb-4 text-lg">
-              ¿Estás seguro de eliminar esta propiedad?
-            </p>
-            <div className="flex justify-center gap-4">
-              <button
-                className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
-                onClick={handleDelete}
-                disabled={loading}
-              >
-                Sí, eliminar
-              </button>
-              <button
-                className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowConfirm(false);
-                }}
-                disabled={loading}
-              >
-                Cancelar
-              </button>
-            </div>
-          </div>
+    <article className="flex min-w-0 flex-col rounded-lg bg-white text-gray-900 shadow-sm ring-1 ring-gray-200 transition-shadow hover:shadow-md">
+      <Link to={'/IMS/property/' + id} className="group block" aria-label={'Ver detalle de ' + titulo}>
+        <div className="relative grid aspect-video place-items-center overflow-hidden rounded-t-lg bg-slate-100">
+          {foto && !sinFoto ? (
+            <img src={foto} alt="" loading="lazy" onError={() => setSinFoto(true)}
+              className="absolute inset-0 size-full object-cover transition-transform group-hover:scale-105" />
+          ) : <MdOutlineHome className="text-6xl text-slate-400" />}
+          <span className="absolute left-4 top-4 grid size-8 place-items-center rounded-full border-2 border-white bg-black/45 text-sm font-semibold text-white">{numero}</span>
         </div>
-      )}
-
-      <img
-        src={
-          property.foto ||
-          'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80'
-        }
-        alt={property.descripcion}
-        className="w-full h-40 object-cover"
-        draggable="false"
-      />
-
-      <div className="p-4">
-        <div className="font-semibold text-lg mb-1 text-center">
-          {short(property.descripcion)}
-        </div>
-        <div className="text-sm mb-1">
-          <span className="font-semibold">Dirección:</span>{' '}
-          {property.direccion_completa}
-        </div>
-        <div className="text-sm mb-2">
-          <span className="font-semibold">N° Pisos:</span> {property.n_pisos}
-        </div>
-
-        <div className="flex justify-between items-center mb-2">
-          <div className="flex gap-3">
-            <button
-              className="border px-2 py-1 rounded hover:bg-gray-100"
-              title="Editar"
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(`/IMS/property/editar-propiedad/${property.uuid || property.id}`);
-              }}
-              disabled={loading || status === 'Pendiente'}
-            >
-              <MdOutlineModeEdit />
+        <h2 className="mx-5 mt-5 truncate text-center text-lg font-semibold group-hover:underline">{titulo}</h2>
+      </Link>
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-4 text-sm">
+        <p className="line-clamp-2 min-h-10 break-words text-gray-600"><strong className="text-gray-900">Dirección: </strong>{direccion_completa || direccion || 'Sin dirección'}</p>
+        <p className="mb-5 mt-1"><strong>N.º de pisos: </strong>{n_pisos ?? '—'}</p>
+        {estado === 'Rechazado' && motivo_rechazo && <p className="mb-3 break-words text-red-700">{motivo_rechazo}</p>}
+        {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
+        <div className="mt-auto flex min-h-10 flex-wrap items-center gap-3">
+          {(solicitar || estado === 'Verificado') && <Link aria-label="Editar" title="Editar" className={icono} to={'/IMS/property/editar-propiedad/' + id}><MdOutlineModeEdit /></Link>}
+          {solicitar && <>
+            <button aria-label="Eliminar" title="Eliminar" className={icono + ' hover:text-red-700'} disabled={ocupado} onClick={() => setConfirmar(true)}><PiTrash /></button>
+            <button disabled={ocupado} onClick={() => ejecutar(false)} className="ml-auto rounded bg-gray-900 px-5 py-2.5 font-semibold text-white hover:bg-gray-700 disabled:opacity-60">
+              {ocupado ? 'Procesando…' : estado === 'Rechazado' ? 'Reenviar' : 'Verificar'}
             </button>
-            <button
-              className="border px-2 py-1 rounded hover:bg-gray-100"
-              title="Eliminar"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowConfirm(true);
-              }}
-              disabled={
-                loading || status === 'Pendiente' || status === 'Verificado'
-              }
-            >
-              <PiTrash />
-            </button>
-          </div>
-
-          {status !== 'Verificado' && (
-            <button
-              className={statusButton[status].className}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (status === 'No verificado') alert('Verificación pendiente');
-              }}
-              disabled={loading || status !== 'No verificado'}
-            >
-              {statusButton[status].label}
-            </button>
-          )}
+          </>}
+          {estado === 'Pendiente' && <span className="ml-auto rounded bg-gray-500 px-5 py-2.5 text-white">En revisión</span>}
         </div>
-
-        <hr className="my-2" />
-
-        <div
-          className={`mt-2 text-sm font-semibold flex justify-center gap-2 ${statusStyles[status]}`}
-        >
-          <span className="text-gray-800">Estado:</span>
-          <span>{status}</span>
-        </div>
+        <div className="mt-5 border-t border-gray-200 pt-4 text-center">Estado: <strong className={colores[estado]}>{estado}</strong></div>
       </div>
-    </div>
+      <ConfirmModal visible={confirmar} title={'Eliminar ' + titulo} message="También se eliminarán todos sus cuartos. Esta acción es irreversible."
+        confirmLabel="Eliminar" onClose={() => setConfirmar(false)} onConfirm={() => ejecutar(true)} />
+    </article>
   );
-};
-
-export default PropertyRoomCard;
+}

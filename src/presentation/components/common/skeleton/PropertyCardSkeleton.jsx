@@ -2,8 +2,8 @@ import { Skeleton, SkeletonArea } from './Skeleton';
 
 // calca la tarjeta de propiedad del panel IMS
 export const PropertyCardSkeleton = () => (
-  <div className='bg-white rounded-lg overflow-hidden w-80 min-w-[20rem] max-w-[20rem] m-auto mb-4'>
-    <Skeleton className='w-full h-40 rounded-none' />
+  <div className='bg-white rounded-lg overflow-hidden w-full'>
+    <Skeleton className='w-full aspect-video rounded-none' />
     <div className='p-4'>
       <Skeleton className='h-6 w-52 mx-auto mb-3' />
       <Skeleton className='h-4 w-full mb-2' />
@@ -21,7 +21,7 @@ export const PropertyCardSkeleton = () => (
 
 export const PropertyGridSkeleton = ({ cards = 6 }) => (
   <SkeletonArea label='Cargando propiedades'>
-    <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 justify-items-center mt-8'>
+    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
       {Array.from({ length: cards }).map((_, i) => (
         <PropertyCardSkeleton key={i} />
       ))}
