@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { getPropertyById } from '@/infrastructure/services/property.service';
 import ROOM from '@/presentation/assets/img/room.png';
 import MapSelector from '@/presentation/partner/components/MapSelector';
+import { PropertyDetailSkeleton } from '@/presentation/components/common/skeleton';
+import { Rating } from '@/presentation/components/common/Rating';
 
 const PropertyRoomDetail = () => {
   const { id } = useParams();
@@ -21,20 +23,17 @@ const PropertyRoomDetail = () => {
     load();
   }, [id]);
 
-  if (!property) return <p className="text-center py-10">Cargando...</p>;
+  if (!property) return <PropertyDetailSkeleton />;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-      {/* Columna izquierda */}
       <div className="lg:col-span-2">
-        {/* Galería */}
         <div className="grid grid-cols-3 gap-2 mb-6">
           <img src={ROOM} className="w-full h-40 object-cover rounded" alt="" />
           <img src={ROOM} className="w-full h-40 object-cover rounded" alt="" />
           <img src={ROOM} className="w-full h-40 object-cover rounded" alt="" />
         </div>
 
-        {/* Info propiedad */}
         <div className="bg-white p-6 rounded-lg shadow">
           <h2 className="text-xl font-semibold mb-4">
             Propiedad de {property.nombre_partner} {property.apellido_partner}
@@ -68,7 +67,6 @@ const PropertyRoomDetail = () => {
             </div>
           </div>
 
-          {/* Mapa */}
           <div className="mt-6">
             <MapSelector
               selectedCoords={{
@@ -79,7 +77,6 @@ const PropertyRoomDetail = () => {
             />
           </div>
 
-          {/* Reglas */}
           <div className="mt-6">
             <h3 className="text-lg font-semibold mb-2">Reglas de la casa</h3>
             <p className="text-sm text-gray-700 whitespace-pre-line">
@@ -87,7 +84,6 @@ const PropertyRoomDetail = () => {
             </p>
           </div>
 
-          {/* Descripción */}
           {property.descripcion && (
             <div className="mt-6">
               <h3 className="text-lg font-semibold mb-2">Descripción</h3>
@@ -97,9 +93,7 @@ const PropertyRoomDetail = () => {
         </div>
       </div>
 
-      {/* Columna derecha */}
       <div>
-        {/* Botones */}
         <div className="bg-secondary text-white p-4 rounded-lg">
           <button
             onClick={() => navigate(`/IMS/property/editar-propiedad/${property.propiedad_id}`)}
@@ -112,7 +106,6 @@ const PropertyRoomDetail = () => {
           </button>
         </div>
 
-        {/* Lista de cuartos */}
         <div className="mt-6 bg-white rounded shadow p-4">
           <h3 className="font-semibold text-gray-700 mb-2">
             Lista de cuartos ({property.cuartos.length})
@@ -128,12 +121,9 @@ const PropertyRoomDetail = () => {
                 <div>
                   <p className="font-semibold text-sm">{cuarto.nombre}</p>
                   <p className="text-xs text-gray-500">
-                    S/.{cuarto.precio} • {cuarto.periodo}
+                    S/.{cuarto.precio} / {cuarto.periodo}
                   </p>
-                  <div className="flex text-yellow-400 text-xs">
-                    {'★'.repeat(parseInt(cuarto.valoracion)) +
-                      '☆'.repeat(5 - parseInt(cuarto.valoracion))}
-                  </div>
+                  <Rating valor={cuarto.valoracion} estrellas className="text-xs" />
                 </div>
               </li>
             ))}

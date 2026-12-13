@@ -5,6 +5,8 @@ import { useAuth } from '@/presentation/contexts/AuthContext';
 import { AuthService } from '@/infrastructure/services/auth.service';
 import { useNavigate } from 'react-router-dom';
 import SuccessAnimation from './common/SuccessAnimation';
+import { FaTimes } from 'react-icons/fa';
+import { CAPAS } from '@/shared/capas';
 
 const ModalRegister = ({ isOpen, onClose, onSwitchToLogin }) => {
     const { register, login, loginWithGoogle } = useAuth();
@@ -108,13 +110,13 @@ const ModalRegister = ({ isOpen, onClose, onSwitchToLogin }) => {
     if (!isOpen) return null;
 
     return (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4'
+        <div className={`fixed inset-0 ${CAPAS.modal} flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4`}
             onClick={handleBackdropClick}>
             <div className='bg-white shadow-md w-full max-w-4xl relative flex overflow-hidden'>
                 <div className='w-full md:w-1/2 p-6'>
                     <button onClick={onClose}
                         className='absolute top-2 right-2 text-gray-400 hover:text-gray-600'>
-                        ✕
+                        <FaTimes />
                     </button>
 
                     {step === 'success' ? (

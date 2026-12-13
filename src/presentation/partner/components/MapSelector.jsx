@@ -30,7 +30,6 @@ function RecenterMap({ latlng }) {
   return null;
 }
 
-// Componente para clic en mapa
 function ClickToAddMarker({ onSelect, markerPos }) {
   const customIcon = useMemo(() => createReactIcon(), []);
 
@@ -43,7 +42,6 @@ function ClickToAddMarker({ onSelect, markerPos }) {
   return markerPos ? <Marker position={markerPos} icon={customIcon} /> : null;
 }
 
-// Componente principal del mapa
 export default function MapSelector({ selectedCoords, onSelect, readOnly = false }) {
   const center = selectedCoords || defaultCenter;
   const customIcon = useMemo(() => createReactIcon(), []);
@@ -61,10 +59,8 @@ export default function MapSelector({ selectedCoords, onSelect, readOnly = false
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
-        {/* Centra cuando cambia la selección */}
         <RecenterMap latlng={selectedCoords} />
 
-        {/* Mostrar marcador */}
         {readOnly ? (
           selectedCoords && <Marker position={selectedCoords} icon={customIcon} />
         ) : (

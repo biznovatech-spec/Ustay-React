@@ -1,120 +1,147 @@
-import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import MapSelector from '@/presentation/partner/components/MapSelector';
 import { useAuth } from '@/presentation/contexts/AuthContext';
+import { primeraFoto } from '@/shared/fotos';
+import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
 
-const CompareRoom = ({ rooms }) => {
-    const { isAuthenticated } = useAuth();
+// cada fila dice que mirar del cuarto; el orden es el de la tabla
+const FILAS = [
+  { clave: 'nombre', valor: (c) => c.nombre },
+  { clave: 'descripcion', valor: (c) => c.descripcion },
+  { clave: 'ubicacion', valor: (c) => c.direccion_propiedad },
+  { clave: 'tipo', valor: (c) => traducirTipo(c.tipo_cuarto) },
+  { clave: 'dimensiones', valor: (c) => c.dimensiones },
+  { clave: 'piso', valor: (c) => c.n_piso },
+  { clave: 'numero', valor: (c) => c.n_cuarto },
+];
 
-    console.log(rooms)
+const Fila = ({ titulo, impar, children }) => (
+  <tr className={impar ? 'bg-gray-50' : 'bg-white'}>
+    <th scope="row" className="w-44 px-4 py-3 text-right align-top font-medium text-secondary">
+      {titulo}
+    </th>
+    {children}
+  </tr>
+);
 
-    if (!isAuthenticated) {
-        return (
-            <div className='text-center'>
-                <p>No estás autorizado para ver esta información.</p>
-                <p>Por favor, inicia sesión.</p>
-            </div>
-        );
-    }
+const Celda = ({ children }) => (
+  <td className="px-4 py-3 align-top text-sm text-gray-600">{children}</td>
+);
 
-    if (!rooms || rooms.length === 0) {
-        return <div>No hay cuartos seleccionados para comparar.</div>;
-    }
+// las lineas llegan separadas por comas o por saltos y se muestran una por una
+const enLineas = (texto) =>
+  (texto || '')
+    .split(/[\n,]/)
+    .map((linea) => linea.trim())
+    .filter(Boolean);
 
-    return (
-        <div className="overflow-x-auto mx-64">
-            <h2 className="text-2xl font-bold mb-6 text-center">Comparar cuartos</h2>
-            <table className="min-w-full bg-white rounded-lg shadow mx-auto">
-                <tbody>
-                    {/* FOTOS */}
-                    <tr>
-                        <th className="text-left p-3 font-semibold w-48">Imágenes</th>
-                        {rooms.map((room, idx) => {
-                            const imagen = Array.isArray(room.fotos) && room.fotos.length > 0
-                                ? (typeof room.fotos[0] === 'string' ? room.fotos[0] : room.fotos[0].url_imagen)
-                                : "https://res.cloudinary.com/demo/image/upload/sample.jpg";
+const CompareRoom = ({ rooms = [] }) => {
+  const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const navegar = useNavigate();
 
-                            return (
-                                <td key={idx} className="p-3 text-center">
-                                    <img
-                                        src={imagen}
-                                        alt={room.tipo_cuarto}
-                                        className="w-full h-40 object-cover rounded mb-4"
-                                    />
-                                </td>
-                            );
-                        })}
-                    </tr>
+  if (!isAuthenticated) {
+    return <p className="py-16 text-center text-gray-500">{t('comparar.iniciaSesion')}</p>;
+  }
 
-                    {/* TITULO */}
-                    <tr>
-                        <th className="text-left p-3 font-semibold">Título</th>
-                        {rooms.map((room, idx) => (
-                            <td key={idx} className="p-3 text-center">{room.tipo_cuarto}</td>
-                        ))}
-                    </tr>
+  if (rooms.length === 0) {
+    return <p className="py-16 text-center text-gray-500">{t('comparar.vacio')}</p>;
+  }
 
-                    {/* DESCRIPCION */}
-                    <tr>
-                        <th className="text-left p-3 font-semibold">Descripción</th>
-                        {rooms.map((room, idx) => (
-                            <td key={idx} className="p-3 text-center">{room.descripcion}</td>
-                        ))}
-                    </tr>
+  return (
+    <div className="mx-auto max-w-6xl">
+      <h2 className="mb-6 text-2xl font-bold text-secondary">{t('comparar.titulo')}</h2>
 
-                    {/* UBICACION */}
-                    <tr>
-                        <th className="text-left p-3 font-semibold">Ubicación</th>
-                        {rooms.map((room, idx) => (
-                            <td key={idx} className="p-3 text-center">{room.direccion_propiedad}</td>
-                        ))}
-                    </tr>
+      <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <table className="w-full min-w-3xl border-collapse">
+          <tbody>
+            <Fila titulo={t('comparar.imagenes')}>
+              {rooms.map((cuarto) => (
+                <Celda key={cuarto.cuarto_id}>
+                  <button
+                    type="button"
+                    onClick={() => navegar(`/room/${cuarto.cuarto_id}`)}
+                    className="block w-full"
+                  >
+                    <img
+                      src={primeraFoto(cuarto)}
+                      alt={cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}
+                      className="h-40 w-full rounded object-cover transition hover:opacity-90"
+                    />
+                  </button>
+                </Celda>
+              ))}
+            </Fila>
 
-                    {/* PRECIO */}
-                    <tr>
-                        <th className="text-left p-3 font-semibold">Precio</th>
-                        {rooms.map((room, idx) => (
-                            <td key={idx} className="p-3 text-center">S/. {room.precio}</td>
-                        ))}
-                    </tr>
+            {FILAS.map(({ clave, valor }, i) => (
+              <Fila key={clave} titulo={t(`comparar.${clave}`)} impar={i % 2 === 0}>
+                {rooms.map((cuarto) => (
+                  <Celda key={cuarto.cuarto_id}>{valor(cuarto) || '—'}</Celda>
+                ))}
+              </Fila>
+            ))}
 
-                    {/* SERVICIOS */}
-                    <tr>
-                        <th className="text-left p-3 font-semibold">Servicios</th>
-                        {rooms.map((room, idx) => (
-                            <td key={idx} className="p-3 text-center">
-                                <ul className="list-inside">
-                                    {room.servicios && room.servicios.length > 0
-                                        ? room.servicios.map((servicio, i) => (
-                                            <li key={i} className="flex items-center gap-2 text-gray-600">
-                                                <span className="text-gray-600 font-semibold">{servicio.servicio}:</span>
-                                                <span className="text-gray-600">{servicio.descripcion}</span>
-                                            </li>
-                                        ))
-                                        : <span>No hay servicios disponibles</span>
-                                    }
-                                </ul>
-                            </td>
-                        ))}
-                    </tr>
+            <Fila titulo={t('comparar.precio')} impar={FILAS.length % 2 === 0}>
+              {rooms.map((cuarto) => (
+                <Celda key={cuarto.cuarto_id}>
+                  <span className="font-semibold text-secondary">S/ {cuarto.precio}</span>
+                  <span>/{traducirPeriodo(cuarto.periodo)}</span>
+                </Celda>
+              ))}
+            </Fila>
 
-                    {/* REGLA DE LA CASA */}
-                    <tr>
-                        <th className="text-left p-3 font-semibold">Reglas de la casa</th>
-                        {rooms.map((room, idx) => (
-                            <td key={idx} className="p-3 text-center">
-                                <ul className="list-inside">
-                                    {(Array.isArray(room.reglas) ? room.reglas : room.reglas.split(',')).map((regla, i) => (
-                                        <li key={i} className="gap-1">
-                                            {regla.trim()}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </td>
-                        ))}
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    );
+            <Fila titulo={t('comparar.informacion')} impar={FILAS.length % 2 === 1}>
+              {rooms.map((cuarto) => (
+                <Celda key={cuarto.cuarto_id}>
+                  {enLineas(cuarto.informacion_adicional).map((linea) => (
+                    <p key={linea}>{linea}</p>
+                  ))}
+                </Celda>
+              ))}
+            </Fila>
+
+            <Fila titulo={t('comparar.servicios')} impar={FILAS.length % 2 === 0}>
+              {rooms.map((cuarto) => (
+                <Celda key={cuarto.cuarto_id}>
+                  {cuarto.servicios?.length ? (
+                    cuarto.servicios.map((servicio) => (
+                      <p key={servicio.servicio_id}>
+                        <span className="font-semibold text-secondary">
+                          {traducirServicio(servicio.servicio)}:
+                        </span>{' '}
+                        {servicio.descripcion}
+                      </p>
+                    ))
+                  ) : (
+                    <p>{t('comparar.sinServicios')}</p>
+                  )}
+                </Celda>
+              ))}
+            </Fila>
+
+            <Fila titulo={t('comparar.mapa')} impar={FILAS.length % 2 === 1}>
+              {rooms.map((cuarto) => (
+                <Celda key={cuarto.cuarto_id}>
+                  {cuarto.latitud && cuarto.longitud ? (
+                    <MapSelector
+                      selectedCoords={{
+                        lat: parseFloat(cuarto.latitud),
+                        lng: parseFloat(cuarto.longitud),
+                      }}
+                      readOnly
+                    />
+                  ) : (
+                    <p>{t('cuartos.sinUbicacion')}</p>
+                  )}
+                </Celda>
+              ))}
+            </Fila>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 };
 
 export default CompareRoom;

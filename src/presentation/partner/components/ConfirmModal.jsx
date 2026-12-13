@@ -1,11 +1,12 @@
 // components/ConfirmModal.jsx
 import { FaShieldAlt } from 'react-icons/fa'
+import { CAPAS } from '@/shared/capas';
 
 const ConfirmModal = ({ visible, onClose, onConfirm, title, message, confirmLabel = 'Confirmar' }) => {
   if (!visible) return null
 
   return (
-    <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center">
+    <div className={`fixed inset-0 bg-black/30 ${CAPAS.modal} flex items-center justify-center`}>
       <div className="bg-white p-6 rounded-lg shadow-xl w-[90%] max-w-sm text-center">
         <div className="flex justify-end">
           <button onClick={onClose} className="text-gray-500 text-lg font-semibold">×</button>

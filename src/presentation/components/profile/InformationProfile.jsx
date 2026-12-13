@@ -1,138 +1,418 @@
-import { useEffect, useState } from 'react';
-import { fetchProfile } from '@/infrastructure/services/user.service'; // Importa la clase completa
-import { MdEdit } from 'react-icons/md';
-import { CgAddR } from 'react-icons/cg';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { MdEdit, MdOutlineVerified } from 'react-icons/md';
+import { updateEmail, updatePartnerData, updateProfile } from '@/infrastructure/services/user.service';
+import { subirImagen } from '@/infrastructure/cloudinary/upload';
+import { Avatar } from '@/presentation/components/common/Avatar';
+import Alert from '@/presentation/components/common/Alert';
+import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
+import { useAuth } from '@/presentation/contexts/AuthContext';
+import { ROLES, NOMBRE_ROL } from '@/shared/roles';
+import { usePerfil } from './usePerfil';
+import { SettingCard, SettingRow, EditForm } from './piezas';
+
+const campo = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none';
+
+const fechaLarga = (valor, idioma) => {
+  if (!valor) return '';
+  return new Date(valor).toLocaleString(idioma === 'en' ? 'en-US' : 'es-PE', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
+// una foto de documento: se ve en pequeño y se cambia subiendo otra
+const FotoDni = ({ url, onSubir, subiendo, textos }) => (
+  <div className="flex items-center gap-4">
+    {url ? (
+      <img src={url} alt={textos.documento} className="h-16 w-24 rounded border object-cover" />
+    ) : (
+      <div className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-gray-300 text-xs text-gray-400">
+        {textos.sinFoto}
+      </div>
+    )}
+    <label className="cursor-pointer text-sm text-primary hover:underline">
+      {subiendo ? textos.subiendo : url ? textos.cambiar : textos.subir}
+      <input
+        type="file"
+        accept="image/*"
+        className="hidden"
+        disabled={subiendo}
+        onChange={(evento) => evento.target.files?.[0] && onSubir(evento.target.files[0])}
+      />
+    </label>
+  </div>
+);
 
 export default function InformationProfile() {
-    const [profile, setProfile] = useState({
-        nombre: '',
-        apellido_pa: '',
-        apellido_ma: '',
-        correo_electronico: '',
-        telefono: '',
-        dniFrontal: '',
-        dniTrasero: '',
-        fecha_registro: ''
-    });
+  const { t, i18n } = useTranslation();
+  const { perfil, setPerfil, cargando, error } = usePerfil();
+  const { refrescarUsuario } = useAuth();
+  const [editando, setEditando] = useState(null);
+  const [borrador, setBorrador] = useState({});
+  const [guardando, setGuardando] = useState(false);
+  const [subiendo, setSubiendo] = useState('');
+  const [aviso, setAviso] = useState(null);
+  const avatarInput = useRef(null);
 
-    function formatDateTime(dateString) {
-        if (!dateString) return '';
+  if (cargando) return <ProfileSkeleton />;
+  if (error || !perfil) {
+    return <p className="text-center text-red-500">{t('perfil.errorCargar')}</p>;
+  }
 
-        const date = new Date(dateString);
+  const esPartner = perfil.rol_id === ROLES.PARTNER;
+  const textosFoto = {
+    documento: t('perfil.documento'),
+    sinFoto: t('comun.sinFoto'),
+    subiendo: t('comun.subiendo'),
+    subir: t('comun.subirFoto'),
+    cambiar: t('comun.cambiarFoto'),
+  };
+  const nombreCompleto = [perfil.nombre, perfil.apellido_pa, perfil.apellido_ma]
+    .filter(Boolean)
+    .join(' ');
 
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // enero = 0
-        const year = date.getFullYear();
+  const abrir = (seccion, valores) => {
+    setEditando(seccion);
+    setBorrador(valores);
+    setAviso(null);
+  };
 
-        let hours = date.getHours();
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        const seconds = date.getSeconds().toString().padStart(2, '0');
-        const ampm = hours >= 12 ? 'pm' : 'am';
-        hours = hours % 12 || 12;
+  const cerrar = () => {
+    setEditando(null);
+    setBorrador({});
+  };
 
-        const formattedTime = `${hours.toString().padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
-        return `${day}/${month}/${year} - ${formattedTime}`;
+  const cambiar = (clave) => (evento) =>
+    setBorrador((previo) => ({ ...previo, [clave]: evento.target.value }));
+
+  // toda edicion pasa por aqui: guarda, refresca el perfil y avisa
+  const guardar = async (accion, exito) => {
+    setGuardando(true);
+    try {
+      const datos = await accion();
+      setPerfil(datos.user);
+      refrescarUsuario();
+      setAviso({ mensaje: exito, tipo: 'success' });
+      cerrar();
+    } catch (fallo) {
+      setAviso({ mensaje: fallo.message || t('comun.errorGuardar'), tipo: 'error' });
+    } finally {
+      setGuardando(false);
     }
-    useEffect(() => {
-        async function loadProfile() {
-            try {
-                const token = localStorage.getItem('token');
-                if (!token) return;
+  };
 
-                const data = await fetchProfile();
-                setProfile(data.user);
-            } catch (error) {
-                console.error('Error al obtener el perfil:', error);
-            }
-        }
-        loadProfile();
-    }, []);
+  const subirFoto = async (archivo, campoDestino) => {
+    setSubiendo(campoDestino);
+    try {
+      const url = await subirImagen(archivo);
+      const datos =
+        campoDestino === 'foto'
+          ? await updateProfile({ foto: url })
+          : await updatePartnerData({ [campoDestino]: url });
+      setPerfil(datos.user);
+      refrescarUsuario();
+      setAviso({ mensaje: t('perfil.imagenActualizada'), tipo: 'success' });
+    } catch (fallo) {
+      setAviso({ mensaje: fallo.message || t('comun.errorImagen'), tipo: 'error' });
+    } finally {
+      setSubiendo('');
+    }
+  };
 
+  return (
+    <div className="space-y-6">
+      {aviso && (
+        <Alert message={aviso.mensaje} type={aviso.tipo} onClose={() => setAviso(null)} />
+      )}
 
-    return (
-        <div className='mx-32'>
-            <h1 className='font-bold text-lg mb-4'>Información de perfil</h1>
+      <SettingCard>
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+          <Avatar
+            nombre={perfil.nombre}
+            apellido={perfil.apellido_pa}
+            correo={perfil.correo_electronico}
+            foto={perfil.foto || perfil.google_foto}
+            tamano="lg"
+          />
 
-            <div className='space-y-6'>
-                <div className='flex flex-col border-b pb-2'>
-                    <div className='flex **:gap-1 text-primary cursor-pointer items-center justify-end'>
-                        <MdEdit />
-                        <span>Editar</span>
-                    </div>
-                    <div className='flex justify-center '>
-                        <img
-                            src={profile.foto_google}
-                            alt="Avatar"
-                            className="w-24 h-24 rounded-full object-cover "
-                        />
-                    </div>
-                </div>
-                <div className='flex justify-between items-center border-b pb-2'>
-                    <div>
-                        <p className='font-semibold'>Nombres</p>
-                        <span>{profile.nombre}</span>
-                    </div>
-                    <div className='flex items-center gap-1 text-primary cursor-pointer'>
-                        <MdEdit />
-                        <span>Editar</span>
-                    </div>
-                </div>
+          <div className="min-w-0 flex-1 text-center sm:text-left">
+            <h1 className="truncate text-xl font-semibold text-gray-900">{nombreCompleto}</h1>
+            <p className="truncate text-sm text-gray-500">{perfil.correo_electronico}</p>
+            <span className="mt-2 inline-block rounded-full bg-secondary/10 px-3 py-0.5 text-xs font-medium text-secondary">
+              {t(`roles.${perfil.rol_id}`, { defaultValue: NOMBRE_ROL[perfil.rol_id] })}
+            </span>
+          </div>
 
-                <div className='flex justify-between items-center border-b pb-2'>
-                    <div>
-                        <p className='font-semibold'>Apellidos</p>
-                        <span>{profile.apellido_pa} {profile.apellido_ma}</span>
-                    </div>
-                    <div className='flex items-center gap-1 text-primary cursor-pointer'>
-                        <MdEdit />
-                        <span>Editar</span>
-                    </div>
-                </div>
-
-                <div className='flex justify-between items-center border-b pb-2'>
-                    <div>
-                        <p className='font-semibold'>Correo</p>
-                        <span>{profile.correo_electronico}</span>
-                    </div>
-                    <div className='flex items-center gap-1 text-primary cursor-pointer'>
-                        <MdEdit />
-                        <span>Editar</span>
-                    </div>
-                </div>
-
-                <div className='flex justify-between items-center border-b pb-2'>
-                    <div>
-                        <p className='font-semibold'>Número de teléfono <span className='text-gray-500'>(Partner)</span></p>
-                        <p className='text-sm text-gray-600'>{profile.telefono}</p>
-                    </div>
-                    <span className='text-primary cursor-pointer flex items-center gap-1'><CgAddR /> Agregar</span>
-                </div>
-
-                <div className='flex justify-between items-center border-b pb-2'>
-                    <div>
-                        <p className='font-semibold'>Foto delantera del DNI <span className='text-gray-500'>(Partner)</span></p>
-                        <span>{profile.dniFrontal}</span>
-                    </div>
-                    <div className='flex items-center gap-1 text-primary cursor-pointer'>
-                        <MdEdit />
-                        <span>Editar</span>
-                    </div>
-                </div>
-
-                <div className='flex justify-between items-center border-b pb-2'>
-                    <div>
-                        <p className='font-semibold'>Foto trasera del DNI <span className='text-gray-500'>(Partner)</span></p>
-                        <span>{profile.dniTrasero}</span>
-                    </div>
-                    <span className='text-primary cursor-pointer flex items-center gap-1'><CgAddR /> Agregar</span>
-                </div>
-
-                <div>
-                    <p className='font-semibold'>Fecha de registro</p>
-                    <span>{formatDateTime(profile.fecha_registro)}</span>
-                </div>
-
-            </div>
+          <div className="flex flex-col items-center gap-1">
+            <button
+              type="button"
+              onClick={() => avatarInput.current?.click()}
+              disabled={subiendo === 'foto'}
+              className="flex items-center gap-1 text-sm text-primary hover:underline disabled:opacity-60"
+            >
+              <MdEdit />
+              {subiendo === 'foto' ? t('comun.subiendo') : t('comun.cambiarFoto')}
+            </button>
+            {(perfil.foto || perfil.google_foto) && (
+              <button
+                type="button"
+                onClick={() => guardar(() => updateProfile({ foto: '' }), t('perfil.fotoQuitada'))}
+                className="text-xs text-gray-500 hover:underline"
+              >
+                {t('comun.quitar')}
+              </button>
+            )}
+            <input
+              ref={avatarInput}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(evento) =>
+                evento.target.files?.[0] && subirFoto(evento.target.files[0], 'foto')
+              }
+            />
+          </div>
         </div>
-    );
+      </SettingCard>
+
+      <SettingCard
+        titulo={t('perfil.datosPersonales')}
+        descripcion={t('perfil.datosPersonalesNota')}
+      >
+        <SettingRow
+          etiqueta={t('perfil.nombres')}
+          valor={perfil.nombre}
+          onEditar={() => abrir('nombre', { nombre: perfil.nombre || '' })}
+        >
+          {editando === 'nombre' && (
+            <EditForm
+              guardando={guardando}
+              onCancelar={cerrar}
+              onGuardar={() =>
+                guardar(
+                  () => updateProfile({ nombre: borrador.nombre }),
+                  t('perfil.nombreActualizado')
+                )
+              }
+            >
+              <input
+                className={campo}
+                value={borrador.nombre}
+                onChange={cambiar('nombre')}
+                placeholder={t('perfil.nombres')}
+                autoFocus
+              />
+            </EditForm>
+          )}
+        </SettingRow>
+
+        <SettingRow
+          etiqueta={t('perfil.apellidos')}
+          valor={[perfil.apellido_pa, perfil.apellido_ma].filter(Boolean).join(' ')}
+          onEditar={() =>
+            abrir('apellidos', {
+              apellido_pa: perfil.apellido_pa || '',
+              apellido_ma: perfil.apellido_ma || '',
+            })
+          }
+        >
+          {editando === 'apellidos' && (
+            <EditForm
+              guardando={guardando}
+              onCancelar={cerrar}
+              onGuardar={() =>
+                guardar(
+                  () =>
+                    updateProfile({
+                      apellido_pa: borrador.apellido_pa,
+                      apellido_ma: borrador.apellido_ma,
+                    }),
+                  t('perfil.apellidosActualizados')
+                )
+              }
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  className={campo}
+                  value={borrador.apellido_pa}
+                  onChange={cambiar('apellido_pa')}
+                  placeholder={t('perfil.apellidoPaterno')}
+                  autoFocus
+                />
+                <input
+                  className={campo}
+                  value={borrador.apellido_ma}
+                  onChange={cambiar('apellido_ma')}
+                  placeholder={t('perfil.apellidoMaterno')}
+                />
+              </div>
+            </EditForm>
+          )}
+        </SettingRow>
+
+        <SettingRow
+          etiqueta={t('perfil.correo')}
+          valor={
+            <span className="flex items-center gap-2">
+              {perfil.correo_electronico}
+              {perfil.correo_verificado && (
+                <span className="flex items-center gap-1 text-xs text-secondary/70">
+                  <MdOutlineVerified /> {t('comun.verificado')}
+                </span>
+              )}
+            </span>
+          }
+          onEditar={() => abrir('correo', { correo_electronico: '', contrasena: '' })}
+        >
+          {editando === 'correo' && (
+            <EditForm
+              guardando={guardando}
+              onCancelar={cerrar}
+              onGuardar={() =>
+                guardar(
+                  () => updateEmail(borrador.correo_electronico, borrador.contrasena),
+                  t('perfil.correoActualizado')
+                )
+              }
+            >
+              <p className="text-sm text-gray-500">{t('perfil.avisoCorreo')}</p>
+              <input
+                className={campo}
+                type="email"
+                value={borrador.correo_electronico}
+                onChange={cambiar('correo_electronico')}
+                placeholder={t('perfil.nuevoCorreo')}
+                autoFocus
+              />
+              <input
+                className={campo}
+                type="password"
+                value={borrador.contrasena}
+                onChange={cambiar('contrasena')}
+                placeholder={t('perfil.contrasenaActual')}
+              />
+            </EditForm>
+          )}
+        </SettingRow>
+
+        <div className="pt-4">
+          <p className="font-medium text-secondary">{t('perfil.fechaRegistro')}</p>
+          <p className="mt-0.5 text-gray-600">
+            {fechaLarga(perfil.fecha_registro, i18n.language)}
+          </p>
+        </div>
+      </SettingCard>
+
+      {esPartner && (
+        <SettingCard
+          titulo={t('perfil.datosPartner')}
+          descripcion={t('perfil.datosPartnerNota')}
+        >
+          <SettingRow
+            etiqueta={t('perfil.telefono')}
+            valor={perfil.telefono}
+            onEditar={() => abrir('telefono', { telefono: perfil.telefono || '' })}
+          >
+            {editando === 'telefono' && (
+              <EditForm
+                guardando={guardando}
+                onCancelar={cerrar}
+                onGuardar={() =>
+                  guardar(
+                    () => updatePartnerData({ telefono: borrador.telefono }),
+                    t('perfil.telefonoActualizado')
+                  )
+                }
+              >
+                <input
+                  className={campo}
+                  value={borrador.telefono}
+                  onChange={cambiar('telefono')}
+                  placeholder="999 888 777"
+                  autoFocus
+                />
+              </EditForm>
+            )}
+          </SettingRow>
+
+          <SettingRow
+            etiqueta={t('perfil.dni')}
+            valor={perfil.n_dni}
+            onEditar={() => abrir('dni', { n_dni: perfil.n_dni || '' })}
+          >
+            {editando === 'dni' && (
+              <EditForm
+                guardando={guardando}
+                onCancelar={cerrar}
+                onGuardar={() =>
+                  guardar(
+                    () => updatePartnerData({ n_dni: borrador.n_dni }),
+                    t('perfil.dniActualizado')
+                  )
+                }
+              >
+                <input
+                  className={campo}
+                  value={borrador.n_dni}
+                  onChange={cambiar('n_dni')}
+                  placeholder="12345678"
+                  maxLength={8}
+                  autoFocus
+                />
+              </EditForm>
+            )}
+          </SettingRow>
+
+          <SettingRow
+            etiqueta={t('perfil.direccion')}
+            valor={perfil.direccion}
+            onEditar={() => abrir('direccion', { direccion: perfil.direccion || '' })}
+          >
+            {editando === 'direccion' && (
+              <EditForm
+                guardando={guardando}
+                onCancelar={cerrar}
+                onGuardar={() =>
+                  guardar(
+                    () => updatePartnerData({ direccion: borrador.direccion }),
+                    t('perfil.direccionActualizada')
+                  )
+                }
+              >
+                <input
+                  className={campo}
+                  value={borrador.direccion}
+                  onChange={cambiar('direccion')}
+                  placeholder="Av. Siempre Viva 123, Lince"
+                  autoFocus
+                />
+              </EditForm>
+            )}
+          </SettingRow>
+
+          <SettingRow etiqueta={t('perfil.dniFrontal')}>
+            <FotoDni
+              url={perfil.dni_frontal}
+              textos={textosFoto}
+              subiendo={subiendo === 'dni_frontal'}
+              onSubir={(archivo) => subirFoto(archivo, 'dni_frontal')}
+            />
+          </SettingRow>
+
+          <SettingRow etiqueta={t('perfil.dniTrasero')}>
+            <FotoDni
+              url={perfil.dni_trasero}
+              textos={textosFoto}
+              subiendo={subiendo === 'dni_trasero'}
+              onSubir={(archivo) => subirFoto(archivo, 'dni_trasero')}
+            />
+          </SettingRow>
+        </SettingCard>
+      )}
+    </div>
+  );
 }

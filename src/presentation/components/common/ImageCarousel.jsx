@@ -1,55 +1,64 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { FOTO_POR_DEFECTO } from '@/shared/fotos';
 
+const urlDe = (foto) => foto?.url_imagen || foto?.foto || foto || FOTO_POR_DEFECTO;
+
+// la tira de fotos del cuarto: tres a la vista en pantalla ancha, una en el movil
 const ImageGallery = ({ images = [] }) => {
-    const scrollRef = useRef(null);
+  const { t } = useTranslation();
+  const tira = useRef(null);
 
-    const scroll = (direction) => {
-        if (scrollRef.current) {
-            scrollRef.current.scrollBy({
-                left: direction === 'left' ? -200 : 200,
-                behavior: 'smooth'
-            });
-        }
-    };
+  const desplazar = (hacia) => {
+    const ancho = tira.current?.clientWidth || 0;
+    tira.current?.scrollBy({ left: hacia === 'izquierda' ? -ancho / 3 : ancho / 3, behavior: 'smooth' });
+  };
 
-    return (
-        <div className="relative w-full mb-4">
-            <button
-                onClick={() => scroll('left')}
-                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-secondary bg-opacity-80 text-white p-2 "
-            >
-                <FaChevronLeft />
-            </button>
+  if (!images.length) {
+    return <img src={FOTO_POR_DEFECTO} alt="" className="h-full w-full object-cover" />;
+  }
 
-            <div
-                ref={scrollRef}
-                className="flex overflow-x-auto gap-1 cursor-grab active:cursor-grabbing scrollbar-hide"
-                style={{ scrollSnapType: 'x mandatory' }}
-            >
-                {images.map((img, index) => (
-                    <div
-                        key={index}
-                        className="flex-shrink-0 w-120 h-110 overflow-hidden"
-                        style={{ scrollSnapAlign: 'start' }}
-                    >
-                        <img
-                            src={img.url_imagen || img.foto || img}
-                            alt={`Imagen ${index + 1}`}
-                            className="w-full h-full object-cover"
-                        />
-                    </div>
-                ))}
-            </div>
+  return (
+    <div className="relative h-full w-full">
+      <div
+        ref={tira}
+        className="scrollbar-hide flex h-full cursor-grab gap-1 overflow-x-auto active:cursor-grabbing"
+        style={{ scrollSnapType: 'x mandatory' }}
+      >
+        {images.map((foto, i) => (
+          <img
+            key={urlDe(foto)}
+            src={urlDe(foto)}
+            alt={t('cuartos.foto', { numero: i + 1 })}
+            style={{ scrollSnapAlign: 'start' }}
+            className="h-full w-full flex-shrink-0 object-cover md:w-1/2 lg:w-1/3"
+          />
+        ))}
+      </div>
 
-            <button
-                onClick={() => scroll('right')}
-                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-secondary bg-opacity-80 text-white p-2 "
-            >
-                <FaChevronRight />
-            </button>
-        </div>
-    );
+      {images.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => desplazar('izquierda')}
+            aria-label={t('cuartos.fotoAnterior')}
+            className="absolute top-1/2 left-2 -translate-y-1/2 bg-secondary/80 p-2 text-white transition hover:bg-secondary"
+          >
+            <FaChevronLeft />
+          </button>
+          <button
+            type="button"
+            onClick={() => desplazar('derecha')}
+            aria-label={t('cuartos.fotoSiguiente')}
+            className="absolute top-1/2 right-2 -translate-y-1/2 bg-secondary/80 p-2 text-white transition hover:bg-secondary"
+          >
+            <FaChevronRight />
+          </button>
+        </>
+      )}
+    </div>
+  );
 };
 
 export default ImageGallery;

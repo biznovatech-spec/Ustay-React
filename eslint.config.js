@@ -28,6 +28,22 @@ export default [
         'warn',
         { allowConstantExport: true },
       ],
+      // reglas nuevas del plugin v7: avisan sin cortar el lint del proyecto
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/immutability': 'warn',
+      'react-hooks/purity': 'warn',
+      'react-hooks/static-components': 'warn',
+      'react-hooks/preserve-manual-memoization': 'warn',
+    },
+  },
+  // las pruebas corren en Node con los globales de Vitest
+  {
+    files: ['tests/**/*.{js,jsx}'],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
 ]

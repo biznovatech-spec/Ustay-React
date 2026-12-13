@@ -1,85 +1,110 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 
+import { fetchTestimonials } from '@/infrastructure/services/testimonial.service';
+import { TestimonialsSkeleton } from '@/presentation/components/common/skeleton';
+import ROOM from '@/presentation/assets/img/room.png';
+
+// inicial del partner cuando no hay foto
+const Inicial = ({ nombre }) => (
+    <div className='w-16 h-16 rounded-full border-4 border-white shadow-lg bg-secondary text-white flex items-center justify-center text-xl font-semibold'>
+        {(nombre || 'U').charAt(0).toUpperCase()}
+    </div>
+);
+
 export default function Testimonials() {
-    const testimonials = [
-        {
-            name: 'Brayan Orihuela',
-            rol: 'Partner',
-            avatar: '/ruta/avatar-choro.png',
-            background: '/ruta/bg-choro.jpg',
-            testimony: 'Publicar en UStay fue súper fácil. Gracias a la plataforma, mis habitaciones se alquilan más rápido y sin complicaciones.'
-        },
-        {
-            name: 'Luis Ponce',
-            rol: 'Partner',
-            avatar: '/ruta/avatar-luis.png',
-            background: '/ruta/bg-luis.jpg',
-            testimony: 'Me gusta que todo esté bien organizado. Los estudiantes que llegan a mi cuarto ya saben qué esperar. Es confiable.'
-        },
-        {
-            name: 'Alvaro Maguiña',
-            rol: 'Partner',
-            avatar: '/ruta/avatar-alvaro.png',
-            background: '/ruta/bg-alvaro.jpg',
-            testimony: 'Nunca había tenido tantas consultas en tan poco tiempo. Es una excelente forma de dar visibilidad a mis cuartos.'
-        },
-        {
-            name: 'Esau Morales',
-            rol: 'Partner',
-            avatar: '/ruta/avatar-esau.png',
-            background: '/ruta/bg-esau.jpg',
-            testimony: 'El proceso de publicación es muy sencillo y rápido. Me encanta cómo se conectan con los interesados.'
-        }
-    ];
+    const { t } = useTranslation();
+    const [testimonios, setTestimonios] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [sinAvatar, setSinAvatar] = useState({});
+
+    useEffect(() => {
+        let vigente = true;
+
+        fetchTestimonials()
+            .then((data) => {
+                if (vigente) setTestimonios(data);
+            })
+            .catch((error) => {
+                console.error('Error al cargar testimonios:', error);
+                if (vigente) setTestimonios([]);
+            })
+            .finally(() => {
+                if (vigente) setCargando(false);
+            });
+
+        return () => {
+            vigente = false;
+        };
+    }, []);
+
+    // si no hay testimonios la seccion no se dibuja
+    if (!cargando && testimonios.length === 0) return null;
 
     return (
         <div className='my-12 max-w-6xl mx-auto'>
             <div className='text-center mb-10'>
-                <span className='text-primary uppercase tracking-widest'>Testimonios</span>
-                <h1 className='font-bold text-3xl md:text-4xl mt-2'>RESEÑAS DE NUESTROS PARTNERS</h1>
+                <span className='text-primary uppercase tracking-widest'>
+                    {t('inicio.testimoniosEtiqueta')}
+                </span>
+                <h1 className='font-bold text-3xl md:text-4xl mt-2'>
+                    {t('inicio.testimoniosTitulo')}
+                </h1>
             </div>
 
-            <Swiper
-                modules={[Navigation]}
-                spaceBetween={30}
-                slidesPerView={1}
-                navigation
-                breakpoints={{
-                    640: { slidesPerView: 1 },
-                    768: { slidesPerView: 2 },
-                    1024: { slidesPerView: 3 }
-                }}
-            >
-                {testimonials.map((item, index) => (
-                    <SwiperSlide key={index}>
-                        <div className="bg-white rounded-2xl overflow-hidden shadow-md relative mx-auto w-80">
-                            <img
-                                src={item.background}
-                                alt={item.name}
-                                className="w-full h-48 object-cover"
-                            />
+            {cargando ? (
+                <TestimonialsSkeleton />
+            ) : (
+                <Swiper
+                    modules={[Navigation]}
+                    spaceBetween={30}
+                    slidesPerView={1}
+                    navigation
+                    breakpoints={{
+                        640: { slidesPerView: 1 },
+                        768: { slidesPerView: 2 },
+                        1024: { slidesPerView: 3 }
+                    }}
+                >
+                    {testimonios.map((item) => (
+                        <SwiperSlide key={item.testimonio_id}>
+                            <div className='bg-white rounded-2xl overflow-hidden shadow-md relative mx-auto w-80'>
+                                <img
+                                    src={item.foto_fondo || ROOM}
+                                    alt={`Cuarto de ${item.nombre}`}
+                                    className='w-full h-48 object-cover'
+                                    onError={(e) => { e.currentTarget.src = ROOM; }}
+                                />
 
-                            <div className="absolute top-44 left-1/2 transform -translate-x-1/2">
-                                <div className='flex  w-18 h-18 rounded-full border-4 border-white items-center text-center'>
-                                    <img
-                                        src={item.avatar}
-                                        alt={item.name}
-                                        className="w-16 h-16 rounded-full border-4 border-white shadow-lg"
-                                    />
+                                <div className='absolute top-44 left-1/2 transform -translate-x-1/2'>
+                                    {item.avatar && !sinAvatar[item.testimonio_id] ? (
+                                        <img
+                                            src={item.avatar}
+                                            alt={item.nombre}
+                                            className='w-16 h-16 rounded-full border-4 border-white shadow-lg object-cover'
+                                            onError={() =>
+                                                setSinAvatar((prev) => ({ ...prev, [item.testimonio_id]: true }))
+                                            }
+                                        />
+                                    ) : (
+                                        <Inicial nombre={item.nombre} />
+                                    )}
+                                </div>
+
+                                <div className='bg-white rounded-2xl px-4 pt-12 pb-6 text-center mt-6 mx-2 shadow-sm'>
+                                    <h3 className='text-lg font-semibold'>{item.nombre}</h3>
+                                    <span className='text-sm text-gray-500'>{item.cargo}</span>
+                                    <p className='mt-3 text-sm text-gray-700'>{item.testimonio}</p>
                                 </div>
                             </div>
-                            <div className="bg-white rounded-2xl px-4 pt-12 pb-6 text-center mt-6 mx-2 shadow-sm">
-                                <h3 className="text-lg font-semibold">{item.name}</h3>
-                                <span className="text-sm text-gray-500">{item.rol}</span>
-                                <p className="mt-3 text-sm text-gray-700">{item.testimony}</p>
-                            </div>
-                        </div>
-                    </SwiperSlide>
-                ))}
-            </Swiper>
+                        </SwiperSlide>
+                    ))}
+                </Swiper>
+            )}
         </div>
     );
 }

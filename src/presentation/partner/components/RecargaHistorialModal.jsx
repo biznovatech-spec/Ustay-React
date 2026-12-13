@@ -1,75 +1,72 @@
-import { useState, useEffect } from 'react'
-import { DateTime } from 'luxon'
-import { FaArrowLeft, FaArrowRight } from 'react-icons/fa'
+import { useCallback } from 'react';
+import { DateTime } from 'luxon';
+import { fetchRecargas } from '@/infrastructure/services/room.service';
+import { Paginator } from '@/presentation/components/common/Paginator';
+import { PointsHistorySkeleton } from '@/presentation/components/common/skeleton';
+import { usePaginado } from '@/presentation/hooks/usePaginado';
+import { CAPAS } from '@/shared/capas';
 
-const PAGE_SIZE = 8
+const POR_PAGINA = 8;
 
-const RecargaHistorialModal = ({ visible, onClose, historial = [] }) => {
-  const [page, setPage] = useState(1)
+// la hora llega en UTC y se muestra en la de Lima
+const enHoraDeLima = (fecha) =>
+  DateTime.fromISO(fecha, { zone: 'utc' }).setZone('America/Lima').toFormat('dd/MM/yyyy hh:mm a');
 
-  useEffect(() => {
-    if (visible) setPage(1) // Reiniciar paginación al abrir
-  }, [visible])
+// pide al servidor solo la pagina que se esta viendo
+const RecargaHistorialModal = ({ visible, onClose }) => {
+  const usuarioId = localStorage.getItem('userId');
 
-  if (!visible) return null
+  const consultar = useCallback(
+    (parametros) => fetchRecargas(usuarioId, parametros),
+    [usuarioId]
+  );
 
-  const totalPages = Math.ceil(historial.length / PAGE_SIZE)
-  const currentData = historial.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const { datos, paginacion, cargando, irAPagina } = usePaginado(consultar, {
+    porPagina: POR_PAGINA,
+    activo: Boolean(visible && usuarioId),
+    desplazar: false,
+  });
+
+  if (!visible) return null;
+
+  const recargas = datos?.recargas || [];
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div className={`fixed inset-0 bg-black/70 flex items-center justify-center ${CAPAS.modal}`}>
       <div className="bg-white w-[90%] max-w-md rounded shadow-md">
         <div className="flex justify-between items-center border-b px-4 py-2">
           <h2 className="font-semibold text-base">Historial de Recargas</h2>
-          <button onClick={onClose} className="text-xl">×</button>
+          <button onClick={onClose} className="text-xl" aria-label="Cerrar">
+            ×
+          </button>
         </div>
 
-        {historial.length === 0 ? (
+        {cargando ? (
+          <div className="px-4">
+            <PointsHistorySkeleton filas={4} />
+          </div>
+        ) : recargas.length === 0 ? (
           <p className="text-center text-gray-500 py-6">Aún no has recargado puntos.</p>
         ) : (
           <ul className="text-sm text-gray-700 divide-y px-4">
-            {currentData.map((r, i) => (
-              <li key={i} className="py-2">
+            {recargas.map((recarga) => (
+              <li key={recarga.recarga_id} className="py-2">
                 <div className="flex justify-between">
-                  <span className="font-medium">S/. {r.monto_soles}</span>
-                  <span className="text-xs text-gray-500">
-                    {DateTime.fromISO(r.fecha_recarga, { zone: 'utc' })
-                      .setZone('America/Lima')
-                      .toFormat('dd/MM/yyyy hh:mm a')}
-                  </span>
+                  <span className="font-medium">S/. {recarga.monto_soles}</span>
+                  <span className="text-xs text-gray-500">{enHoraDeLima(recarga.fecha_recarga)}</span>
                 </div>
-                <p className="text-xs text-gray-600">
-                  {r.puntos_obtenidos} puntos obtenidos
-                </p>
+                <p className="text-xs text-gray-600">{recarga.puntos_obtenidos} puntos obtenidos</p>
               </li>
             ))}
           </ul>
         )}
 
-        {historial.length > PAGE_SIZE && (
-          <div className="flex justify-center items-center gap-4 py-3 border-t">
-            <button
-              onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-              disabled={page === 1}
-              className={`text-gray-600 hover:text-black ${page === 1 ? 'opacity-30 cursor-not-allowed' : ''}`}
-              title="Anterior"
-            >
-              <FaArrowLeft />
-            </button>
-            <span className="text-sm text-gray-700">Página {page} de {totalPages}</span>
-            <button
-              onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}
-              disabled={page === totalPages}
-              className={`text-gray-600 hover:text-black ${page === totalPages ? 'opacity-30 cursor-not-allowed' : ''}`}
-              title="Siguiente"
-            >
-              <FaArrowRight />
-            </button>
-          </div>
-        )}
+        <div className="pb-3">
+          <Paginator paginacion={paginacion} onPageChange={irAPagina} mostrarTotal={false} />
+        </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default RecargaHistorialModal
+export default RecargaHistorialModal;

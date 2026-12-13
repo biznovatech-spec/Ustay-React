@@ -1,4 +1,5 @@
 import './App.css';
+import { ROLES } from './shared/roles';
 import HomePage from './presentation/pages/HomePage';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import RoomPage from './presentation/pages/RoomPage';
@@ -8,6 +9,7 @@ import Header from './presentation/components/Header';
 import Footer from './presentation/components/Footer';
 import Error404Page from './presentation/pages/Error404Page';
 import { AuthProvider, useAuth } from '@/presentation/contexts/AuthContext';
+import { FavoritesProvider } from '@/presentation/contexts/FavoritesContext';
 import IMSPage from './presentation/partner/pages/IMSPage';
 import Error404PageIMS from './presentation/partner/pages/Error404PageIMS';
 import PartnerHeader from './presentation/partner/components/Header';
@@ -18,16 +20,19 @@ import Room from '@/presentation/partner/content/RoomContent'
 import Promotion from '@/presentation/partner/content/PromotionContent'
 import Security from '@/presentation/partner/content/SecurityContent'
 import Support from '@/presentation/partner/content/SupportContent'
-// Add this import for EditProperty
 import EditProperty from '@/presentation/partner/components/property/EditProperty';
 import EditRoom from './presentation/partner/components/room/EditRoom';
-import AscendPartner from './presentation/components/AscendPartner';
 import RoomDetail from './presentation/partner/components/room/RoomDetail';
 import PropertyRoomDetail from './presentation/partner/components/property/PropertyRoomDetail';
 import ProfilePage from './presentation/pages/ProfilePage';
 
-//Profile
 import InformationProfile from './presentation/components/profile/InformationProfile';
+import SecurityProfile from './presentation/components/profile/SecurityProfile';
+import NotificationsProfile from './presentation/components/profile/NotificationsProfile';
+import LanguageProfile from './presentation/components/profile/LanguageProfile';
+import RequestPartner from './presentation/components/profile/RequestPartner';
+import PartnerRequests from './presentation/components/profile/PartnerRequests';
+import HelpCenter from './presentation/components/profile/HelpCenter';
 
 
 function AppContent() {
@@ -39,22 +44,21 @@ function AppContent() {
   const rolId = user?.rol_id;
   const path = location.pathname;
 
-  // Mostrar Header/Footer si no hay usuario o si rol_id está en [1, 2, 3]
+  // el header se oculta solo dentro del panel IMS del partner
   const showHeaderFooter = !user || (rolId && [1, 2, 3].includes(rolId));
 
-  // Ocultar Header/Footer en /IMS solo para rol_id 2
-  const hideHeaderFooterInIMS = rolId === 2 && path.startsWith('/IMS');
+  const hideHeaderFooterInIMS = rolId === ROLES.PARTNER && path.startsWith('/IMS');
 
   const displayHeaderFooter = showHeaderFooter && !hideHeaderFooterInIMS;
 
-  // Permitir acceso a IMS solo a rol_id 2
-  const canAccessIMS = rolId === 2;
+  // al panel IMS solo entra el partner
+  const canAccessIMS = rolId === ROLES.PARTNER;
 
   return (
     <>
       {displayHeaderFooter && <Header />}
-      {rolId === 2 && path.startsWith('/IMS') && <PartnerHeader />}
-      {rolId === 2 && path.startsWith('/IMS') && <PartnerNavbar />}
+      {rolId === ROLES.PARTNER && path.startsWith('/IMS') && <PartnerHeader />}
+      {rolId === ROLES.PARTNER && path.startsWith('/IMS') && <PartnerNavbar />}
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
@@ -62,13 +66,23 @@ function AppContent() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/favorite" element={<FavoritePage />} />
 
-        {/* Ruta Profile */}
         <Route path="/profile" element={<ProfilePage />}>
+          <Route index element={<Navigate to="information" replace />} />
           <Route path="information" element={<InformationProfile />} />
+          <Route path="security" element={<SecurityProfile />} />
+          <Route path="notifications" element={<NotificationsProfile />} />
+          <Route path="language" element={<LanguageProfile />} />
+          <Route path="request-partner" element={<RequestPartner />} />
+          <Route path="help-center" element={<HelpCenter />} />
+          {rolId === ROLES.ADMINISTRADOR && (
+            <Route path="partner-requests" element={<PartnerRequests />} />
+          )}
         </Route>
 
-        {/* Ascend Partner */}
-        <Route path="/ascendPartner" element={<AscendPartner />} />
+        <Route
+          path="/ascendPartner"
+          element={<Navigate to="/profile/request-partner" replace />}
+        />
 
 
         {canAccessIMS ? (
@@ -102,7 +116,9 @@ function AppContent() {
 function App() {
   return (
     <AuthProvider>
-      <AppContent />
+      <FavoritesProvider>
+        <AppContent />
+      </FavoritesProvider>
     </AuthProvider>
   );
 }

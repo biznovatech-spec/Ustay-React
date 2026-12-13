@@ -1,38 +1,29 @@
 import { MdOutlinePhone } from 'react-icons/md';
 import { LuShieldCheck } from 'react-icons/lu';
 import { SlEarphonesAlt } from 'react-icons/sl';
+import { useTranslation } from 'react-i18next';
 
-const supportItems = [
-    {
-        icon: <MdOutlinePhone size={32} className='text-white' />,
-        title: 'CONTACTO DIRECTO CON LOS PARTNERS',
-        description: 'Habla directamente con quien publica el cuarto, sin intermediarios ni comisiones.',
-    },
-    {
-        icon: <LuShieldCheck size={32} className='text-white' />,
-        title: 'CUARTOS VERIFICADOS',
-        description: 'Revisión manual para asegurar que cada publicación sea real y confiable.',
-    },
-    {
-        icon: <SlEarphonesAlt size={32} className='text-white' />,
-        title: 'SOPORTE RÁPIDO Y AMIGABLE',
-        description: 'Atención y respuestas claras para dudas sobre cuartos o procesos, todos los días.',
-    },
+const APOYOS = [
+    { clave: 'apoyo1', icon: <MdOutlinePhone size={32} className='text-white' /> },
+    { clave: 'apoyo2', icon: <LuShieldCheck size={32} className='text-white' /> },
+    { clave: 'apoyo3', icon: <SlEarphonesAlt size={32} className='text-white' /> },
 ];
 
 export default function Support() {
+    const { t } = useTranslation();
+
     return (
         <div className='flex justify-center my-4 flex-wrap gap-4'>
-            {supportItems.map((item, index) => (
-                <div key={index} className='w-96 flex items-center flex-col'>
+            {APOYOS.map((item) => (
+                <div key={item.clave} className='w-96 flex items-center flex-col'>
                     <div className='rounded-full border-10 border-gray-400'>
                         <span className='block rounded-full border-1 p-3 bg-secondary-dark'>
                             {item.icon}
                         </span>
                     </div>
                     <div className='text-center space-y-2 mt-2'>
-                        <h1 className='font-bold'>{item.title}</h1>
-                        <span>{item.description}</span>
+                        <h1 className='font-bold'>{t(`inicio.${item.clave}Titulo`)}</h1>
+                        <span>{t(`inicio.${item.clave}Texto`)}</span>
                     </div>
                 </div>
             ))}

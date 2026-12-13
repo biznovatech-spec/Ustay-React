@@ -3,19 +3,22 @@ import { FaStar, FaRegStar } from 'react-icons/fa';
 import { FiZap } from 'react-icons/fi';
 import { fetchPlanesPromocion } from '@/infrastructure/services/puntos.service';
 import LOGOROOM from '@/presentation/assets/img/room.png';
-import Alert from '@/presentation/components/common/Alert'; // ✅ Importado
+import { formatearFecha } from '@/shared/fechas';
+import Alert from '@/presentation/components/common/Alert';
+import { useSaldoPuntos } from '@/presentation/hooks/useSaldoPuntos';
+import { CAPAS } from '@/shared/capas';
 
 const SidebarRight = ({
   visible,
   room,
   onClose,
   onActivate,
-  userPoints = 0
 }) => {
+  const { puntos } = useSaldoPuntos();
   const [planes, setPlanes] = useState([]);
   const [selectedPlanId, setSelectedPlanId] = useState('');
   const [selectedPlan, setSelectedPlan] = useState(null);
-  const [alert, setAlert] = useState({ message: '', type: 'success', visible: false }); // ✅ Estado para alertas
+  const [alert, setAlert] = useState({ message: '', type: 'success', visible: false });
 
   const showAlert = (message, type = 'success') => {
     setAlert({ message, type, visible: true });
@@ -49,13 +52,6 @@ const SidebarRight = ({
       )
     );
 
-  const formatFecha = (fecha) =>
-    fecha.toLocaleDateString('es-PE', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-
   const fechaInicio = new Date();
   const fechaFin = selectedPlan
     ? new Date(fechaInicio.getTime() + selectedPlan.duracion_dias * 86400000)
@@ -63,14 +59,14 @@ const SidebarRight = ({
 
   const handleActivate = () => {
     if (!selectedPlan) {
-      showAlert('Seleccione un plan antes de continuar.', 'error'); // ✅ Alert visual
+      showAlert('Seleccione un plan antes de continuar.', 'error');
       return;
     }
-    onActivate(selectedPlan.plan_id); // Esto se enviará al padre
+    onActivate(selectedPlan.plan_id);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className={`fixed inset-0 ${CAPAS.modal} flex justify-end`}>
       {alert.visible && (
         <Alert message={alert.message} type={alert.type} onClose={hideAlert} />
       )}
@@ -125,7 +121,7 @@ const SidebarRight = ({
           <h3 className="text-center font-medium text-sm mb-2">Coste de publicación</h3>
           <div className="flex justify-between">
             <span className="text-gray-500">Tus puntos:</span>
-            <span className="font-semibold">{userPoints} ptos.</span>
+            <span className="font-semibold">{puntos} ptos.</span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">Se usarán:</span>
@@ -135,11 +131,11 @@ const SidebarRight = ({
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">F. Inicial de prom.:</span>
-            <span className="font-medium">{fechaInicio ? formatFecha(fechaInicio) : '-'}</span>
+            <span className="font-medium">{fechaInicio ? formatearFecha(fechaInicio) : '-'}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">F. Final de prom.:</span>
-            <span className="font-medium">{fechaFin ? formatFecha(fechaFin) : '-'}</span>
+            <span className="font-medium">{fechaFin ? formatearFecha(fechaFin) : '-'}</span>
           </div>
         </div>
 

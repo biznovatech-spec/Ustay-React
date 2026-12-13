@@ -3,15 +3,14 @@ import { FcGoogle } from 'react-icons/fc';
 import BACKGROUNDMODAL from '@/presentation/assets/img/background-modal.webp';
 import { recoverPassword, verifyRecoveryCode, changePassword } from '@/infrastructure/services/recoverPassword.service';
 import SuccessAnimation from './common/SuccessAnimation';
+import { FaArrowLeft } from 'react-icons/fa';
+import { CAPAS } from '@/shared/capas';
 
 const ModalRecoverPassword = ({
     isOpen,
     onClose,
-    onSwitchToRegister,
     onSwitchToLogin,
 }) => {
-    if (!isOpen) return null;
-
     const [step, setStep] = useState(1);
     const [email, setEmail] = useState('');
     const [code, setCode] = useState(['', '', '', '', '', '']);
@@ -85,15 +84,18 @@ const ModalRecoverPassword = ({
         }
     };
 
+    // el cierre va despues de los hooks para no romper su orden
+    if (!isOpen) return null;
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4" onClick={handleBackdropClick}>
+        <div className={`fixed inset-0 ${CAPAS.modal} flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4`} onClick={handleBackdropClick}>
             <div className="bg-white shadow-md w-full max-w-3xl relative flex overflow-hidden">
                 <div className="w-1/2 hidden md:block relative">
                     <img src={BACKGROUNDMODAL} alt="fotoModal" className="w-full h-full object-cover object-center" />
                 </div>
                 <div className="w-full md:w-1/2 p-8">
                     <div className="flex justify-between items-center mb-6">
-                        <button onClick={() => { onClose(); onSwitchToLogin(); }} className="text-gray-400 hover:text-gray-600 text-2xl">←</button>
+                        <button onClick={() => { onClose(); onSwitchToLogin(); }} className="text-gray-400 hover:text-gray-600 text-2xl" aria-label="Volver"><FaArrowLeft /></button>
                         <h1 className="text-xl font-semibold">Recuperar Contraseña</h1>
                     </div>
 

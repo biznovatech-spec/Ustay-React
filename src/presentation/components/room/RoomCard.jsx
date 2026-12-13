@@ -1,103 +1,138 @@
 import { useNavigate } from 'react-router-dom';
-import { IconBath } from '@/presentation/assets/icons/icon-bath';
-import { IconBed } from '@/presentation/assets/icons/icon-bed';
-import { IconLocation } from '@/presentation/assets/icons/icon-location';
-import { IconParking } from '@/presentation/assets/icons/icon-parking';
-import { IconWifi } from '@/presentation/assets/icons/icon-wifi';
+import { useTranslation } from 'react-i18next';
+import { FaHeart, FaRegHeart } from 'react-icons/fa';
+import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
+import { SERVICIOS, normalizarServicio } from '@/shared/servicios';
+import { primeraFoto, segundaFoto } from '@/shared/fotos';
+import { Avatar } from '@/presentation/components/common/Avatar';
+import { Rating } from '@/presentation/components/common/Rating';
+import { useFavorites } from '@/presentation/contexts/FavoritesContext';
+import { CAPAS } from '@/shared/capas';
 
-import ROOM from '@/presentation/assets/img/room.png';
+const entero = (precio) => Math.round(Number(precio) || 0);
 
-export const RoomCard = ({
-  id,
-  image,
-  type,
-  location,
-  price,
-  periodo,
-  zona = [],
-  valoracion = [],
-  destacado = false,
-  amenities = {
-    wifi: false,
-    parking: false,
-    bed: false,
-    bath: false,
-    location: false,
-  }
-}) => {
-  const navigate = useNavigate();
+const ServicioRedondo = ({ id, Icono }) => (
+  <span
+    title={traducirServicio(id)}
+    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-gray-200 text-gray-500"
+  >
+    <Icono className="h-4 w-4" />
+  </span>
+);
 
-  const handleCardClick = () => {
-    navigate(`/room/${id}`);
+// los servicios que trae el cuarto, en el orden fijo del catalogo
+const serviciosDe = (cuarto) => {
+  const presentes = new Set(
+    (cuarto.servicios || []).map((s) => normalizarServicio(s.servicio || s))
+  );
+  return SERVICIOS.filter(({ id }) => presentes.has(id));
+};
+
+// la misma tarjeta en dos formas: en reja para el buscador, en fila para las listas
+export const RoomCard = ({ cuarto, variante = 'reja', onFavorito }) => {
+  const { t } = useTranslation();
+  const navegar = useNavigate();
+  const { esFavorito, alternar } = useFavorites();
+
+  const guardado = esFavorito(cuarto.cuarto_id);
+  const servicios = serviciosDe(cuarto);
+  // el circulo de la esquina adelanta otra foto del cuarto, no la cara del partner
+  const adelanto = segundaFoto(cuarto);
+  const enFila = variante === 'fila';
+
+  const abrir = () => navegar(`/room/${cuarto.cuarto_id}`);
+
+  const marcar = async (evento) => {
+    evento.stopPropagation();
+    const resultado = await alternar(cuarto.cuarto_id);
+    onFavorito?.(resultado);
   };
 
-  const getAmenities = (amenities) => {
-    const result = [];
-    const { wifi, parking, bed, bath, location } = amenities;
+  const foto = (
+    <div className={`relative overflow-hidden ${enFila ? 'h-48 w-1/3 min-w-44' : 'h-60'}`}>
+      <img
+        src={primeraFoto(cuarto)}
+        alt={cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}
+        className="h-full w-full object-cover transition-transform duration-500 ease-out"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-    if (wifi) result.push(IconWifi);
-    if (parking) result.push(IconParking);
-    if (bed) result.push(IconBed);
-    if (bath) result.push(IconBath);
-    if (location) result.push(IconLocation);
+      <button
+        type="button"
+        onClick={marcar}
+        aria-pressed={guardado}
+        aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}
+        className={`absolute top-4 left-4 ${CAPAS.tarjeta} flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-md transition hover:bg-white`}
+      >
+        {guardado ? (
+          <FaHeart className="h-4 w-4 text-primary" />
+        ) : (
+          <FaRegHeart className="h-4 w-4 text-secondary" />
+        )}
+      </button>
 
-    return result;
-  };
-
-  return (
-    <div
-      onClick={handleCardClick}
-      className='bg-white border border-gray-200 shadow-lg transition-all duration-500 ease-out transform w-full cursor-pointer hover:scale-[1.02]'
-    >
-      <div>
-        <div className='relative h-56 overflow-hidden'>
-          {destacado && (
-            <div className='absolute top-2 left-2 z-10'>
-              <span className='bg-green-500 text-white px-2 py-1 text-sm font-medium rounded'>
-                DESTACADO
-              </span>
-            </div>
-          )}
-          <img
-            src={image || ROOM}  // IMPORTANTE: image debe ser string URL válida o undefined
-            alt={type}
-            className='w-full h-full object-cover transition-transform duration-500 ease-out'
-          />
-          <div className='absolute inset-0 bg-gradient-to-t from-black/20 to-transparent'></div>
-        </div>
-        <div className='absolute mt-[-32px] mx-2'>
-          <div className='flex justify-between items-center '>
-            <div className='flex items-baseline text-white '>
-              <span className='text-sm font-medium'>S/.</span>
-              <span className='font-light text-xl'>{price}</span>
-              <span className='text-sm text-white ml-1'>/{periodo}</span>
-            </div>
-          </div>
-        </div>
+      <div className="absolute bottom-4 left-4 flex items-baseline gap-0.5 text-white drop-shadow-md">
+        <span className="text-sm">S/</span>
+        <span className="text-3xl font-medium leading-none">{entero(cuarto.precio)}</span>
+        <span className="text-sm">/{traducirPeriodo(cuarto.periodo)}</span>
       </div>
-      <div className='p-4'>
-        <h3 className='font-medium text-lg mb-1'>{type}</h3>
-        <p className='text-gray-600 text-sm mb-2'>{location}</p>
-        <p className='hidden'>{zona}</p>
-        {/* <p className='text-gray-600 text-sm mb-2'>Disponibilidad: {disponibilidad === 1 ? 'No Disponible' : 'Disponible'}</p> */}
 
-        <div className='flex flex-wrap items-center justify-between'>
-          <div className='flex items-center gap-1'>
-            <span className='text-sm'>{valoracion}</span>
-            <span className='text-yellow-400'>★</span>
-          </div>
+      {adelanto ? (
+        <img
+          src={adelanto}
+          alt=""
+          className="absolute right-4 bottom-4 h-12 w-12 rounded-full object-cover shadow-md ring-2 ring-white"
+        />
+      ) : (
+        <Avatar
+          nombre={cuarto.partner?.nombre}
+          apellido={cuarto.partner?.apellido}
+          foto={cuarto.partner?.foto}
+          tamano="md"
+          className="absolute right-4 bottom-4 shadow-md ring-2 ring-white"
+        />
+      )}
+    </div>
+  );
 
-          <div className='flex justify-between items-center'>
-            <div className='flex gap-2'>
-              {getAmenities(amenities).map((Icon, index) => (
-                <div key={index} className='w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center'>
-                  <Icon className='w-4 h-4 text-gray-600' />
-                </div>
-              ))}
-            </div>
-          </div>
+  const cuerpo = (
+    <div className={`flex flex-1 flex-col p-5 ${enFila ? 'w-2/3' : ''}`}>
+      <div className="mb-3 min-h-6">
+        {cuarto.destacado && (
+          <span className="rounded bg-primary px-3 py-1 text-xs font-bold tracking-wide text-white">
+            {t('cuartos.destacado')}
+          </span>
+        )}
+      </div>
+
+      <h3 className="line-clamp-2 min-h-14 text-lg font-semibold text-secondary">
+        {cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}
+      </h3>
+      <p className="text-gray-500">{traducirTipo(cuarto.tipo_cuarto)}</p>
+      {enFila && <p className="text-sm text-gray-400">{cuarto.direccion_propiedad}</p>}
+
+      <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+        <Rating valor={cuarto.valoracion} className="font-medium text-secondary" />
+        <div className="flex gap-2">
+          {servicios.map(({ id, Icono }) => (
+            <ServicioRedondo key={id} id={id} Icono={Icono} />
+          ))}
         </div>
       </div>
     </div>
   );
+
+  return (
+    <article
+      onClick={abrir}
+      className={`flex h-full cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition hover:shadow-lg ${
+        enFila ? 'flex-row' : 'flex-col'
+      }`}
+    >
+      {foto}
+      {cuerpo}
+    </article>
+  );
 };
+
+export default RoomCard;

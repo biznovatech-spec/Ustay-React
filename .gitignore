@@ -26,3 +26,5 @@ dist-ssr
 # Archivos de build o producción (ejemplo)
 dist/
 build/
+# Variables de entorno
+.env

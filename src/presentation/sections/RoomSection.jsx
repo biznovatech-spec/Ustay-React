@@ -6,8 +6,9 @@ import { useModal } from '@/presentation/hooks/useModal';
 import ModalLogin from '@/presentation/components/ModalLogin';
 import CompareRoom from '@/presentation/components/room/CompareRoom';
 import { useLocation } from 'react-router-dom';
-import { fetchRoomById } from '@/infrastructure/services/room.service';
+import { compareRooms } from '@/infrastructure/services/room.service';
 import { useState, useEffect } from 'react';
+import { CompareSkeleton } from '@/presentation/components/common/skeleton';
 
 function ProtectedRoomDetail() {
   const { isAuthenticated } = useAuth();
@@ -48,15 +49,10 @@ function CompareRoomPage() {
       setLoading(false);
       return;
     }
-      setLoading(true);
-      Promise.all(ids.map(id =>
-        fetchRoomById(id).then(data => ({
-          ...data.cuarto,
-          fotos: data.fotos?.map(f => f.url_imagen) || [],
-          servicios: data.servicios || []
-        }))
-      ))
-      .then(setRooms)
+    // una sola peticion trae todos los cuartos que se comparan
+    setLoading(true);
+    compareRooms(ids)
+      .then(data => setRooms(data.cuartos || []))
       .catch(err => {
         console.error('Error al cargar cuartos para comparar:', err);
         setRooms([]);
@@ -64,7 +60,7 @@ function CompareRoomPage() {
       .finally(() => setLoading(false));
   }, [location.search]);
 
-  if (loading) return <div className="text-center p-4">Cargando comparación...</div>;
+  if (loading) return <CompareSkeleton />;
   return <CompareRoom rooms={rooms} />;
 }
 

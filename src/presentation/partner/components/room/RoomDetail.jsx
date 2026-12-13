@@ -1,7 +1,7 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { fetchRoomById, fetchRooms } from '@/infrastructure/services/room.service';
-import { addFavorite, getFavorites } from '@/infrastructure/services/favorite.service';
+import { addFavorite, getFavoriteOfRoom } from '@/infrastructure/services/favorite.service';
 import { IoLocationSharp, IoPersonCircleOutline } from 'react-icons/io5';
 import { PiHouseLineLight, PiStarThin } from 'react-icons/pi';
 import { MdOutlinePhone } from 'react-icons/md';
@@ -18,14 +18,14 @@ import {
 } from 'react-icons/fa';
 import { IconWifi as FaWifi } from '@/presentation/assets/icons/icon-wifi';
 import MAP from '@/presentation/assets/img/background-map.png';
-import ROOM from '@/presentation/assets/img/room.png';
 import Alert from '@/presentation/components/common/Alert';
 
 import 'swiper/css';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
-import WideRoomCard from './WideRoomCard.jsx';
+import { SimilarRooms } from '@/presentation/components/room/SimilarRooms';
 import MapSelector from '../MapSelector.jsx';
+import { Rating } from '@/presentation/components/common/Rating';
 
 /* ---------- Specs helpers ---------- */
 const SPECS = [
@@ -37,14 +37,13 @@ const SPECS = [
 
 const RoomDetail = () => {
     const { id } = useParams();
-    const navigate = useNavigate();
 
     const [room, setRoom] = useState(null);
     const [similarRooms, setSimilarRooms] = useState([]);
     const [showNotification, setShowNotification] = useState(false);
     const [notificationMsg, setNotificationMsg] = useState('');
     const [notificationType, setNotificationType] = useState('success');
-    const [userFavorites, setUserFavorites] = useState([]);
+    const [esFavorito, setEsFavorito] = useState(false);
 
     /* ---------- Cargar cuarto ---------- */
     useEffect(() => {
@@ -57,10 +56,12 @@ const RoomDetail = () => {
                     fotos: roomData.fotos || [],
                 });
 
-                const roomsRes = await fetchRooms();
-                const allRooms = roomsRes.cuartos || [];
+                const roomsRes = await fetchRooms({
+                    tipo: roomData.cuarto?.tipo_cuarto,
+                    porPagina: 7,
+                });
                 setSimilarRooms(
-                    allRooms.filter((r) => r.cuarto_id !== Number(id)).slice(0, 6)
+                    (roomsRes.cuartos || []).filter((r) => r.cuarto_id !== Number(id)).slice(0, 6)
                 );
             } catch (err) {
                 console.error('Error fetching room', err);
@@ -71,8 +72,8 @@ const RoomDetail = () => {
             const userId = localStorage.getItem('userId');
             if (!userId) return;
             try {
-                const favRes = await getFavorites(userId);
-                setUserFavorites(favRes.favoritos || []);
+                const favRes = await getFavoriteOfRoom(userId, id);
+                setEsFavorito(Boolean(favRes.favorito_id));
             } catch (err) {
                 console.error('Error fetching favorites', err);
             }
@@ -87,10 +88,7 @@ const RoomDetail = () => {
         const userId = localStorage.getItem('userId');
         if (!userId) return;
 
-        const alreadyFav = userFavorites.some(
-            (fav) => fav.cuarto_id === Number(id)
-        );
-        if (alreadyFav) {
+        if (esFavorito) {
             setNotificationMsg('Este cuarto ya está en tus favoritos.');
             setNotificationType('warning');
             setShowNotification(true);
@@ -99,12 +97,10 @@ const RoomDetail = () => {
 
         try {
             await addFavorite(userId, id);
+            setEsFavorito(true);
             setNotificationMsg('Añadido a favoritos');
             setNotificationType('success');
             setShowNotification(true);
-
-            const favRes = await getFavorites(userId);
-            setUserFavorites(favRes.favoritos || []);
         } catch (err) {
             console.error('Error add favorite', err);
         }
@@ -114,7 +110,6 @@ const RoomDetail = () => {
 
     return (
         <div className="pb-20">
-            {/* Notificación */}
             {showNotification && (
                 <Alert
                     message={notificationMsg}
@@ -123,7 +118,6 @@ const RoomDetail = () => {
                 />
             )}
 
-            {/* ---------- Galería ---------- */}
             <div className="flex gap-2 mb-8 h-108">
                 <Swiper
                     grabCursor
@@ -152,27 +146,23 @@ const RoomDetail = () => {
                 </Swiper>
             </div>
 
-            {/* ---------- Body (2 cols) ---------- */}
             <div className="flex justify-between mx-12 gap-4">
-                {/* ----- Left column ----- */}
                 <div className="max-w-4xl w-full">
-                    {/* Breadcrumb + Intro */}
                     <div className="bg-white rounded-lg p-4 mb-2">
                         <div className="flex items-center gap-2 text-sm mb-4">
                             <Link to="/home" className="text-orange-500">
                                 Inicio
                             </Link>
-                            <span>›</span>
+                            <span>/</span>
                             <Link to="/room" className="text-orange-500">
                                 Cuarto
                             </Link>
-                            <span>›</span>
+                            <span>/</span>
                             <span className="text-gray-600">
                                 {room.tipo_cuarto} en {room.direccion_propiedad}
                             </span>
                         </div>
 
-                        {/* Title & desc */}
                         <h1 className="text-2xl font-semibold mb-1">
                             {room.tipo_cuarto} en {room.direccion_propiedad}
                         </h1>
@@ -180,10 +170,7 @@ const RoomDetail = () => {
                         <div className="flex items-center text-gray-400 mb-2">
                             <IoLocationSharp className="w-4 h-4 mr-1" />
                             {room.direccion_propiedad}
-                            <div className="ml-auto flex items-center gap-1">
-                                <span>{room.valoracion || '—'}</span>
-                                <span className="text-yellow-400">★</span>
-                            </div>
+                            <Rating valor={room.valoracion || 0} className="ml-auto" />
                         </div>
 
                         <hr className="my-2" />
@@ -191,7 +178,6 @@ const RoomDetail = () => {
                         <p className="text-gray-600">{room.descripcion}</p>
                     </div>
 
-                    {/* Specs */}
                     <div className="grid grid-cols-4 gap-4 mb-2">
                         {SPECS.map(({ name, value }) => (
                             <div key={name} className="text-center bg-white p-4 rounded-lg">
@@ -201,7 +187,6 @@ const RoomDetail = () => {
                         ))}
                     </div>
 
-                    {/* Información adicional */}
                     {room.informacion_adicional && (
                         <div className="flex bg-white rounded-lg p-6 mb-2 gap-4">
                             <h2 className="text-xl font-semibold w-32">Información adicional</h2>
@@ -214,7 +199,6 @@ const RoomDetail = () => {
                         </div>
                     )}
 
-                    {/* Servicios */}
                     <div className="flex bg-white rounded-lg p-6 mb-2 gap-4">
                         <h2 className="text-xl font-semibold w-32">Servicios</h2>
                         <span className="block w-px bg-gray-300"></span>
@@ -223,7 +207,6 @@ const RoomDetail = () => {
                             {room.servicios.length ? (
                                 room.servicios.map((s) => (
                                     <div key={s.servicio_id} className="flex items-center gap-2">
-                                        {/* Iconos */}
                                         {s.servicio === 'WiFi' && <FaWifi />}
                                         {s.servicio === 'Agua' && <FaTint />}
                                         {s.servicio === 'Luz' && <FaBolt />}
@@ -243,7 +226,6 @@ const RoomDetail = () => {
                         </div>
                     </div>
 
-                    {/* Mapa */}
                     <div className="bg-white rounded-lg p-6 mb-2">
                         <h2 className="text-xl font-semibold mb-4">Ubicación</h2>
                         <MapSelector
@@ -255,7 +237,6 @@ const RoomDetail = () => {
                         />
                     </div>
 
-                    {/* Reglas */}
                     {room.reglas && (
                         <div className="bg-white rounded-lg p-6 mb-8">
                             <h2 className="text-xl font-semibold mb-4">Reglas de la casa</h2>
@@ -271,7 +252,6 @@ const RoomDetail = () => {
                     )}
                 </div>
 
-                {/* ----- Right panel ----- */}
                 <aside className="bg-white h-fit w-80 shrink-0">
                     <div className="bg-secondary p-4 text-center text-white">
                         <div className="text-3xl font-normal">
@@ -317,36 +297,7 @@ const RoomDetail = () => {
                 </aside>
             </div>
 
-            {/* ---------- Similares ---------- */}
-            <div className="mx-36">
-                <h2 className="text-2xl font-semibold my-6">Recomendaciones similares</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
-                    {similarRooms.map((r) => (
-                        <WideRoomCard
-                            key={r.cuarto_id}
-                            image={
-                                r.fotos?.length ? r.fotos[0].url_imagen : ROOM
-                            }
-                            title={r.nombre}
-                            location={r.direccion_propiedad}
-                            price={r.precio}
-                            periodo={r.periodo}
-                            valoracion={r.valoracion}
-                            destacado={r.destacado}
-                            amenities={{
-                                wifi: r.servicios?.some((s) => s.servicio === 'WiFi'),
-                                parking: r.servicios?.some((s) => s.servicio === 'Parking'),
-                                bed: true,
-                                bath: true,
-                                location: true,
-                            }}
-                            publisher={`${r.partner?.nombre || ''} ${r.partner?.apellido || ''
-                                }`}
-                            onClick={() => navigate(`/room/${r.cuarto_id}`)}
-                        />
-                    ))}
-                </div>
-            </div>
+            <SimilarRooms cuartos={similarRooms} />
         </div>
     );
 };

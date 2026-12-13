@@ -6,6 +6,8 @@ import BACKGROUNDMODAL from '@/presentation/assets/img/background-modal.webp';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import SuccessAnimation from './common/SuccessAnimation';
 import { useNavigate } from 'react-router-dom';
+import { FaTimes } from 'react-icons/fa';
+import { CAPAS } from '@/shared/capas';
 
 export default function ModalLogin({ isOpen, onClose, onSwitchToRegister }) {
     const [credentials, setCredentials] = useState({ email: '', password: '' });
@@ -70,7 +72,7 @@ export default function ModalLogin({ isOpen, onClose, onSwitchToRegister }) {
     }
 
     return (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4'>
+        <div className={`fixed inset-0 ${CAPAS.modal} flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4`}>
             <div className='bg-white shadow-md w-full max-w-3xl relative flex overflow-hidden'>
                 <div className='w-1/2 hidden md:block relative'>
                     <img
@@ -88,7 +90,8 @@ export default function ModalLogin({ isOpen, onClose, onSwitchToRegister }) {
                             <div className='flex justify-between items-center mb-6'>
                                 <h1 className='text-xl font-semibold'>Iniciar Sesión</h1>
                                 <button onClick={() => { onClose(); setStep('login'); }}
-                                    className='text-gray-400 hover:text-gray-600'>✕
+                                    className='text-gray-400 hover:text-gray-600' aria-label='Cerrar'>
+                                    <FaTimes />
                                 </button>
                             </div>
 

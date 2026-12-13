@@ -1,64 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { DateTime } from 'luxon'
 import { FaRegCreditCard, FaHistory, FaQuestionCircle, FaArrowRight, FaTimes } from 'react-icons/fa'
-import { fetchPuntosHistorial, fetchUserPoints, recargarPuntos } from '@/infrastructure/services/puntos.service'
-import Modal from '../components/Modal'
+import { recargarPuntos } from '@/infrastructure/services/puntos.service'
+import { useSaldoPuntos } from '@/presentation/hooks/useSaldoPuntos'
 import RecargaHistorialModal from './RecargaHistorialModal'
 const PointsHeader = () => {
   const [mostrarDeposito, setMostrarDeposito] = useState(false)
   const [mostrarHistorial, setMostrarHistorial] = useState(false)
   const [monto, setMonto] = useState('')
-  const [historial, setHistorial] = useState([])
-  const [cargandoHistorial, setCargandoHistorial] = useState(false)
-  const [puntos, setPuntos] = useState(0)
-  const [ultimaRecargaReal, setUltimaRecargaReal] = useState('')
+  const { puntos, ultimaRecarga, recargar: obtenerPuntos } = useSaldoPuntos()
 
   const toggleDeposito = () => {
     setMostrarDeposito(!mostrarDeposito)
     setMonto('')
   }
 
-  const abrirHistorial = async () => {
-    setMostrarHistorial(true)
-    setCargandoHistorial(true)
-    try {
-      const userId = localStorage.getItem('userId')
-      const data = await fetchPuntosHistorial(userId)
-      const recargas = data?.recargas || []
-      setHistorial(recargas)
-    } catch (error) {
-      console.error('Error al obtener historial:', error)
-      setHistorial([])
-    } finally {
-      setCargandoHistorial(false)
-    }
-  }
-
-  const obtenerPuntos = async () => {
-    try {
-      const usuarioId = localStorage.getItem('userId')
-      if (!usuarioId) return
-      const data = await fetchUserPoints(usuarioId)
-      setPuntos(data.puntos || 0)
-      if (data.ultimaRecarga) {
-        const formateada = DateTime
-          .fromISO(data.ultimaRecarga, { zone: 'utc' })
-          .setZone('America/Lima')
-          .toFormat('dd/MM/yyyy hh:mm a')
-        setUltimaRecargaReal(formateada)
-      } else {
-        setUltimaRecargaReal('—')
-      }
-    } catch (error) {
-      console.error('Error al obtener puntos:', error)
-      setPuntos(0)
-      setUltimaRecargaReal('—')
-    }
-  }
-
-  useEffect(() => {
-    obtenerPuntos()
-  }, [])
+  // la hora de la ultima recarga llega en UTC y se muestra en la de Lima
+  const ultimaRecargaReal = ultimaRecarga
+    ? DateTime.fromISO(ultimaRecarga, { zone: 'utc' }).setZone('America/Lima').toFormat('dd/MM/yyyy hh:mm a')
+    : '-'
 
   const handleEnviar = async () => {
     if (!monto || isNaN(monto) || parseFloat(monto) <= 0) return
@@ -70,23 +30,15 @@ const PointsHeader = () => {
       const monto_soles = parseFloat(monto)
       const puntos_obtenidos = Math.floor(monto_soles * 2)
 
-      const { fecha_recarga } = await recargarPuntos({
+      await recargarPuntos({
         usuario_id,
         monto_soles,
         puntos_obtenidos,
       })
 
-      if (fecha_recarga) {
-        const formateada = DateTime
-          .fromISO(fecha_recarga, { zone: 'utc' })
-          .setZone('America/Lima')
-          .toFormat('dd/MM/yyyy hh:mm a')
-        setUltimaRecargaReal(formateada)
-      }
-
-      obtenerPuntos()
-      alert(`Recarga exitosa: S/. ${monto_soles} → ${puntos_obtenidos} ptos.`)
-      abrirHistorial()
+      await obtenerPuntos()
+      alert(`Recarga exitosa: S/. ${monto_soles} equivalen a ${puntos_obtenidos} ptos.`)
+      setMostrarHistorial(true)
     } catch (error) {
       console.error('Error al recargar puntos:', error)
       alert(error.message || 'Error al recargar puntos')
@@ -109,7 +61,7 @@ const PointsHeader = () => {
             <strong>{puntos} ptos.</strong>
           </p>
           <button
-            onClick={abrirHistorial}
+            onClick={() => setMostrarHistorial(true)}
             className="border text-xs px-3 py-1 rounded flex items-center gap-2"
           >
             <FaHistory /> VER HISTORIAL
@@ -174,43 +126,11 @@ const PointsHeader = () => {
         </div>
       </div>
 
-      {/* Modal original simple */}
-      {mostrarHistorial && historial.length <= 8 && (
-        <Modal title="Historial de Recargas" onClose={() => setMostrarHistorial(false)}>
-          {cargandoHistorial ? (
-            <p className="text-center py-4">Cargando...</p>
-          ) : historial.length === 0 ? (
-            <p className="text-center text-gray-500 py-4">Aún no has recargado puntos.</p>
-          ) : (
-            <ul className="text-sm text-gray-700 divide-y">
-              {historial.map((r, i) => (
-                <li key={i} className="py-2">
-                  <div className="flex justify-between">
-                    <span className="font-medium">S/. {r.monto_soles}</span>
-                    <span className="text-xs text-gray-500">
-                      {DateTime.fromISO(r.fecha_recarga, { zone: 'utc' })
-                        .setZone('America/Lima')
-                        .toFormat('dd/MM/yyyy hh:mm a')}
-                    </span>
-                  </div>
-                  <p className="text-xs text-gray-600">
-                    {r.puntos_obtenidos} puntos obtenidos
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Modal>
-      )}
+      <RecargaHistorialModal
+        visible={mostrarHistorial}
+        onClose={() => setMostrarHistorial(false)}
+      />
 
-      {/* Modal nuevo con paginación si hay más de 8 recargas */}
-      {mostrarHistorial && historial.length > 8 && (
-        <RecargaHistorialModal
-          visible={mostrarHistorial}
-          onClose={() => setMostrarHistorial(false)}
-          historial={historial}
-        />
-      )}
     </div>
   )
 }

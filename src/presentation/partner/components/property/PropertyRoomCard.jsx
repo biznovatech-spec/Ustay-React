@@ -1,9 +1,10 @@
 import { MdOutlineModeEdit } from 'react-icons/md';
 import { PiTrash } from 'react-icons/pi';
-import { deleteProperty, deletePropertyByUuid } from '@/infrastructure/services/property.service';
+import { deleteProperty } from '@/infrastructure/services/property.service';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Alert from '@/presentation/components/common/Alert';
+import { CAPAS } from '@/shared/capas';
 
 const statusStyles = {
   'No verificado': 'text-red-600',
@@ -77,11 +78,7 @@ const PropertyRoomCard = ({
     setShowConfirm(false);
     setLoading(true);
     try {
-      if (property.uuid) {
-        await deletePropertyByUuid(property.uuid);
-      } else {
-        await deleteProperty(property.id);
-      }
+      await deleteProperty(property.propiedad_id || property.id);
       onDeleted?.(property.id);
       setShowAlert(true);
       setTimeout(() => setShowAlert(false), 1800);
@@ -97,7 +94,6 @@ const PropertyRoomCard = ({
       onClick={goToDetail}
       className="bg-white rounded-lg overflow-hidden w-80 min-w-[20rem] max-w-[20rem] m-auto mb-4 cursor-pointer hover:shadow-md transition"
     >
-      {/* Alert */}
       {showAlert && (
         <Alert
           message="Propiedad eliminada correctamente"
@@ -106,9 +102,8 @@ const PropertyRoomCard = ({
         />
       )}
 
-      {/* Confirm */}
       {showConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+        <div className={`fixed inset-0 ${CAPAS.modal} flex items-center justify-center bg-black/30`}>
           <div className="bg-white p-6 rounded shadow-lg text-center">
             <p className="mb-4 text-lg">
               ¿Estás seguro de eliminar esta propiedad?
@@ -136,7 +131,6 @@ const PropertyRoomCard = ({
         </div>
       )}
 
-      {/* Imagen */}
       <img
         src={
           property.foto ||
@@ -147,7 +141,6 @@ const PropertyRoomCard = ({
         draggable="false"
       />
 
-      {/* Info */}
       <div className="p-4">
         <div className="font-semibold text-lg mb-1 text-center">
           {short(property.descripcion)}
@@ -160,7 +153,6 @@ const PropertyRoomCard = ({
           <span className="font-semibold">N° Pisos:</span> {property.n_pisos}
         </div>
 
-        {/* Botones */}
         <div className="flex justify-between items-center mb-2">
           <div className="flex gap-3">
             <button
@@ -189,7 +181,6 @@ const PropertyRoomCard = ({
             </button>
           </div>
 
-          {/* Verificar / pendiente */}
           {status !== 'Verificado' && (
             <button
               className={statusButton[status].className}

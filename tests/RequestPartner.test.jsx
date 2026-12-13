@@ -1,0 +1,101 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import RequestPartner from '@/presentation/components/profile/RequestPartner';
+import * as servicio from '@/infrastructure/services/partner.service';
+
+const conEstado = (estado) =>
+  vi.spyOn(servicio, 'fetchMiSolicitud').mockResolvedValue(estado);
+
+const PENDIENTE = {
+  solicitud_id: 1,
+  estado: 'Pendiente',
+  fecha_solicitud: '2026-12-10T10:00:00.000Z',
+  motivo: null,
+};
+
+describe('RequestPartner', () => {
+  it('mientras carga muestra el esqueleto', () => {
+    conEstado({ ya_es_partner: false, solicitud: null });
+    render(<RequestPartner />);
+    expect(screen.getByLabelText('Cargando perfil')).toBeInTheDocument();
+  });
+
+  it('sin solicitud previa muestra el formulario', async () => {
+    conEstado({ ya_es_partner: false, solicitud: null });
+    render(<RequestPartner />);
+
+    expect(await screen.findByPlaceholderText('12345678')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enviar solicitud' })).toBeInTheDocument();
+  });
+
+  it('con una solicitud pendiente no deja enviar otra', async () => {
+    conEstado({ ya_es_partner: false, solicitud: PENDIENTE });
+    render(<RequestPartner />);
+
+    expect(await screen.findByText('Tu solicitud está en revisión')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enviar solicitud' })).not.toBeInTheDocument();
+  });
+
+  it('tras un rechazo muestra el motivo y deja reenviar', async () => {
+    conEstado({
+      ya_es_partner: false,
+      solicitud: { ...PENDIENTE, estado: 'Rechazada', motivo: 'Fotos ilegibles' },
+    });
+    render(<RequestPartner />);
+
+    expect(await screen.findByText('Tu solicitud fue rechazada')).toBeInTheDocument();
+    expect(screen.getByText(/Fotos ilegibles/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enviar solicitud' })).toBeInTheDocument();
+  });
+
+  it('a quien ya es partner le dice que entre al panel', async () => {
+    conEstado({ ya_es_partner: true, solicitud: PENDIENTE });
+    render(<RequestPartner />);
+
+    expect(await screen.findByText('Ya eres partner')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enviar solicitud' })).not.toBeInTheDocument();
+  });
+
+  it('envia la solicitud con lo que se escribio', async () => {
+    conEstado({ ya_es_partner: false, solicitud: null });
+    const crear = vi.spyOn(servicio, 'crearSolicitudPartner').mockResolvedValue({});
+
+    render(<RequestPartner />);
+    await userEvent.type(await screen.findByPlaceholderText('12345678'), '47382910');
+    await userEvent.type(screen.getByPlaceholderText('999 888 777'), '987654321');
+    await userEvent.type(
+      screen.getByPlaceholderText('Av. Siempre Viva 123, Lince'),
+      'Jr. Union 100'
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar solicitud' }));
+
+    await waitFor(() =>
+      expect(crear).toHaveBeenCalledWith({
+        n_dni: '47382910',
+        telefono: '987654321',
+        direccion: 'Jr. Union 100',
+        dni_frontal: '',
+        dni_trasero: '',
+      })
+    );
+  });
+
+  it('el rechazo del servidor se muestra al usuario', async () => {
+    conEstado({ ya_es_partner: false, solicitud: null });
+    vi.spyOn(servicio, 'crearSolicitudPartner').mockRejectedValue(
+      new Error('Faltan las fotos del DNI')
+    );
+
+    render(<RequestPartner />);
+    await userEvent.type(await screen.findByPlaceholderText('12345678'), '47382910');
+    await userEvent.type(screen.getByPlaceholderText('999 888 777'), '987654321');
+    await userEvent.type(
+      screen.getByPlaceholderText('Av. Siempre Viva 123, Lince'),
+      'Jr. Union 100'
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar solicitud' }));
+
+    expect(await screen.findByText('Faltan las fotos del DNI')).toBeInTheDocument();
+  });
+});

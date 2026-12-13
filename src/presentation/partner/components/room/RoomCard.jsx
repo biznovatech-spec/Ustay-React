@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Alert from '@/presentation/components/common/Alert';
 import { deleteRoom } from '@/infrastructure/services/room.service';
+import { CAPAS } from '@/shared/capas';
 
 const statusStyles = {
     "No disponible": "text-red-600",
@@ -91,7 +92,7 @@ const RoomCard = ({
             )}
 
             {showConfirm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+                <div className={`fixed inset-0 ${CAPAS.modal} flex items-center justify-center bg-black/30`}>
                     <div className="bg-white p-6 rounded shadow-lg text-center">
                         <p className="mb-4 text-lg">¿Estás seguro de eliminar este cuarto?</p>
                         <div className="flex justify-center gap-4">

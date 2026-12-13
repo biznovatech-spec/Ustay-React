@@ -1,17 +1,19 @@
 import { InView } from 'react-intersection-observer';
 import useCountAnimate from '@/presentation/hooks/useCountAnimate';
+import { useTranslation } from 'react-i18next';
 
 export default function Associated() {
+  const { t } = useTranslation();
   const partner = useCountAnimate(InView, 40, 2000);
   const avaible = useCountAnimate(InView, 30, 2000);
   const satisfied = useCountAnimate(InView, 100, 2000);
   const user = useCountAnimate(InView, 120, 2000);
 
   const metrics = [
-    { label: 'Partner Asociados', value: partner, suffix: '+' },
-    { label: 'Inmobiliarios Disponibles', value: avaible, suffix: '+' },
-    { label: 'Partners Satisfechos', value: satisfied, suffix: '%' },
-    { label: 'Usuarios Activos', value: user, suffix: '+' },
+    { label: t('inicio.metricaPartners'), value: partner, suffix: '+' },
+    { label: t('inicio.metricaInmuebles'), value: avaible, suffix: '+' },
+    { label: t('inicio.metricaSatisfechos'), value: satisfied, suffix: '%' },
+    { label: t('inicio.metricaUsuarios'), value: user, suffix: '+' },
   ];
 
   return (

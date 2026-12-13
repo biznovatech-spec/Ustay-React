@@ -1,136 +1,131 @@
-import React, { useState } from 'react';
-import { BsChevronLeft, BsChevronRight } from 'react-icons/bs';
+import { useTranslation } from 'react-i18next';
 import { MdDeleteOutline } from 'react-icons/md';
-import { BiLinkAlt,  } from 'react-icons/bi';
+import { BiLinkAlt } from 'react-icons/bi';
 import { FiArrowRight } from 'react-icons/fi';
+import { FaSortDown, FaSortUp } from 'react-icons/fa';
+import { Paginator } from '@/presentation/components/common/Paginator';
+import { traducirPeriodo, traducirTipo } from '@/shared/catalogo';
 
+const COLUMNAS = ['miniatura', 'direccion', 'partner', 'tipo'];
 
-const FavoriteTable = ({ favorites, onDelete }) => {
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 5;
+const BotonAccion = ({ etiqueta, onClick, children }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={etiqueta}
+    title={etiqueta}
+    className="rounded border-2 border-primary p-2 text-primary transition hover:bg-primary hover:text-white"
+  >
+    {children}
+  </button>
+);
 
-    const indexOfLast = currentPage * itemsPerPage;
-    const indexOfFirst = indexOfLast - itemsPerPage;
-    const currentFavorites = favorites.slice(indexOfFirst, indexOfLast);
+// la pagina y el orden los decide el servidor: aqui solo se dibuja lo que llego
+const FavoriteTable = ({
+  favoritos,
+  orden,
+  onOrden,
+  onQuitar,
+  onCopiar,
+  onAbrir,
+  paginacion,
+  onPageChange,
+}) => {
+  const { t } = useTranslation();
 
-    const totalPages = Math.ceil(favorites.length / itemsPerPage);
-
-    const handlePageClick = (page) => {
-        setCurrentPage(page);
-    };
-
-    const handlePrev = () => {
-        if (currentPage > 1) setCurrentPage(currentPage - 1);
-    };
-
-    const handleNext = () => {
-        if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-    };
-
-    // Genera los botones de paginación: 1 2 3 ... N
-    const renderPageNumbers = () => {
-        let pages = [];
-        if (totalPages <= 4) {
-            for (let i = 1; i <= totalPages; i++) {
-                pages.push(i);
-            }
-        } else {
-            if (currentPage <= 3) {
-                pages = [1, 2, 3];
-            } else if (currentPage > 3 && currentPage < totalPages) {
-                pages = [1, currentPage - 1, currentPage];
-            }
-            // El último siempre
-            if (!pages.includes(totalPages)) {
-                pages.push('ellipsis');
-                pages.push(totalPages);
-            }
-        }
-        return pages.map((page) =>
-            page === 'ellipsis' ? (
-                <span key="ellipsis" className="px-1">...</span>
-            ) : (
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-3xl">
+        <thead>
+          <tr className="border-b border-gray-200 text-sm text-gray-500">
+            {COLUMNAS.map((columna) => (
+              <th key={columna} className="px-4 py-3 text-left font-medium">
+                {t(`favoritos.${columna}`)}
+              </th>
+            ))}
+            <th className="px-4 py-3 text-left font-medium">
+              <span className="flex items-center gap-2">
+                {t('favoritos.precio')}
+                <span className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onOrden('asc')}
+                    aria-label={t('favoritos.ordenarPrecio')}
+                    aria-pressed={orden === 'asc'}
+                    className={orden === 'asc' ? 'text-primary' : 'text-gray-400'}
+                  >
+                    <FaSortUp className="translate-y-1" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOrden('desc')}
+                    aria-label={t('favoritos.ordenarPrecio')}
+                    aria-pressed={orden === 'desc'}
+                    className={orden === 'desc' ? 'text-primary' : 'text-gray-400'}
+                  >
+                    <FaSortDown className="-translate-y-1" />
+                  </button>
+                </span>
+              </span>
+            </th>
+            <th className="px-4 py-3 text-left font-medium">{t('favoritos.opciones')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {favoritos.map((favorito) => (
+            <tr key={favorito.favorito_id} className="border-b border-gray-100 last:border-0">
+              <td className="px-4 py-3">
+                <img
+                  src={favorito.imagen}
+                  alt={favorito.nombre_cuarto}
+                  className="h-16 w-20 rounded object-cover"
+                />
+              </td>
+              <td className="px-4 py-3">
                 <button
-                    key={page}
-                    onClick={() => handlePageClick(page)}
-                    className={`w-8 h-8 rounded transition ${currentPage === page
-                            ? 'bg-gray-200 font-bold'
-                            : 'bg-transparent'
-                        }`}
+                  type="button"
+                  onClick={() => onAbrir(favorito.cuarto_id)}
+                  className="text-left font-medium text-primary hover:underline"
                 >
-                    {page}
+                  {favorito.nombre_cuarto}
                 </button>
-            )
-        );
-    };
-
-    return (
-        <div className="overflow-x-auto">
-            <table className="w-full">
-                <thead>
-                    <tr className="text-sm text-gray-600">
-                        <th className="py-2 px-4 text-left font-medium">Miniatura</th>
-                        <th className="py-2 px-4 text-left font-medium">Dirección</th>
-                        <th className="py-2 px-4 text-left font-medium">Partner</th>
-                        <th className="py-2 px-4 text-left font-medium">Tipo</th>
-                        <th className="py-2 px-4 text-left font-medium">Precio
-                            <span className="text-xs">↕</span>
-                        </th>
-                        <th className="py-2 px-4 text-left font-medium">Opciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {currentFavorites.map(favorite => (
-                        <tr key={favorite.id}>
-                            <td className="py-2 px-4">
-                                <img src={favorite.thumbnail} alt="Miniatura" className="w-16 h-16 object-cover rounded" />
-                            </td>
-                            <td className="py-2 px-4">{favorite.address}</td>
-                            <td className="py-2 px-4">{favorite.partner}</td>
-                            <td className="py-2 px-4">{favorite.type}</td>
-                            <td className="py-2 px-4">{favorite.price}</td>
-                            <td className="py-2 px-4">
-                                <div className="flex gap-4">
-                                    <button
-                                        className="border-2 border-orange-500 rounded p-2 text-orange-500 hover:bg-orange-50"
-                                        onClick={() => onDelete(favorite.id)}
-                                    >
-                                        <MdDeleteOutline size={14} />
-                                    </button>
-                                    <button className="border-2 border-orange-500 rounded p-2 text-orange-500 hover:bg-orange-50">
-                                        <BiLinkAlt size={14} />
-                                    </button>
-                                    <button className="border-2 border-orange-500 rounded p-2 text-orange-500 hover:bg-orange-50">
-                                        <FiArrowRight size={14} />
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-            {/* Paginador con máximo 3 botones y ... */}
-            {totalPages > 1 && (
-                <div className="flex justify-center items-center mt-4 gap-2">
-                    <button
-                        onClick={handlePrev}
-                        disabled={currentPage === 1}
-                        className="p-2 rounded bg-gray-100 text-gray-700 disabled:opacity-50"
-                    >
-                        <BsChevronLeft />
-                    </button>
-                    {renderPageNumbers()}
-                    <button
-                        onClick={handleNext}
-                        disabled={currentPage === totalPages}
-                        className="p-2 rounded bg-gray-100 text-gray-700 disabled:opacity-50"
-                    >
-                        <BsChevronRight />
-                    </button>
+                <p className="text-sm text-gray-500">{favorito.direccion_propiedad}</p>
+              </td>
+              <td className="px-4 py-3 text-secondary">{favorito.partner}</td>
+              <td className="px-4 py-3 text-gray-400">{traducirTipo(favorito.tipo_cuarto)}</td>
+              <td className="px-4 py-3 whitespace-nowrap text-secondary">
+                S/ {favorito.precio}/{traducirPeriodo(favorito.periodo)}
+              </td>
+              <td className="px-4 py-3">
+                <div className="flex gap-3">
+                  <BotonAccion
+                    etiqueta={t('favoritos.quitar')}
+                    onClick={() => onQuitar(favorito.favorito_id)}
+                  >
+                    <MdDeleteOutline size={14} />
+                  </BotonAccion>
+                  <BotonAccion
+                    etiqueta={t('favoritos.copiar')}
+                    onClick={() => onCopiar(favorito.cuarto_id)}
+                  >
+                    <BiLinkAlt size={14} />
+                  </BotonAccion>
+                  <BotonAccion
+                    etiqueta={t('favoritos.abrir')}
+                    onClick={() => onAbrir(favorito.cuarto_id)}
+                  >
+                    <FiArrowRight size={14} />
+                  </BotonAccion>
                 </div>
-            )}
-        </div>
-    );
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <Paginator paginacion={paginacion} onPageChange={onPageChange} />
+    </div>
+  );
 };
 
 export default FavoriteTable;

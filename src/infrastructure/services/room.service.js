@@ -1,150 +1,51 @@
-import { API_URL } from '@/infrastructure/config/api.config';
+import { api, conCache, invalidarCache, consultaDe } from '@/infrastructure/http';
 
-// 🏘️ Obtener todos los cuartos
-export const fetchRooms = async () => {
-  const headers = {
-    'Content-Type': 'application/json',
-  };
+const CLAVE_LISTADO = 'cuartos';
 
-  const response = await fetch(`${API_URL}/cuarto`, { headers });
-  if (!response.ok) {
-    throw new Error('No se pudieron obtener los cuartos');
-  }
-  return response.json();
+// el servidor devuelve la pagina pedida y cuantos cuartos hay en total
+export const fetchRooms = (parametros = {}) => {
+  const ruta = `/cuarto${consultaDe(parametros)}`;
+  return conCache(`${CLAVE_LISTADO}:${ruta}`, () => api.get(ruta));
 };
 
-// 🔍 Obtener cuarto por ID numérico (original)
-export const fetchRoomById = async (id) => {
-  const token = localStorage.getItem('token');
-  if (!token) throw new Error('No autorizado: token no encontrado');
+// tipos, zonas y rango de precios para la barra de filtros
+export const fetchFiltrosCuarto = () =>
+  conCache('filtros-cuarto', () => api.get('/cuarto/filtros'), 300000);
 
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
+export const fetchRoomById = (id) => api.get(`/cuarto/${id}`, { auth: true });
 
-  const response = await fetch(`${API_URL}/cuarto/${id}`, { headers });
-  if (!response.ok) {
-    throw new Error('No se pudo obtener el cuarto');
-  }
-  return response.json();
+export const fetchRoomByUuid = (uuid) => api.get(`/cuarto/uuid/${uuid}`);
+
+// una sola peticion para todos los cuartos que se comparan
+export const compareRooms = (ids) =>
+  api.get(`/cuarto/compare?ids=${ids.join(',')}`, { auth: true });
+
+export const createRoom = async (datos) => {
+  const creado = await api.post('/cuarto', datos, { auth: true });
+  invalidarCache(CLAVE_LISTADO);
+  return creado;
 };
 
-// 🔍 Obtener cuarto por UUID (nuevo)
-export const fetchRoomByUuid = async (uuid) => {
-  const headers = {
-    'Content-Type': 'application/json',
-  };
-
-  const response = await fetch(`${API_URL}/cuarto/uuid/${uuid}`, { headers });
-  if (!response.ok) {
-    throw new Error('No se pudo obtener el cuarto por UUID');
-  }
-  return response.json();
+export const updateRoom = async (id, datos) => {
+  const actualizado = await api.put(`/cuarto/${id}`, datos, { auth: true });
+  invalidarCache(CLAVE_LISTADO);
+  return actualizado;
 };
 
-// 📊 Comparar cuartos por ID
-export const compareRooms = async (ids) => {
-  const token = localStorage.getItem('token');
-  if (!token) throw new Error('No autorizado: token no encontrado');
-
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
-
-  const response = await fetch(
-    `${API_URL}/cuarto/compare?ids=${ids.join(',')}`,
-    { headers }
-  );
-  if (!response.ok) {
-    throw new Error('No se pudo comparar los cuartos');
-  }
-  return response.json();
-};
-
-// ❌ Eliminar cuarto por ID (original)
 export const deleteRoom = async (id) => {
-  const token = localStorage.getItem('token');
-  if (!token) throw new Error('No autorizado: token no encontrado');
-
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
-
-  const response = await fetch(`${API_URL}/cuarto/${id}`, {
-    method: 'DELETE',
-    headers,
-  });
-
-  if (!response.ok) {
-    throw new Error('No se pudo eliminar el cuarto');
-  }
-
-  return response.json();
+  const borrado = await api.delete(`/cuarto/${id}`, { auth: true });
+  invalidarCache(CLAVE_LISTADO);
+  return borrado;
 };
 
-// ❌ Eliminar cuarto por UUID (nuevo)
-export const deleteRoomByUuid = async (uuid) => {
-  const token = localStorage.getItem('token');
-  if (!token) throw new Error('No autorizado: token no encontrado');
+export const fetchRecargas = (usuarioId, parametros = {}) =>
+  api.get(`/puntos/recargas/${usuarioId}${consultaDe(parametros)}`, { auth: true });
 
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
+// la resena propia del cuarto, y su guardado; al cambiarla cambia la valoracion
+export const fetchMiResena = (cuartoId) => api.get(`/resena/mia/${cuartoId}`, { auth: true });
 
-  const response = await fetch(`${API_URL}/cuarto/uuid/${uuid}`, {
-    method: 'DELETE',
-    headers,
-  });
-
-  if (!response.ok) {
-    throw new Error('No se pudo eliminar el cuarto por UUID');
-  }
-
-  return response.json();
-};
-
-// ➕ Crear cuarto
-export const createRoom = async (roomData) => {
-  const token = localStorage.getItem('token');
-  if (!token) throw new Error('No autorizado: token no encontrado');
-
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
-
-  const response = await fetch(`${API_URL}/cuarto`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(roomData),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.message || 'Error al crear el cuarto');
-  }
-
-  return response.json();
-};
-
-export const fetchRecargas = async (usuarioId) => {
-  const token = localStorage.getItem('token');
-  if (!token) throw new Error('No autorizado: token no encontrado');
-
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
-
-  const response = await fetch(`${API_URL}/recarga/${usuarioId}`, { headers });
-
-  if (!response.ok) {
-    throw new Error('No se pudo obtener el historial de recargas');
-  }
-
-  return response.json(); // Devuelve un arreglo con { monto, fecha, ... }
+export const guardarResena = async (cuartoId, datos) => {
+  const guardada = await api.put(`/resena/cuarto/${cuartoId}`, datos, { auth: true });
+  invalidarCache(CLAVE_LISTADO);
+  return guardada;
 };

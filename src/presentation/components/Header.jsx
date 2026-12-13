@@ -5,12 +5,16 @@ import { IconLogo } from '@/presentation/assets/icons/icon-logo'
 import { useState } from 'react'
 import { useModal } from '@/presentation/hooks/useModal'
 import { useAuth } from '@/presentation/contexts/AuthContext'
+import { useTranslation } from 'react-i18next'
+import { HeaderNavSkeleton } from '@/presentation/components/common/skeleton';
+import { Avatar } from '@/presentation/components/common/Avatar';
+import { CAPAS } from '@/shared/capas';
 
 const LINKS = [
-  { name: 'Home', href: '/home', label: 'home' },
-  { name: 'Encuentra Tu cuarto', href: '/room', label: 'cuarto' },
-  { name: 'Nosotros', href: '/contact', label: 'nosotros' },
-  { name: 'Favoritos', href: '/favorite', label: 'favoritos' },
+  { clave: 'home', href: '/home', label: 'home' },
+  { clave: 'cuartos', href: '/room', label: 'cuarto' },
+  { clave: 'nosotros', href: '/contact', label: 'nosotros' },
+  { clave: 'favoritos', href: '/favorite', label: 'favoritos' },
 ]
 
 export default function Header() {
@@ -20,38 +24,33 @@ export default function Header() {
   const loginModal = useModal()
   const registerModal = useModal()
   const { user, isAuthenticated, loading, logout } = useAuth()
+  const { t } = useTranslation()
 
   const userName = user?.nombre?.trim() || 'Usuario'
   const userSurname = user?.apellido_pa || ''
-  const userInitial = userName ? userName.charAt(0).toUpperCase() : 'U'
 
   if (loading) {
-    console.log('Header render: user', user, 'loginModal.isOpen', loginModal.isOpen);
     return (
-      <header className="mt-4 px-4 md:px-4 lg:px-8 sticky top-4 z-40">
-        <div className="flex justify-between md:justify-between items-center px-16">
-          {/* Logo */}
+      <header className={`mt-4 px-4 md:px-4 lg:px-8 sticky top-4 ${CAPAS.cabecera}`}>
+        <div className="flex justify-between md:justify-between items-center px-16 py-2 rounded-full border border-white/50 bg-white/60 shadow-sm backdrop-blur-xl">
           <div className="flex flex-wrap items-center">
             <IconLogo className="w-8 h-8 md:w-10 md:h-10" />
             <p className="text-2xl md:text-3xl font-medium font-[KadwaR]">Stay</p>
           </div>
-          {/* Loading state */}
-          <p className="text-gray-600">Cargando usuario...</p>
+          <HeaderNavSkeleton />
         </div>
       </header>
     )
   }
 
   return (
-    <header className="mt-4 px-4 md:px-4 lg:px-8 sticky top-4 z-50">
-      <div className="flex justify-between md:justify-between items-center px-16">
-        {/* Logo */}
+    <header className={`mt-4 px-4 md:px-4 lg:px-8 sticky top-4 ${CAPAS.cabecera}`}>
+      <div className="flex justify-between md:justify-between items-center px-16 py-2 rounded-full border border-white/50 bg-white/60 shadow-sm backdrop-blur-xl">
         <div className="flex flex-wrap items-center">
           <IconLogo className="w-8 h-8 md:w-10 md:h-10" />
           <p className="text-2xl md:text-3xl font-medium font-[KadwaR]">Stay</p>
         </div>
 
-        {/* Mobile Menu Button */}
         <button
           className="md:hidden"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -66,24 +65,22 @@ export default function Header() {
           </svg>
         </button>
 
-        {/* Navigation Links - Desktop */}
         <nav className="hidden md:flex gap-2 px-1 py-1 rounded-3xl bg-secondary mr-0 md:-mr-28">
-          {LINKS.map(({ name, label, href }) => (
+          {LINKS.map(({ clave, label, href }) => (
             <Link
               to={href}
               aria-label={label}
-              key={`header-${name}-1`}
+              key={`header-${clave}-1`}
               className={`px-4 py-1 rounded-2xl ${pathname === href
                   ? 'text-black bg-white'
                   : 'text-white transition-colors duration-200 hover:text-black hover:bg-white active:scale-95'
                 }`}
             >
-              {name}
+              {t(`cabecera.${clave}`)}
             </Link>
           ))}
         </nav>
 
-        {/* Auth Buttons - Desktop */}
         <div className="hidden md:flex gap-4 items-center">
           {isAuthenticated ? (
             <div className="relative">
@@ -97,9 +94,13 @@ export default function Header() {
                 <span className="font-medium">
                   {userName} {userSurname}
                 </span>
-                <div className="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center group-hover:bg-opacity-90">
-                  {userInitial}
-                </div>
+                <Avatar
+                  nombre={user?.nombre}
+                  apellido={user?.apellido_pa}
+                  correo={user?.correo_electronico || user?.correo}
+                  foto={user?.foto || user?.google_foto}
+                  tamano="sm"
+                />
               </button>
 
               {isUserMenuOpen && (
@@ -107,7 +108,7 @@ export default function Header() {
                   id="user-menu"
                   className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 border border-gray-100 z-50"
                   role="menu"
-                  aria-label="Menú de usuario"
+                  aria-label={t('cabecera.menuUsuario')}
                 >
                   <Link
                     to="/profile"
@@ -115,10 +116,9 @@ export default function Header() {
                     onClick={() => setIsUserMenuOpen(false)}
                     role="menuitem"
                   >
-                    Mi Perfil
+                    {t('cabecera.miPerfil')}
                   </Link>
 
-                  {/* Mostrar IMS solo si rol_id es 2 */}
                   {user?.rol_id === 2 && (
                     <Link
                       to="/IMS"
@@ -138,7 +138,7 @@ export default function Header() {
                     className="block w-full text-left px-4 py-2 hover:bg-gray-50 transition-colors text-red-600"
                     role="menuitem"
                   >
-                    Cerrar Sesión
+                    {t('cabecera.cerrarSesion')}
                   </button>
                 </div>
               )}
@@ -146,32 +146,31 @@ export default function Header() {
           ) : (
             <>
               <button onClick={loginModal.openModal} className="hover:text-secondary">
-                Iniciar Sesion
+                {t('cabecera.iniciarSesion')}
               </button>
               <button
                 onClick={registerModal.openModal}
                 className="border border-secondary rounded-xl px-3 py-1 hover:bg-secondary hover:text-white transition-colors"
               >
-                ¡Registrate Ahora!
+                {t('cabecera.registrate')}
               </button>
             </>
           )}
         </div>
       </div>
 
-      {/* Mobile Menu */}
       {isMenuOpen && (
         <div className="md:hidden mt-4 pb-4">
           <nav className="flex flex-col gap-4 bg-white rounded-xl p-4">
-            {LINKS.map(({ name, label, href }) => (
+            {LINKS.map(({ clave, label, href }) => (
               <Link
                 to={href}
                 aria-label={label}
-                key={`header-${name}-2`}
+                key={`header-${clave}-2`}
                 className={`text-secondary px-2 py-1 ${pathname === href ? 'underline font-medium' : 'hover:underline'}`}
                 onClick={() => setIsMenuOpen(false)}
               >
-                {name}
+                {t(`cabecera.${clave}`)}
               </Link>
             ))}
           </nav>
@@ -183,7 +182,7 @@ export default function Header() {
                   className="w-full text-center py-2 hover:text-secondary"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  Mi Perfil
+                  {t('cabecera.miPerfil')}
                 </Link>
 
                 {/* Mostrar IMS solo si rol_id es 2 en mobile */}
@@ -204,19 +203,19 @@ export default function Header() {
                   }}
                   className="w-full text-center py-2 text-red-600 hover:text-red-700"
                 >
-                  Cerrar Sesión
+                  {t('cabecera.cerrarSesion')}
                 </button>
               </>
             ) : (
               <>
                 <button onClick={loginModal.openModal} className="w-full text-center hover:text-secondary">
-                  Iniciar Sesion
+                  {t('cabecera.iniciarSesion')}
                 </button>
                 <button
                   onClick={registerModal.openModal}
                   className="w-full border border-secondary rounded-xl px-3 py-1 hover:bg-secondary hover:text-white transition-colors"
                 >
-                  ¡Registrate Ahora!
+                  {t('cabecera.registrate')}
                 </button>
               </>
             )}
@@ -224,7 +223,6 @@ export default function Header() {
         </div>
       )}
 
-      {/* Modals */}
       <ModalLogin
         isOpen={loginModal.isOpen && !isAuthenticated}
         onClose={loginModal.closeModal}

@@ -1,77 +1,17 @@
-import { API_URL } from '@/infrastructure/config/api.config';
- // Asegúrate de importar la URL correctamen
+import { api, consultaDe } from '@/infrastructure/http';
 
-// const API_URL = 'http://localhost:3000/favorito'; 
-// const API_URL = 'https://ustay-backend.up.railway.app/favorito'; 
+export const getFavorites = (usuarioId, parametros = {}) =>
+  api.get(`/favorito/usuario/${usuarioId}${consultaDe(parametros)}`, { auth: true });
 
-// Obtener favoritos del usuario
-export const getFavorites = async (userId) => {
-    const token = localStorage.getItem('token'); 
-    const headers = {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-    };
+// solo dice si ese cuarto esta guardado, sin traerse la lista
+export const getFavoriteOfRoom = (usuarioId, cuartoId) =>
+  api.get(`/favorito/usuario/${usuarioId}/cuarto/${cuartoId}`, { auth: true });
 
-    try {
-        const response = await fetch(`${API_URL}/favorito/usuario/${userId}`, { headers });
-        if (!response.ok) {
-            throw new Error('Error al obtener favoritos');
-        }
-        return await response.json();
-    } catch (error) {
-        console.error('Error al obtener favoritos:', error);
-        throw error;
-    }
-};
+export const addFavorite = (usuarioId, cuartoId) =>
+  api.post('/favorito', { usuario_id: usuarioId, cuarto_id: cuartoId }, { auth: true });
 
-// Agregar un favorito
-export const addFavorite = async (userId, cuartoId) => { 
-    const token = localStorage.getItem('token'); 
-    const headers = { 
-        'Content-Type': 'application/json', 
-        'Authorization': `Bearer ${token}` 
-    }; 
+export const removeFavorite = (favoritoId) => api.delete(`/favorito/${favoritoId}`, { auth: true });
 
-    const favoriteData = { 
-        usuario_id: userId, 
-        cuarto_id: cuartoId 
-    }; 
-
-    try { 
-        const response = await fetch(`${API_URL}/favorito`, { 
-            method: 'POST', 
-            headers, 
-            body: JSON.stringify(favoriteData),
-        }); 
-        if (!response.ok) { 
-            throw new Error('Error al agregar favorito'); 
-        } 
-        return await response.json(); 
-    } catch (error) { 
-        console.error('Error al agregar favorito:', error); 
-        throw error; 
-    } 
-};
-
-// Eliminar un favorito
-export const removeFavorite = async (favoriteId) => {
-    const token = localStorage.getItem('token'); 
-    const headers = {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-    };
-
-    try {
-        const response = await fetch(`${API_URL}/favorito/${favoriteId}`, { 
-            method: 'DELETE',
-            headers,
-        });
-        if (!response.ok) {
-            throw new Error('Error al eliminar favorito');
-        }
-        return await response.json();
-    } catch (error) {
-        console.error('Error al eliminar favorito:', error);
-        throw error;
-    }
-};
+// todos los cuartos guardados del usuario, para marcar los corazones de una pagina entera
+export const getFavoriteIds = (usuarioId) =>
+  api.get(`/favorito/usuario/${usuarioId}/ids`, { auth: true });

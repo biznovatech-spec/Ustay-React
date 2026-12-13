@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { AuthService } from '@/infrastructure/services/auth.service';
 import { useNavigate } from 'react-router-dom';
+import { olvidarPerfil } from '@/infrastructure/services/user.service';
 
 const AuthContext = createContext();
 
@@ -18,7 +19,7 @@ export function AuthProvider({ children }) {
 
   const [token, setToken] = useState(() => localStorage.getItem('token'));
   const [isAuthenticated, setIsAuthenticated] = useState(() => !!token);
-  const [loading, setLoading] = useState(true); // Estado para controlar carga del perfil
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isSubscribed = true;
@@ -35,7 +36,7 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const response = await AuthService.getProfile(token);
+        const response = await AuthService.getProfile();
         if (!isSubscribed) return;
 
         const userData = response.user || response.usuario || response;
@@ -72,6 +73,25 @@ export function AuthProvider({ children }) {
     };
   }, [token]);
 
+  // vuelve a pedir el perfil para que la cabecera muestre los datos recien guardados
+  const refrescarUsuario = useCallback(async () => {
+    if (!token) return null;
+    olvidarPerfil();
+
+    try {
+      const respuesta = await AuthService.getProfile();
+      const datos = respuesta.user || respuesta.usuario || respuesta;
+      if (!datos) return null;
+
+      setUser(datos);
+      localStorage.setItem('user', JSON.stringify(datos));
+      return datos;
+    } catch (error) {
+      console.error('Error al refrescar el perfil:', error);
+      return null;
+    }
+  }, [token]);
+
   const login = useCallback(async (credentials) => {
     try {
       const response = await AuthService.login(credentials);
@@ -98,6 +118,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
+    olvidarPerfil();
     setUser(null);
     setToken(null);
     setIsAuthenticated(false);
@@ -122,7 +143,7 @@ export function AuthProvider({ children }) {
       return response;
     } catch (error) {
       console.error('Error durante el registro:', error);
-      throw new Error(error.message || 'Error en el registro. Por favor, intenta de nuevo.');
+      throw new Error(error.message || 'Error en el registro. Por favor, intenta de nuevo.', { cause: error });
     }
   }, []);
 
@@ -159,11 +180,12 @@ export function AuthProvider({ children }) {
         user,
         isAuthenticated,
         token,
-        loading, // Exportamos loading para que otros componentes lo usen
+        loading,
         login,
         register,
         logout,
         setToken,
+        refrescarUsuario,
         loginWithGoogle: AuthService.loginWithGoogle,
         handleGoogleLogin,
       }}
