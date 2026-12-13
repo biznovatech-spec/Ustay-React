@@ -8,7 +8,7 @@ export const temas = [
   { nombre: 'Propiedades', ruta: '/IMS/property', accion: 'Ir a Propiedades' },
   { nombre: 'Cuartos', ruta: '/IMS/room', accion: 'Ir a Cuartos' },
   { nombre: 'Promociones', ruta: '/IMS/promotion', accion: 'Ir a Promociones' },
-  { nombre: 'Mi cuenta', ruta: '/profile/security', accion: 'Abrir seguridad de mi cuenta' },
+  { nombre: 'Mi cuenta', ruta: '/IMS/security', accion: 'Abrir seguridad de mi cuenta' },
 ];
 
 export const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -47,7 +47,7 @@ export const preguntas = [
   {
     id: 'cambiar', grupo: 4, claves: 'contraseña clave correo electrónico acceso seguridad',
     titulo: '¿Cómo cambio mi contraseña o mi correo?',
-    respuesta: 'Abre Seguridad en tu perfil de usuario. Elige el dato que quieres actualizar y completa la comprobación que aparece en pantalla. El enlace de abajo te lleva directamente a esa sección.',
+    respuesta: 'En Seguridad, elige Cambiar contraseña o Cambiar correo y confirma tu contraseña actual. Si solo accedes con Google, consulta el estado de la vinculación en esa misma pantalla.',
   },
   {
     id: 'editar', grupo: 1, claves: 'dirección mapa ubicación piso verificada',

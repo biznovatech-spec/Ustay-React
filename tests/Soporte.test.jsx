@@ -29,7 +29,7 @@ it('combina filtros y búsqueda y permite restablecerlos', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('9 preguntas');
   await user.click(screen.getByText('Mi cuenta'));
   await user.click(screen.getByText(/Cómo cambio mi contraseña/));
-  expect(screen.getByText('Abrir seguridad de mi cuenta')).toHaveAttribute('href', '/profile/security');
+  expect(screen.getByText('Abrir seguridad de mi cuenta')).toHaveAttribute('href', '/IMS/security');
 });
 
 it('ofrece los canales del centro de ayuda sin enviar consultas', () => {
