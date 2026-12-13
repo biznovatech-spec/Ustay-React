@@ -1,7 +1,10 @@
 import { IconLogo } from '@/presentation/assets/icons/icon-logo'
-import { Link } from 'react-router-dom'
+import DashboardHeader from './DashboardHeader';
+import { Link, useLocation } from 'react-router-dom'
 
 export default function Header() {
+    const { pathname } = useLocation();
+    if (['/IMS', '/IMS/dashboard'].includes(pathname.replace(/\/$/, ''))) return <DashboardHeader />;
     return (
         <div className='bg-secondary shadow-sm h-18 flex justify-between text-white px-4 sm:px-14'>
             <div className='flex items-center justify-center'>

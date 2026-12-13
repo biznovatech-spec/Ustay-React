@@ -1,5 +1,7 @@
 import { api, consultaDe } from '@/infrastructure/http';
 
+export const fetchDashboard = () => api.get('/partner/dashboard', { auth: true });
+
 // lo que el usuario ve de su propia solicitud
 export const fetchMiSolicitud = () => api.get('/partner/solicitud/me', { auth: true });
 
