@@ -1,204 +1,218 @@
-import { TextInput, TextArea, Select, ImagePicker, ServicePicker } from '@/presentation/components/common/form';
+import { numeroValido, precioValido } from './validacion';
+import { useState } from 'react';
+import { FiArrowRight, FiCamera, FiCheck, FiDollarSign, FiInfo, FiMapPin, FiPlus, FiWifi } from 'react-icons/fi';
+import { SERVICIOS, buscarServicio } from '@/shared/servicios';
+import Terminos from '../../TerminosRegistro';
+import Foto from '../../FotoRegistro';
+import Habitacion from './Habitacion';
 
-const TIPOS_CUARTO = [
-  { value: '1', label: 'Simple' },
-  { value: '2', label: 'Compartido' },
-  { value: '3', label: 'Suite' },
-  { value: '4', label: 'Minidepartamento' },
+const tipos = ['Simple', 'Compartido', 'Suite', 'Minidepartamento'];
+const periodos = ['Mensual', 'Semestral', 'Anual'];
+const campo = 'mt-2 block w-full min-w-0 rounded-lg border border-gray-300 bg-white px-4 py-3 font-medium text-secondary placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-orange-100';
+const condiciones = [
+  ['Autorización', 'Registra solo cuartos de una propiedad verificada que tengas autorización para gestionar. Comprueba la dirección antes de continuar.'],
+  ['Información del cuarto', 'Describe el espacio, su capacidad, medidas y estado actual con precisión. Indica si es compartido y qué zonas son de uso común.'],
+  ['Fotografías', 'Usa imágenes actuales que tengas derecho a publicar. Evita rostros, documentos y pertenencias identificables. Autorizas a UStay a alojarlas en Cloudinary mediante enlaces públicos y mostrarlas junto a tu anuncio.'],
+  ['Precio y servicios', 'Indica el alquiler en soles para el periodo elegido. Detalla los cargos adicionales, las condiciones de los servicios y cualquier garantía exigida antes de acordar el alquiler.'],
+  ['Disponibilidad y convivencia', 'El cuarto se registra como disponible. Actualiza el anuncio cuando cambien el precio, las condiciones o la disponibilidad. Respeta la privacidad de los ocupantes y evita condiciones discriminatorias.'],
+  ['Gestión del anuncio', 'Puedes revisar el cuarto en tu panel y corregir su información. Si necesitas asistencia, consulta el Centro de ayuda de tu perfil. Registrar el cuarto no garantiza que se alquile.'],
 ];
 
-const PISOS = [1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }));
+function Titulo({ titulo, children }) {
+  return <>
+    <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{titulo}</h2>
+    <p className="mt-2 mb-6 max-w-2xl text-[15px] leading-6 text-slate-600">{children}</p>
+  </>;
+}
 
-const PERIODOS = ['Mensual', 'Semestral', 'Anual'].map((p) => ({ value: p, label: p }));
+function Consejo({ titulo, children }) {
+  return <aside className="min-w-0 rounded-xl bg-orange-50 p-6 text-sm leading-6 text-slate-700">
+    <h3 className="mb-3 flex items-center gap-2 font-bold text-secondary"><FiInfo className="text-orange-700" size={19} />{titulo}</h3>
+    {children}
+  </aside>;
+}
 
-export const Intro = ({ aceptado, onAceptar }) => (
-  <>
-    <h2 className="text-2xl font-semibold text-center mb-4">Registra tu cuarto con nosotros</h2>
-    <p className="text-center mb-2">
-      En UStay queremos ayudarte a que alquiles tus cuartos de manera rápida y segura. Para ello, te
-      pediremos información detallada sobre cada cuarto que desees publicar, asegurando que tus futuros
-      inquilinos tengan toda la información necesaria para elegir con confianza.
-    </p>
-    <p className="text-center mb-2">
-      Por favor, completa todos los datos con precisión para que podamos verificar la calidad y comodidad
-      de tu espacio. Solo los cuartos que cumplan con nuestras políticas serán visibles para los usuarios.
-    </p>
-    <p className="text-center font-semibold mt-4 mb-1">Gracias por confiar en UStay</p>
-    <p className="text-center mb-4">Empieza ahora y haz que tu cuarto destaque entre las mejores opciones.</p>
-    <p className="text-center underline font-semibold mb-2">Términos y condiciones de registro</p>
-    <div className="text-center mb-4">
-      <label>
-        <input
-          type="checkbox"
-          checked={aceptado}
-          onChange={(e) => onAceptar(e.target.checked)}
-          className="mr-2"
-        />
-        Confirmo que la información es verídica y acepto los términos
+function Opciones({ titulo, opciones, valor, onCambio }) {
+  return <fieldset className="min-w-0">
+    <legend className="mb-2 text-sm font-bold">{titulo}</legend>
+    <div className="flex flex-wrap gap-2">{opciones.map(opcion =>
+      <label key={opcion} className="min-w-10 flex-1 cursor-pointer">
+        <input type="radio" name={titulo} value={opcion} checked={opcion === valor} onChange={() => onCambio(opcion)} className="peer sr-only" />
+        <span className="block rounded-lg border border-gray-300 py-3 text-center text-xs font-bold peer-checked:border-secondary peer-checked:bg-secondary peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-primary sm:text-sm">{opcion}</span>
+      </label>)}</div>
+  </fieldset>;
+}
+
+export function Intro({ aceptado, onAceptar, direccion }) {
+  return <div className="grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
+    <div>
+      <Titulo titulo="Registra tu cuarto">Crea un anuncio para que los interesados conozcan el espacio, el precio y lo que incluye el alquiler.</Titulo>
+      <ul className="space-y-3 text-[15px] font-medium">
+        {[[FiCamera, 'Fotos recientes y medidas del cuarto'], [FiDollarSign, 'Precio en soles y periodo de pago'], [FiWifi, 'Servicios disponibles y costos adicionales']].map(([Icono, texto]) =>
+          <li key={texto} className="flex items-center gap-3"><span className="rounded-lg bg-orange-50 p-2.5 text-orange-700"><Icono size={18} /></span>{texto}</li>
+        )}
+      </ul>
+      <Terminos aceptado={aceptado} onAceptar={onAceptar} clausulas={condiciones} />
+    </div>
+    <aside className="flex min-w-0 flex-col justify-center self-stretch rounded-2xl bg-[#fff8f2] p-5 text-center">
+      <div className="hidden md:block"><Habitacion /></div>
+      <h3 className="flex items-center justify-center gap-2 font-bold md:mt-3"><FiMapPin /> Propiedad verificada</h3>
+      <p className="mt-1 break-words text-sm text-slate-600">{direccion}</p>
+    </aside>
+  </div>;
+}
+
+export function TituloDescripcion({ datos, onCambio }) {
+  return <>
+    <Titulo titulo="Presenta tu cuarto">El título aparecerá en los resultados. Describe qué hace especial al espacio.</Titulo>
+    <div className="grid items-start gap-6 md:grid-cols-[1.5fr_1fr]">
+      <div className="min-w-0 space-y-5 text-sm font-bold">
+        <label className="block">Título del anuncio
+          <input className={campo} maxLength={150} value={datos.title} onChange={e => onCambio('title', e.target.value)} placeholder="Cuarto amoblado con vista al parque" />
+        </label>
+        <label className="block">Descripción
+          <textarea className={campo} rows={4} value={datos.description} onChange={e => onCambio('description', e.target.value)} placeholder="Cuenta qué muebles tiene y cómo es la iluminación." />
+        </label>
+      </div>
+      <Consejo titulo="Un ejemplo de descripción">Cuarto individual con cama, escritorio y armario. Recibe luz natural por las mañanas y comparte el baño con otra habitación.</Consejo>
+    </div>
+  </>;
+}
+
+export function Imagenes({ imagenes, onAgregar, onQuitar }) {
+  const [aviso, setAviso] = useState('');
+  function agregar(e) {
+    const archivos = Array.from(e.target.files);
+    e.target.value = '';
+    if (archivos.some(a => !a.type.startsWith('image/'))) return setAviso('Selecciona solo imágenes.');
+    setAviso('');
+    onAgregar(archivos);
+  }
+  return <>
+    <Titulo titulo="Muestra el cuarto">Añade al menos una foto. La primera será la portada. Evita incluir personas y documentos.</Titulo>
+    <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+      {imagenes.map((archivo, i) => <Foto key={i} archivo={archivo} indice={i} onQuitar={() => onQuitar(i)} />)}
+      <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-orange-300 bg-orange-50/60 text-sm font-bold hover:bg-orange-50 focus-within:ring-2 focus-within:ring-primary md:aspect-[4/3]">
+        <FiPlus className="rounded-full bg-white p-2 text-orange-700 shadow-sm" size={40} />
+        {imagenes.length ? 'Añadir fotos' : 'Seleccionar fotos'}
+        <input type="file" multiple accept="image/*" className="sr-only" onChange={agregar} />
+      </label>
+      {!imagenes.length && ['Vista desde la entrada', 'Muebles y zonas comunes'].map(t =>
+        <div key={t} className="hidden flex-col items-center justify-center gap-2 rounded-xl bg-gray-50 text-sm text-slate-600 md:flex"><FiCamera size={24} />{t}</div>)}
+    </div>
+    <p role="status" className="mt-4 text-sm text-slate-600">{imagenes.length} {imagenes.length === 1 ? 'foto seleccionada' : 'fotos seleccionadas'}</p>
+    {aviso && <p role="alert" className="text-sm text-red-700">{aviso}</p>}
+  </>;
+}
+
+export function Detalles({ datos, onCambio, pisos }) {
+  return <>
+    <Titulo titulo="Características del cuarto">Indica el tamaño y cómo identificar el cuarto dentro de la propiedad.</Titulo>
+    <div className="grid gap-6 text-sm font-bold md:grid-cols-2">
+      <label>Tipo de cuarto
+        <select className={campo} value={datos.roomType} onChange={e => onCambio('roomType', e.target.value)}>
+          <option value="">Selecciona el tipo</option>
+          {tipos.map((t, i) => <option key={t} value={i + 1}>{t}</option>)}
+        </select>
+      </label>
+      <label>Dimensiones
+        <input className={campo} maxLength={50} placeholder="3 m × 4 m" value={datos.dimensions} onChange={e => onCambio('dimensions', e.target.value)} />
+      </label>
+      <label>Piso
+        <select className={campo} value={datos.floor} onChange={e => onCambio('floor', e.target.value)}>
+          <option value="">Selecciona el piso</option>
+          {Array.from({ length: pisos || 5 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+        </select>
+      </label>
+      <label>Número de cuarto
+        <input className={campo} type="number" min="1" max="2147483647" step="1" placeholder="201" value={datos.roomNumber} onChange={e => onCambio('roomNumber', e.target.value)} />
+        {datos.roomNumber && !numeroValido(datos.roomNumber) && <span className="text-red-700">Usa un número entero mayor que cero.</span>}
       </label>
     </div>
-  </>
-);
+  </>;
+}
 
-export const TituloDescripcion = ({ datos, onCambio }) => (
-  <>
-    <h2 className="text-2xl font-semibold text-center mb-4">Ingrese un título y descripción</h2>
-    <p className="text-center mb-4 text-sm">
-      Escribe un título claro y llamativo que resuma las características principales de tu cuarto.
-    </p>
-    <TextInput
-      label="Título:"
-      placeholder="Ejem: Cuarto en alameda"
-      value={datos.title}
-      onChange={(e) => onCambio('title', e.target.value)}
-    />
-    <TextArea
-      label="Descripción:"
-      placeholder="Ejem: - No se admiten animales"
-      value={datos.description}
-      onChange={(e) => onCambio('description', e.target.value)}
-    />
-  </>
-);
+const monto = valor => precioValido(valor) ? 'S/ ' + Number(valor.replace(',', '.')).toFixed(2) : 'S/ —';
 
-export const Imagenes = ({ imagenes, onAgregar, onQuitar }) => (
-  <>
-    <h2 className="text-2xl font-semibold text-center mb-4">Subir imágenes</h2>
-    <p className="text-center mb-4 text-sm">
-      Asegúrate de que las imágenes muestren bien los espacios del cuarto. Las fotos son importantes para
-      que los interesados puedan conocer mejor el inmueble.
-    </p>
-    <ImagePicker
-      imagenes={imagenes}
-      onAgregar={onAgregar}
-      onQuitar={onQuitar}
-      etiqueta="Selecciona las imágenes para tu cuarto:"
-    />
-  </>
-);
-
-export const Detalles = ({ datos, onCambio }) => (
-  <>
-    <h2 className="text-2xl font-semibold text-center mb-4">Detalles del cuarto</h2>
-    <p className="text-center mb-4 text-sm">
-      Indica el tipo de cuarto, sus dimensiones, el piso donde se encuentra y el número asignado.
-    </p>
-    <Select
-      label="Tipo:"
-      opciones={TIPOS_CUARTO}
-      value={datos.roomType}
-      onChange={(e) => onCambio('roomType', e.target.value)}
-    />
-    <TextInput
-      label="Dimensiones:"
-      placeholder="Ejem: 2 m x 3 m"
-      value={datos.dimensions}
-      onChange={(e) => onCambio('dimensions', e.target.value)}
-    />
-    <Select
-      label="Piso:"
-      opciones={PISOS}
-      value={datos.floor}
-      onChange={(e) => onCambio('floor', e.target.value)}
-    />
-    <TextInput
-      label="N° Cuarto:"
-      placeholder="Ejem: 10"
-      value={datos.roomNumber}
-      onChange={(e) => onCambio('roomNumber', e.target.value)}
-    />
-  </>
-);
-
-export const Costo = ({ datos, onCambio }) => (
-  <>
-    <h2 className="text-2xl font-semibold text-center mb-4">Detalles de costo</h2>
-    <p className="text-center mb-4 text-sm">
-      Detalle la cantidad y el periodo en el que se debe pagar el inmueble.
-    </p>
-    <TextInput
-      label="Precio:"
-      type="number"
-      placeholder="Ingrese precio"
-      value={datos.precio}
-      onChange={(e) => onCambio('precio', e.target.value)}
-    />
-    <Select
-      label="Periodo:"
-      opciones={PERIODOS}
-      placeholder=""
-      value={datos.periodo}
-      onChange={(e) => onCambio('periodo', e.target.value)}
-    />
-  </>
-);
-
-export const InformacionExtra = ({ datos, onCambio }) => (
-  <>
-    <h2 className="text-2xl font-semibold text-center mb-4">Información extra</h2>
-    <p className="text-center mb-4 text-sm">
-      Proporciona detalles importantes sobre tu cuarto que no se hayan mencionado antes.
-    </p>
-    <TextArea
-      label="Información adicional:"
-      placeholder="Ejem: Wifi con alta velocidad, ubicado al lado del vegetariano"
-      value={datos.extraInfo}
-      onChange={(e) => onCambio('extraInfo', e.target.value)}
-    />
-  </>
-);
-
-export const Servicios = ({ servicios, onAlternar }) => (
-  <>
-    <h2 className="text-2xl font-semibold text-center mb-4">Selección de servicios</h2>
-    <p className="text-center mb-4 text-sm">
-      Selecciona los servicios que están disponibles en tu cuarto o departamento.
-    </p>
-    <ServicePicker seleccionados={servicios} onAlternar={onAlternar} />
-  </>
-);
-
-export const DetalleServicios = ({ servicios, detalles, onCambio }) => (
-  <>
-    <h2 className="text-2xl font-semibold text-center mb-4">Detalles de los servicios</h2>
-    <p className="text-center mb-4 text-sm">
-      Especifica si cada servicio incluye algún costo o es gratuito.
-    </p>
-    <div className="space-y-4 mb-6">
-      {servicios.map((servicio) => (
-        <TextInput
-          key={servicio}
-          label={`${servicio.charAt(0).toUpperCase()}${servicio.slice(1)}:`}
-          placeholder="Ejem: Incluye pero...."
-          value={detalles[servicio] || ''}
-          onChange={(e) => onCambio(servicio, e.target.value)}
-        />
-      ))}
+export function Costo({ datos, onCambio }) {
+  return <>
+    <Titulo titulo="Precio del alquiler">Escribe el importe total que se paga por el periodo seleccionado.</Titulo>
+    <div className="grid gap-6 md:grid-cols-[1.5fr_1fr]">
+      <div className="min-w-0 space-y-6">
+        <label className="block text-sm font-bold">Precio en soles
+          <input className={campo} inputMode="decimal" placeholder="450.00" value={datos.precio} onChange={e => onCambio('precio', e.target.value)} />
+        </label>
+        {datos.precio && !precioValido(datos.precio) && <p role="alert" className="text-sm text-red-700">Indica un importe positivo con hasta 8 enteros y 2 decimales.</p>}
+        <Opciones titulo="Periodo de pago" opciones={periodos} valor={datos.periodo} onCambio={v => onCambio('periodo', v)} />
+      </div>
+      <Consejo titulo="Precio del anuncio">
+        <p className="break-words text-2xl font-bold text-secondary">{monto(datos.precio)}</p>
+        <p className="mt-1">{datos.periodo}</p>
+        <p className="mt-4">En el último paso podrás aclarar qué servicios se pagan aparte.</p>
+      </Consejo>
     </div>
-  </>
-);
+  </>;
+}
 
-export const Listo = ({ nombre, onVolver }) => (
-  <div className="text-center">
-    <h2 className="text-3xl font-bold text-green-700 mb-2">Inmueble registrado con éxito</h2>
-    <div className="text-xl font-semibold mb-2">Felicidades {nombre}</div>
-    <p className="mb-4 max-w-xl mx-auto">
-      Has completado el registro de tu cuarto en UStay. Toda la información quedó guardada y tu
-      publicación ya forma parte de la plataforma.
-    </p>
-    <div className="font-semibold mb-2">¿Qué sigue?</div>
-    <p className="mb-4 max-w-xl mx-auto text-sm">
-      Tu cuarto ya puede ser visto por los usuarios. Si deseas atraer más interesados, puedes promocionar
-      tu publicación para destacarla frente a más potenciales inquilinos.
-    </p>
-    <button className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800" onClick={onVolver}>
-      Regresar al panel
-    </button>
-    <div className="text-xs text-gray-600 mt-4">
-      ¿Tienes dudas o necesitas ayuda? Escríbenos a{' '}
-      <a href="mailto:soporte@ustay.com" className="text-blue-700 underline">
-        soporte@ustay.com
-      </a>
+export function InformacionExtra({ datos, onCambio }) {
+  return <>
+    <Titulo titulo="Antes de mudarse">Añade las condiciones que necesita conocer quien está buscando un cuarto.</Titulo>
+    <div className="grid gap-6 md:grid-cols-[1.5fr_1fr]">
+      <label className="text-sm font-bold">Información adicional
+        <textarea className={campo} rows={6} value={datos.extraInfo} onChange={e => onCambio('extraInfo', e.target.value)} placeholder="Por ejemplo, se solicita un mes de garantía y se permite el uso de la cocina." />
+      </label>
+      <Consejo titulo="Qué puedes incluir"><ul className="list-disc space-y-2 pl-4"><li>Garantía y fecha de ingreso.</li><li>Reglas para visitas o mascotas.</li><li>Acceso a cocina o lavandería.</li></ul></Consejo>
     </div>
-  </div>
-);
+  </>;
+}
+
+export function Servicios({ servicios, onAlternar }) {
+  return <>
+    <Titulo titulo="Servicios disponibles">Selecciona al menos uno. En el siguiente paso podrás especificar los costos.</Titulo>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {SERVICIOS.map(({ id, label, Icono }) => {
+        const activo = servicios.includes(id);
+        return <button key={id} type="button" aria-pressed={activo} onClick={() => onAlternar(id)}
+          className="flex min-h-24 flex-col items-start gap-3 rounded-xl border border-gray-200 p-4 text-sm font-bold hover:border-orange-400 aria-pressed:border-primary aria-pressed:bg-orange-50">
+          <span className="flex w-full justify-between"><Icono size={21} className="text-orange-700" />{activo && <FiCheck size={20} />}</span>{label}
+        </button>;
+      })}
+    </div>
+    <p role="status" className="mt-4 text-sm text-slate-600">{servicios.length} de {SERVICIOS.length} seleccionados</p>
+  </>;
+}
+
+export function DetalleServicios({ datos, direccion, imagenes, servicios, detalles, onCambio }) {
+  return <>
+    <Titulo titulo="Revisa tu anuncio">Aclara qué servicios están incluidos y cuáles tienen un costo adicional. Puedes volver atrás para editar los datos.</Titulo>
+    <div className="grid items-start gap-6 md:grid-cols-[1.4fr_1fr]">
+      <div className="min-w-0 space-y-4">
+        {servicios.map(id => {
+          const { label, Icono } = buscarServicio(id);
+          return <label key={id} className="block text-sm font-bold">
+            <span className="flex items-center gap-2"><Icono className="text-orange-700" />{label}</span>
+            <input className={campo} maxLength={255} placeholder="Incluido o costo adicional (opcional)" value={detalles[id] || ''} onChange={e => onCambio(id, e.target.value)} />
+          </label>;
+        })}
+      </div>
+      <aside className="min-w-0 space-y-2 break-words rounded-xl bg-orange-50 p-5 text-sm">
+        <Foto archivo={imagenes[0]} indice={0} />
+        <h3 className="pt-2 text-lg font-bold">{datos.title}</h3>
+        <p>{direccion}</p>
+        <p>{tipos[+datos.roomType - 1]} · Piso {datos.floor} · N.º {datos.roomNumber}</p>
+        <p>{datos.dimensions} · {imagenes.length} {imagenes.length === 1 ? 'foto' : 'fotos'}</p>
+        <p className="border-t border-orange-200 pt-3 font-bold">{monto(datos.precio)} · {datos.periodo}</p>
+        <details><summary className="cursor-pointer font-bold">Descripción y condiciones</summary><p className="my-2">{datos.description}</p><p>{datos.extraInfo}</p></details>
+      </aside>
+    </div>
+  </>;
+}
+
+export function Listo({ titulo, onVolver }) {
+  return <div role="status" className="mx-auto max-w-lg px-5 py-10 text-center">
+    <FiCheck className="mx-auto mb-6 rounded-full bg-orange-50 p-4 text-orange-700" size={72} />
+    <h2 className="text-3xl font-bold">Cuarto registrado</h2>
+    <p className="my-5 break-words leading-7 text-slate-600">«{titulo}» se guardó como disponible. Desde Cuartos puedes editar el anuncio y actualizar su disponibilidad.</p>
+    <button type="button" onClick={onVolver} className="inline-flex items-center gap-3 rounded-lg bg-secondary px-5 py-3 font-bold text-white">Ver mis cuartos <FiArrowRight /></button>
+  </div>;
+}

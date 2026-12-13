@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { StepProgress, WizardNav } from '@/presentation/components/common/form';
-import { useAuth } from '@/presentation/contexts/AuthContext';
+import PanelRegistro from '../PanelRegistro';
+import { numeroValido, precioValido } from './register-room/validacion';
 import { useRegistroCuarto } from './register-room/useRegistroCuarto';
 import {
   Intro,
@@ -14,11 +14,12 @@ import {
   Listo,
 } from './register-room/pasos';
 
-const PASOS = 8;
+const etapas = ['Inicio', 'Anuncio', 'Fotos', 'Detalles', 'Precio', 'Condiciones', 'Servicios', 'Resumen'];
+const PASOS = etapas.length;
 
-const RegisterRoom = ({ propiedadId, onClose }) => {
+const RegisterRoom = ({ propiedadId, direccion, pisos, onClose }) => {
 
-  const { user } = useAuth();
+
   const [paso, setPaso] = useState(1);
   const [aceptado, setAceptado] = useState(false);
   const formulario = useRegistroCuarto(propiedadId, () => setPaso(PASOS + 1));
@@ -30,14 +31,14 @@ const RegisterRoom = ({ propiedadId, onClose }) => {
   // cada paso dice que pintar y cuando deja avanzar
   const pasos = {
     1: {
-      contenido: <Intro aceptado={aceptado} onAceptar={setAceptado} />,
+      contenido: <Intro direccion={direccion} aceptado={aceptado} onAceptar={setAceptado} />,
       listo: aceptado,
       textoSiguiente: 'Iniciar registro',
       textoAtras: 'Volver',
     },
     2: {
       contenido: <TituloDescripcion datos={datos} onCambio={formulario.cambiar} />,
-      listo: Boolean(datos.title && datos.description),
+      listo: Boolean(datos.title.trim() && datos.description.trim()),
     },
     3: {
       contenido: (
@@ -50,16 +51,16 @@ const RegisterRoom = ({ propiedadId, onClose }) => {
       listo: imagenes.length > 0,
     },
     4: {
-      contenido: <Detalles datos={datos} onCambio={formulario.cambiar} />,
-      listo: Boolean(datos.roomType && datos.dimensions && datos.floor && datos.roomNumber),
+      contenido: <Detalles pisos={pisos} datos={datos} onCambio={formulario.cambiar} />,
+      listo: Boolean(datos.roomType && datos.dimensions.trim() && datos.floor && numeroValido(datos.roomNumber)),
     },
     5: {
       contenido: <Costo datos={datos} onCambio={formulario.cambiar} />,
-      listo: Boolean(datos.precio && datos.periodo),
+      listo: Boolean(precioValido(datos.precio) && datos.periodo),
     },
     6: {
       contenido: <InformacionExtra datos={datos} onCambio={formulario.cambiar} />,
-      listo: Boolean(datos.extraInfo),
+      listo: Boolean(datos.extraInfo.trim()),
     },
     7: {
       contenido: <Servicios servicios={servicios} onAlternar={formulario.alternarServicio} />,
@@ -67,7 +68,7 @@ const RegisterRoom = ({ propiedadId, onClose }) => {
     },
     8: {
       contenido: (
-        <DetalleServicios
+        <DetalleServicios datos={datos} direccion={direccion} imagenes={imagenes}
           servicios={servicios}
           detalles={formulario.detallesServicio}
           onCambio={formulario.cambiarDetalle}
@@ -79,28 +80,12 @@ const RegisterRoom = ({ propiedadId, onClose }) => {
     },
   };
 
-  if (paso > PASOS) {
-    return (
-      <div className="max-w-4xl mx-auto p-4 bg-white rounded shadow">
-        <Listo nombre={user?.nombre || ''} onVolver={onClose} />
-      </div>
-    );
-  }
-
-  const actual = pasos[paso];
-
   return (
-    <div className="max-w-4xl mx-auto p-4 bg-white rounded shadow">
-      <StepProgress paso={paso} total={PASOS} />
-      {actual.contenido}
-      {formulario.error && <p className="text-center text-red-600 text-sm mt-2">{formulario.error}</p>}
-      <WizardNav
-        onBack={atras}
-        onNext={actual.alEnviar || siguiente}
-        deshabilitado={!actual.listo}
-        textoAtras={actual.textoAtras}
-        textoSiguiente={actual.textoSiguiente}
-      />
+    <div className="px-3 py-6 sm:px-8">
+      <PanelRegistro titulo="Registro de cuarto" paso={paso} etapas={etapas} actual={pasos[paso]}
+        error={paso === PASOS && formulario.error} registrando={formulario.registrando} atras={atras} siguiente={siguiente}>
+        <Listo titulo={datos.title} onVolver={onClose} />
+      </PanelRegistro>
     </div>
   );
 };

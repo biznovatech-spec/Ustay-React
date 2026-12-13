@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { createRoom } from '@/infrastructure/services/room.service';
-import { subirImagenes } from '@/infrastructure/cloudinary/upload';
+import { subirImagen } from '@/infrastructure/cloudinary/upload';
 
 const INICIAL = {
   title: '',
@@ -20,6 +20,7 @@ export const useRegistroCuarto = (propiedadId, onListo) => {
   const [servicios, setServicios] = useState([]);
   const [detallesServicio, setDetallesServicio] = useState({});
   const [imagenes, setImagenes] = useState([]);
+  const subidas = useRef(new WeakMap());
   const [registrando, setRegistrando] = useState(false);
   const [error, setError] = useState(null);
 
@@ -37,29 +38,39 @@ export const useRegistroCuarto = (propiedadId, onListo) => {
   const quitarImagen = (indice) => setImagenes((prev) => prev.filter((_, i) => i !== indice));
 
   const registrar = async () => {
+    if (registrando) return;
     setRegistrando(true);
     setError(null);
     try {
-      const fotos = await subirImagenes(imagenes);
+      // Conserva el orden y reutiliza las subidas exitosas si falla el guardado.
+      const fotos = [];
+      for (const archivo of imagenes) {
+        if (!subidas.current.has(archivo)) {
+          const url = await subirImagen(archivo);
+          if (!url) throw new Error('No se recibió la URL de la foto');
+          subidas.current.set(archivo, url);
+        }
+        fotos.push(subidas.current.get(archivo));
+      }
 
       // solo se mandan los detalles de los servicios marcados
       const detalles = {};
       servicios.forEach((s) => {
-        detalles[s] = detallesServicio[s] || 'Sin descripción';
+        detalles[s] = detallesServicio[s]?.trim() || 'Sin descripción';
       });
 
       await createRoom({
         propiedad_id: propiedadId,
         tipo_cuarto_id: parseInt(datos.roomType, 10),
-        precio: datos.precio,
-        nombre: datos.title,
-        dimensiones: datos.dimensions,
+        precio: datos.precio.replace(',', '.'),
+        nombre: datos.title.trim(),
+        dimensiones: datos.dimensions.trim(),
         n_piso: parseInt(datos.floor, 10),
         n_cuarto: parseInt(datos.roomNumber, 10),
         periodo: datos.periodo,
-        descripcion: datos.description,
+        descripcion: datos.description.trim(),
         disponibilidad: 1,
-        informacion_adicional: datos.extraInfo,
+        informacion_adicional: datos.extraInfo.trim(),
         fotos,
         servicios,
         serviceDetails: detalles,

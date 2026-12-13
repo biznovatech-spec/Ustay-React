@@ -27,6 +27,7 @@ export default function RoomContent() {
         setPropiedades(
           (datos.propiedades || []).map((p) => ({
             id: p.propiedad_id,
+            pisos: p.n_pisos,
             verificada: estadoPropiedad(p.estado_verificacion) === 'Verificado',
             direccion: p.direccion || p.direccion_completa || `Propiedad ${p.propiedad_id}`,
           }))
@@ -101,7 +102,8 @@ export default function RoomContent() {
       {mostrarRegistro ? (
         <RegisterRoom
           onClose={() => { setMostrarRegistro(false); recargar(); }}
-          hasRooms={cuartos.length > 0}
+          direccion={seleccion?.direccion}
+          pisos={seleccion?.pisos}
           propiedadId={propiedadId}
         />
       ) : cargando ? (

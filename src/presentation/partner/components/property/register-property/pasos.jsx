@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { FiCamera, FiCheck, FiHome, FiMapPin, FiPlus, FiTrash2, FiArrowRight } from 'react-icons/fi';
+import Foto from '../../FotoRegistro';
+import { useState } from 'react';
+import { FiCamera, FiCheck, FiHome, FiMapPin, FiPlus, FiArrowRight } from 'react-icons/fi';
 import MapSelector from '../../MapSelector';
 import Terminos from './Terminos';
 import Vivienda from './Vivienda';
@@ -65,20 +66,6 @@ export function Ubicacion({ coords, onCoords, direccion }) {
       {coords && <button type="button" className="font-bold underline" onClick={() => onCoords(null)}>Quitar punto</button>}
     </div>
   </>;
-}
-
-function Foto({ archivo, indice, onQuitar }) {
-  const imagen = useRef(null);
-  useEffect(() => {
-    const src = URL.createObjectURL(archivo);
-    imagen.current.src = src;
-    return () => URL.revokeObjectURL(src);
-  }, [archivo]);
-  return <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-100 md:aspect-[4/3]">
-    <img ref={imagen} alt={'Foto ' + (indice + 1)} className="size-full object-cover" />
-    {indice === 0 && <span className="absolute left-3 top-3 rounded-md bg-secondary px-3 py-1 text-xs font-bold text-white">Portada</span>}
-    <button type="button" aria-label={'Quitar foto ' + (indice + 1)} onClick={onQuitar} className="absolute right-3 top-3 rounded-lg bg-white p-2.5 shadow hover:text-red-700"><FiTrash2 /></button>
-  </div>;
 }
 
 export function Imagenes({ imagenes, onAgregar, onQuitar }) {
