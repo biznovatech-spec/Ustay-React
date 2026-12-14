@@ -6,7 +6,7 @@ import { IconLogo } from '@/presentation/assets/icons/icon-logo';
 // import qr from '@/presentation/assets/img/qr-aplication.png';
 
 const acceso = [
-  ['inicio', '/home'], ['cuartos', '/room'], ['nosotros', import.meta.env.DEV ? '/nosotros' : '/contact'],
+  ['inicio', '/home'], ['cuartos', '/room'], ['nosotros', '/nosotros'],
   ['partner', '/ascendPartner'],
 ];
 const ayuda = [['faq', '/faq'], ['seguridad', '/safety'], ['contacto', '/contact'], ['mapa', '/sitemap']];
@@ -48,7 +48,7 @@ export default function Footer({ className = '' }) {
     <footer className={'bg-secondary-dark text-sm leading-relaxed text-white ' + className}>
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         <div className={'grid gap-x-8 gap-y-4 py-8 sm:gap-y-9 sm:py-10 sm:grid-cols-2 lg:py-12 ' +
-          (import.meta.env.DEV ? 'lg:grid-cols-[1.45fr_1fr_1fr]' : 'lg:grid-cols-[1.45fr_1fr]')}>
+          ('lg:grid-cols-[1.45fr_1fr_1fr]')}>
           <div className="space-y-5">
             <div>
               <a href="/home" className="inline-flex items-center gap-1 text-2xl font-bold" aria-label="U Stay">
@@ -65,8 +65,8 @@ export default function Footer({ className = '' }) {
               <p>{t('pie.semana')}</p>
             </div>
           </div>
-          <Grupo titulo="enlaces" enlaces={import.meta.env.DEV ? [...acceso, ...ayuda] : acceso} />
-          {import.meta.env.DEV && <Grupo titulo="legal" enlaces={legal} />}
+          <Grupo titulo="enlaces" enlaces={[...acceso, ...ayuda]} />
+          <Grupo titulo="legal" enlaces={legal} />
           {/* Descarga de la app desactivada temporalmente.
           <section className="mt-3 flex flex-col items-start sm:mt-0 lg:justify-self-end">
             <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><FiSmartphone aria-hidden="true" />{t('pie.descarga')}</h2>
@@ -96,7 +96,7 @@ export default function Footer({ className = '' }) {
             </span>
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            {import.meta.env.DEV && <a className={enlace} href="/complaints"><FiBookOpen aria-hidden="true" />{t('pie.reclamaciones')}</a>}
+            <a className={enlace} href="/complaints"><FiBookOpen aria-hidden="true" />{t('pie.reclamaciones')}</a>
             <button type="button" aria-label={t('pie.arriba')} title={t('pie.arriba')}
               className="grid size-10 place-items-center rounded-full border border-white/25 transition-colors hover:bg-white hover:text-secondary-dark"
               onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>

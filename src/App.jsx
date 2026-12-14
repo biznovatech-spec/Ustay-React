@@ -1,6 +1,6 @@
 import './App.css';
 import { lazy, Suspense } from 'react';
-const Modelo = import.meta.env.DEV ? lazy(() => import('./presentation/modelo/Contenido')) : null;
+const Modelo = lazy(() => import('./presentation/modelo/Contenido'));
 const rutasModelo = ["/legal/terms", "/legal/privacy", "/legal/cookies", "/faq", "/sitemap", "/complaints", "/safety", "/legal/partner-terms", "/legal/advertising", "/legal/refunds", "/contact", "/legal/community", "/legal/listings", "/legal/reservations", "/legal/payments"];
 import { ROLES } from './shared/roles';
 import HomePage from './presentation/pages/HomePage';
@@ -68,8 +68,8 @@ function AppContent() {
         <Route path="/home" element={<HomePage />} />
         <Route path="/room/*" element={<RoomPage />} />
         <Route path="/help" element={<main className="mx-auto max-w-3xl p-6"><HelpCenter /></main>} />
-        <Route path={import.meta.env.DEV ? "/nosotros" : "/contact"} element={<ContactPage />} />
-        {import.meta.env.DEV && rutasModelo.map(ruta => <Route key={ruta} path={ruta} element={
+        <Route path="/nosotros" element={<ContactPage />} />
+        {rutasModelo.map(ruta => <Route key={ruta} path={ruta} element={
           <Suspense fallback={<p role="status">Cargando…</p>}><Modelo key={ruta} ruta={ruta} /></Suspense>
         } />)}
         <Route path="/favorite" element={<FavoritePage />} />
