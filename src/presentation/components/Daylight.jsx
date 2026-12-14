@@ -56,25 +56,35 @@ export default function Daylight() {
     let frame
     let target
 
-    function sync() {
-      if (disposed || !video.duration) return
+    function updateFrame() {
+      const time = localFrame()
+      // Los extremos del ciclo representan la misma noche.
+      const desired = time === 0 && video.currentTime > 19.8 ? 19.95 : time
+      if (Math.abs(video.currentTime - desired) > .12) video.currentTime = desired
+    }
+
+    function pauseAndTrack() {
       cancelAnimationFrame(frame)
-      if (!video.paused) video.pause()
-      video.currentTime = localFrame()
+      video.pause()
       clearInterval(timer)
       if (!motion.matches) {
         timer = setInterval(() => {
-          if (!document.hidden && Math.abs(video.currentTime - localFrame()) > .05) {
-            video.currentTime = localFrame()
-          }
+          if (!document.hidden) updateFrame()
         }, 15000)
       }
+    }
+
+    function sync() {
+      if (disposed || !video.duration) return
+      pauseAndTrack()
+      updateFrame()
     }
 
     function start() {
       clearInterval(timer)
       cancelAnimationFrame(frame)
       if (motion.matches) return sync()
+      video.classList.remove('ready')
       video.loop = preview
       target = localFrame()
       // Antes del alba, la entrada llega a la noche desde el ocaso anterior.
@@ -87,7 +97,7 @@ export default function Daylight() {
 
     function checkIntro() {
       if (video.paused || disposed) return
-      if (video.currentTime >= target) return sync()
+      if (video.currentTime >= target - .025) return pauseAndTrack()
       frame = requestAnimationFrame(checkIntro)
     }
 
@@ -96,7 +106,7 @@ export default function Daylight() {
     }
 
     video.addEventListener('loadedmetadata', start)
-    video.addEventListener('ended', sync)
+    video.addEventListener('ended', pauseAndTrack)
     document.addEventListener('visibilitychange', resume)
     motion.addEventListener('change', start)
     video.src = cycleUrl
@@ -106,7 +116,7 @@ export default function Daylight() {
       clearInterval(timer)
       video.removeEventListener('loadedmetadata', start)
       cancelAnimationFrame(frame)
-      video.removeEventListener('ended', sync)
+      video.removeEventListener('ended', pauseAndTrack)
       document.removeEventListener('visibilitychange', resume)
       motion.removeEventListener('change', start)
       if (!video.paused) video.pause()
