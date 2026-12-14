@@ -14,6 +14,21 @@ function Campo({ nombre, label, tipo = 'text', opciones, opcional, valor }) {
   </label>;
 }
 
+function descargarConstancia(contenido, numero) {
+  const archivo = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(archivo);
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = numero + '.txt';
+  document.body.append(enlace);
+  try {
+    enlace.click();
+  } finally {
+    enlace.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
 export default function Formulario({ libro = false }) {
   const [params] = useSearchParams();
   const [error, avisar] = useState('');
@@ -49,7 +64,9 @@ export default function Formulario({ libro = false }) {
     return <div role="status" className="space-y-3 rounded-xl bg-emerald-50 p-4">
       <h3 className="font-bold">{libro ? 'Reclamación registrada' : 'Registro de prueba guardado'} · {recibo.numero}</h3>
       <p>{new Date(recibo.fecha).toLocaleString('es-PE')}{!libro && ' · Sin envío externo.'}</p>
-      <a className="mr-5 underline" download={recibo.numero + '.txt'} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(copia)}>Descargar constancia</a>
+      <button type="button" className="mr-5 underline" onClick={() => descargarConstancia(copia, recibo.numero)}>
+        Descargar constancia
+      </button>
       <button className="underline" onClick={() => window.print()}>Imprimir</button>
       <pre className="hidden whitespace-pre-wrap print:block">{copia}</pre>
     </div>;
