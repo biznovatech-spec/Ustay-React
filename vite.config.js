@@ -2,8 +2,17 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'url'
+import { createHash } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-export default defineConfig({
+const projectId = createHash('sha256').update(import.meta.url).digest('hex').slice(0, 12)
+
+export default defineConfig(({ command }) => ({
+  // Windows can block Vite's writes inside node_modules in the Documents folder.
+  ...(command === 'serve' && process.platform === 'win32'
+    ? { cacheDir: join(tmpdir(), `ustay-vite-${projectId}`) }
+    : {}),
   plugins: [
     react(),
     tailwindcss(),
@@ -23,4 +32,4 @@ export default defineConfig({
     setupFiles: ['./tests/setup.js'],
     include: ['tests/**/*.test.{js,jsx}'],
   }
-})
+}))
