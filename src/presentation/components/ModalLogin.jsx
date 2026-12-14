@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useEffect, useState } from 'react';
 import { FcGoogle } from 'react-icons/fc';
 import { useModal } from '@/presentation/hooks/useModal';
@@ -137,13 +138,13 @@ export default function ModalLogin({ isOpen, onClose, onSwitchToRegister }) {
                                     </button>
                                 </div>
 
-                                <button
+                                <Button
                                     type='submit'
-                                    disabled={isLoading}
-                                    className='w-full bg-[#1a1a1a] text-white py-3 rounded-lg hover:bg-[#333] transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed'
-                                >
+                                    busy={isLoading}
+                                    className="w-full"
+>
                                     {isLoading ? 'Iniciando sesión...' : 'Ingresar'}
-                                </button>
+                                </Button>
                             </form>
 
                             <div className='mt-6 text-center'>
@@ -152,13 +153,13 @@ export default function ModalLogin({ isOpen, onClose, onSwitchToRegister }) {
                                     <p className='text-sm text-gray-500 whitespace-nowrap'>Accede con</p>
                                     <div className='h-[0.5px] w-full bg-gray-300'></div>
                                 </div>
-                                <button
-                                    className='w-full bg-gray-100 flex items-center justify-center gap-2 py-3 rounded-lg hover:bg-gray-200 transition-colors'
+                                <Button variant="outline"
+                                    className="w-full"
                                     onClick={handleGoogleSignIn}
-                                >
+>
                                     <FcGoogle size={20} />
                                     <span className='font-medium'>Google</span>
-                                </button>
+                                </Button>
                             </div>
 
                             <div className='mt-6 text-center'>

@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 // barra de progreso del asistente
 export const StepProgress = ({ paso, total }) => (
   <>
@@ -22,17 +23,16 @@ export const WizardNav = ({
   alineacion = 'center',
 }) => (
   <div className={`flex ${alineacion === 'between' ? 'justify-between' : 'justify-center'} gap-4 mt-6`}>
-    <button type="button" className="border px-4 py-2 rounded hover:bg-gray-100" onClick={onBack}>
+    <Button variant="outline" type="button"  onClick={onBack}>
       {textoAtras}
-    </button>
-    <button
+    </Button>
+    <Button
       type="button"
-      className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800 disabled:opacity-50"
       onClick={onNext}
       disabled={deshabilitado}
-    >
+>
       {textoSiguiente}
-    </button>
+    </Button>
   </div>
 );
 

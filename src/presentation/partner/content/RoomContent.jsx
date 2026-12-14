@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PropertyHeader from '../components/PropertyHeader';
 import RoomCard from '../components/room/RoomCard';
@@ -77,8 +78,7 @@ export default function RoomContent() {
             </select>
           </div>
           <div>
-            <button
-              className='border px-4 py-2 rounded bg-white hover:bg-gray-100 shadow text-black font-semibold'
+            <Button variant="outline"
               onClick={() => {
                 if (!propiedadId) {
                   alert('Selecciona una propiedad antes de registrar un cuarto');
@@ -88,7 +88,7 @@ export default function RoomContent() {
               }}
             >
               Registrar Cuarto +
-            </button>
+            </Button>
           </div>
         </div>
       )}

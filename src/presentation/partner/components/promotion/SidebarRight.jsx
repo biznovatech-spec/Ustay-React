@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useEffect, useState } from 'react';
 import { FaStar, FaRegStar } from 'react-icons/fa';
 import { FiZap } from 'react-icons/fi';
@@ -139,12 +140,12 @@ const SidebarRight = ({
           </div>
         </div>
 
-        <button
+        <Button
           onClick={handleActivate}
-          className="w-full mt-6 flex items-center justify-center gap-2 bg-gray-900 text-white py-2.5 rounded-md hover:bg-gray-800 transition text-sm font-medium"
-        >
+          className="w-full mt-6"
+>
           Activar plan <FiZap className="w-4 h-4" />
-        </button>
+        </Button>
       </aside>
     </div>
   );

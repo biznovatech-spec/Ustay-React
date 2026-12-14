@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useCallback, useState } from 'react';
 import PropertyHeader from '../components/PropertyHeader';
 import RegisterProperty from '../components/property/RegisterProperty';
@@ -34,12 +35,11 @@ export default function PropertyContent() {
 
       {!mostrarRegistro && (
         <div className="flex justify-end mt-2 mr-6">
-          <button
-            className="border px-4 py-2 rounded bg-white hover:bg-gray-100 shadow text-black font-semibold"
+          <Button variant="outline"
             onClick={() => setMostrarRegistro(true)}
           >
             Registrar Propiedad +
-          </button>
+          </Button>
         </div>
       )}
 

@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdHourglassTop, MdOutlineCancel, MdOutlineVerified } from 'react-icons/md';
@@ -206,13 +207,13 @@ export default function RequestPartner() {
                   />
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={enviando}
-                  className="w-full rounded-lg bg-secondary py-2.5 font-medium text-white hover:brightness-110 disabled:opacity-60 sm:w-auto sm:px-8"
-                >
+                  className="w-full sm:w-auto"
+>
                   {enviando ? t('comun.enviando') : t('solicitud.enviar')}
-                </button>
+                </Button>
               </form>
             )}
           </>

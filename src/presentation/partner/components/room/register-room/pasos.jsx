@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { TextInput, TextArea, Select, ImagePicker, ServicePicker } from '@/presentation/components/common/form';
 
 const TIPOS_CUARTO = [
@@ -191,9 +192,9 @@ export const Listo = ({ nombre, onVolver }) => (
       Tu cuarto ya puede ser visto por los usuarios. Si deseas atraer más interesados, puedes promocionar
       tu publicación para destacarla frente a más potenciales inquilinos.
     </p>
-    <button className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800" onClick={onVolver}>
+    <Button  onClick={onVolver}>
       Regresar al panel
-    </button>
+    </Button>
     <div className="text-xs text-gray-600 mt-4">
       ¿Tienes dudas o necesitas ayuda? Escríbenos a{' '}
       <a href="mailto:soporte@ustay.com" className="text-blue-700 underline">

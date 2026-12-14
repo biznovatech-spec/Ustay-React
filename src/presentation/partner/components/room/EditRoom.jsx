@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchRoomById, updateRoom } from '@/infrastructure/services/room.service';
@@ -202,21 +203,21 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
             {datos.estado}
           </span>
         </div>
-        <button
+        <Button variant="outline"
           type="button"
-          className="w-full border border-gray-400 py-2 rounded mb-2"
+          className="w-full mb-2"
           onClick={() => (onClose ? onClose() : navegar('/IMS/room'))}
-        >
+>
           Cancelar
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           form="edit-room-form"
-          className="w-full bg-secondary text-white py-2 rounded disabled:opacity-50"
+          className="w-full"
           disabled={guardando}
-        >
+>
           {guardando ? 'Guardando...' : 'Actualizar'}
-        </button>
+        </Button>
 
         {error && <Alert type="error" message={error} />}
         {aviso && (

@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CiSearch } from 'react-icons/ci';
@@ -68,15 +69,15 @@ const RoomList = () => {
         </h2>
 
         {/* en el movil los filtros ocupaban toda la pantalla antes de ver un solo cuarto */}
-        <button
+        <Button variant="outline"
           type="button"
           onClick={() => setFiltrosAbiertos((abiertos) => !abiertos)}
           aria-expanded={filtrosAbiertos}
-          className="mb-4 flex w-full items-center justify-center gap-2 rounded border border-gray-300 py-2 text-sm text-secondary lg:hidden"
+          className="mb-4 w-full lg:hidden"
         >
           <MdTune size={16} />
           {t('cuartos.filtrar')}
-        </button>
+        </Button>
 
         <div className={filtrosAbiertos ? 'block' : 'hidden lg:block'}>
           <RoomFilters onFilterChange={aplicarFiltros} opciones={opciones} />
@@ -91,18 +92,15 @@ const RoomList = () => {
             </span>
             <div className="flex flex-wrap items-center gap-2">
               {ORDENES.map((opcion) => (
-                <button
+                <Button size="sm"
                   key={`${opcion.orden}-${opcion.direccion}`}
                   onClick={() => cambiarOrden(opcion)}
-                  className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs lg:px-4 lg:text-sm ${
-                    orden.orden === opcion.orden && orden.direccion === opcion.direccion
-                      ? 'border-secondary bg-secondary text-white'
-                      : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
-                  }`}
+                  aria-pressed={orden.orden === opcion.orden && orden.direccion === opcion.direccion}
+                  variant={orden.orden === opcion.orden && orden.direccion === opcion.direccion ? 'primary' : 'outline'}
                 >
                   {t(`cuartos.${opcion.clave}`)}
                   <opcion.Icono className="text-xs" />
-                </button>
+                </Button>
               ))}
             </div>
           </div>

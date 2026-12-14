@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { TextInput, TextArea, Select, ImagePicker } from '@/presentation/components/common/form';
 import MapSelector from '../../MapSelector';
 
@@ -129,9 +130,9 @@ export const Listo = ({ nombre, onVolver }) => (
         Puedes solicitar la verificación cuando quieras desde tu panel de propiedad.
       </div>
     </div>
-    <button className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 mb-4" onClick={onVolver}>
+    <Button className="mb-4" onClick={onVolver}>
       Regresar al panel
-    </button>
+    </Button>
     <div className="text-xs text-gray-600">
       ¿Tienes dudas o necesitas ayuda? Escríbenos a{' '}
       <a href="mailto:soporte@ustay.com" className="text-blue-700 underline">

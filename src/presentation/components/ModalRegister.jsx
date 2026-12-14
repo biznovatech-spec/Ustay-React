@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import React, { useState, useEffect } from 'react';
 import { FcGoogle } from 'react-icons/fc';
 import BACKGROUNDMODAL from '@/presentation/assets/img/background-modal.webp';
@@ -146,13 +147,13 @@ const ModalRegister = ({ isOpen, onClose, onSwitchToLogin }) => {
                                     />
                                     <span className='text-sm'>Acepto los Términos y Condiciones</span>
                                 </div>
-                                <button
+                                <Button
                                     type='submit'
                                     disabled={isSubmitting}
-                                    className='w-full bg-[#1a1a1a] text-white py-2 rounded-lg hover:bg-[#333] disabled:opacity-50'
-                                >
+                                    className="w-full"
+>
                                     {isSubmitting ? 'Registrando...' : 'Registrarse'}
-                                </button>
+                                </Button>
                             </form>
 
                             <div className='mt-4 text-center'>
@@ -165,13 +166,13 @@ const ModalRegister = ({ isOpen, onClose, onSwitchToLogin }) => {
                             </div>
 
                             <div className='mt-4'>
-                                <button
-                                    className='w-full flex items-center justify-center gap-2 border border-gray-300 py-2 rounded-lg hover:bg-gray-200'
+                                <Button variant="outline"
+                                    className="w-full"
                                     onClick={handleGoogleRegister}
-                                >
+>
                                     <FcGoogle size={20} />
                                     Acceder con Google
-                                </button>
+                                </Button>
                             </div>
                         </>
                     ) : (
@@ -202,13 +203,13 @@ const ModalRegister = ({ isOpen, onClose, onSwitchToLogin }) => {
                                         />
                                     ))}
                                 </div>
-                                <button
+                                <Button
                                     type="submit"
-                                    className="w-full bg-[#1a1a1a] text-white py-3 rounded-lg hover:bg-[#333]"
+                                    className="w-full"
                                     disabled={isSubmitting}
-                                >
+>
                                     {isSubmitting ? 'Verificando...' : 'Verificar'}
-                                </button>
+                                </Button>
                                 {message && <div className="text-green-600 text-center">{message}</div>}
                                 {error && <div className="text-red-600 text-center">{error}</div>}
                             </form>

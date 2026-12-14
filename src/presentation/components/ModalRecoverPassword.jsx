@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import React, { useState } from 'react';
 import { FcGoogle } from 'react-icons/fc';
 import BACKGROUNDMODAL from '@/presentation/assets/img/background-modal.webp';
@@ -108,9 +109,9 @@ const ModalRecoverPassword = ({
                                     <h2 className="text-lg font-medium mb-6 flex justify-center">Ingrese correo</h2>
                                     <form className="space-y-4" onSubmit={handleSendEmail}>
                                         <input type="email" placeholder="ejem: correo@gmail.com" className="w-full px-4 py-3 border border-gray-300 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading} />
-                                        <button type="submit" className="w-full bg-[#1a1a1a] text-white py-3 rounded-lg hover:bg-[#333]" disabled={loading}>
+                                        <Button type="submit" className="w-full" disabled={loading}>
                                             {loading ? 'Enviando...' : 'Enviar'}
-                                        </button>
+                                        </Button>
                                     </form>
                                 </>
                             )}
@@ -136,9 +137,9 @@ const ModalRecoverPassword = ({
                                                 />
                                             ))}
                                         </div>
-                                        <button type="submit" className="w-full bg-[#1a1a1a] text-white py-3 rounded-lg hover:bg-[#333]" disabled={loading}>
+                                        <Button type="submit" className="w-full" disabled={loading}>
                                             {loading ? 'Verificando...' : 'Verificar'}
-                                        </button>
+                                        </Button>
                                     </form>
                                 </>
                             )}
@@ -149,9 +150,9 @@ const ModalRecoverPassword = ({
                                     <form className="space-y-4" onSubmit={handleChangePassword}>
                                         <input type="password" placeholder="Nueva contraseña" className="w-full px-4 py-3 border border-gray-300 rounded-lg" value={password} onChange={(e) => setPassword(e.target.value)} required />
                                         <input type="password" placeholder="Confirmar contraseña" className="w-full px-4 py-3 border border-gray-300 rounded-lg" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
-                                        <button type="submit" className="w-full bg-[#1a1a1a] text-white py-3 rounded-lg hover:bg-[#333]" disabled={loading}>
+                                        <Button type="submit" className="w-full" disabled={loading}>
                                             {loading ? 'Actualizando...' : 'Actualizar'}
-                                        </button>
+                                        </Button>
                                     </form>
                                 </>
                             )}

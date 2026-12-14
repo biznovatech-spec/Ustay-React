@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { MdOutlineModeEdit } from 'react-icons/md';
 import { PiTrash } from 'react-icons/pi';
 import { deleteProperty } from '@/infrastructure/services/property.service';
@@ -109,23 +110,21 @@ const PropertyRoomCard = ({
               ¿Estás seguro de eliminar esta propiedad?
             </p>
             <div className="flex justify-center gap-4">
-              <button
-                className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+              <Button variant="danger"
                 onClick={handleDelete}
                 disabled={loading}
-              >
+>
                 Sí, eliminar
-              </button>
-              <button
-                className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+              </Button>
+              <Button variant="outline"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowConfirm(false);
                 }}
                 disabled={loading}
-              >
+>
                 Cancelar
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -221,14 +222,13 @@ export default function PartnerRequests() {
                       />
 
                       <div className="flex flex-wrap gap-2">
-                        <button
+                        <Button
                           type="button"
                           disabled={respondiendo === solicitud.solicitud_id}
                           onClick={() => responder(solicitud.solicitud_id, 'Aprobada')}
-                          className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-white transition hover:brightness-95 disabled:opacity-60"
-                        >
+>
                           {t('solicitudes.aprobar')}
-                        </button>
+                        </Button>
                         <button
                           type="button"
                           disabled={respondiendo === solicitud.solicitud_id}
