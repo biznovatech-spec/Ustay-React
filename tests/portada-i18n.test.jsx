@@ -1,11 +1,9 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Hero from '@/presentation/components/Hero';
 import Support from '@/presentation/components/Support';
 import { cambiarIdioma } from '@/i18n';
-
-vi.mock('@/presentation/assets/img/background.webp', () => ({ default: 'fondo.webp' }));
 
 const pintar = (componente) => render(componente, { wrapper: MemoryRouter });
 
@@ -14,15 +12,15 @@ describe('la portada cambia de idioma', () => {
 
   it('el hero arranca en español', () => {
     pintar(<Hero />);
-    expect(screen.getByText(/Asegura tu cuarto/)).toBeInTheDocument();
-    expect(screen.getByText('Busca ahora')).toBeInTheDocument();
+    expect(screen.getByText(/Empieza tu nueva etapa/)).toBeInTheDocument();
+    expect(screen.getByText('Ver habitaciones')).toBeInTheDocument();
   });
 
   it('el hero en ingles no deja texto en español', () => {
     cambiarIdioma('en');
     pintar(<Hero />);
-    expect(screen.getByText(/Secure your room/)).toBeInTheDocument();
-    expect(screen.queryByText(/Asegura tu cuarto/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Start your next chapter/)).toBeInTheDocument();
+    expect(screen.queryByText(/Empieza tu nueva etapa/)).not.toBeInTheDocument();
   });
 
   it('las tres ventajas se traducen enteras', () => {

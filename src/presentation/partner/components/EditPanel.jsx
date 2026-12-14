@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button';
 import { useEffect, useRef, useState } from 'react';
 import { FiArrowLeft, FiCheckCircle, FiEdit2, FiEye, FiLayers, FiMapPin, FiGrid, FiImage, FiMaximize2, FiSave, FiUpload, FiX } from 'react-icons/fi';
 
@@ -45,8 +46,8 @@ export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, gu
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2 border-t border-gray-200 bg-gray-50 p-4 font-semibold max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-[1100] max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <button type="button" disabled={guardando} onClick={cancelar} className="flex items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white py-3 hover:bg-white"><FiArrowLeft />Cancelar</button>
-          <button type="submit" form={id} disabled={guardando} className="flex items-center justify-center gap-2 rounded-lg bg-secondary py-3 text-white hover:shadow-md disabled:opacity-50"><FiSave />{guardando ? 'Guardando…' : 'Actualizar'}</button>
+          <Button variant="outline" disabled={guardando} onClick={cancelar} className="flex items-center justify-center gap-2 px-2 rounded-lg border border-gray-400 bg-white py-3 hover:bg-white"><FiArrowLeft />Cancelar</Button>
+          <Button type="submit" form={id} disabled={guardando} className="flex items-center justify-center gap-2 px-2 rounded-lg bg-secondary py-3 text-white hover:shadow-md disabled:opacity-50"><FiSave />{guardando ? 'Guardando…' : 'Actualizar'}</Button>
         </div>
       </aside>
     </main>

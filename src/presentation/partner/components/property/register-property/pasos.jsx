@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button';
 import Foto from '../../FotoRegistro';
 import { useState } from 'react';
 import { FiCamera, FiCheck, FiHome, FiMapPin, FiPlus, FiArrowRight } from 'react-icons/fi';
@@ -128,6 +129,6 @@ export function Listo({ nombre, onVolver }) {
     <FiCheck className="mx-auto mb-6 rounded-full bg-orange-50 p-4 text-orange-700" size={72} />
     <h2 className="text-3xl font-bold">Propiedad registrada</h2>
     <p className="my-5 leading-7 text-slate-600">{nombre ? nombre + ', tu' : 'Tu'} ficha ya está guardada. Selecciona <strong>Verificar</strong> en la tarjeta de la propiedad para solicitar una revisión. Cuando se apruebe, podrás registrar cuartos.</p>
-    <button type="button" onClick={onVolver} className="inline-flex items-center gap-3 rounded-lg bg-secondary px-5 py-3 font-bold text-white">Ver mis propiedades <FiArrowRight /></button>
+    <Button onClick={onVolver} className="rounded-lg">Ver mis propiedades <FiArrowRight /></Button>
   </div>;
 }

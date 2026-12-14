@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button';
 import { FiChevronDown, FiPlus } from 'react-icons/fi';
 import Alert from '@/presentation/components/common/Alert';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -90,10 +91,10 @@ export default function RoomContent() {
             {seleccion && !seleccion.verificada && <p className="mt-2 text-sm text-amber-800">Esta propiedad requiere verificación.</p>}
           </div>
           <div>
-            <button
+            <Button variant="outline"
               aria-label="Registrar cuarto"
               title={seleccion?.verificada ? 'Registrar cuarto' : 'Selecciona una propiedad verificada'}
-              className="inline-flex h-9 w-[110px] items-center justify-center gap-1.5 rounded border border-secondary text-sm font-semibold transition-colors enabled:hover:bg-secondary enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary text-sm font-semibold transition-colors enabled:hover:bg-secondary enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
               disabled={!seleccion?.verificada}
               onClick={() => {
                 if (!propiedadId) {
@@ -104,7 +105,7 @@ export default function RoomContent() {
               }}
             >
               Registrar <FiPlus size={16} aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         </div>
       )}

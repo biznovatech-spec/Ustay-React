@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { useTranslation } from 'react-i18next';
 
 // la caja de edicion de una fila: campos, guardar y cancelar
@@ -15,13 +16,12 @@ export const EditForm = ({ onGuardar, onCancelar, guardando, children, textoGuar
       {children}
 
       <div className="flex gap-2">
-        <button
+        <Button
           type="submit"
           disabled={guardando}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:brightness-95 disabled:opacity-60"
-        >
+>
           {guardando ? t('comun.guardando') : textoGuardar || t('comun.guardar')}
-        </button>
+        </Button>
         <button
           type="button"
           onClick={onCancelar}

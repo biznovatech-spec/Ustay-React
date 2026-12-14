@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button';
 import { FiPlus } from 'react-icons/fi';
 import { useCallback, useState } from 'react';
 import PropertyHeader from '../components/PropertyHeader';
@@ -36,12 +37,12 @@ export default function PropertyContent() {
       <div className={mostrarRegistro || (!cargando && !propiedades.length) ? 'mx-auto max-w-7xl px-4 py-6 sm:px-8' : 'mx-auto w-full max-w-[1055px] px-4 pt-8 pb-4 sm:px-5'}>
       {!mostrarRegistro && propiedades.length > 0 && (
         <div className="flex justify-end mb-[18px]">
-          <button
-            className="inline-flex h-9 w-[110px] items-center justify-center gap-1.5 rounded border border-secondary bg-white text-sm font-semibold text-black transition-colors hover:bg-gray-100"
+          <Button variant="outline"
+            className="inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary bg-white text-sm font-semibold text-black transition-colors hover:bg-gray-100"
             onClick={() => setMostrarRegistro(true)}
           >
             Registrar <FiPlus size={16} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       )}
 

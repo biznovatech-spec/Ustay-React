@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { activarPromocion, cancelarPromocion, fetchPlanesPromocion, getHistorialPromocionByCuarto, recargarPuntos } from '@/infrastructure/services/puntos.service';
@@ -27,10 +28,10 @@ function Planes({ cuarto, saldo, guardar, ocupado }) {
     </label>)}
     <p className="text-sm">{saldo.error ? 'Saldo no disponible' : 'Saldo disponible · ' + saldo.puntos + ' puntos'}</p>
     {plan && plan.costo_puntos > saldo.puntos && <p className="text-sm text-red-700">Te faltan {plan.costo_puntos - saldo.puntos} puntos. Recarga para continuar.</p>}
-    <button disabled={ocupado || !plan || saldo.error || saldo.cargando || plan.costo_puntos > saldo.puntos} className={boton}
+    <Button disabled={ocupado || !plan || saldo.error || saldo.cargando || plan.costo_puntos > saldo.puntos} className={boton}
       onClick={() => guardar(() => activarPromocion({ cuarto_id: cuarto.cuarto_id, plan_id: plan.plan_id }))}>
       {renovar ? 'Renovar' : 'Activar'}{plan && ' por ' + plan.costo_puntos + ' puntos'}
-    </button>
+    </Button>
   </div>;
 }
 

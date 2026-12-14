@@ -1,10 +1,10 @@
+import { Button } from '@/presentation/components/common/Button'
 import { RightArrowIcon } from '@/presentation/assets/icons/icon-rightArrow';
 import BACKGROUNDPARTNER from '@/presentation/assets/img/background-partner.webp';
 import LOGOMUNI from '@/presentation/assets/img/logo_lurigancho_chosica.webp';
 import LOGOUPEU from '@/presentation/assets/img/logo_upeu.webp';
 import LOGOSUNAT from '@/presentation/assets/img/logo_sunat.webp';
 
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 export default function Contact() {
@@ -22,7 +22,7 @@ export default function Contact() {
           <img src={LOGOSUNAT} alt="Logo_Sunat" className='w-full h-full'  />
         </div>
       </div>
-      <div className='relative min-h-[83vh] w-screen h-screen'>
+      <div id="propietarios" className='relative min-h-[83vh] w-screen h-screen'>
         <div className='flex flex-col lg:flex-row items-center h-full'>
           <div className='w-full lg:w-[55%] h-[300px] lg:h-full'>
             <img
@@ -49,12 +49,10 @@ export default function Contact() {
               </p>
             </div>
             <div>
-              <Link to="/ascendPartner">
-                <button className='w-full sm:w-auto bg-primary text-white px-6 md:px-8 py-2.5 md:py-3 rounded-sm flex items-center justify-center sm:justify-start gap-3 hover:shadow-lg transition-all duration-300'>
+              <Button to="/ascendPartner" variant="outline" inverse className="w-full sm:w-auto">
                   <span>{t('inicio.partnerBoton')}</span>
                   <RightArrowIcon className='w-5 h-5' />
-                </button>
-              </Link>
+                </Button>
             </div>
           </div>
         </div>

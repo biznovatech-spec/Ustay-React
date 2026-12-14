@@ -1,0 +1,60 @@
+@layer components {
+  .ui-button {
+    --button-ink: #182131;
+    --button-fill: #fff;
+    --button-line: #18213166;
+    --button-hover: #1821310d;
+    --button-solid-hover: #354157;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65em;
+    min-height: 44px;
+    padding: .65em 1.35em;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    color: var(--button-ink);
+    background: transparent;
+    font: 600 .875rem/1.2 var(--font-text, sans-serif);
+    letter-spacing: .035em;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .18s, border-color .18s;
+  }
+
+  .ui-button[data-inverse] {
+    --button-ink: #fff;
+    --button-fill: #182131;
+    --button-line: #ffffff99;
+    --button-hover: #ffffff20;
+    --button-solid-hover: #dce5ee;
+  }
+
+  .ui-button[data-variant="primary"],
+  .ui-button[data-variant="danger"] {
+    background-color: var(--button-ink);
+    color: var(--button-fill);
+  }
+  .ui-button[data-variant="danger"] {
+    --button-ink: #a62c24;
+    --button-fill: #fff;
+    --button-solid-hover: #842019;
+  }
+  .ui-button[data-variant="outline"] { border-color: var(--button-line); }
+  .ui-button[data-inverse][data-variant="outline"] { background-color: #11182733; }
+
+  .ui-button:enabled:hover,
+  a.ui-button:hover { background-color: var(--button-hover); }
+  .ui-button:is([data-variant="primary"], [data-variant="danger"]):is(:enabled, a):hover {
+    background-color: var(--button-solid-hover);
+  }
+  .ui-button:is(:enabled, a):active { filter: brightness(.88); }
+  .ui-button:focus-visible { outline: 2px solid #ed9c43; outline-offset: 3px; }
+  .ui-button:is(:disabled, [aria-disabled="true"]) { opacity: .55; cursor: not-allowed; }
+  .ui-button[aria-busy="true"] { cursor: progress; }
+  .ui-button[data-size="sm"] { font-size: .8125rem; padding-inline: 1em; }
+  .ui-button[data-size="lg"] { min-height: 50px; padding-inline: 1.65em; }
+  .ui-button[data-size="icon"] { width: 44px; padding: 0; }
+  .ui-button svg { flex-shrink: 0; }
+}

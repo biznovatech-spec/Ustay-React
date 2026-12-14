@@ -67,6 +67,7 @@ function AppContent() {
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/room/*" element={<RoomPage />} />
+        <Route path="/help" element={<main className="mx-auto max-w-3xl p-6"><HelpCenter /></main>} />
         <Route path={import.meta.env.DEV ? "/nosotros" : "/contact"} element={<ContactPage />} />
         {import.meta.env.DEV && rutasModelo.map(ruta => <Route key={ruta} path={ruta} element={
           <Suspense fallback={<p role="status">Cargando…</p>}><Modelo key={ruta} ruta={ruta} /></Suspense>

@@ -18,7 +18,7 @@ export default function HomeSection() {
       <div>
         <Quarters />
       </div>
-      <div>
+      <div id="nosotros">
         <BedInformation />
       </div>
       <div>
