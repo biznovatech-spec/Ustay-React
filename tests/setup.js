@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 import { cambiarIdioma } from '@/i18n';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
 // las pruebas se escribieron en espanol: el idioma se fija antes de montar nada
 cambiarIdioma('es');
+
+// el segundo por defecto de findBy se queda corto con 51 archivos montandose a la vez
+configure({ asyncUtilTimeout: 5000 });
 
 // cada prueba arranca con el DOM, el almacenamiento y los espias limpios
 afterEach(() => {

@@ -40,6 +40,8 @@ describe('diccionarios', () => {
       'idioma.enDetalle',
       'ayuda.whatsapp',
       'favoritos.partner',
+      // el nombre de la marca no se traduce
+      'portada.numbers.0',
     ];
     const iguales = claves(es).filter((clave) => {
       const valor = (d) => clave.split('.').reduce((o, p) => o[p], d);

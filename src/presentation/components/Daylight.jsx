@@ -106,7 +106,7 @@ export default function Daylight() {
     }
 
     video.addEventListener('loadedmetadata', start)
-    video.addEventListener('ended', pauseAndTrack)
+    video.addEventListener('ended', sync)
     document.addEventListener('visibilitychange', resume)
     motion.addEventListener('change', start)
     video.src = cycleUrl
@@ -116,7 +116,7 @@ export default function Daylight() {
       clearInterval(timer)
       video.removeEventListener('loadedmetadata', start)
       cancelAnimationFrame(frame)
-      video.removeEventListener('ended', pauseAndTrack)
+      video.removeEventListener('ended', sync)
       document.removeEventListener('visibilitychange', resume)
       motion.removeEventListener('change', start)
       if (!video.paused) video.pause()
