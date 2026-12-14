@@ -8,6 +8,10 @@ export default function RoomPage() {
   const location = useLocation();
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname]);
+
+  useEffect(() => {
     if (location.search.includes('token=')) {
       handleGoogleLogin();
       window.history.replaceState(null, '', '/room');

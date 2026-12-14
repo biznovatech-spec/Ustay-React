@@ -27,6 +27,7 @@ const RoomList = () => {
     cargando,
     error,
     irAPagina,
+    filtros,
     aplicarFiltros,
     orden,
     cambiarOrden,
@@ -80,7 +81,7 @@ const RoomList = () => {
         </Button>
 
         <div className={filtrosAbiertos ? 'block' : 'hidden lg:block'}>
-          <RoomFilters onFilterChange={aplicarFiltros} opciones={opciones} />
+          <RoomFilters filtros={filtros} onFilterChange={aplicarFiltros} opciones={opciones} />
         </div>
       </aside>
 

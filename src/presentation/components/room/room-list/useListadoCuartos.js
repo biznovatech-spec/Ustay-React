@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 import { fetchFiltrosCuarto, fetchRooms } from '@/infrastructure/services/room.service';
@@ -15,7 +16,10 @@ const SIN_FILTROS = { tipo: '', precio: null, zonas: [], valoraciones: [] };
 
 // todo el estado del buscador: filtros, orden, busqueda y la pagina que pide el servidor
 export const useListadoCuartos = (porPagina = 9) => {
-  const [filtros, setFiltros] = useState(SIN_FILTROS);
+  const [params] = useSearchParams();
+  const [filtros, setFiltros] = useState(() => ({
+    ...SIN_FILTROS, tipo: params.get('tipo') || '', zonas: params.getAll('zona'),
+  }));
   const [orden, setOrden] = useState({ orden: '', direccion: '' });
   const [texto, setTexto] = useState('');
   const [opciones, setOpciones] = useState(null);

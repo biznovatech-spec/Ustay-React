@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Range } from 'react-range';
 import { useTranslation } from 'react-i18next';
 import { traducirPeriodo, traducirTipo } from '@/shared/catalogo';
@@ -25,26 +25,13 @@ const Opcion = ({ activa, onClick, children }) => (
 );
 
 // los valores salen de la base: no hay listas escritas a mano
-export const RoomFilters = ({ onFilterChange = () => {}, opciones }) => {
+export const RoomFilters = ({ filtros, onFilterChange, opciones }) => {
   const { t } = useTranslation();
   const limites = opciones?.precios;
-  const [filtros, setFiltros] = useState({
-    tipo: '',
-    periodo: '',
-    precio: null,
-    zonas: [],
-    valoraciones: [],
-  });
-  const [rango, setRango] = useState([0, 1000]);
-
-  // el deslizador arranca en el precio real mas bajo y mas alto que hay
-  useEffect(() => {
-    if (limites) setRango([limites.minimo, limites.maximo]);
-  }, [limites]);
+  const [rango, setRango] = useState(null);
 
   const cambiar = (campo, valor) => {
     const nuevos = { ...filtros, [campo]: valor };
-    setFiltros(nuevos);
     onFilterChange(nuevos);
   };
 
@@ -58,11 +45,7 @@ export const RoomFilters = ({ onFilterChange = () => {}, opciones }) => {
 
   if (!opciones) return null;
 
-  // en el primer dibujo los limites aun no se han aplicado al deslizador
-  const valores = [
-    Math.max(rango[0], limites.minimo),
-    Math.min(rango[1], limites.maximo),
-  ];
+  const valores = rango ?? filtros.precio ?? [limites.minimo, limites.maximo];
 
   return (
     <div className="space-y-5">

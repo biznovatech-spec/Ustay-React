@@ -44,6 +44,15 @@ describe('RoomList', () => {
     });
   });
 
+  it('aplica los filtros de portada y los muestra seleccionados', async () => {
+    render(<MemoryRouter initialEntries={['/room?zona=Ñaña&tipo=Suite']}><RoomList /></MemoryRouter>);
+    expect(await screen.findByRole('button', { name: 'Ñaña' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Suite' })).toHaveAttribute('aria-pressed', 'true');
+    expect(roomService.fetchRooms).toHaveBeenCalledWith(expect.objectContaining({
+      zonas: ['Ñaña'], tipo: 'Suite',
+    }));
+  });
+
   it('arranca en cuadricula', async () => {
     pintar();
     await screen.findByText('Cuarto 1');
