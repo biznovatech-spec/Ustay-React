@@ -1,135 +1,50 @@
-import { FaClock, FaEye, FaPlus, FaMinus, FaRedo } from 'react-icons/fa';
-import LOGOROOM from '@/presentation/assets/img/room.png';
-import { formatearFecha, diasRestantes } from '@/shared/fechas';
+import { FiEye, FiHome, FiMinusCircle, FiPlusSquare, FiRotateCcw } from 'react-icons/fi';
+import { FaHourglassHalf } from 'react-icons/fa';
 
-const COLUMNAS = [
-  'Imagen', 'Nº', 'Piso', 'Estado', 'Promoción', 'Plan',
-  'F. Inicial de Prom.', 'F. Final de Prom.', 'Días Restantes', 'Opciones',
-];
+const columnas = ['Imagen', 'N.º', 'Piso', 'Estado', 'Promoción', 'Plan', 'Fecha inicial', 'Fecha final', 'Días restantes', 'Opciones'];
+const fecha = iso => iso?.slice(0, 10).split('-').reverse().join('/') || '—';
 
-const COLOR_ESTADO = {
-  Activa: 'text-green-500',
-  Inactiva: 'text-red-500',
-  Finalizada: 'text-gray-400',
-};
+function Estado({ positivo, children }) {
+  return <span className="inline-flex items-center gap-2"><span className={'size-3 rounded-full ' + (positivo ? 'bg-emerald-500' : 'bg-red-500')} />{children}</span>;
+}
 
-const Disponibilidad = ({ disponible }) => (
-  <span
-    className={`text-sm font-medium px-2 py-1 rounded-full ${
-      disponible ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
-    }`}
-  >
-    {disponible ? 'Disponible' : 'Ocupado'}
-  </span>
-);
-
-const EstadoPromocion = ({ promocion }) => {
-  const estado = promocion?.estado || 'Inactiva';
-  return (
-    <span className={`flex items-center gap-2 ${COLOR_ESTADO[estado]}`}>
-      <span className="w-2 h-2 rounded-full bg-current" />
-      {estado}
-    </span>
-  );
-};
-
-const Boton = ({ titulo, onClick, children }) => (
-  <button type="button" title={titulo} aria-label={titulo} onClick={onClick}>
-    {children}
-  </button>
-);
-
-// que botones se ven depende del estado de la promocion
-const Opciones = ({ cuarto, onActivar, onCancelar, onHistorial }) => {
-  const estado = cuarto.promocion?.estado;
-  const historial = (
-    <Boton titulo="Ver historial" onClick={() => onHistorial(cuarto)}>
-      <FaEye />
-    </Boton>
-  );
-
-  return (
-    <div className="flex items-center gap-3 text-gray-600 text-base">
-      {!cuarto.promocion && (
-        <Boton titulo="Activar" onClick={() => onActivar(cuarto)}>
-          <FaPlus />
-        </Boton>
-      )}
-      {estado === 'Activa' && (
-        <Boton titulo="Desactivar" onClick={() => onCancelar(cuarto)}>
-          <FaMinus />
-        </Boton>
-      )}
-      {estado === 'Finalizada' && (
-        <Boton titulo="Renovar" onClick={() => onActivar(cuarto)}>
-          <FaRedo />
-        </Boton>
-      )}
-      {historial}
-    </div>
-  );
-};
-
-export const PromotionTable = ({ cuartos, onActivar, onCancelar, onHistorial }) => (
-  <div className="relative overflow-x-auto">
-    <table className="w-full text-sm text-left border border-gray-200 rounded-md">
-      <thead className="bg-gray-100 text-gray-600">
-        <tr>
-          {COLUMNAS.map((columna) => (
-            <th key={columna} className="px-4 py-2 whitespace-nowrap">
-              {columna}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody className="bg-white">
-        {cuartos.length === 0 ? (
-          <tr>
-            <td colSpan={COLUMNAS.length} className="text-center py-6 text-gray-500 italic">
-              No se encontraron cuartos con los filtros seleccionados.
+export function PromotionTable({ cuartos, abrir }) {
+  return <div className="overflow-hidden rounded-md border border-slate-200">
+    <h2 className="py-3 text-center text-sm font-bold uppercase tracking-wide">Inmuebles</h2>
+    <p className="pb-2 text-center text-xs text-slate-600 lg:hidden">Desliza para ver las opciones →</p>
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de inmuebles">
+    <table className="w-full min-w-[970px] whitespace-nowrap text-center text-[13px]">
+      <caption className="sr-only">Inmuebles</caption>
+      <thead className="bg-slate-300 text-slate-900"><tr>{columnas.map(t => <th key={t} scope="col" className="px-2 py-3 font-semibold">{t}</th>)}</tr></thead>
+      <tbody className="divide-y divide-slate-200">
+        {cuartos.map(c => {
+          const activa = c.estado === 'Activa';
+          const acciones = [
+            ['Promocionar', FiPlusSquare, 'plan', activa],
+            ['Finalizar', FiMinusCircle, 'cancelar', !activa],
+            ['Renovar', FiRotateCcw, 'plan', !activa],
+            ['Ver historial', FiEye, 'historial', false],
+          ];
+          return <tr key={c.cuarto_id} className="hover:bg-slate-50 [&>td]:px-2 [&>td]:py-3">
+            <td title={[c.nombre, c.direccion].filter(Boolean).join(' · ')}>
+              <span className="sr-only">{c.nombre}</span>
+              <div className="mx-auto grid h-14 w-20 place-items-center overflow-hidden rounded-md bg-slate-100 text-slate-500">
+                {c.portada ? <img src={c.portada} loading="lazy" alt="" className="size-full object-cover" /> : <FiHome size={20} />}
+              </div>
             </td>
-          </tr>
-        ) : (
-          cuartos.map((cuarto) => (
-            <tr key={cuarto.cuarto_id} className="border-t hover:bg-gray-50">
-              <td className="px-4 py-2">
-                <img
-                  src={cuarto.fotos?.[0] || LOGOROOM}
-                  alt={`Cuarto ${cuarto.n_cuarto}`}
-                  className="w-16 h-16 object-cover rounded"
-                />
-              </td>
-              <td className="px-4 py-2">{cuarto.n_cuarto}</td>
-              <td className="px-4 py-2">{cuarto.n_piso}°</td>
-              <td className="px-4 py-2">
-                <Disponibilidad disponible={cuarto.disponibilidad} />
-              </td>
-              <td className="px-4 py-2">
-                <EstadoPromocion promocion={cuarto.promocion} />
-              </td>
-              <td className="px-4 py-2">{cuarto.promocion?.nombre_plan || '-'}</td>
-              <td className="px-4 py-2">{formatearFecha(cuarto.promocion?.fecha_inicio)}</td>
-              <td className="px-4 py-2">{formatearFecha(cuarto.promocion?.fecha_fin)}</td>
-              <td className="px-4 py-2 whitespace-nowrap">
-                <div className="flex items-center gap-1 text-yellow-600">
-                  <FaClock />
-                  <span>{diasRestantes(cuarto.promocion?.fecha_fin)}</span>
-                </div>
-              </td>
-              <td className="px-4 py-2 whitespace-nowrap">
-                <Opciones
-                  cuarto={cuarto}
-                  onActivar={onActivar}
-                  onCancelar={onCancelar}
-                  onHistorial={onHistorial}
-                />
-              </td>
-            </tr>
-          ))
-        )}
+            <td className="font-semibold">{c.n_cuarto ?? '—'}</td><td>{c.n_piso ?? '—'}</td>
+            <td><Estado positivo={c.disponibilidad}>{c.disponibilidad ? 'Disponible' : 'Ocupado'}</Estado></td>
+            <td><Estado positivo={activa}>{c.estado || 'Inactiva'}</Estado></td>
+            <td>{c.nombre_plan || '—'}</td><td>{fecha(c.fecha_inicio)}</td><td>{fecha(c.fecha_fin)}</td>
+            <td><span className="inline-flex items-center gap-2"><FaHourglassHalf className={activa ? 'text-amber-600' : 'text-slate-400'} />{activa ? c.dias : 0} {activa && c.dias === 1 ? 'día' : 'días'}</span></td>
+            <td><div className="flex justify-center">
+              {acciones.map(([nombre, Icono, tipo, desactivado]) => <button key={nombre} title={nombre} disabled={desactivado}
+                className="rounded-md p-2 text-slate-600 enabled:hover:bg-orange-50 enabled:hover:text-primary disabled:text-slate-300"
+                onClick={() => abrir(tipo, c)}><Icono size={16} /><span className="sr-only">{nombre}</span></button>)}
+            </div></td>
+          </tr>;
+        })}
       </tbody>
-    </table>
-  </div>
-);
-
-export default PromotionTable;
+    </table></div>
+  </div>;
+}

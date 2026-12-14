@@ -14,6 +14,7 @@ export const fetchPlanesPromocion = () =>
 // cualquier movimiento deja el saldo viejo sin valor
 const tocarSaldo = (resultado) => {
   invalidarCache('saldo');
+  invalidarCache('cuartos');
   return resultado;
 };
 
@@ -27,4 +28,4 @@ export const cancelarPromocion = (promocion_id) =>
   api.post('/puntos/cancelar-promocion', { promocion_id }, { auth: true }).then(tocarSaldo);
 
 export const getHistorialPromocionByCuarto = (cuartoId, parametros = {}) =>
-  api.get(`/puntos/historial/cuarto/${cuartoId}${consultaDe(parametros)}`);
+  api.get(`/puntos/historial/cuarto/${cuartoId}${consultaDe(parametros)}`, { auth: true });

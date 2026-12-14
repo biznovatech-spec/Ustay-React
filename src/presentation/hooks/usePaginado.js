@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // pide una pagina al servidor y vuelve a pedirla cuando cambian los filtros
 export const usePaginado = (
   consultar,
   { porPagina = 12, parametros = {}, activo = true, desplazar = true } = {}
 ) => {
-  const [pagina, setPagina] = useState(1);
+  const [posicion, mover] = useState(null);
+  const turno = useRef(0);
   const [datos, setDatos] = useState(null);
   const [paginacion, setPaginacion] = useState(null);
   const [cargando, setCargando] = useState(activo);
@@ -14,12 +15,12 @@ export const usePaginado = (
   // se compara el contenido de los filtros, no la identidad del objeto
   const clave = JSON.stringify(parametros);
 
-  // al cambiar los filtros se vuelve a la primera pagina
-  useEffect(() => {
-    setPagina(1);
-  }, [clave]);
+  if (posicion && posicion.clave !== clave) mover(null);
+  const pagina = posicion?.clave === clave ? posicion.pagina : 1;
+  const setPagina = useCallback(destino => mover({ clave, pagina: destino }), [clave]);
 
   const pedir = useCallback(async () => {
+    const solicitud = ++turno.current;
     if (!activo) {
       setCargando(false);
       return;
@@ -34,21 +35,27 @@ export const usePaginado = (
         pagina,
         porPagina,
       });
+      if (solicitud !== turno.current) return;
+      const ultima = respuesta?.paginacion?.totalPaginas;
+      if (ultima && pagina > ultima) {
+        setPagina(ultima);
+        return;
+      }
       setDatos(respuesta);
       setPaginacion(respuesta?.paginacion || null);
     } catch (fallo) {
+      if (solicitud !== turno.current) return;
       console.error('Error pidiendo la pagina:', fallo);
       setError(true);
     } finally {
-      setCargando(false);
+      if (solicitud === turno.current) setCargando(false);
     }
-  }, [activo, clave, consultar, pagina, porPagina]);
+  }, [activo, clave, consultar, pagina, porPagina, setPagina]);
 
   useEffect(() => {
-    let vigente = true;
-    pedir().finally(() => vigente);
+    pedir();
     return () => {
-      vigente = false;
+      turno.current++;
     };
   }, [pedir]);
 
@@ -58,7 +65,7 @@ export const usePaginado = (
       setPagina(destino);
       if (desplazar) window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [desplazar]
+    [desplazar, setPagina]
   );
 
   return { pagina, irAPagina, datos, paginacion, cargando, error, recargar: pedir };

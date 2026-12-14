@@ -56,3 +56,29 @@ it('exige motivo para rechazar y retira la solicitud resuelta', async () => {
   expect(resolver).toHaveBeenCalledWith(7, 'Rechazado', 'Falta foto');
   await waitFor(() => expect(screen.getByText('No hay solicitudes pendientes.')).toBeInTheDocument());
 });
+
+it('conserva notas por propiedad y permite buscar sin tildes', async () => {
+  vi.spyOn(api, 'pendientes').mockResolvedValue({ propiedades: [
+    { propiedad_id: 1, direccion: 'Calle A' }, { propiedad_id: 2, direccion: 'Jirón B' },
+  ] });
+  render(<Inspecciones />);
+  await userEvent.type(await screen.findByRole('textbox'), 'Revisar');
+  await userEvent.click(screen.getByLabelText('Siguiente'));
+  expect(screen.getByRole('textbox')).toHaveValue('');
+  await userEvent.click(screen.getByLabelText('Anterior'));
+  expect(screen.getByRole('textbox')).toHaveValue('Revisar');
+  await userEvent.type(screen.getByRole('searchbox'), 'jiron');
+  expect(screen.getByText('Jirón B')).toBeInTheDocument();
+});
+
+it('conserva la solicitud si falla la aprobación y permite reintentar', async () => {
+  vi.spyOn(api, 'pendientes').mockResolvedValue({ propiedades: [{ propiedad_id: 3, direccion: 'Calle B' }] });
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  const resolver = vi.spyOn(api, 'resolver').mockRejectedValueOnce(new Error('Sin conexión')).mockResolvedValue({});
+  render(<Inspecciones />);
+  await userEvent.click(await screen.findByText('Aprobar'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión');
+  await userEvent.click(screen.getByText('Aprobar'));
+  expect(resolver).toHaveBeenCalledWith(3, 'Aprobado', '');
+  expect(await screen.findByText('No hay solicitudes pendientes.')).toBeInTheDocument();
+});

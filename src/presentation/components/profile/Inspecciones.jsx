@@ -1,45 +1,90 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { FiCheck, FiChevronLeft, FiChevronRight, FiClipboard, FiLayers, FiMapPin, FiMaximize2, FiRefreshCw, FiSearch, FiX } from 'react-icons/fi';
 import { pendientes, resolver } from '@/infrastructure/services/property.service';
 
-function Solicitud({ propiedad: p, alResolver }) {
-  const [nota, setNota] = useState('');
+const control = 'inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed';
+const normalizar = texto => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+function Foto({ src, numero }) {
+  const visor = useRef(null);
+  const [fallo, setFallo] = useState(false);
+  const titulo = 'Vista ' + numero;
+  if (fallo) return <div className="grid place-items-center rounded-xl bg-gray-100 p-3 text-xs">Foto {numero} no disponible</div>;
+  return (
+    <div>
+      <button className="group relative block w-full overflow-hidden rounded-xl bg-gray-100" aria-label={'Ampliar foto ' + numero} onClick={() => visor.current.showModal()}>
+        <img className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-105 sm:aspect-video" onError={() => setFallo(true)} src={src} alt={titulo} />
+        <span className="absolute bottom-2 right-2 rounded-md bg-black/60 p-1.5 text-white"><FiMaximize2 /></span>
+      </button>
+      <dialog ref={visor} aria-label={titulo} className="m-auto max-w-[94vw] rounded-xl bg-secondary p-3 text-white backdrop:bg-black/75">
+        <div className="mb-2 flex items-center justify-between pl-2">{titulo}
+          <button aria-label="Cerrar foto" className="p-2" onClick={() => visor.current.close()}><FiX size={22} /></button>
+        </div>
+        <img src={src} alt={titulo} className="max-h-[75vh] rounded-lg object-contain" />
+      </dialog>
+    </div>
+  );
+}
+
+function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver }) {
   const [error, setError] = useState('');
-  const [ocupado, setOcupado] = useState(false);
+  const fotos = [p.foto, p.foto_2, p.foto_3].filter(Boolean);
 
   async function responder(resultado) {
     if (resultado === 'Rechazado' && !nota.trim()) {
       setError('Indica qué debe corregir el propietario.');
       return;
     }
-    if (!window.confirm((resultado === 'Aprobado' ? '¿Aprobar' : '¿Rechazar') + ' la propiedad ' + p.propiedad_id + '?')) return;
+    const accion = resultado === 'Aprobado' ? 'Aprobar' : 'Rechazar';
+    if (!window.confirm('¿' + accion + ' la propiedad #' + p.propiedad_id + ' en ' + p.direccion + '?')) return;
     setOcupado(true);
+    setError('');
     try {
       await resolver(p.propiedad_id, resultado, nota.trim());
       alResolver(p.propiedad_id, resultado);
     } catch (e) {
       setError(e.message);
+    } finally {
       setOcupado(false);
     }
   }
+
   return (
-    <article className="space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-      <h2 className="font-semibold">Propiedad {p.propiedad_id} · {p.direccion}</h2>
-      <p className="text-sm text-gray-600">{[p.zona, p.referencia, p.n_pisos && p.n_pisos + ' pisos'].filter(Boolean).join(' · ')}</p>
-      <p>{p.descripcion}</p>
-      <div className="grid grid-cols-3 gap-2">
-        {[p.foto, p.foto_2, p.foto_3].filter(Boolean).map((foto, i) => (
-          <a key={i} href={foto} target="_blank" rel="noreferrer">
-            <img className="aspect-video w-full rounded object-cover" src={foto} alt={'Vista ' + (i + 1)} />
-          </a>
-        ))}
+    <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      <div className="space-y-4 p-5 sm:p-6">
+        <div className="flex items-center justify-between text-xs font-bold">
+          <span className="uppercase tracking-widest text-gray-500">Propiedad #{p.propiedad_id}</span>
+          <span className="flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-orange-800"><span className="size-2 rounded-full bg-primary" />Pendiente</span>
+        </div>
+        <div>
+          <h2 className="text-xl font-bold">{p.direccion}</h2>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
+            {p.zona && <span className="flex items-center gap-2"><FiMapPin className="text-primary" />{p.zona}</span>}
+            {!!p.n_pisos && <span className="flex items-center gap-2"><FiLayers className="text-primary" />{p.n_pisos} {Number(p.n_pisos) === 1 ? 'piso' : 'pisos'}</span>}
+          </div>
+        </div>
+        {p.referencia && <p className="text-sm text-gray-600"><strong>Referencia</strong> · {p.referencia}</p>}
+        {p.descripcion && <p className="text-sm leading-relaxed">{p.descripcion}</p>}
+        {fotos.length ? <div className={'grid gap-2 sm:gap-3 ' + ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3'][fotos.length]}>
+          {fotos.map((src, i) => <Foto key={src + i} src={src} numero={i + 1} />)}
+        </div> : <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-600">Sin fotografías adjuntas.</p>}
       </div>
-      <label className="block text-sm">Observaciones (obligatorias para rechazar)
-        <textarea className="mt-2 w-full rounded border border-gray-300 p-3" maxLength={500} value={nota} onChange={e => setNota(e.target.value)} />
-      </label>
-      {error && <p role="alert" className="text-red-700">{error}</p>}
-      <div className="flex justify-end gap-3">
-        <button disabled={ocupado} onClick={() => responder('Rechazado')} className="rounded border border-red-700 px-4 py-2 text-red-700">Rechazar</button>
-        <button disabled={ocupado} onClick={() => responder('Aprobado')} className="rounded bg-gray-900 px-4 py-2 text-white">Aprobar</button>
+      <div className="border-t border-gray-100 p-5 sm:p-6">
+        <div className="mb-2 flex items-center justify-between">
+          <label htmlFor="observaciones" className="font-bold">Observaciones</label>
+          <span className="text-xs text-gray-500">{nota.length}/500</span>
+        </div>
+        <textarea id="observaciones" disabled={ocupado} className="block w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-primary" rows={3}
+          placeholder="Describe lo que revisaste y los ajustes necesarios…" maxLength={500} value={nota}
+          onChange={e => { editar(e.target.value); setError(''); }} />
+        {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-gray-600">Para rechazar, indica el motivo.</p>
+          <div className="flex flex-wrap gap-2">
+            <button disabled={ocupado} onClick={() => responder('Rechazado')} className={control + ' border-red-200 text-red-700 hover:bg-red-50'}><FiX />Rechazar</button>
+            <button disabled={ocupado} onClick={() => responder('Aprobado')} className={control + ' border-secondary bg-secondary text-white hover:bg-gray-700'}><FiCheck />Aprobar</button>
+          </div>
+        </div>
       </div>
     </article>
   );
@@ -49,28 +94,62 @@ export default function Inspecciones() {
   const [lista, setLista] = useState(null);
   const [aviso, setAviso] = useState('');
   const [version, setVersion] = useState(0);
+  const [busqueda, buscar] = useState('');
+  const [indice, ir] = useState(0);
+  const [notas, setNotas] = useState({});
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState('');
   useEffect(() => {
     let vigente = true;
     pendientes().then(({ propiedades }) => {
       if (vigente) setLista(propiedades);
-    }).catch(e => { if (vigente) setAviso(e.message); });
+    }).catch(e => { if (vigente) setError(e.message); });
     return () => { vigente = false; };
   }, [version]);
 
+  const filtro = normalizar(busqueda);
+  const resultados = (lista ?? []).filter(p => normalizar(['#' + p.propiedad_id, p.direccion, p.zona, p.referencia].join(' ')).includes(filtro));
+  const actual = resultados[indice];
+  const cargando = lista === null && !error;
+
   function completar(id, resultado) {
-    setLista(actual => actual.filter(p => p.propiedad_id !== id));
-    setAviso('Propiedad ' + id + ' · ' + resultado);
+    setLista(prev => prev.filter(p => p.propiedad_id !== id));
+    setNotas(prev => ({ ...prev, [id]: '' }));
+    ir(Math.max(0, Math.min(indice, resultados.length - 2)));
+    setAviso('Propiedad #' + id + (resultado === 'Aprobado' ? ' aprobada.' : ' rechazada.'));
   }
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Verificación de propiedades</h1>
-        <button className="rounded border px-3 py-2 text-sm" onClick={() => { setLista(null); setAviso(''); setVersion(v => v + 1); }}>Actualizar</button>
-      </div>
-      <p role="status">{aviso || (lista === null ? 'Cargando solicitudes…' : '')}</p>
-      {lista?.length === 0 && <p>No hay solicitudes pendientes.</p>}
-      {lista?.map(p => <Solicitud key={p.propiedad_id} propiedad={p} alResolver={completar} />)}
+    <section className="space-y-4 break-words text-secondary">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-secondary p-5 text-white sm:p-6">
+        <div>
+          <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-300"><FiClipboard size={16} />Panel del inspector</p>
+          <h1 className="text-xl font-bold sm:text-2xl">Verificación de propiedades</h1>
+        </div>
+        <button disabled={ocupado || cargando} className={control + ' border-white/30 hover:bg-white/10'} onClick={() => {
+          setLista(null); setError(''); setAviso(''); ir(0); setVersion(v => v + 1);
+        }}><FiRefreshCw className={cargando ? 'animate-spin' : ''} />Actualizar</button>
+      </header>
+      {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}
+      {(aviso || cargando) && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{aviso || 'Cargando solicitudes…'}</p>}
+      {lista?.length === 0 && <p className="rounded-xl bg-white p-8 text-center">No hay solicitudes pendientes.</p>}
+      {!!lista?.length && <>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex min-w-40 flex-auto items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 focus-within:border-primary">
+            <FiSearch className="text-gray-500" />
+            <input type="search" aria-label="Buscar propiedad" disabled={ocupado} placeholder="Buscar propiedad" className="min-w-0 flex-1 text-sm outline-none" value={busqueda} onChange={e => { buscar(e.target.value); ir(0); }} />
+          </label>
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            {actual && <span className="mr-1">{indice + 1} de {resultados.length}</span>}
+            <button aria-label="Anterior" disabled={ocupado || !indice} onClick={() => ir(indice - 1)} className="rounded-lg border border-gray-200 bg-white p-2.5 disabled:opacity-40"><FiChevronLeft /></button>
+            <button aria-label="Siguiente" disabled={ocupado || indice + 1 >= resultados.length} onClick={() => ir(indice + 1)} className="rounded-lg border border-gray-200 bg-white p-2.5 disabled:opacity-40"><FiChevronRight /></button>
+          </div>
+        </div>
+        {actual ? <Solicitud key={actual.propiedad_id} propiedad={actual} nota={notas[actual.propiedad_id] ?? ''}
+          editar={valor => setNotas(prev => ({ ...prev, [actual.propiedad_id]: valor }))}
+          ocupado={ocupado} setOcupado={setOcupado} alResolver={completar} />
+          : <p className="rounded-xl bg-white p-6 text-center">Sin coincidencias. Prueba con otra dirección.</p>}
+      </>}
     </section>
   );
 }

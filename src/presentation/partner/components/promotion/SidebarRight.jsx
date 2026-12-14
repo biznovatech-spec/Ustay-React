@@ -1,153 +1,92 @@
-import { useEffect, useState } from 'react';
-import { FaStar, FaRegStar } from 'react-icons/fa';
-import { FiZap } from 'react-icons/fi';
-import { fetchPlanesPromocion } from '@/infrastructure/services/puntos.service';
-import LOGOROOM from '@/presentation/assets/img/room.png';
-import { formatearFecha } from '@/shared/fechas';
-import Alert from '@/presentation/components/common/Alert';
-import { useSaldoPuntos } from '@/presentation/hooks/useSaldoPuntos';
-import { CAPAS } from '@/shared/capas';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FiX } from 'react-icons/fi';
+import { activarPromocion, cancelarPromocion, fetchPlanesPromocion, getHistorialPromocionByCuarto, recargarPuntos } from '@/infrastructure/services/puntos.service';
+import RecargaHistorialModal from '../RecargaHistorialModal';
+import HistoryModal from '../HistoryModal';
 
-const SidebarRight = ({
-  visible,
-  room,
-  onClose,
-  onActivate,
-}) => {
-  const { puntos } = useSaldoPuntos();
-  const [planes, setPlanes] = useState([]);
-  const [selectedPlanId, setSelectedPlanId] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState(null);
-  const [alert, setAlert] = useState({ message: '', type: 'success', visible: false });
+const boton = 'w-full rounded-xl bg-secondary px-4 py-3 text-sm font-bold text-white disabled:opacity-40';
 
-  const showAlert = (message, type = 'success') => {
-    setAlert({ message, type, visible: true });
-  };
-
-  const hideAlert = () => {
-    setAlert({ ...alert, visible: false });
-  };
-
+function Planes({ cuarto, saldo, guardar, ocupado }) {
+  const [planes, setPlanes] = useState(null);
+  const [plan, elegir] = useState(null);
+  const [error, setError] = useState('');
   useEffect(() => {
-    if (visible) {
-      fetchPlanesPromocion().then((res) => {
-        setPlanes(res.planes);
-      });
-    }
-  }, [visible]);
+    fetchPlanesPromocion().then(r => setPlanes(r.planes)).catch(e => setError(e.message));
+  }, []);
+  if (error) return <p role="alert">{error}</p>;
+  if (!planes) return <p>Cargando planes…</p>;
+  if (!planes.length) return <p>No hay planes disponibles.</p>;
+  const renovar = cuarto.estado === 'Activa';
+  return <div className="space-y-3">
+    <p className="text-sm">{renovar ? 'Los días se suman al plan activo.' : 'Elige cuánto tiempo quieres destacar tu anuncio.'}</p>
+    {planes.map(p => <label key={p.plan_id} className={'flex cursor-pointer items-center gap-3 rounded-xl border p-4 ' + (plan === p ? 'border-primary bg-orange-50' : 'border-gray-200')}>
+      <input type="radio" name="plan" className="accent-primary" checked={plan === p} onChange={() => elegir(p)} />
+      <span className="flex-1"><strong>{p.nombre}</strong><span className="block text-xs text-gray-600">{p.duracion_dias} días</span></span>
+      <strong>{p.costo_puntos} pts</strong>
+    </label>)}
+    <p className="text-sm">{saldo.error ? 'Saldo no disponible' : 'Saldo disponible · ' + saldo.puntos + ' puntos'}</p>
+    {plan && plan.costo_puntos > saldo.puntos && <p className="text-sm text-red-700">Te faltan {plan.costo_puntos - saldo.puntos} puntos. Recarga para continuar.</p>}
+    <button disabled={ocupado || !plan || saldo.error || saldo.cargando || plan.costo_puntos > saldo.puntos} className={boton}
+      onClick={() => guardar(() => activarPromocion({ cuarto_id: cuarto.cuarto_id, plan_id: plan.plan_id }))}>
+      {renovar ? 'Renovar' : 'Activar'}{plan && ' por ' + plan.costo_puntos + ' puntos'}
+    </button>
+  </div>;
+}
 
+function Recarga({ guardar, ocupado }) {
+  const [monto, cambiar] = useState('');
+  return <form className="space-y-4" onSubmit={e => {
+    e.preventDefault();
+    guardar(() => recargarPuntos({ monto_soles: Number(monto) }));
+  }}>
+    <p className="rounded-lg bg-orange-50 p-3 text-sm text-orange-900">Recarga de prueba. Se acreditan puntos en tu cuenta sin realizar un cobro.</p>
+    <label className="block text-sm font-semibold">Monto en soles
+      <input required type="number" min="0.50" max="99999999.99" step="0.01" placeholder="0.00" value={monto} onChange={e => cambiar(e.target.value)} className="mt-2 block w-full rounded-lg border border-gray-200 p-3" />
+    </label>
+    <p className="text-sm">Cada sol equivale a 2 puntos. Solo se acreditan puntos enteros.</p>
+    <button disabled={ocupado || Number(monto) < 0.5} className={boton}>Recargar {Math.max(0, Math.floor(Number(monto) * 2))} puntos</button>
+  </form>;
+}
+
+export default function SidebarRight({ tipo, cuarto, saldo, cerrar, completar }) {
+  const modal = useRef(null);
+  const [ocupado, bloquear] = useState(false);
+  const [error, setError] = useState('');
+  const consultar = useCallback(params => getHistorialPromocionByCuarto(cuarto.cuarto_id, params), [cuarto]);
+  const titulo = { plan: 'Planes de promoción', cancelar: 'Finalizar promoción', historial: 'Historial de promociones', recargas: 'Mis recargas', recargar: 'Recargar puntos' };
   useEffect(() => {
-    const plan = planes.find((p) => p.plan_id === Number(selectedPlanId));
-    setSelectedPlan(plan || null);
-  }, [selectedPlanId, planes]);
-
-  if (!visible || !room) return null;
-
-  const renderStars = (rating) =>
-    [...Array(5)].map((_, i) =>
-      i < rating ? (
-        <FaStar key={i} className="text-orange-500" />
-      ) : (
-        <FaRegStar key={i} className="text-gray-300" />
-      )
-    );
-
-  const fechaInicio = new Date();
-  const fechaFin = selectedPlan
-    ? new Date(fechaInicio.getTime() + selectedPlan.duracion_dias * 86400000)
-    : null;
-
-  const handleActivate = () => {
-    if (!selectedPlan) {
-      showAlert('Seleccione un plan antes de continuar.', 'error');
-      return;
+    const nodo = modal.current;
+    nodo.showModal();
+    return () => nodo.close();
+  }, []);
+  async function guardar(operacion) {
+    bloquear(true);
+    setError('');
+    try {
+      const respuesta = await operacion();
+      completar(respuesta);
+    } catch (e) {
+      setError(e.message);
+      bloquear(false);
     }
-    onActivate(selectedPlan.plan_id);
-  };
-
-  return (
-    <div className={`fixed inset-0 ${CAPAS.modal} flex justify-end`}>
-      {alert.visible && (
-        <Alert message={alert.message} type={alert.type} onClose={hideAlert} />
-      )}
-
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-
-      <aside className="absolute top-0 right-0 w-[420px] h-full bg-white shadow-lg p-6 z-30 overflow-y-auto text-sm">
-        <div className="flex justify-between items-center mb-2">
-          <h2 className="text-base font-semibold">Promocionar inmueble</h2>
-          <button onClick={onClose} className="text-xl leading-none">×</button>
-        </div>
-
-        <p className="text-xs text-gray-500 mb-3">Detalles del inmueble</p>
-        <div className="flex items-start gap-3 border-b-1 px-3 py-2 border-gray-400">
-          <img
-            src={room.fotos?.[0] || LOGOROOM}
-            alt={room.nombre}
-            className="w-16 h-16 object-cover rounded-md"
-            draggable="false"
-          />
-          <div className="flex-1 space-y-0.5">
-            <p className="text-sm font-semibold leading-tight line-clamp-1">{room.nombre}</p>
-            <p className="text-xs text-gray-500 leading-tight line-clamp-2">{room.propiedad?.direccion}</p>
-            <p className="text-[11px] text-gray-500">Cuarto</p>
-            <div className="flex justify-between items-center pt-0.5">
-              <p className="text-sm font-bold">
-                <sup className="text-[10px]">S/</sup>{room.precio}
-                <span className="text-[11px] font-normal text-gray-400"> /Mes</span>
-              </p>
-              <div className="flex gap-0.5">{renderStars(room.valoracion)}</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6">
-          <label className="block text-sm font-medium mb-1">Plan</label>
-          <select
-            className="w-full border border-gray-300 px-3 py-2 rounded-md text-sm focus:outline-none focus:ring"
-            value={selectedPlanId}
-            onChange={(e) => setSelectedPlanId(e.target.value)}
-          >
-            <option value="">Seleccione</option>
-            {planes.map((plan) => (
-              <option key={plan.plan_id} value={plan.plan_id}>
-                {plan.nombre}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="mt-5 pt-4 space-y-2">
-          <h3 className="text-center font-medium text-sm mb-2">Coste de publicación</h3>
-          <div className="flex justify-between">
-            <span className="text-gray-500">Tus puntos:</span>
-            <span className="font-semibold">{puntos} ptos.</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-gray-500">Se usarán:</span>
-            <span className="font-semibold text-red-500">
-              {selectedPlan?.costo_puntos ?? '-'} ptos.
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-gray-500">F. Inicial de prom.:</span>
-            <span className="font-medium">{fechaInicio ? formatearFecha(fechaInicio) : '-'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-gray-500">F. Final de prom.:</span>
-            <span className="font-medium">{fechaFin ? formatearFecha(fechaFin) : '-'}</span>
-          </div>
-        </div>
-
-        <button
-          onClick={handleActivate}
-          className="w-full mt-6 flex items-center justify-center gap-2 bg-gray-900 text-white py-2.5 rounded-md hover:bg-gray-800 transition text-sm font-medium"
-        >
-          Activar plan <FiZap className="w-4 h-4" />
-        </button>
-      </aside>
+  }
+  return <dialog ref={modal} aria-labelledby="titulo-promocion" onCancel={e => { e.preventDefault(); if (!ocupado) cerrar(); }}
+    className="m-auto max-h-[90dvh] w-[94vw] max-w-lg rounded-2xl bg-white text-secondary shadow-xl backdrop:bg-slate-950/60">
+    <header className="flex items-center justify-between gap-3 bg-secondary p-5 text-white">
+      <div><h2 id="titulo-promocion" className="text-xl font-bold">{titulo[tipo]}</h2>{cuarto && <p className="text-sm text-orange-200">{cuarto.nombre} · N.º {cuarto.n_cuarto}</p>}</div>
+      <button disabled={ocupado} onClick={cerrar} aria-label="Cerrar" className="p-2"><FiX size={20} /></button>
+    </header>
+    <div className="p-5">
+      {tipo === 'recargas' && <RecargaHistorialModal />}
+      {tipo === 'historial' && <HistoryModal consultar={consultar} />}
+      {tipo === 'recargar' && <Recarga guardar={guardar} ocupado={ocupado} />}
+      {tipo === 'plan' && <Planes cuarto={cuarto} saldo={saldo} guardar={guardar} ocupado={ocupado} />}
+      {tipo === 'cancelar' && <>
+        <p className="mb-5">El anuncio dejará de estar destacado de inmediato. Los puntos utilizados no se devuelven.</p>
+        <button className={boton + ' bg-red-700'} disabled={ocupado} onClick={() => guardar(() => cancelarPromocion(cuarto.promocion_id))}>Confirmar finalización</button>
+      </>}
+      {ocupado && <p role="status" className="mt-3">Guardando…</p>}
+      {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
     </div>
-  );
-};
-
-export default SidebarRight;
+  </dialog>;
+}

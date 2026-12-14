@@ -7,7 +7,7 @@ export default function PromotionContent() {
             <div>
                 <PropertyHeader
                     title="Promociones"
-                    descripcion="Administra tus inmuebles, ya sean cuartos o departamentos, registrándolos, editándolos o eliminándolos fácilmente. Mantén tu catálogo actualizado para gestionar mejor tus espacios en alquiler."
+                    descripcion="Destaca tus cuartos en las búsquedas, elige un plan y controla los puntos que utilizas en cada anuncio."
                 />
             </div>
             <ListPromotion />
