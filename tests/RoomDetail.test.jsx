@@ -133,6 +133,19 @@ describe('RoomDetail', () => {
     expect(await screen.findByText('Enlace copiado')).toBeInTheDocument();
   });
 
+  it('muestra el enlace canónico si el portapapeles rechaza la copia', async () => {
+    const user = userEvent.setup();
+    const escribir = vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Bloqueado'));
+    pintar('/room/7');
+    await user.click(await screen.findByRole('button', { name: /compartir/i }));
+    const url = window.location.origin + '/room/cuarto-uuid-7';
+    expect(escribir).toHaveBeenCalledWith(url);
+    expect(await screen.findByLabelText('Enlace público del cuarto')).toHaveValue(url);
+    expect(screen.queryByText('Enlace copiado')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cerrar enlace' }));
+    expect(screen.queryByLabelText('Enlace público del cuarto')).not.toBeInTheDocument();
+  });
+
   it('el boton de favoritos usa el contexto compartido', async () => {
     pintar();
 

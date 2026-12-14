@@ -3,6 +3,7 @@ import { Navigate, useParams, useLocation } from 'react-router-dom';
 import { rutaCuarto } from '@/shared/rutasCuarto';
 import { useTranslation } from 'react-i18next';
 import 'swiper/css';
+import EnlaceParaCopiar from '@/presentation/components/common/EnlaceParaCopiar';
 import Alert from '@/presentation/components/common/Alert';
 import ImageGallery from '../common/ImageCarousel';
 import { RoomDetailSkeleton } from '@/presentation/components/common/skeleton';
@@ -33,6 +34,8 @@ export const RoomDetail = () => {
     limpiarAviso,
     marcarFavorito,
     compartir,
+    enlaceManual,
+    cerrarEnlace,
     actualizarValoracion,
     puedeResenar,
   } = useDetalleCuarto(referencia);
@@ -75,12 +78,15 @@ export const RoomDetail = () => {
           {cuarto.propiedad_id && <ComentariosPropiedad key={cuarto.propiedad_id} id={cuarto.propiedad_id} puedeComentar={puedeResenar} />}
         </div>
 
+        <div className="w-full lg:w-[320px] lg:shrink-0">
         <PanelPrecio
           cuarto={cuarto}
           esFavorito={esFavorito}
           onFavorito={marcarFavorito}
           onCompartir={compartir}
         />
+        <EnlaceParaCopiar enlace={enlaceManual} onCerrar={cerrarEnlace} />
+        </div>
       </div>
 
       <SimilarRooms cuartos={similares} />

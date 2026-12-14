@@ -6,6 +6,7 @@ import { FiAlertCircle } from 'react-icons/fi';
 import { MdCompare } from 'react-icons/md';
 import { getFavorites } from '@/infrastructure/services/favorite.service';
 import FavoriteTable from './FavoriteTable';
+import EnlaceParaCopiar from '@/presentation/components/common/EnlaceParaCopiar';
 import Alert from '@/presentation/components/common/Alert';
 import defaultRoomImg from '@/presentation/assets/img/room.png';
 import { useAuth } from '@/presentation/contexts/AuthContext';
@@ -24,6 +25,7 @@ const Favorite = () => {
   const usuarioId = localStorage.getItem('userId');
   const [orden, setOrden] = useState('');
   const [aviso, setAviso] = useState(null);
+  const [enlaceManual, setEnlaceManual] = useState(null);
 
   const consultar = useCallback(
     (parametros) => getFavorites(usuarioId, parametros),
@@ -54,8 +56,15 @@ const Favorite = () => {
   };
 
   const copiar = async (favorito) => {
-    await navigator.clipboard.writeText(enlaceCuarto(favorito));
-    setAviso(t('favoritos.enlaceCopiado'));
+    const enlace = enlaceCuarto(favorito);
+    try {
+      await navigator.clipboard.writeText(enlace);
+      setEnlaceManual(null);
+      setAviso(t('favoritos.enlaceCopiado'));
+    } catch {
+      setAviso(null);
+      setEnlaceManual(enlace);
+    }
   };
 
   // la tabla no pagina ni ordena en el navegador: solo pide otra pagina al servidor
@@ -65,6 +74,7 @@ const Favorite = () => {
     <div className="rounded-lg bg-white p-6">
       {aviso && <Alert message={aviso} onClose={() => setAviso(null)} />}
 
+      <EnlaceParaCopiar enlace={enlaceManual} onCerrar={() => setEnlaceManual(null)} />
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-semibold text-secondary">{t('favoritos.titulo')}</h2>
         <button

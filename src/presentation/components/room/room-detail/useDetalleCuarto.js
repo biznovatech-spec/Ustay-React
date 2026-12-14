@@ -24,6 +24,7 @@ export const useDetalleCuarto = (id) => {
   const [similares, setSimilares] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [aviso, setAviso] = useState(null);
+  const [enlaceManual, setEnlaceManual] = useState(null);
 
   useEffect(() => {
     let vigente = true;
@@ -31,6 +32,7 @@ export const useDetalleCuarto = (id) => {
     const cargar = async () => {
       setCargando(true);
       setCuarto(null);
+      setEnlaceManual(null);
       try {
         const datos = await fetchRoomPublico(id);
         if (!vigente) return;
@@ -76,8 +78,15 @@ export const useDetalleCuarto = (id) => {
   }, [alternar, cuartoId, t]);
 
   const compartir = useCallback(async () => {
-    await navigator.clipboard.writeText(enlaceCuarto(cuarto));
-    setAviso({ mensaje: t('cuartos.enlaceCopiado'), tipo: 'success' });
+    const enlace = enlaceCuarto(cuarto);
+    try {
+      await navigator.clipboard.writeText(enlace);
+      setEnlaceManual(null);
+      setAviso({ mensaje: t('cuartos.enlaceCopiado'), tipo: 'success' });
+    } catch {
+      setAviso(null);
+      setEnlaceManual(enlace);
+    }
   }, [cuarto, t]);
 
   const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion } : actual);
@@ -91,6 +100,8 @@ export const useDetalleCuarto = (id) => {
     limpiarAviso: () => setAviso(null),
     marcarFavorito,
     compartir,
+    enlaceManual,
+    cerrarEnlace: () => setEnlaceManual(null),
     actualizarValoracion,
     puedeResenar,
   };
