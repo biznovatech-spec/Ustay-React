@@ -11,5 +11,6 @@ it.each(Object.keys(paginas))('presenta el borrador %s sin notas internas ni var
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(paginas[ruta].titulo);
   expect(container.textContent).not.toMatch(/Ficha interna|BEGIN_PUBLIC|END_PUBLIC|\{\{|Instrucciones de implementación|Tu reclamación ha sido registrada/);
   if (ruta === '/faq') expect(container.querySelectorAll('summary').length).toBeGreaterThan(10);
-  if (['/contact','/complaints'].includes(ruta)) expect(screen.getByText('Guardar prueba local')).toBeInTheDocument();
+  if (ruta === '/contact') expect(screen.getByText('Guardar prueba local')).toBeInTheDocument();
+  if (ruta === '/complaints') expect(screen.getByRole('button', { name: 'Registrar reclamación' })).toBeInTheDocument();
 });

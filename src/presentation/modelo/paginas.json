@@ -197,13 +197,15 @@
         "lineas": [
           "| Nombre | Proveedor | Tipo de almacenamiento | Finalidad | Categoría | Duración |",
           "|---|---|---|---|---|---|",
-          "| {{COOKIE_NAME}} | {{COOKIE_PROVIDER}} | {{STORAGE_TYPE}} | {{COOKIE_PURPOSE}} | {{COOKIE_CATEGORY}} | {{COOKIE_DURATION}} |"
+          "| connect.sid | API de UStay | Cookie de sesión | Identifica una sesión cuando el servidor la guarda | Necesaria | Sesión del navegador |",
+          "| token, user, userId | UStay | localStorage | Mantiene la autenticación y la información de la cuenta en el navegador | Necesaria para la sesión iniciada | Hasta cerrar sesión o borrar los datos del sitio |",
+          "| i18nextLng | UStay | localStorage | Recuerda el idioma elegido | Preferencias | Hasta cambiar el idioma o borrar los datos del sitio |"
         ]
       },
       {
         "nombre": "Control de preferencias",
         "lineas": [
-          "Cuando existan tecnologías opcionales sujetas a consentimiento, podrás aceptarlas, rechazarlas o ajustar tu selección en Preferencias de cookies. Podrás cambiar tu decisión en cualquier momento. Las funciones indispensables podrán seguir activas. Consulta también nuestra Política de Privacidad."
+          "Puedes borrar las cookies y el almacenamiento de UStay desde la configuración de datos de sitios de tu navegador. Esto puede cerrar tu sesión y restablecer el idioma. Si usas el inicio de sesión con Google, Google puede gestionar cookies en su propio dominio."
         ]
       }
     ]

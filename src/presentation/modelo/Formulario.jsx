@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '@/infrastructure/http';
 import { API_URL } from '@/infrastructure/config/api.config';
@@ -19,6 +19,7 @@ export default function Formulario({ libro = false }) {
   const [error, avisar] = useState('');
   const [enviando, bloquear] = useState(false);
   const [recibo, confirmar] = useState(null);
+  const intento = useRef(null);
   async function enviar(e) {
     e.preventDefault();
     if (enviando) return;
@@ -26,8 +27,14 @@ export default function Formulario({ libro = false }) {
     bloquear(true);
     avisar('');
     try {
-      if (!['localhost','127.0.0.1'].includes(new URL(API_URL, location.origin).hostname)) throw new Error('Esta prueba requiere la API local.');
-      const r = await api.post('/modelo-c/' + (libro ? 'reclamaciones' : 'consultas'), datos);
+      if (!libro && !['localhost','127.0.0.1'].includes(new URL(API_URL, location.origin).hostname)) throw new Error('Esta prueba requiere la API local.');
+      const contenido = JSON.stringify(datos);
+      if (libro && intento.current?.contenido !== contenido) {
+        intento.current = { contenido, solicitud: crypto.randomUUID() };
+      }
+      const r = libro
+        ? await api.post('/reclamaciones', { ...datos, solicitud: intento.current.solicitud })
+        : await api.post('/modelo-c/consultas', datos);
       if (!r.numero || !r.fecha) throw new Error('No se pudo confirmar el registro.');
       confirmar({ ...r, datos });
     } catch (e) {
@@ -37,18 +44,18 @@ export default function Formulario({ libro = false }) {
     }
   }
   if (recibo) {
-    const copia = ['USTAY · Prueba local sin validez oficial', recibo.numero, recibo.fecha,
+    const copia = [libro ? 'USTAY · Constancia de recepción' : 'USTAY · Prueba local sin validez oficial', recibo.numero, recibo.fecha,
       ...Object.entries(recibo.datos).map(([k,v]) => k + ' · ' + v)].join('\n');
     return <div role="status" className="space-y-3 rounded-xl bg-emerald-50 p-4">
-      <h3 className="font-bold">Registro de prueba guardado · {recibo.numero}</h3>
-      <p>{new Date(recibo.fecha).toLocaleString('es-PE')} · Sin envío externo.</p>
+      <h3 className="font-bold">{libro ? 'Reclamación registrada' : 'Registro de prueba guardado'} · {recibo.numero}</h3>
+      <p>{new Date(recibo.fecha).toLocaleString('es-PE')}{!libro && ' · Sin envío externo.'}</p>
       <a className="mr-5 underline" download={recibo.numero + '.txt'} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(copia)}>Descargar constancia</a>
       <button className="underline" onClick={() => window.print()}>Imprimir</button>
       <pre className="hidden whitespace-pre-wrap print:block">{copia}</pre>
     </div>;
   }
   return <form onSubmit={enviar} className="grid gap-4 sm:grid-cols-2">
-    <p className="rounded-lg bg-orange-50 p-3 text-sm text-orange-900 sm:col-span-2">Prueba local sin validez oficial. Usa solo datos ficticios. La información queda guardada en la base local y no se envía a soporte.</p>
+    <p className="rounded-lg bg-orange-50 p-3 text-sm text-orange-900 sm:col-span-2">{libro ? 'Al registrar tu reclamación podrás descargar o imprimir la constancia de recepción.' : 'Prueba local sin validez oficial. Usa solo datos ficticios.'}</p>
     <Campo nombre="nombre" label="Nombre y apellidos" />
     <Campo nombre="correo" label="Correo electrónico" tipo="email" />
     {libro ? <>
@@ -66,7 +73,7 @@ export default function Formulario({ libro = false }) {
     <Campo nombre="mensaje" label={libro ? 'Detalle de lo sucedido' : 'Mensaje'} tipo="area" />
     {libro && <Campo nombre="pedido" label="Solución solicitada" tipo="area" />}
     <a href="/legal/privacy" target="_blank" rel="noreferrer" className="self-center text-sm underline">Política de privacidad</a>
-    <button disabled={enviando} className="rounded-lg bg-secondary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{enviando ? 'Guardando…' : 'Guardar prueba local'}</button>
+    <button disabled={enviando} className="rounded-lg bg-secondary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{enviando ? 'Guardando…' : libro ? 'Registrar reclamación' : 'Guardar prueba local'}</button>
     {error && <p role="alert" className="text-red-700 sm:col-span-2">{error}</p>}
   </form>;
 }
