@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Favorite from '@/presentation/components/favorite/Favorite';
+import FavoriteTable from '@/presentation/components/favorite/FavoriteTable';
 import * as servicio from '@/infrastructure/services/favorite.service';
 
 // la sesion se simula: aqui se prueba la pantalla, no el contexto
@@ -141,5 +142,30 @@ describe('Favoritos', () => {
 
     expect(escribir).toHaveBeenCalledWith(expect.stringContaining('/room/cuarto-uuid-1'));
     expect(await screen.findByText('Enlace copiado')).toBeInTheDocument();
+  });
+});
+
+describe('un favorito que ya no se puede abrir', () => {
+  test('no deja pulsar el nombre ni los botones de enlace', async () => {
+    const cerrado = { ...favorito, publico: false };
+    render(
+      <FavoriteTable
+        favoritos={[cerrado]}
+        orden="asc"
+        onOrden={() => {}}
+        onQuitar={() => {}}
+        onCopiar={() => {}}
+        onAbrir={() => {}}
+        paginacion={{ pagina: 1, totalPaginas: 1, total: 1 }}
+        onPageChange={() => {}}
+      />,
+      { wrapper: MemoryRouter }
+    );
+
+    expect(screen.getByText('No disponible')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: cerrado.nombre_cuarto })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver el cuarto' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Copiar enlace' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Quitar de favoritos' })).toBeEnabled();
   });
 });

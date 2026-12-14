@@ -370,7 +370,8 @@
     "vacio": "You have no favorites yet.",
     "iniciaSesion": "Sign in to see your favorites.",
     "ordenarPrecio": "Sort by price",
-    "sinPartner": "Not specified"
+    "sinPartner": "Not specified",
+    "noDisponible": "Unavailable"
   },
   "comparar": {
     "titulo": "Compare rooms",

@@ -74,8 +74,9 @@ export const RoomDetail = () => {
             {cuarto.descripcion_propiedad && <p className="mt-2 whitespace-pre-wrap">{cuarto.descripcion_propiedad}</p>}
             <Reglas reglas={cuarto.reglas} />
           </section>
-          <ResenasCuarto key={cuarto.cuarto_id} id={cuarto.cuarto_id} puedeResenar={puedeResenar} alGuardar={actualizarValoracion} />
-          {cuarto.propiedad_id && <ComentariosPropiedad key={cuarto.propiedad_id} id={cuarto.propiedad_id} puedeComentar={puedeResenar} />}
+          {/* la clave lleva prefijo: dos hermanos con el mismo numero chocarian */}
+          <ResenasCuarto key={`resenas-${cuarto.cuarto_id}`} id={cuarto.cuarto_id} puedeResenar={puedeResenar} alGuardar={actualizarValoracion} />
+          {cuarto.propiedad_id && <ComentariosPropiedad key={`comentarios-${cuarto.propiedad_id}`} id={cuarto.propiedad_id} puedeComentar={puedeResenar} />}
         </div>
 
         <div className="w-full lg:w-[320px] lg:shrink-0">

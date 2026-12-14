@@ -8,13 +8,14 @@ import { traducirPeriodo, traducirTipo } from '@/shared/catalogo';
 
 const COLUMNAS = ['miniatura', 'direccion', 'partner', 'tipo'];
 
-const BotonAccion = ({ etiqueta, onClick, children }) => (
+const BotonAccion = ({ etiqueta, onClick, desactivado, children }) => (
   <button
     type="button"
     onClick={onClick}
+    disabled={desactivado}
     aria-label={etiqueta}
     title={etiqueta}
-    className="rounded border-2 border-primary p-2 text-primary transition hover:bg-primary hover:text-white"
+    className="rounded border-2 border-primary p-2 text-primary transition hover:bg-primary hover:text-white disabled:border-gray-200 disabled:text-gray-300 disabled:hover:bg-transparent disabled:hover:text-gray-300"
   >
     {children}
   </button>
@@ -72,7 +73,11 @@ const FavoriteTable = ({
           </tr>
         </thead>
         <tbody>
-          {favoritos.map((favorito) => (
+          {favoritos.map((favorito) => {
+            // la propiedad volvio a revision: el cuarto sigue guardado pero ya no abre
+            const cerrado = favorito.publico === false;
+
+            return (
             <tr key={favorito.favorito_id} className="border-b border-gray-100 last:border-0">
               <td className="px-4 py-3">
                 <img
@@ -82,14 +87,23 @@ const FavoriteTable = ({
                 />
               </td>
               <td className="px-4 py-3">
-                <button
-                  type="button"
-                  onClick={() => onAbrir(favorito)}
-                  className="text-left font-medium text-primary hover:underline"
-                >
-                  {favorito.nombre_cuarto}
-                </button>
+                {cerrado ? (
+                  <p className="text-left font-medium text-gray-400">{favorito.nombre_cuarto}</p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onAbrir(favorito)}
+                    className="text-left font-medium text-primary hover:underline"
+                  >
+                    {favorito.nombre_cuarto}
+                  </button>
+                )}
                 <p className="text-sm text-gray-500">{favorito.direccion_propiedad}</p>
+                {cerrado && (
+                  <span className="mt-1 inline-block rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
+                    {t('favoritos.noDisponible')}
+                  </span>
+                )}
               </td>
               <td className="px-4 py-3 text-secondary">{favorito.partner}</td>
               <td className="px-4 py-3 text-gray-400">{traducirTipo(favorito.tipo_cuarto)}</td>
@@ -107,19 +121,22 @@ const FavoriteTable = ({
                   <BotonAccion
                     etiqueta={t('favoritos.copiar')}
                     onClick={() => onCopiar(favorito)}
+                    desactivado={cerrado}
                   >
                     <BiLinkAlt size={14} />
                   </BotonAccion>
                   <BotonAccion
                     etiqueta={t('favoritos.abrir')}
                     onClick={() => onAbrir(favorito)}
+                    desactivado={cerrado}
                   >
                     <FiArrowRight size={14} />
                   </BotonAccion>
                 </div>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
 

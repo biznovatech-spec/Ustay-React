@@ -370,7 +370,8 @@
     "vacio": "No tienes favoritos agregados.",
     "iniciaSesion": "Inicia sesión para ver tus favoritos.",
     "ordenarPrecio": "Ordenar por precio",
-    "sinPartner": "No especificado"
+    "sinPartner": "No especificado",
+    "noDisponible": "No disponible"
   },
   "comparar": {
     "titulo": "Comparar cuartos",
