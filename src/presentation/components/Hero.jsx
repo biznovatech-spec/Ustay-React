@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Button } from '@/presentation/components/common/Button'
 import { useTranslation } from 'react-i18next'
 import { FiArrowDown, FiArrowUpRight, FiMapPin, FiShield, FiUsers } from 'react-icons/fi'
@@ -6,9 +8,33 @@ import './hero.css'
 
 export default function Hero() {
   const { t } = useTranslation()
+  const { hash } = useLocation()
+  const [phase, setPhase] = useState(() =>
+    hash || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'ready' : 'scene'
+  )
+  useEffect(() => {
+    if (phase === 'ready') return
+    const finish = () => setPhase('ready')
+    const skip = event => {
+      if (event.key === 'Escape' || event.key === 'Tab') finish()
+    }
+    // Respaldo si el navegador cancela una animación sin emitir animationend.
+    const timer = window.setTimeout(finish, phase === 'scene' ? 2600 : 1200)
+    window.addEventListener('keydown', skip)
+    window.addEventListener('hashchange', finish)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('keydown', skip)
+      window.removeEventListener('hashchange', finish)
+    }
+  }, [phase])
   const headline = ['heroTitulo', 'heroLinea', 'heroCierre'].map(key => t(`inicio.${key}`))
   return (
-    <section className="home-hero">
+    <section className="home-hero" data-intro={hash ? 'ready' : phase}
+      onAnimationEnd={event => {
+        if (event.animationName === 'rise-home' && phase === 'scene') setPhase('reveal')
+        if (event.animationName === 'hero-band-in') setPhase('ready')
+      }}>
       <div className="home-scene" aria-hidden="true">
         <Daylight />
         <div className="scene-window">

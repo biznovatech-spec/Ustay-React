@@ -22,28 +22,23 @@ const links = [
 
 export default function Header() {
   const [open, setOpen] = useState(false)
-  const [overHero, setOverHero] = useState(true)
   const { pathname, hash } = useLocation()
   const loginModal = useModal()
   const registerModal = useModal()
   const { user, isAuthenticated, logout } = useAuth()
   const { t } = useTranslation()
   const home = pathname === '/home'
+  const [pastHero, setPastHero] = useState(false)
 
   useEffect(() => {
-    if (!home) return
+    if (!home || !window.IntersectionObserver) return
     const hero = document.querySelector('.home-hero')
     if (!hero) return
-    const updateHeader = () => {
-      setOverHero(hero.getBoundingClientRect().bottom > 72)
-    }
-    updateHeader()
-    window.addEventListener('scroll', updateHeader, { passive: true })
-    window.addEventListener('resize', updateHeader)
-    return () => {
-      window.removeEventListener('scroll', updateHeader)
-      window.removeEventListener('resize', updateHeader)
-    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastHero(!entry.isIntersecting)
+    }, { rootMargin: '-80px 0px 0px' })
+    observer.observe(hero)
+    return () => observer.disconnect()
   }, [home])
 
   useEffect(() => {
@@ -55,7 +50,7 @@ export default function Header() {
   return (
     <>
       <header
-        className={`stay-header ${CAPAS.cabecera} ${home ? 'on-home' : ''} ${home && overHero ? 'over-photo' : ''}`}
+        className={`stay-header ${CAPAS.cabecera} ${home ? 'on-home' : ''} ${home && pastHero ? 'past-hero' : ''}`}
         onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
       >
@@ -102,10 +97,7 @@ export default function Header() {
                     )}
                   </>
                 ) : (
-                  <>
-                    <Button variant="ghost" size="sm" inverse={home && overHero} onClick={loginModal.openModal}>{t('cabecera.iniciarSesion')}</Button>
-                    <Button variant="outline" size="sm" inverse={home && overHero} onClick={registerModal.openModal}>{t('cabecera.registrate')}</Button>
-                  </>
+                  <Button variant="outline" size="sm" inverse onClick={loginModal.openModal}>{t('cabecera.iniciarSesion')}</Button>
                 )}
               </div>
           </div>
