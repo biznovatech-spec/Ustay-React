@@ -5,7 +5,6 @@ import { FaRegUser } from 'react-icons/fa';
 import { GoShieldCheck } from 'react-icons/go';
 import { IoIosHelpCircleOutline, IoIosNotificationsOutline } from 'react-icons/io';
 import { TbWorld } from 'react-icons/tb';
-import { MdOutlineFactCheck } from 'react-icons/md';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { ROLES } from '@/shared/roles';
 
@@ -28,17 +27,11 @@ export default function ProfileNav() {
 
   // quien ya publica o quien revisa no necesita pedirlo
   const ayuda = [
-    rol !== ROLES.PARTNER &&
-      rol !== ROLES.ADMINISTRADOR && {
+    rol === ROLES.USUARIO && {
         icono: CiLocationArrow1,
         clave: 'solicitarPartner',
         to: 'request-partner',
       },
-    rol === ROLES.ADMINISTRADOR && {
-      icono: MdOutlineFactCheck,
-      clave: 'solicitudes',
-      to: 'partner-requests',
-    },
     { icono: IoIosHelpCircleOutline, clave: 'ayuda', to: 'help-center' },
   ].filter(Boolean);
 
@@ -58,9 +51,6 @@ export default function ProfileNav() {
       <h1 className="px-3 text-lg font-bold text-secondary">{t('perfil.configuracion')}</h1>
       <Grupo items={CUENTA} />
       <hr className="border-gray-200" />
-      {rol === ROLES.INSPECTOR && (
-        <NavLink to="inspecciones" className={enlace}><MdOutlineFactCheck /> Verificar propiedades</NavLink>
-      )}
       <Grupo items={ayuda} />
     </nav>
   );

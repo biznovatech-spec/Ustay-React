@@ -1,3 +1,4 @@
+import { rutaCuarto } from '@/shared/rutasCuarto';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { estadoPropiedad } from './estado';
@@ -40,9 +41,11 @@ const PropertyRoomDetail = () => {
 
         <div className="bg-white p-6 rounded-lg shadow">
           <h2 className="text-xl font-semibold mb-4">
-            Propiedad de {property.nombre_partner} {property.apellido_partner}
+            {property.nombre || 'Propiedad de ' + [property.nombre_partner, property.apellido_partner].filter(Boolean).join(' ')}
           </h2>
-          <p className="text-gray-600 mb-2">{property.direccion_completa}</p>
+          <p className="text-gray-600 mb-2">{property.direccion || property.direccion_completa}</p>
+          {property.referencia && <p className="mb-2 text-sm text-gray-600"><strong>Referencia</strong> · {property.referencia}</p>}
+          {property.reglas && <p className="mb-2 whitespace-pre-wrap text-sm text-gray-600"><strong>Reglas</strong> · {property.reglas}</p>}
           <p className="text-sm text-gray-500 mb-4">
             A verificar los datos del propietario y su condición de titular del predio.
           </p>
@@ -119,7 +122,7 @@ const PropertyRoomDetail = () => {
               <li
                 key={cuarto.cuarto_id}
                 className="flex items-start gap-2 cursor-pointer"
-                onClick={() => navigate(`/room/${cuarto.cuarto_id}`)}
+                onClick={() => navigate(rutaCuarto(cuarto))}
               >
                 <img src={ROOM} className="w-20 h-20 object-cover rounded" alt="cuarto" />
                 <div>

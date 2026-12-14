@@ -1,9 +1,13 @@
-import { useParams } from 'react-router-dom';
+import { EquipamientoPublico } from '@/presentation/components/common/Equipamiento';
+import { Navigate, useParams, useLocation } from 'react-router-dom';
+import { rutaCuarto } from '@/shared/rutasCuarto';
 import { useTranslation } from 'react-i18next';
 import 'swiper/css';
 import Alert from '@/presentation/components/common/Alert';
 import ImageGallery from '../common/ImageCarousel';
 import { RoomDetailSkeleton } from '@/presentation/components/common/skeleton';
+import ResenasCuarto from './room-detail/ResenasCuarto';
+import ComentariosPropiedad from './room-detail/ComentariosPropiedad';
 import { SimilarRooms } from './SimilarRooms';
 import { useDetalleCuarto } from './room-detail/useDetalleCuarto';
 import {
@@ -17,24 +21,29 @@ import {
 } from './room-detail/secciones';
 
 export const RoomDetail = () => {
-  const { id } = useParams();
+  const { referencia } = useParams();
+  const { search, hash } = useLocation();
   const { t } = useTranslation();
   const {
     cuarto,
     similares,
     cargando,
     aviso,
-    resena,
     esFavorito,
     limpiarAviso,
     marcarFavorito,
     compartir,
-    puntuar,
-  } = useDetalleCuarto(id);
+    actualizarValoracion,
+    puedeResenar,
+  } = useDetalleCuarto(referencia);
 
   if (cargando) return <RoomDetailSkeleton />;
   if (!cuarto) {
     return <p className="py-20 text-center text-gray-500">{t('cuartos.noEncontrado')}</p>;
+  }
+
+  if (cuarto.uuid && referencia !== cuarto.uuid) {
+    return <Navigate to={rutaCuarto(cuarto) + search + hash} replace />;
   }
 
   return (
@@ -51,8 +60,19 @@ export const RoomDetail = () => {
           <Specs cuarto={cuarto} />
           <InformacionAdicional texto={cuarto.informacion_adicional} />
           <Servicios servicios={cuarto.servicios} />
+          <EquipamientoPublico valores={cuarto.equipamiento} />
           <Ubicacion latitud={cuarto.latitud} longitud={cuarto.longitud} />
-          <Reglas reglas={cuarto.reglas} />
+          <section id="informacion-casa" className="scroll-mt-32 border-t border-gray-200 py-6">
+            <h2 className="mb-3 text-xl font-bold">{t('cuartos.infoCasa')}</h2>
+            {cuarto.nombre_propiedad && <p className="font-semibold">{cuarto.nombre_propiedad}</p>}
+            {cuarto.direccion_propiedad && <p>{cuarto.direccion_propiedad}</p>}
+            {cuarto.zona && <p>{cuarto.zona}</p>}
+            {cuarto.n_pisos != null && <p>Pisos: {cuarto.n_pisos}</p>}
+            {cuarto.descripcion_propiedad && <p className="mt-2 whitespace-pre-wrap">{cuarto.descripcion_propiedad}</p>}
+            <Reglas reglas={cuarto.reglas} />
+          </section>
+          <ResenasCuarto key={cuarto.cuarto_id} id={cuarto.cuarto_id} puedeResenar={puedeResenar} alGuardar={actualizarValoracion} />
+          {cuarto.propiedad_id && <ComentariosPropiedad key={cuarto.propiedad_id} id={cuarto.propiedad_id} puedeComentar={puedeResenar} />}
         </div>
 
         <PanelPrecio
@@ -60,8 +80,6 @@ export const RoomDetail = () => {
           esFavorito={esFavorito}
           onFavorito={marcarFavorito}
           onCompartir={compartir}
-          resena={resena}
-          onResena={puntuar}
         />
       </div>
 

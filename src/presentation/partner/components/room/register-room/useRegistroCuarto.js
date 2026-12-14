@@ -12,6 +12,7 @@ const INICIAL = {
   extraInfo: '',
   precio: '',
   periodo: 'Mensual',
+  equipamiento: {},
 };
 
 // estado y envio del asistente, aparte de la pantalla
@@ -74,6 +75,7 @@ export const useRegistroCuarto = (propiedadId, onListo) => {
         fotos,
         servicios,
         serviceDetails: detalles,
+        equipamiento: datos.equipamiento,
       });
 
       onListo();

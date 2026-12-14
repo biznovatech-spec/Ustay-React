@@ -1,40 +1,11 @@
-import { Button } from '@/presentation/components/common/Button'
 import { Routes, Route } from 'react-router-dom';
 import RoomList from '@/presentation/components/room/RoomList';
 import { RoomDetail } from '@/presentation/components/room/RoomDetail';
-import { useAuth } from '@/presentation/contexts/AuthContext';
-import { useModal } from '@/presentation/hooks/useModal';
-import ModalLogin from '@/presentation/components/ModalLogin';
 import CompareRoom from '@/presentation/components/room/CompareRoom';
 import { useLocation } from 'react-router-dom';
 import { compareRooms } from '@/infrastructure/services/room.service';
 import { useState, useEffect } from 'react';
 import { CompareSkeleton } from '@/presentation/components/common/skeleton';
-
-function ProtectedRoomDetail() {
-  const { isAuthenticated } = useAuth();
-  const loginModal = useModal();
-
-  if (!isAuthenticated) {
-    return (
-      <div className="flex flex-col items-center justify-center p-8 bg-white rounded-lg max-w-md mx-auto mt-20">
-        <h2 className="text-2xl font-semibold text-gray-800 mb-4">Acceso Denegado</h2>
-        <p className="text-gray-600 text-center mb-6">
-          Para ver los detalles de este cuarto, necesitas iniciar sesión.
-        </p>
-        <Button
-          onClick={loginModal.openModal}
->
-          Iniciar Sesión
-        </Button>
-
-        <ModalLogin isOpen={loginModal.isOpen} onClose={loginModal.closeModal} />
-      </div>
-    );
-  }
-
-  return <RoomDetail />;
-}
 
 function CompareRoomPage() {
   const location = useLocation();
@@ -69,7 +40,7 @@ export default function RoomSection() {
     <section className="min-h-screen my-8 px-4 md:px-8">
       <Routes>
         <Route index element={<RoomList />} />
-        <Route path=":id" element={<ProtectedRoomDetail />} />
+        <Route path=":referencia" element={<RoomDetail />} />
         <Route path="compare" element={<CompareRoomPage />} />
       </Routes>
     </section>

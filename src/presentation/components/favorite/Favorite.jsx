@@ -1,3 +1,4 @@
+import { enlaceCuarto, rutaCuarto } from '@/shared/rutasCuarto';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -52,8 +53,8 @@ const Favorite = () => {
     await recargar();
   };
 
-  const copiar = async (cuartoId) => {
-    await navigator.clipboard.writeText(`${window.location.origin}/room/${cuartoId}`);
+  const copiar = async (favorito) => {
+    await navigator.clipboard.writeText(enlaceCuarto(favorito));
     setAviso(t('favoritos.enlaceCopiado'));
   };
 
@@ -96,7 +97,7 @@ const Favorite = () => {
           onOrden={ordenar}
           onQuitar={quitar}
           onCopiar={copiar}
-          onAbrir={(cuartoId) => navegar(`/room/${cuartoId}`)}
+          onAbrir={(favorito) => navegar(rutaCuarto(favorito))}
           paginacion={paginacion}
           onPageChange={irAPagina}
         />

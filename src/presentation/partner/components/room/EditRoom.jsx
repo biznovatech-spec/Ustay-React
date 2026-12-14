@@ -1,3 +1,4 @@
+import { SelectorEquipamiento } from '@/presentation/components/common/Equipamiento';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchRoomById, updateRoom } from '@/infrastructure/services/room.service';
@@ -28,6 +29,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
     periodo: 'Mensual',
     estado: 'Disponible',
     descripcion: '',
+    equipamiento: {},
   });
   const [imagenes, setImagenes] = useState([]);
   const [nuevasImagenes, setNuevasImagenes] = useState([]);
@@ -52,6 +54,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
           periodo: cuarto.periodo || 'Mensual',
           estado: cuarto.disponibilidad === 1 ? 'Disponible' : 'No disponible',
           descripcion: cuarto.descripcion || '',
+          equipamiento: cuarto.equipamiento ?? {},
         });
         setImagenes(data.fotos?.map((f) => f.url_imagen) || []);
         setServicios(data.servicios?.map((s) => s.servicio) || []);
@@ -84,6 +87,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
         fotos: [...imagenes, ...nuevasUrls],
         servicios,
         serviceDetails: detallesServicio,
+        equipamiento: datos.equipamiento,
       };
 
       await updateRoom(id || cuartoProp.cuarto_id, actualizado);
@@ -158,7 +162,8 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
       </div>
       <h2 className="mb-4 flex items-center gap-2 border-t border-gray-200 pt-5 text-base font-bold"><FiGrid />Servicios</h2>
       <div className="[&>div]:gap-2 [&_button]:rounded-lg [&_button]:border-gray-300 [&_button]:px-2 [&_button]:py-3 [&_button]:font-medium [&_button]:transition-colors [&_button:hover]:border-secondary [&_button[aria-pressed=true]]:border-orange-400">
-        <ServicePicker seleccionados={servicios} onAlternar={alternarServicio} />
+        <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => cambiar('equipamiento', valor)} />
+      <ServicePicker seleccionados={servicios} onAlternar={alternarServicio} />
       </div>
       {servicios.map((servicio) => (
         <TextInput

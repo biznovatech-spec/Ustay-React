@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import PropertyHeader from '../components/PropertyHeader';
 import RegisterProperty from '../components/property/RegisterProperty';
 import PropertyRoomCard from '../components/property/PropertyRoomCard';
-import { getPropertiesByPartner } from '@/infrastructure/services/property.service';
+import { getPropertiesByPartner, getPropertyById } from '@/infrastructure/services/property.service';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import { PropertyGridSkeleton } from '@/presentation/components/common/skeleton';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
@@ -16,7 +16,21 @@ export default function PropertyContent() {
   const [mostrarRegistro, setMostrarRegistro] = useState(false);
 
   const consultar = useCallback(
-    (parametros) => getPropertiesByPartner(partnerId, parametros),
+    async (parametros) => {
+      const respuesta = await getPropertiesByPartner(partnerId, parametros);
+      // Compatibilidad con APIs anteriores que aún no incluyen el total.
+      const propiedades = await Promise.all((respuesta.propiedades ?? []).map(async (propiedad) => {
+        if (propiedad.total_cuartos != null) return propiedad;
+        try {
+          const detalle = await getPropertyById(propiedad.propiedad_id);
+          const cuartos = detalle.propiedad?.cuartos;
+          return Array.isArray(cuartos) ? { ...propiedad, total_cuartos: cuartos.length } : propiedad;
+        } catch {
+          return propiedad;
+        }
+      }));
+      return { ...respuesta, propiedades };
+    },
     [partnerId]
   );
 

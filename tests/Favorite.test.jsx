@@ -31,6 +31,7 @@ const pintar = () => render(<Favorite />, { wrapper: MemoryRouter });
 const favorito = {
   favorito_id: 9,
   cuarto_id: 1,
+  uuid: 'cuarto-uuid-1',
   nombre_cuarto: 'Cuarto con ventana',
   direccion_propiedad: 'Av. La Marina 123',
   tipo_cuarto: 'Compartido',
@@ -125,20 +126,20 @@ describe('Favoritos', () => {
 
     await userEvent.click(screen.getByLabelText('Ver el cuarto'));
 
-    expect(navegar).toHaveBeenCalledWith('/room/1');
+    expect(navegar).toHaveBeenCalledWith('/room/cuarto-uuid-1');
   });
 
   test('copiar deja el enlace del cuarto en el portapapeles', async () => {
-    const escribir = vi.fn().mockResolvedValue();
-    Object.assign(navigator, { clipboard: { writeText: escribir } });
+    const user = userEvent.setup();
+    const escribir = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     vi.spyOn(servicio, 'getFavorites').mockResolvedValue({ favoritos: [favorito] });
 
     pintar();
     await screen.findByText('Cuarto con ventana');
 
-    await userEvent.click(screen.getByLabelText('Copiar enlace'));
+    await user.click(screen.getByLabelText('Copiar enlace'));
 
-    expect(escribir).toHaveBeenCalledWith(expect.stringContaining('/room/1'));
+    expect(escribir).toHaveBeenCalledWith(expect.stringContaining('/room/cuarto-uuid-1'));
     expect(await screen.findByText('Enlace copiado')).toBeInTheDocument();
   });
 });

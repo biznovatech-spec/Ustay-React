@@ -1,3 +1,4 @@
+import PropertyContent from '@/presentation/partner/content/PropertyContent';
 import { it, expect, vi, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,9 +8,9 @@ import Inspecciones from '@/presentation/components/profile/Inspecciones';
 import * as api from '@/infrastructure/services/property.service';
 
 afterEach(() => vi.restoreAllMocks());
-function tarjeta(estado) {
+function tarjeta(estado, total_cuartos) {
   const onCambio = vi.fn();
-  const propiedad = { propiedad_id: 7, estado_verificacion: estado, direccion: 'Calle 1' };
+  const propiedad = { propiedad_id: 7, estado_verificacion: estado, direccion: 'Calle 1', total_cuartos };
   render(<MemoryRouter><Card propiedad={propiedad} numero={1} onCambio={onCambio} /></MemoryRouter>);
   return onCambio;
 }
@@ -81,4 +82,29 @@ it('conserva la solicitud si falla la aprobación y permite reintentar', async (
   await userEvent.click(screen.getByText('Aprobar'));
   expect(resolver).toHaveBeenCalledWith(3, 'Aprobado', '');
   expect(await screen.findByText('No hay solicitudes pendientes.')).toBeInTheDocument();
+});
+
+it('recupera el conteo faltante sin confundirlo con una propiedad vacía', async () => {
+  vi.spyOn(Storage.prototype, 'getItem').mockReturnValue('4');
+  vi.spyOn(api, 'getPropertiesByPartner').mockResolvedValue({ propiedades: [
+    { propiedad_id: 7, direccion: 'Av. La Marina' },
+    { propiedad_id: 8, direccion: 'Calle 2', total_cuartos: 0 },
+  ] });
+  const detalle = vi.spyOn(api, 'getPropertyById').mockResolvedValue({
+    propiedad: { cuartos: [{ cuarto_id: 1 }, { cuarto_id: 2 }, { cuarto_id: 3 }] },
+  });
+  render(<MemoryRouter><PropertyContent /></MemoryRouter>);
+  expect(await screen.findByText('Cuartos: 3')).toBeInTheDocument();
+  expect(screen.getByText('Cuartos: 0')).toBeInTheDocument();
+  expect(detalle).toHaveBeenCalledExactlyOnceWith(7);
+});
+
+it('pide una segunda confirmación antes de eliminar una propiedad con cuartos', async () => {
+  const eliminar = vi.spyOn(api, 'deleteProperty').mockResolvedValue({});
+  tarjeta('No verificado', 3);
+  await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+  await userEvent.click(screen.getAllByRole('button', { name: 'Eliminar', exact: true }).at(-1));
+  expect(eliminar).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: 'Eliminar propiedad y cuartos' }));
+  expect(eliminar).toHaveBeenCalledWith(7, true);
 });

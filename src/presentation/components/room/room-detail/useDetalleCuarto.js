@@ -1,25 +1,27 @@
+import { enlaceCuarto } from '@/shared/rutasCuarto';
+import { api } from '@/infrastructure/http';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  fetchMiResena,
-  fetchRoomById,
+  fetchRoomPublico,
   fetchRooms,
-  guardarResena,
 } from '@/infrastructure/services/room.service';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { useFavorites } from '@/presentation/contexts/FavoritesContext';
 import { shuffleArray } from '@/presentation/utils/arrayHelpers';
+
+import { ROLES } from '@/shared/roles';
 
 const SIMILARES = 6;
 
 // carga el cuarto, sus similares y la resena propia; el favorito lo lleva el contexto
 export const useDetalleCuarto = (id) => {
   const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const puedeResenar = isAuthenticated && Number(user?.rol_id) === ROLES.USUARIO;
   const { esFavorito, alternar } = useFavorites();
   const [cuarto, setCuarto] = useState(null);
   const [similares, setSimilares] = useState([]);
-  const [resena, setResena] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [aviso, setAviso] = useState(null);
 
@@ -28,8 +30,9 @@ export const useDetalleCuarto = (id) => {
 
     const cargar = async () => {
       setCargando(true);
+      setCuarto(null);
       try {
-        const datos = await fetchRoomById(id);
+        const datos = await fetchRoomPublico(id);
         if (!vigente) return;
         setCuarto({ ...datos.cuarto, servicios: datos.servicios, fotos: datos.fotos || [] });
 
@@ -39,7 +42,7 @@ export const useDetalleCuarto = (id) => {
           porPagina: SIMILARES + 1,
         });
         if (!vigente || !Array.isArray(cuartos)) return;
-        const otros = cuartos.filter((c) => c.cuarto_id !== parseInt(id, 10));
+        const otros = cuartos.filter((c) => Number(c.cuarto_id) !== Number(datos.cuarto.cuarto_id));
         setSimilares(shuffleArray(otros).slice(0, SIMILARES));
       } catch (error) {
         console.error('Error cargando el cuarto:', error);
@@ -54,21 +57,15 @@ export const useDetalleCuarto = (id) => {
     };
   }, [id]);
 
+  const cuartoId = cuarto?.cuarto_id;
   useEffect(() => {
-    let vigente = true;
-    if (!isAuthenticated) return setResena(0);
-
-    fetchMiResena(id)
-      .then((datos) => vigente && setResena(datos.resena?.calificacion || 0))
-      .catch(() => vigente && setResena(0));
-
-    return () => {
-      vigente = false;
-    };
-  }, [id, isAuthenticated]);
+    if (puedeResenar && cuartoId && (id === cuarto.uuid || id === String(cuartoId))) {
+      api.post('/participacion/cuartos/' + cuartoId + '/vista', {}, { auth: true }).catch(() => {});
+    }
+  }, [id, cuartoId, cuarto?.uuid, puedeResenar, user?.id, user?.usuario_id]);
 
   const marcarFavorito = useCallback(async () => {
-    const resultado = await alternar(Number(id));
+    const resultado = await alternar(cuartoId);
     const mensajes = {
       'sin-sesion': { mensaje: t('cuartos.iniciaSesionFavoritos'), tipo: 'warning' },
       agregado: { mensaje: t('cuartos.favoritoAgregado'), tipo: 'success' },
@@ -76,42 +73,25 @@ export const useDetalleCuarto = (id) => {
       error: { mensaje: t('cuartos.favoritoError'), tipo: 'error' },
     };
     setAviso(mensajes[resultado]);
-  }, [alternar, id, t]);
+  }, [alternar, cuartoId, t]);
 
   const compartir = useCallback(async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(enlaceCuarto(cuarto));
     setAviso({ mensaje: t('cuartos.enlaceCopiado'), tipo: 'success' });
-  }, [t]);
+  }, [cuarto, t]);
 
-  // al puntuar cambia tambien la valoracion del cuarto, que la calcula el servidor
-  const puntuar = useCallback(
-    async (nota) => {
-      if (!isAuthenticated) {
-        return setAviso({ mensaje: t('cuartos.iniciaSesionResena'), tipo: 'warning' });
-      }
-      try {
-        const { valoracion } = await guardarResena(id, { calificacion: nota });
-        setResena(nota);
-        setCuarto((actual) => (actual ? { ...actual, valoracion } : actual));
-        setAviso({ mensaje: t('cuartos.resenaGuardada'), tipo: 'success' });
-      } catch (error) {
-        console.error('Error guardando la reseña:', error);
-        setAviso({ mensaje: t('cuartos.resenaError'), tipo: 'error' });
-      }
-    },
-    [id, isAuthenticated, t]
-  );
+  const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion } : actual);
 
   return {
     cuarto,
     similares,
     cargando,
     aviso,
-    resena,
-    esFavorito: esFavorito(Number(id)),
+    esFavorito: esFavorito(cuartoId),
     limpiarAviso: () => setAviso(null),
     marcarFavorito,
     compartir,
-    puntuar,
+    actualizarValoracion,
+    puedeResenar,
   };
 };

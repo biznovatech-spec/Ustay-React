@@ -41,6 +41,9 @@ export function Direccion({ datos, onCambio }) {
     <Titulo titulo="¿Dónde está tu propiedad?">Incluye la calle, el número y el distrito para que el inspector pueda localizarla.</Titulo>
     <div className="grid items-start gap-6 md:grid-cols-[1.5fr_1fr]">
       <div className="space-y-6">
+        <label className="block text-sm font-bold">Nombre de la propiedad (opcional)
+          <input className={campo} maxLength={120} value={datos.nombre ?? ''} onChange={e => onCambio('nombre', e.target.value)} />
+        </label>
         {['direccion', 'referencia'].map((k, i) => (
           <label key={k} className="block text-sm font-bold">{i ? 'Punto de referencia' : 'Dirección completa'}
             <input className={campo} required maxLength={255} value={datos[k]} onChange={e => onCambio(k, e.target.value)}

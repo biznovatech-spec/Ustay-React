@@ -87,8 +87,8 @@ function Ranking({ cuartos }) {
     {filas.length ? <>
       <table className="w-full table-fixed text-left text-sm">
         <thead className="hidden border-b border-gray-200 md:table-header-group">
-          <tr>{['Título','Precio','Reseñas','Estado','Porcentaje'].map((nombre, i) =>
-            <th key={nombre} className={['w-[31%]','w-[19%]','w-[15%]','w-[20%]','w-[15%] text-right'][i] + ' pb-3 font-semibold'}>{nombre}</th>)}</tr>
+          <tr>{['Título','Precio','Reseñas','Vistas únicas','Estado','Porcentaje'].map((nombre, i) =>
+            <th key={nombre} className={['w-[25%]','w-[15%]','w-[15%]','w-[13%]','w-[20%]','w-[12%] text-right'][i] + ' pb-3 font-semibold'}>{nombre}</th>)}</tr>
         </thead>
         <tbody className="block md:table-row-group">
           {filas.slice((pagina - 1) * porPagina, pagina * porPagina).map(c =>
@@ -98,6 +98,7 @@ function Ranking({ cuartos }) {
               <td className="text-right md:text-left">
                 {c.resenas ? <span className="inline-flex items-center gap-1" title="Valoración media y cantidad de reseñas">{c.promedio}<FaStar className="text-orange-500" size={12} /><span className="text-xs text-gray-500">({c.resenas})</span></span> : 'Sin reseñas'}
               </td>
+              <td><span className="md:sr-only">Vistas únicas · </span>{c.vistas ?? 0}</td>
               <td><span className={'inline-block rounded-full px-2.5 py-1 text-xs font-semibold ' + (c.disponibilidad === 1 ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800')}>{c.disponibilidad === 1 ? 'Disponible' : 'No disponible'}</span></td>
               <td className="py-1.5 text-right"><Porcentaje cantidad={c.resenas} total={total} /></td>
             </tr>)}
@@ -142,6 +143,7 @@ export default function Dashboard() {
         <Menu />
         <div className="min-w-0 space-y-4">
           <Contador {...datos} />
+          <p className="rounded-lg bg-white p-5"><strong>Vistas únicas de anuncios</strong> · {datos.cuartos.reduce((total, cuarto) => total + (cuarto.vistas ?? 0), 0)}</p>
           <Ranking cuartos={datos.cuartos} />
           <Disponibilidad cuartos={datos.cuartos} />
         </div>

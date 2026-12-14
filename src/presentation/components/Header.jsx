@@ -10,6 +10,7 @@ import { useAuth } from '@/presentation/contexts/AuthContext'
 import { useTranslation } from 'react-i18next'
 import { Avatar } from '@/presentation/components/common/Avatar'
 import { CAPAS } from '@/shared/capas'
+import { ROLES } from '@/shared/roles'
 
 const links = [
   ['home', '/home'],
@@ -95,7 +96,7 @@ export default function Header() {
                     {open && (
                       <div className="stay-dropdown">
                         <Link to="/profile">{t('cabecera.miPerfil')}</Link>
-                        {user.rol_id === 2 && <Link to="/IMS">IMS</Link>}
+                        {[ROLES.PARTNER, ROLES.ADMINISTRADOR, ROLES.INSPECTOR].includes(user.rol_id) && <Link to="/IMS">IMS</Link>}
                         <button onClick={logout}>{t('cabecera.cerrarSesion')}</button>
                       </div>
                     )}

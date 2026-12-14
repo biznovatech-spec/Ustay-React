@@ -1,3 +1,4 @@
+import { rutaCuarto } from '@/shared/rutasCuarto';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import MapSelector from '@/presentation/partner/components/MapSelector';
@@ -61,7 +62,7 @@ const CompareRoom = ({ rooms = [] }) => {
                 <Celda key={cuarto.cuarto_id}>
                   <button
                     type="button"
-                    onClick={() => navegar(`/room/${cuarto.cuarto_id}`)}
+                    onClick={() => navegar(rutaCuarto(cuarto))}
                     className="block w-full"
                   >
                     <img

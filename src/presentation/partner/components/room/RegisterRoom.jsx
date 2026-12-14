@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PanelRegistro from '../PanelRegistro';
 import { numeroValido, precioValido } from './register-room/validacion';
+import { SelectorEquipamiento } from '@/presentation/components/common/Equipamiento';
 import { useRegistroCuarto } from './register-room/useRegistroCuarto';
 import {
   Intro,
@@ -68,11 +69,14 @@ const RegisterRoom = ({ propiedadId, direccion, pisos, onClose }) => {
     },
     8: {
       contenido: (
+        <>
+        <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => cambiar('equipamiento', valor)} />
         <DetalleServicios datos={datos} direccion={direccion} imagenes={imagenes}
           servicios={servicios}
           detalles={formulario.detallesServicio}
           onCambio={formulario.cambiarDetalle}
         />
+        </>
       ),
       listo: !formulario.registrando,
       textoSiguiente: formulario.registrando ? 'Registrando...' : 'Finalizar registro',

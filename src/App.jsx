@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 const Modelo = lazy(() => import('./presentation/modelo/Contenido'));
 const rutasModelo = ["/legal/terms", "/legal/privacy", "/legal/cookies", "/faq", "/sitemap", "/complaints", "/safety", "/legal/partner-terms", "/legal/advertising", "/legal/refunds", "/contact", "/legal/community", "/legal/listings", "/legal/reservations", "/legal/payments"];
 import { ROLES } from './shared/roles';
+import PartnerPublico from './presentation/pages/PartnerPublico';
 import HomePage from './presentation/pages/HomePage';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import RoomPage from './presentation/pages/RoomPage';
@@ -34,8 +35,7 @@ import SecurityProfile from './presentation/components/profile/SecurityProfile';
 import NotificationsProfile from './presentation/components/profile/NotificationsProfile';
 import LanguageProfile from './presentation/components/profile/LanguageProfile';
 import RequestPartner from './presentation/components/profile/RequestPartner';
-import Inspecciones from './presentation/components/profile/Inspecciones';
-import PartnerRequests from './presentation/components/profile/PartnerRequests';
+import StaffIMS from './presentation/components/StaffIMS';
 import HelpCenter from './presentation/components/profile/HelpCenter';
 
 
@@ -51,7 +51,7 @@ function AppContent() {
   // el header se oculta solo dentro del panel IMS del partner
   const showHeaderFooter = !user || (rolId && [1, 2, 3, ROLES.INSPECTOR].includes(rolId));
 
-  const hideHeaderFooterInIMS = rolId === ROLES.PARTNER && path.startsWith('/IMS');
+  const hideHeaderFooterInIMS = [ROLES.PARTNER, ROLES.ADMINISTRADOR, ROLES.INSPECTOR].includes(rolId) && path.startsWith('/IMS');
 
   const displayHeaderFooter = showHeaderFooter && !hideHeaderFooterInIMS;
 
@@ -66,6 +66,7 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
+        <Route path="/partner/:uuid" element={<PartnerPublico />} />
         <Route path="/room/*" element={<RoomPage />} />
         <Route path="/help" element={<main className="mx-auto max-w-3xl p-6"><HelpCenter /></main>} />
         <Route path="/nosotros" element={<ContactPage />} />
@@ -82,10 +83,8 @@ function AppContent() {
           <Route path="language" element={<LanguageProfile />} />
           <Route path="request-partner" element={<RequestPartner />} />
           <Route path="help-center" element={<HelpCenter />} />
-          {rolId === ROLES.INSPECTOR && <Route path="inspecciones" element={<Inspecciones />} />}
-          {rolId === ROLES.ADMINISTRADOR && (
-            <Route path="partner-requests" element={<PartnerRequests />} />
-          )}
+          {rolId === ROLES.INSPECTOR && <Route path="inspecciones" element={<Navigate to="/IMS/inspector/pendientes" replace />} />}
+          {rolId === ROLES.ADMINISTRADOR && <Route path="partner-requests" element={<Navigate to="/IMS/admin/solicitudes" replace />} />}
         </Route>
 
         <Route
@@ -94,6 +93,14 @@ function AppContent() {
         />
 
 
+        {rolId === ROLES.ADMINISTRADOR && <>
+          <Route path="/IMS" element={<Navigate to="/IMS/admin" replace />} />
+          <Route path="/IMS/admin/*" element={<StaffIMS esAdmin />} />
+        </>}
+        {rolId === ROLES.INSPECTOR && <>
+          <Route path="/IMS" element={<Navigate to="/IMS/inspector" replace />} />
+          <Route path="/IMS/inspector/*" element={<StaffIMS esAdmin={false} />} />
+        </>}
         {canAccessIMS ? (
           <>
             <Route path="/IMS" element={<IMSPage />} />

@@ -84,7 +84,7 @@ const FavoriteTable = ({
               <td className="px-4 py-3">
                 <button
                   type="button"
-                  onClick={() => onAbrir(favorito.cuarto_id)}
+                  onClick={() => onAbrir(favorito)}
                   className="text-left font-medium text-primary hover:underline"
                 >
                   {favorito.nombre_cuarto}
@@ -106,13 +106,13 @@ const FavoriteTable = ({
                   </BotonAccion>
                   <BotonAccion
                     etiqueta={t('favoritos.copiar')}
-                    onClick={() => onCopiar(favorito.cuarto_id)}
+                    onClick={() => onCopiar(favorito)}
                   >
                     <BiLinkAlt size={14} />
                   </BotonAccion>
                   <BotonAccion
                     etiqueta={t('favoritos.abrir')}
-                    onClick={() => onAbrir(favorito.cuarto_id)}
+                    onClick={() => onAbrir(favorito)}
                   >
                     <FiArrowRight size={14} />
                   </BotonAccion>

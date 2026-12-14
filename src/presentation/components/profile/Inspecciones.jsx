@@ -26,6 +26,28 @@ function Foto({ src, numero }) {
   );
 }
 
+const etiquetas = {
+  nombre: 'Nombre', direccion: 'Dirección', referencia: 'Referencia', zona: 'Zona', n_pisos: 'Número de pisos',
+  latitud: 'Latitud', longitud: 'Longitud', descripcion: 'Descripción', reglas: 'Reglas',
+  foto: 'Foto 1', foto_2: 'Foto 2', foto_3: 'Foto 3',
+};
+const tipos = { nueva: 'Nueva propiedad', cambios: 'Cambios en propiedad', sin_historial: 'Sin historial de cambios' };
+
+function CambiosRevision({ propiedad }) {
+  if (propiedad.tipo_solicitud !== 'cambios') return null;
+  const cambios = propiedad.cambios_revision ?? [];
+  return <section className="rounded-xl border border-orange-100 bg-orange-50 p-4 text-sm">
+    <h3 className="font-bold">Cambios solicitados</h3>
+    {cambios.length ? <dl className="mt-2 space-y-3">{cambios.map(({ campo, antes, despues }) => (
+      <div key={campo} className="break-words">
+        <dt className="font-semibold">{etiquetas[campo] ?? campo}</dt>
+        <dd>Antes · {antes ?? 'Sin dato'}</dd>
+        <dd>Ahora · {despues ?? 'Sin dato'}</dd>
+      </div>
+    ))}</dl> : <p className="mt-2">Los datos coinciden con la versión anterior.</p>}
+  </section>;
+}
+
 function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver }) {
   const [error, setError] = useState('');
   const fotos = [p.foto, p.foto_2, p.foto_3].filter(Boolean);
@@ -57,12 +79,15 @@ function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver
           <span className="flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-orange-800"><span className="size-2 rounded-full bg-primary" />Pendiente</span>
         </div>
         <div>
-          <h2 className="text-xl font-bold">{p.direccion}</h2>
+          <span className="text-sm font-semibold text-orange-800">{tipos[p.tipo_solicitud] ?? tipos.sin_historial}</span>
+          <h2 className="text-xl font-bold">{p.nombre || p.direccion}</h2>
+          {p.nombre && <p className="mt-1 text-sm text-gray-600">{p.direccion}</p>}
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
             {p.zona && <span className="flex items-center gap-2"><FiMapPin className="text-primary" />{p.zona}</span>}
             {!!p.n_pisos && <span className="flex items-center gap-2"><FiLayers className="text-primary" />{p.n_pisos} {Number(p.n_pisos) === 1 ? 'piso' : 'pisos'}</span>}
           </div>
         </div>
+        <CambiosRevision propiedad={p} />
         {p.referencia && <p className="text-sm text-gray-600"><strong>Referencia</strong> · {p.referencia}</p>}
         {p.descripcion && <p className="text-sm leading-relaxed">{p.descripcion}</p>}
         {fotos.length ? <div className={'grid gap-2 sm:gap-3 ' + ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3'][fotos.length]}>
@@ -108,7 +133,7 @@ export default function Inspecciones() {
   }, [version]);
 
   const filtro = normalizar(busqueda);
-  const resultados = (lista ?? []).filter(p => normalizar(['#' + p.propiedad_id, p.direccion, p.zona, p.referencia].join(' ')).includes(filtro));
+  const resultados = (lista ?? []).filter(p => normalizar(['#' + p.propiedad_id, p.nombre, p.direccion, p.zona, p.referencia, tipos[p.tipo_solicitud]].join(' ')).includes(filtro));
   const actual = resultados[indice];
   const cargando = lista === null && !error;
 

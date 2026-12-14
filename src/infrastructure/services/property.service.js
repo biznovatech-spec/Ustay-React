@@ -23,11 +23,14 @@ export const createProperty = async (datos) => {
   return creada;
 };
 
-export const updateProperty = (id, datos) =>
-  api.put(`/propiedad/propiedad-edit/${id}`, datos, { auth: true });
+export const updateProperty = async (id, datos) => {
+  const actualizada = await api.put(`/propiedad/propiedad-edit/${id}`, datos, { auth: true });
+  invalidarCache('cuartos');
+  return actualizada;
+};
 
-export const deleteProperty = async (id) => {
-  const borrada = await api.delete(`/propiedad/${id}`, { auth: true });
+export const deleteProperty = async (id, confirmarCuartos = false) => {
+  const borrada = await api.delete(`/propiedad/${id}${confirmarCuartos ? '?confirmarCuartos=true' : ''}`, { auth: true });
   invalidarCache('cuartos');
   return borrada;
 };

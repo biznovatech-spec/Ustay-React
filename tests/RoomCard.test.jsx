@@ -17,6 +17,7 @@ vi.mock('@/presentation/contexts/FavoritesContext', () => ({
 
 const cuarto = {
   cuarto_id: 7,
+  uuid: 'cuarto-uuid-7',
   nombre: 'Cuarto en Alameda con pensión',
   tipo_cuarto: 'Compartido',
   direccion_propiedad: 'Lurigancho, Ñaña',
@@ -97,7 +98,7 @@ describe('RoomCard', () => {
 
     await userEvent.click(screen.getByRole('heading'));
 
-    expect(navegar).toHaveBeenCalledWith('/room/7');
+    expect(navegar).toHaveBeenCalledWith('/room/cuarto-uuid-7');
   });
 
   it('el circulo de la esquina adelanta la segunda foto del cuarto', () => {

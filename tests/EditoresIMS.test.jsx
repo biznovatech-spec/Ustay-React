@@ -46,3 +46,31 @@ it('guarda precio decimal y disponibilidad del cuarto desde el panel de acciones
     precio: '350.75', disponibilidad: 0, fotos: ['a.jpg'],
   })));
 });
+
+it('avisa si la API acepta el guardado pero todavía devuelve el nombre anterior', async () => {
+  vi.spyOn(propiedades, 'getPropertyById').mockResolvedValue({
+    propiedad: { propiedad_id: 7, nombre: 'Casa anterior', direccion: 'Calle A', n_pisos: 2 },
+  });
+  vi.spyOn(propiedades, 'updateProperty').mockResolvedValue({});
+  abrir(<EditProperty />);
+  const nombre = await screen.findByDisplayValue('Casa anterior');
+  await userEvent.clear(nombre);
+  await userEvent.type(nombre, 'Casa nueva');
+  await userEvent.click(screen.getByText('Actualizar'));
+  expect(await screen.findByText(/La API no confirmó todos los cambios/)).toBeInTheDocument();
+  expect(nombre).toHaveValue('Casa nueva');
+});
+
+it('confirma los cambios junto al botón y actualiza la vista previa', async () => {
+  const anterior = { propiedad_id: 7, nombre: 'Casa anterior', direccion: 'Calle A', n_pisos: 2 };
+  vi.spyOn(propiedades, 'getPropertyById').mockResolvedValueOnce({ propiedad: anterior })
+    .mockResolvedValueOnce({ propiedad: { ...anterior, nombre: 'Casa nueva' } });
+  vi.spyOn(propiedades, 'updateProperty').mockResolvedValue({});
+  abrir(<EditProperty />);
+  const nombre = await screen.findByDisplayValue('Casa anterior');
+  await userEvent.clear(nombre);
+  await userEvent.type(nombre, 'Casa nueva');
+  await userEvent.click(screen.getByText('Actualizar'));
+  expect(await screen.findByText('Cambios guardados.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Casa nueva' })).toBeInTheDocument();
+});

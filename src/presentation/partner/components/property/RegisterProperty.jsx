@@ -21,7 +21,7 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
   const [aceptado, setAceptado] = useState(false);
   const [coords, setCoords] = useState(null);
   const [imagenes, setImagenes] = useState([]);
-  const [datos, setDatos] = useState({ direccion: '', referencia: '', pisos: '', reglas: '' });
+  const [datos, setDatos] = useState({ nombre: '', direccion: '', referencia: '', pisos: '', reglas: '' });
   const [registrando, setRegistrando] = useState(false);
   const [error, setError] = useState('');
 
@@ -42,6 +42,7 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
       const urls = await subirImagenes(imagenes);
       await createProperty({
         partner_id: user?.id || user?.usuario_id || localStorage.getItem('userId'),
+        nombre: datos.nombre.trim(),
         direccion: datos.direccion.trim(),
         referencia: datos.referencia.trim(),
         n_pisos: datos.pisos ? parseInt(datos.pisos, 10) : 1,

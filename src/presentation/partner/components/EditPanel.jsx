@@ -2,9 +2,9 @@ import { Button } from '@/presentation/components/common/Button';
 import { useEffect, useRef, useState } from 'react';
 import { FiArrowLeft, FiCheckCircle, FiEdit2, FiEye, FiLayers, FiMapPin, FiGrid, FiImage, FiMaximize2, FiSave, FiUpload, FiX } from 'react-icons/fi';
 
-export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, guardar, guardando, cancelar, children }) {
+export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, guardar, guardando, cancelar, feedback, children }) {
   const portada = useImagen(fotos[0]);
-  const titulo = propiedad ? datos.direccion : datos.nombre;
+  const titulo = propiedad ? datos.nombre || datos.direccion : datos.nombre;
   const precio = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 2 }).format(Number(datos.precio || 0));
   const id = propiedad ? 'edit-property-form' : 'edit-room-form';
   const color = estado === 'Verificado' ? 'text-emerald-700' : estado === 'Disponible' ? 'text-green-600' : 'text-red-600';
@@ -18,7 +18,7 @@ export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, gu
             <h1 className="text-xl font-bold sm:text-2xl">{propiedad ? 'Editar propiedad' : 'Editar cuarto'}</h1>
           </div>
         </header>
-        <form id={id} onSubmit={guardar} className="p-5 text-sm sm:p-7 [&_h2>svg]:size-5 [&_h2]:tracking-tight [&_input]:transition-colors [&_select]:transition-colors [&_textarea]:transition-colors [&_input:focus]:bg-gray-50 [&_textarea:focus]:bg-gray-50 [&_label]:font-semibold [&_label.block]:mb-2 [&_input]:rounded-lg [&_select]:rounded-lg [&_textarea]:rounded-lg [&_input]:border-gray-300 [&_textarea]:border-gray-300 [&_select]:border-gray-300 [&_input]:py-2.5 [&_select]:py-2.5 [&_input:focus]:outline-secondary [&_textarea:focus]:outline-secondary [&_select:focus]:outline-secondary">
+        <form id={id} noValidate={propiedad} onSubmit={guardar} className="p-5 text-sm sm:p-7 [&_h2>svg]:size-5 [&_h2]:tracking-tight [&_input]:transition-colors [&_select]:transition-colors [&_textarea]:transition-colors [&_input:focus]:bg-gray-50 [&_textarea:focus]:bg-gray-50 [&_label]:font-semibold [&_label.block]:mb-2 [&_input]:rounded-lg [&_select]:rounded-lg [&_textarea]:rounded-lg [&_input]:border-gray-300 [&_textarea]:border-gray-300 [&_select]:border-gray-300 [&_input]:py-2.5 [&_select]:py-2.5 [&_input:focus]:outline-secondary [&_textarea:focus]:outline-secondary [&_select:focus]:outline-secondary">
           {children}
         </form>
       </section>
@@ -46,6 +46,7 @@ export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, gu
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2 border-t border-gray-200 bg-gray-50 p-4 font-semibold max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-[1100] max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {feedback && <div className="col-span-2">{feedback}</div>}
           <Button variant="outline" disabled={guardando} onClick={cancelar} className="flex items-center justify-center gap-2 px-2 rounded-lg border border-gray-400 bg-white py-3 hover:bg-white"><FiArrowLeft />Cancelar</Button>
           <Button type="submit" form={id} disabled={guardando} className="flex items-center justify-center gap-2 px-2 rounded-lg bg-secondary py-3 text-white hover:shadow-md disabled:opacity-50"><FiSave />{guardando ? 'Guardando…' : 'Actualizar'}</Button>
         </div>

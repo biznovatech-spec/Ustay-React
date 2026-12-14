@@ -12,6 +12,8 @@ export const fetchRooms = (parametros = {}) => {
 export const fetchFiltrosCuarto = () =>
   conCache('filtros-cuarto', () => api.get('/cuarto/filtros'), 300000);
 
+export const fetchRoomPublico = (referencia) => api.get(`/cuarto/publico/${encodeURIComponent(referencia)}`);
+
 export const fetchRoomById = (id) => api.get(`/cuarto/${id}`, { auth: true });
 
 export const fetchRoomByUuid = (uuid) => api.get(`/cuarto/uuid/${uuid}`);
@@ -48,4 +50,10 @@ export const guardarResena = async (cuartoId, datos) => {
   const guardada = await api.put(`/resena/cuarto/${cuartoId}`, datos, { auth: true });
   invalidarCache(CLAVE_LISTADO);
   return guardada;
+};
+
+export const eliminarResena = async (cuartoId) => {
+  const resultado = await api.delete(`/resena/cuarto/${cuartoId}`, { auth: true });
+  invalidarCache(CLAVE_LISTADO);
+  return resultado;
 };

@@ -1,9 +1,9 @@
+import Alert from '@/presentation/components/common/Alert';
 import { estadoPropiedad } from './estado';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { updateProperty, getPropertyById } from '@/infrastructure/services/property.service';
 import { subirImagenes } from '@/infrastructure/cloudinary/upload';
-import Alert from '@/presentation/components/common/Alert';
 import { TextInput, TextArea, Field } from '@/presentation/components/common/form';
 import MapSelector from '../MapSelector';
 import { EditPanel, FotosEditor } from '../EditPanel';
@@ -14,7 +14,7 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
   const navegar = useNavigate();
 
   const [propiedad, setPropiedad] = useState(propiedadProp || null);
-  const [datos, setDatos] = useState({ direccion: '', referencia: '', pisos: 1, reglas: '' });
+  const [datos, setDatos] = useState({ nombre: '', direccion: '', referencia: '', pisos: 1, reglas: '' });
   const [coords, setCoords] = useState(null);
   const [imagenes, setImagenes] = useState([]);
   const [nuevasImagenes, setNuevasImagenes] = useState([]);
@@ -22,7 +22,10 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState(false);
 
-  const cambiar = (campo, valor) => setDatos((prev) => ({ ...prev, [campo]: valor }));
+  const cambiar = (campo, valor) => {
+    setAviso(false);
+    setDatos((prev) => ({ ...prev, [campo]: valor }));
+  };
 
   // solo se pide al servidor cuando la propiedad no llego por props
   useEffect(() => {
@@ -36,15 +39,15 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
   useEffect(() => {
     if (!propiedad) return;
     setDatos({
-      direccion: propiedad.direccion || propiedad.direccion_completa || '',
+      nombre: propiedad.nombre || '',
+      direccion: propiedad.direccion ?? propiedad.direccion_completa ?? '',
       referencia: propiedad.referencia || '',
       pisos: propiedad.n_pisos || 1,
       reglas: propiedad.reglas || '',
     });
     setImagenes([propiedad.foto, propiedad.foto_2, propiedad.foto_3].filter(Boolean));
-    if (propiedad.latitud && propiedad.longitud) {
-      setCoords({ lat: parseFloat(propiedad.latitud), lng: parseFloat(propiedad.longitud) });
-    }
+    setCoords(propiedad.latitud != null && propiedad.longitud != null
+      ? { lat: Number(propiedad.latitud), lng: Number(propiedad.longitud) } : null);
   }, [propiedad]);
 
   const quitarImagen = (indice) => {
@@ -57,36 +60,54 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
 
   const guardar = async (e) => {
     e.preventDefault();
-    setGuardando(true);
+    if (guardando) return;
+    setAviso(false);
     setError('');
+    if (!datos.direccion.trim()) {
+      setError('Escribe la dirección de la propiedad.');
+      return;
+    }
+    if (!Number.isInteger(Number(datos.pisos)) || Number(datos.pisos) < 1) {
+      setError('Ingresa un número entero de pisos mayor que cero.');
+      return;
+    }
+    setGuardando(true);
 
     try {
       const urls = await subirImagenes(nuevasImagenes);
       const todas = [...imagenes, ...urls];
       const actualizada = {
+        nombre: datos.nombre.trim(),
         direccion: datos.direccion,
         referencia: datos.referencia,
         n_pisos: parseInt(datos.pisos, 10),
         reglas: datos.reglas,
-        latitud: coords?.lat || null,
-        longitud: coords?.lng || null,
+        latitud: coords?.lat ?? null,
+        longitud: coords?.lng ?? null,
         foto: todas[0] || null,
         foto_2: todas[1] || null,
         foto_3: todas[2] || null,
       };
 
-      await updateProperty(id || propiedad?.propiedad_id, actualizada);
+      const propiedadId = id || propiedad.propiedad_id;
+      await updateProperty(propiedadId, actualizada);
+      const { propiedad: guardada } = await getPropertyById(propiedadId);
+      if (!guardada) throw new Error('No se pudo volver a cargar la propiedad después de guardar.');
+      const etiquetas = { nombre: 'nombre', direccion: 'dirección', referencia: 'referencia', n_pisos: 'número de pisos', reglas: 'reglas' };
+      const normalizar = valor => String(valor ?? '').trim();
+      const sinConfirmar = Object.entries(etiquetas)
+        .filter(([campo]) => normalizar(guardada[campo]) !== normalizar(actualizada[campo]))
+        .map(([, etiqueta]) => etiqueta);
+      if (sinConfirmar.length) {
+        throw new Error('La API no confirmó todos los cambios. Revisa estos campos: ' + sinConfirmar.join(', ') + '.');
+      }
 
+      setPropiedad(guardada);
+      setNuevasImagenes([]);
       setAviso(true);
-      setTimeout(() => {
-        setAviso(false);
-        navegar('/IMS/property');
-      }, 1800);
-
-      onSuccess?.({ ...propiedad, ...actualizada });
+      onSuccess?.(guardada);
     } catch (err) {
-      console.error(err);
-      setError('Error al actualizar la propiedad');
+      setError(err.message || 'Error al actualizar la propiedad');
     } finally {
       setGuardando(false);
     }
@@ -99,9 +120,18 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
   }
   return (
     <EditPanel datos={datos} fotos={[...imagenes, ...nuevasImagenes]}
-      propiedad estado={estado} guardar={guardar} guardando={guardando || aviso}
+      propiedad estado={estado} guardar={guardar} guardando={guardando}
+      feedback={error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
       cancelar={() => onClose ? onClose() : navegar('/IMS/property')}>
+      {aviso && <Alert onClose={() => setAviso(false)} message={<>
+        <span className="block font-semibold">Cambios guardados.</span>
+        <button type="button" className="mt-1 underline" onClick={() => navegar('/IMS/property/' + propiedad.propiedad_id)}>
+          Ver propiedad
+        </button>
+      </>} />}
       <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><FiMapPin />Dirección y referencia</h2>
+      <TextInput label="Nombre de la propiedad" maxLength={120} value={datos.nombre}
+        onChange={(e) => cambiar('nombre', e.target.value)} />
       <TextInput
         label="Dirección" aria-label="Dirección"
         value={datos.direccion}
@@ -130,7 +160,7 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
         value={datos.reglas}
         onChange={(e) => cambiar('reglas', e.target.value)}
       />
-      <p className="mb-5 flex gap-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-600"><FiInfo className="mt-1 shrink-0" />Si cambias la dirección, la ubicación o el número de pisos de una propiedad verificada, deberás solicitar otra verificación.</p>
+      <p className="mb-5 flex gap-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-600"><FiInfo className="mt-1 shrink-0" />Si cambias el nombre, la dirección, la ubicación o el número de pisos de una propiedad verificada, deberás solicitar otra verificación.</p>
       <div className="isolate overflow-hidden rounded-lg">
       <Field label={<span className="flex items-center gap-2"><FiMapPin />Ubicación en el mapa</span>}>
         <MapSelector selectedCoords={coords} onSelect={setCoords} />
@@ -142,8 +172,6 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
       </Field>
       </div>
 
-      {error && <div className="text-red-500">{error}</div>}
-      {aviso && <Alert message="Se actualizó correctamente" onClose={() => setAviso(false)} type="success" />}
     </EditPanel>
   );
 };

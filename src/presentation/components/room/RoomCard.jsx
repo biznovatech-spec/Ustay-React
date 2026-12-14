@@ -1,3 +1,4 @@
+import { rutaCuarto } from '@/shared/rutasCuarto';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
@@ -40,7 +41,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito }) => {
   const adelanto = segundaFoto(cuarto);
   const enFila = variante === 'fila';
 
-  const abrir = () => navegar(`/room/${cuarto.cuarto_id}`);
+  const abrir = () => navegar(rutaCuarto(cuarto));
 
   const marcar = async (evento) => {
     evento.stopPropagation();

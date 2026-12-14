@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import * as api from '@/infrastructure/services/property.service';
+import RoomCard from '@/presentation/partner/components/room/RoomCard';
+import * as cuartosApi from '@/infrastructure/services/room.service';
 import RoomContent from '@/presentation/partner/content/RoomContent';
 
 vi.mock('@/presentation/partner/components/room/RegisterRoom', () => ({
@@ -28,4 +30,20 @@ it('filtra cuartos y habilita el registro al elegir una propiedad verificada', a
   expect(screen.getByText('Registro en Lima')).toBeInTheDocument();
   localStorage.removeItem('userId');
   vi.restoreAllMocks();
+});
+
+it('permite cancelar y confirma la eliminación del cuarto antes de refrescar', async () => {
+  const eliminar = vi.spyOn(cuartosApi, 'deleteRoom').mockResolvedValue({});
+  const avisar = vi.fn();
+  const refrescar = vi.fn();
+  render(<MemoryRouter><RoomCard cuarto={{cuarto_id:3,nombre:'Suite'}} avisar={avisar} onDeleted={refrescar} /></MemoryRouter>);
+  await userEvent.click(screen.getByRole('button', {name:'Eliminar Suite'}));
+  await userEvent.click(screen.getByRole('button', {name:'Cancelar'}));
+  expect(eliminar).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', {name:'Eliminar Suite'}));
+  await userEvent.click(screen.getByRole('button', {name:'Sí, eliminar'}));
+  await waitFor(() => expect(refrescar).toHaveBeenCalledOnce());
+  expect(eliminar).toHaveBeenCalledWith(3);
+  expect(avisar).toHaveBeenCalledWith(expect.objectContaining({tipo:'success'}));
+  eliminar.mockRestore();
 });

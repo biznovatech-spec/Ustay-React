@@ -1,22 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { RoomDetail } from '@/presentation/components/room/RoomDetail';
+import { api } from '@/infrastructure/http';
 import * as roomService from '@/infrastructure/services/room.service';
-
-vi.mock('react-router-dom', async (original) => ({
-  ...(await original()),
-  useParams: () => ({ id: '7' }),
-  useNavigate: () => vi.fn(),
-}));
 
 // el mapa necesita medidas reales del navegador y aqui no aporta nada
 vi.mock('@/presentation/partner/components/MapSelector', () => ({
   default: () => <div data-testid="mapa" />,
 }));
 
-const sesion = { isAuthenticated: true };
+const sesion = { isAuthenticated: true, user: { rol_id: 1 } };
 vi.mock('@/presentation/contexts/AuthContext', () => ({ useAuth: () => sesion }));
 
 const favoritos = { esFavorito: () => false, alternar: vi.fn().mockResolvedValue('agregado') };
@@ -26,6 +21,7 @@ vi.mock('@/presentation/contexts/FavoritesContext', () => ({
 
 const cuarto = {
   cuarto_id: 7,
+  uuid: 'cuarto-uuid-7',
   nombre: 'Cuarto en Alameda con pensión',
   tipo_cuarto: 'Cuarto',
   direccion_propiedad: 'Lurigancho, Ñaña, San Francisco, 14 - 13',
@@ -45,13 +41,19 @@ const cuarto = {
   partner: { nombre: 'Ana', apellido: 'Nuñez', telefono: '982809099', correo: 'ana@ustay.pe' },
 };
 
-const pintar = () => render(<RoomDetail />, { wrapper: MemoryRouter });
+const UbicacionActual = () => <output>{useLocation().pathname}</output>;
+const pintar = (ruta = '/room/cuarto-uuid-7') => render(<MemoryRouter initialEntries={[ruta]}>
+  <Routes><Route path="/room/:referencia" element={<><RoomDetail /><UbicacionActual /></>} /></Routes>
+</MemoryRouter>);
 
 describe('RoomDetail', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     sesion.isAuthenticated = true;
-    vi.spyOn(roomService, 'fetchRoomById').mockResolvedValue({
+    sesion.user = { rol_id: 1 };
+    vi.spyOn(api, 'get').mockResolvedValue({ items: [] });
+    vi.spyOn(api, 'post').mockResolvedValue(null);
+    vi.spyOn(roomService, 'fetchRoomPublico').mockResolvedValue({
       cuarto,
       servicios: [{ servicio_id: 1, servicio: 'wifi', descripcion: 'Si' }],
       fotos: ['https://cloudinary.test/foto.jpg'],
@@ -96,26 +98,28 @@ describe('RoomDetail', () => {
       .mockResolvedValue({ valoracion: 4.5, resena: { calificacion: 5 } });
 
     pintar();
-    await screen.findByText('Tu reseña');
+    await userEvent.selectOptions(await screen.findByLabelText('Calificación'), '5');
+    await userEvent.click(screen.getByRole('button', { name: 'Actualizar reseña' }));
 
-    await userEvent.click(screen.getByLabelText('Puntuar con 5 estrellas'));
-
-    expect(guardar).toHaveBeenCalledWith('7', { calificacion: 5 });
-    expect(await screen.findByText('Gracias por tu reseña')).toBeInTheDocument();
+    expect(guardar).toHaveBeenCalledWith(7, { calificacion: 5, comentario: '' });
+    expect(await screen.findByText('Reseña guardada.')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('4.5')).toBeInTheDocument());
   });
 
-  it('sin sesion no se guarda nada y se pide iniciar sesion', async () => {
-    sesion.isAuthenticated = false;
-    const guardar = vi.spyOn(roomService, 'guardarResena');
-
+  it.each([null, 2, 3, 4])('el visitante o rol %s puede leer las reseñas sin formulario de escritura', async rol => {
+    sesion.isAuthenticated = rol != null;
+    sesion.user = rol == null ? null : { rol_id: rol };
     pintar();
-    await screen.findByText('Tu reseña');
+    expect(await screen.findByText('Reseñas del cuarto')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar reseña' })).not.toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+  });
 
-    await userEvent.click(screen.getByLabelText('Puntuar con 3 estrellas'));
-
-    expect(guardar).not.toHaveBeenCalled();
-    expect(await screen.findByText('Inicia sesión para dejar tu reseña')).toBeInTheDocument();
+  it('redirige un enlace antiguo al UUID y conserva el cuarto', async () => {
+    pintar('/room/7');
+    expect(await screen.findByRole('heading', {name: cuarto.nombre})).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('/room/cuarto-uuid-7');
+    expect(roomService.fetchRoomPublico).toHaveBeenLastCalledWith('cuarto-uuid-7');
   });
 
   it('compartir copia el enlace de la pagina', async () => {
@@ -125,7 +129,7 @@ describe('RoomDetail', () => {
     pintar();
     await userEvent.click(await screen.findByRole('button', { name: /compartir/i }));
 
-    expect(escribir).toHaveBeenCalledWith(window.location.href);
+    expect(escribir).toHaveBeenCalledWith(window.location.origin + '/room/cuarto-uuid-7');
     expect(await screen.findByText('Enlace copiado')).toBeInTheDocument();
   });
 

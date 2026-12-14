@@ -1,14 +1,12 @@
+import { enlaceWhatsApp } from '@/shared/contacto';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { IoLocationSharp } from 'react-icons/io5';
 import { PiHouseLineLight } from 'react-icons/pi';
-import { MdOutlinePhone } from 'react-icons/md';
-import { CiAt } from 'react-icons/ci';
 import { FaHeart, FaRegHeart, FaShareAlt, FaWhatsapp } from 'react-icons/fa';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import { Rating } from '@/presentation/components/common/Rating';
-import { EstrellasEditables } from '@/presentation/components/common/EstrellasEditables';
 import { buscarServicio } from '@/shared/servicios';
 import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
 
@@ -178,9 +176,9 @@ const BotonPanel = ({ onClick, children, Icono }) => (
   </button>
 );
 
-export const PanelPrecio = ({ cuarto, esFavorito, onFavorito, onCompartir, resena, onResena }) => {
+export const PanelPrecio = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
   const { t } = useTranslation();
-  const telefono = (cuarto.partner?.telefono || '').replace(/\D/g, '');
+  const whatsapp = enlaceWhatsApp(cuarto.partner?.telefono);
 
   return (
     <aside className="h-fit w-full overflow-hidden rounded-lg bg-white shadow-sm lg:w-80 lg:flex-shrink-0">
@@ -226,7 +224,9 @@ export const PanelPrecio = ({ cuarto, esFavorito, onFavorito, onCompartir, resen
           />
           <div>
             <p className="text-sm font-medium text-secondary">
-              {[cuarto.partner?.nombre, cuarto.partner?.apellido].filter(Boolean).join(' ')}
+              {cuarto.partner?.uuid
+                ? <Link className="underline" to={'/partner/' + cuarto.partner.uuid}>{[cuarto.partner.nombre, cuarto.partner.apellido].filter(Boolean).join(' ')}</Link>
+                : [cuarto.partner?.nombre, cuarto.partner?.apellido].filter(Boolean).join(' ')}
             </p>
             <p className="text-xs text-gray-500">
               Partner <span className="text-primary">{t('cuartos.verificado')}</span>
@@ -234,36 +234,20 @@ export const PanelPrecio = ({ cuarto, esFavorito, onFavorito, onCompartir, resen
           </div>
         </div>
 
-        <button
-          type="button"
-          className="flex w-full items-center justify-center gap-2 rounded border border-gray-300 p-2 text-sm text-gray-600 transition hover:border-gray-400"
-        >
+        <a href="#informacion-casa" className="flex w-full items-center justify-center gap-2 rounded border border-gray-300 p-2 text-sm text-gray-600">
           <PiHouseLineLight className="h-4 w-4" />
           {t('cuartos.infoCasa')}
-        </button>
-      </div>
-
-      <div className="flex items-center justify-center gap-6 bg-gray-50 p-4 text-gray-500">
-        <a href={`tel:${cuarto.partner?.telefono || ''}`} aria-label={t('cuartos.llamar')}>
-          <MdOutlinePhone className="h-5 w-5 transition hover:text-secondary" />
-        </a>
-        <a
-          href={`https://wa.me/${telefono}`}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="WhatsApp"
-        >
-          <FaWhatsapp className="h-5 w-5 transition hover:text-secondary" />
-        </a>
-        <a href={`mailto:${cuarto.partner?.correo || ''}`} aria-label={t('cuartos.correo')}>
-          <CiAt className="h-5 w-5 transition hover:text-secondary" />
         </a>
       </div>
 
-      <div className="flex items-center justify-between gap-4 p-5">
-        <span className="text-sm text-secondary">{t('cuartos.tuResena')}</span>
-        <EstrellasEditables valor={resena} onCambio={onResena} />
-      </div>
+      {(whatsapp || cuarto.partner?.instagram || cuarto.partner?.facebook) && <div className="flex flex-wrap justify-center gap-3 bg-gray-50 p-4">
+        {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 underline">
+          <FaWhatsapp aria-hidden="true" /> WhatsApp
+        </a>}
+        {cuarto.partner?.instagram && <a href={cuarto.partner.instagram} target="_blank" rel="noreferrer" className="underline">Instagram</a>}
+        {cuarto.partner?.facebook && <a href={cuarto.partner.facebook} target="_blank" rel="noreferrer" className="underline">Facebook</a>}
+      </div>}
+
     </aside>
   );
 };

@@ -339,6 +339,17 @@ export default function InformationProfile() {
             )}
           </SettingRow>
 
+          {['instagram', 'facebook'].map(red => (
+            <SettingRow key={red} etiqueta={red === 'instagram' ? 'Instagram público' : 'Facebook público'}
+              valor={perfil[red]} onEditar={() => abrir(red, { [red]: perfil[red] || '' })}>
+              {editando === red && <EditForm guardando={guardando} onCancelar={cerrar}
+                onGuardar={() => guardar(() => updatePartnerData({ [red]: borrador[red] }), 'Enlace actualizado')}>
+                <input className={campo} type="url" maxLength={250} value={borrador[red]}
+                  onChange={cambiar(red)} placeholder={'https://www.' + red + '.com/tu-perfil'} autoFocus />
+              </EditForm>}
+            </SettingRow>
+          ))}
+
           <SettingRow
             etiqueta={t('perfil.dni')}
             valor={perfil.n_dni}
