@@ -13,8 +13,7 @@ export const usePerfil = () => {
     try {
       const datos = await fetchProfile();
       setPerfil(datos.user);
-    } catch (fallo) {
-      console.error('Error al obtener el perfil:', fallo);
+    } catch {
       setError(true);
     } finally {
       setCargando(false);

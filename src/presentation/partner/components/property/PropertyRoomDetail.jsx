@@ -1,33 +1,31 @@
 import { rutaCuarto } from '@/shared/rutasCuarto';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { estadoPropiedad } from './estado';
 import { getPropertyByUuid, getPropertyById } from '@/infrastructure/services/property.service';
 import ROOM from '@/presentation/assets/img/room.png';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { PropertyDetailSkeleton } from '@/presentation/components/common/skeleton';
 import { Rating } from '@/presentation/components/common/Rating';
+import { useConsulta } from '@/presentation/hooks/useConsulta';
 
 const PropertyRoomDetail = () => {
   const { id, uuid } = useParams();
-  const [property, setProperty] = useState(null);
-  const [error, setError] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await (uuid ? getPropertyByUuid(uuid) : getPropertyById(id));
-        setProperty(data.propiedad);
-      } catch (err) {
-        setError(err.message || 'No se pudo cargar la propiedad');
-      }
-    };
-    load();
-  }, [id, uuid]);
+  // el enlace puede traer el uuid publico o el id antiguo
+  const consultar = useCallback(
+    () => (uuid ? getPropertyByUuid(uuid) : getPropertyById(id)),
+    [id, uuid]
+  );
 
-  if (error) return <p role="alert" className="p-6">{error}</p>;
-  if (!property) return <PropertyDetailSkeleton />;
+  const { datos, cargando, error } = useConsulta(consultar);
+  const property = datos?.propiedad ?? null;
+
+  if (cargando) return <PropertyDetailSkeleton />;
+  if (error || !property) {
+    return <p role="alert" className="p-6">{error?.message || 'No se pudo cargar la propiedad'}</p>;
+  }
 
   const estado = estadoPropiedad(property.estado_verificacion);
   return (

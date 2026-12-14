@@ -1,4 +1,4 @@
-import { enlaceCuarto } from '@/shared/rutasCuarto';
+import { copiarEnlaceCuarto } from '@/shared/rutasCuarto';
 import { api } from '@/infrastructure/http';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -46,8 +46,8 @@ export const useDetalleCuarto = (id) => {
         if (!vigente || !Array.isArray(cuartos)) return;
         const otros = cuartos.filter((c) => Number(c.cuarto_id) !== Number(datos.cuarto.cuarto_id));
         setSimilares(shuffleArray(otros).slice(0, SIMILARES));
-      } catch (error) {
-        console.error('Error cargando el cuarto:', error);
+      } catch {
+        // los cuartos parecidos son un extra: su fallo no estropea la ficha
       } finally {
         if (vigente) setCargando(false);
       }
@@ -78,15 +78,9 @@ export const useDetalleCuarto = (id) => {
   }, [alternar, cuartoId, t]);
 
   const compartir = useCallback(async () => {
-    const enlace = enlaceCuarto(cuarto);
-    try {
-      await navigator.clipboard.writeText(enlace);
-      setEnlaceManual(null);
-      setAviso({ mensaje: t('cuartos.enlaceCopiado'), tipo: 'success' });
-    } catch {
-      setAviso(null);
-      setEnlaceManual(enlace);
-    }
+    const { enlace, copiado } = await copiarEnlaceCuarto(cuarto);
+    setAviso(copiado ? { mensaje: t('cuartos.enlaceCopiado'), tipo: 'success' } : null);
+    setEnlaceManual(copiado ? null : enlace);
   }, [cuarto, t]);
 
   const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion } : actual);

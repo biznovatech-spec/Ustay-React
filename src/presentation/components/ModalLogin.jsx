@@ -34,13 +34,12 @@ export default function ModalLogin({ isOpen, onClose, onSwitchToRegister }) {
         }
     };
 
+    // Google saca al navegador de la pagina: solo queda avisar si ni siquiera arranca
     const handleGoogleSignIn = async () => {
         try {
             await loginWithGoogle();
-            setStep('success');
         } catch (err) {
-            console.error('Error al iniciar sesión con Google:', err);
-            setError('Error al iniciar sesión con Google');
+            setError(err.message || 'No se pudo iniciar sesión con Google');
         }
     };
 

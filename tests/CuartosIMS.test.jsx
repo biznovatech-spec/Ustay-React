@@ -7,12 +7,16 @@ import RoomCard from '@/presentation/partner/components/room/RoomCard';
 import * as cuartosApi from '@/infrastructure/services/room.service';
 import RoomContent from '@/presentation/partner/content/RoomContent';
 
+vi.mock('@/presentation/contexts/AuthContext', () => ({
+  useAuth: () => ({ isAuthenticated: true, usuarioId: 1 }),
+  useUsuarioId: () => 1,
+}));
+
 vi.mock('@/presentation/partner/components/room/RegisterRoom', () => ({
   default: ({ direccion }) => <p>Registro en {direccion}</p>,
 }));
 
 it('filtra cuartos y habilita el registro al elegir una propiedad verificada', async () => {
-  localStorage.setItem('userId', '1');
   vi.spyOn(api, 'getPropertiesByPartner').mockResolvedValue({ propiedades: [
     { propiedad_id: 2, direccion: 'Lima', estado_verificacion: 'Verificado' },
   ] });
@@ -25,10 +29,9 @@ it('filtra cuartos y habilita el registro al elegir una propiedad verificada', a
   expect(await screen.findByText('Destacado')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Editar Suite' })).toHaveAttribute('href', '/IMS/room/editar-cuarto/3');
   await userEvent.selectOptions(screen.getByLabelText('Propiedad'), '2');
-  await waitFor(() => expect(get).toHaveBeenLastCalledWith('1', { propiedadId: 2, pagina: 1, porPagina: 6 }));
+  await waitFor(() => expect(get).toHaveBeenLastCalledWith(1, { propiedadId: 2, pagina: 1, porPagina: 6 }));
   await userEvent.click(registrar);
   expect(screen.getByText('Registro en Lima')).toBeInTheDocument();
-  localStorage.removeItem('userId');
   vi.restoreAllMocks();
 });
 

@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import { fetchRoomById, fetchRooms } from '@/infrastructure/services/room.service';
 import { addFavorite, getFavoriteOfRoom } from '@/infrastructure/services/favorite.service';
 import { IoLocationSharp, IoPersonCircleOutline } from 'react-icons/io5';
@@ -26,6 +26,11 @@ import { Autoplay } from 'swiper/modules';
 import { SimilarRooms } from '@/presentation/components/room/SimilarRooms';
 import MapSelector from '../MapSelector.jsx';
 import { Rating } from '@/presentation/components/common/Rating';
+import { RoomDetailSkeleton } from '@/presentation/components/common/skeleton';
+import { useConsulta } from '@/presentation/hooks/useConsulta';
+import { useUsuarioId } from '@/presentation/contexts/AuthContext';
+import { copiarEnlaceCuarto } from '@/shared/rutasCuarto';
+import { enlaceWhatsApp } from '@/shared/contacto';
 
 /* ---------- Specs helpers ---------- */
 const SPECS = [
@@ -37,58 +42,40 @@ const SPECS = [
 
 const RoomDetail = () => {
     const { id } = useParams();
+    const usuarioId = useUsuarioId();
 
-    const [room, setRoom] = useState(null);
-    const [similarRooms, setSimilarRooms] = useState([]);
     const [showNotification, setShowNotification] = useState(false);
     const [notificationMsg, setNotificationMsg] = useState('');
     const [notificationType, setNotificationType] = useState('success');
     const [esFavorito, setEsFavorito] = useState(false);
 
-    /* ---------- Cargar cuarto ---------- */
-    useEffect(() => {
-        const loadRoom = async () => {
-            try {
-                const roomData = await fetchRoomById(id);
-                setRoom({
-                    ...roomData.cuarto,
-                    servicios: roomData.servicios,
-                    fotos: roomData.fotos || [],
-                });
+    // el cuarto, los parecidos y si ya es favorito se piden a la vez, no uno detras de otro
+    const consultar = useCallback(async () => {
+        const detalle = await fetchRoomById(id);
+        const [parecidos, favorito] = await Promise.all([
+            fetchRooms({ tipo: detalle.cuarto?.tipo_cuarto, porPagina: 7 }),
+            usuarioId ? getFavoriteOfRoom(usuarioId, id).catch(() => null) : null,
+        ]);
 
-                const roomsRes = await fetchRooms({
-                    tipo: roomData.cuarto?.tipo_cuarto,
-                    porPagina: 7,
-                });
-                setSimilarRooms(
-                    (roomsRes.cuartos || []).filter((r) => r.cuarto_id !== Number(id)).slice(0, 6)
-                );
-            } catch (err) {
-                console.error('Error fetching room', err);
-            }
+        return {
+            room: { ...detalle.cuarto, servicios: detalle.servicios, fotos: detalle.fotos || [] },
+            similares: (parecidos.cuartos || []).filter((r) => r.cuarto_id !== Number(id)).slice(0, 6),
+            favorito: Boolean(favorito?.favorito_id),
         };
+    }, [id, usuarioId]);
 
-        const loadFavorites = async () => {
-            const userId = localStorage.getItem('userId');
-            if (!userId) return;
-            try {
-                const favRes = await getFavoriteOfRoom(userId, id);
-                setEsFavorito(Boolean(favRes.favorito_id));
-            } catch (err) {
-                console.error('Error fetching favorites', err);
-            }
-        };
+    const { datos, cargando, error } = useConsulta(consultar);
+    const room = datos?.room ?? null;
+    const similarRooms = datos?.similares ?? [];
 
-        loadRoom();
-        loadFavorites();
-    }, [id]);
+    // la respuesta manda mientras no se toque el corazon
+    const guardado = esFavorito || Boolean(datos?.favorito);
 
     /* ---------- Favoritos ---------- */
     const handleAddFavorite = async () => {
-        const userId = localStorage.getItem('userId');
-        if (!userId) return;
+        if (!usuarioId) return;
 
-        if (esFavorito) {
+        if (guardado) {
             setNotificationMsg('Este cuarto ya está en tus favoritos.');
             setNotificationType('warning');
             setShowNotification(true);
@@ -96,17 +83,27 @@ const RoomDetail = () => {
         }
 
         try {
-            await addFavorite(userId, id);
+            await addFavorite(usuarioId, id);
             setEsFavorito(true);
             setNotificationMsg('Añadido a favoritos');
             setNotificationType('success');
-            setShowNotification(true);
         } catch (err) {
-            console.error('Error add favorite', err);
+            setNotificationMsg(err.message || 'No se pudo guardar en favoritos');
+            setNotificationType('error');
         }
+        setShowNotification(true);
     };
 
-    if (!room) return <div className="text-center py-10">Room not found</div>;
+    const compartir = async () => {
+        const { enlace, copiado } = await copiarEnlaceCuarto(room);
+        setNotificationMsg(copiado ? 'Enlace copiado' : enlace);
+        setNotificationType(copiado ? 'success' : 'warning');
+        setShowNotification(true);
+    };
+
+    // mientras llega la respuesta se dibuja el hueco, no el mensaje de que no existe
+    if (cargando) return <RoomDetailSkeleton />;
+    if (error || !room) return <p role="alert" className="py-10 text-center">No se pudo cargar el cuarto.</p>;
 
     return (
         <div className="pb-20">
@@ -228,13 +225,20 @@ const RoomDetail = () => {
 
                     <div className="bg-white rounded-lg p-6 mb-2">
                         <h2 className="text-xl font-semibold mb-4">Ubicación</h2>
-                        <MapSelector
-                            selectedCoords={{
-                                lat: parseFloat(room.latitud),
-                                lng: parseFloat(room.longitud),
-                            }}
-                            readOnly={true}
-                        />
+                        {room.latitud && room.longitud ? (
+                            <MapSelector
+                                selectedCoords={{
+                                    lat: parseFloat(room.latitud),
+                                    lng: parseFloat(room.longitud),
+                                }}
+                                readOnly={true}
+                            />
+                        ) : (
+                            // sin coordenadas el mapa se dibujaria en el vacio
+                            <div className="flex h-64 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
+                                Este cuarto todavía no tiene ubicación en el mapa.
+                            </div>
+                        )}
                     </div>
 
                     {room.reglas && (
@@ -261,11 +265,12 @@ const RoomDetail = () => {
                         </div>
                         <button
                             onClick={handleAddFavorite}
-                            className="w-full border px-8 py-2 mt-2"
+                            disabled={guardado}
+                            className="w-full border px-8 py-2 mt-2 disabled:opacity-60"
                         >
-                            Añadir a Favoritos
+                            {guardado ? 'En tus favoritos' : 'Añadir a Favoritos'}
                         </button>
-                        <button className="w-full border px-8 py-2 mt-2">Compartir</button>
+                        <button onClick={compartir} className="w-full border px-8 py-2 mt-2">Compartir</button>
                     </div>
 
                     <div className="p-4 space-y-2">
@@ -273,16 +278,33 @@ const RoomDetail = () => {
                             <IoPersonCircleOutline className="w-5 h-5 text-gray-500" />
                             {room.partner.nombre} {room.partner.apellido}
                         </div>
-                        <button className="w-full border border-gray-500 rounded-sm py-1 text-gray-500 flex items-center justify-center gap-2">
-                            <PiHouseLineLight className="w-4 h-4" />
-                            Información de la casa
-                        </button>
+                        {room.propiedad_id && (
+                            <Link
+                                to={'/IMS/property/' + room.propiedad_id}
+                                className="w-full border border-gray-500 rounded-sm py-1 text-gray-500 flex items-center justify-center gap-2"
+                            >
+                                <PiHouseLineLight className="w-4 h-4" />
+                                Información de la casa
+                            </Link>
+                        )}
                     </div>
 
                     <div className="flex justify-center items-center gap-5 p-5 bg-gray-100 text-gray-500">
-                        <MdOutlinePhone className="w-5 h-5" />
-                        <FaWhatsapp className="w-5 h-5" />
-                        <CiAt className="w-5 h-5" />
+                        {room.partner?.telefono && (
+                            <a href={'tel:' + room.partner.telefono} aria-label="Llamar al partner">
+                                <MdOutlinePhone className="w-5 h-5" />
+                            </a>
+                        )}
+                        {enlaceWhatsApp(room.partner?.telefono) && (
+                            <a href={enlaceWhatsApp(room.partner.telefono)} target="_blank" rel="noreferrer" aria-label="Escribir por WhatsApp">
+                                <FaWhatsapp className="w-5 h-5" />
+                            </a>
+                        )}
+                        {room.partner?.correo && (
+                            <a href={'mailto:' + room.partner.correo} aria-label="Escribir al correo del partner">
+                                <CiAt className="w-5 h-5" />
+                            </a>
+                        )}
                     </div>
 
                     <div className="py-2 bg-background" />

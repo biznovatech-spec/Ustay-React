@@ -20,6 +20,17 @@ const enlace = ({ isActive }) =>
     isActive ? 'bg-primary/10 font-medium text-primary' : 'text-gray-700 hover:bg-gray-100'
   }`;
 
+const Grupo = ({ items, t }) => (
+  <div className="space-y-1">
+    {items.map(({ icono: Icono, clave, to }) => (
+      <NavLink key={to} to={to} className={enlace}>
+        <Icono className="shrink-0 text-lg" />
+        <span>{t(`perfil.nav.${clave}`)}</span>
+      </NavLink>
+    ))}
+  </div>
+);
+
 export default function ProfileNav() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -35,23 +46,12 @@ export default function ProfileNav() {
     { icono: IoIosHelpCircleOutline, clave: 'ayuda', to: 'help-center' },
   ].filter(Boolean);
 
-  const Grupo = ({ items }) => (
-    <div className="space-y-1">
-      {items.map(({ icono: Icono, clave, to }) => (
-        <NavLink key={to} to={to} className={enlace}>
-          <Icono className="shrink-0 text-lg" />
-          <span>{t(`perfil.nav.${clave}`)}</span>
-        </NavLink>
-      ))}
-    </div>
-  );
-
   return (
     <nav className="space-y-4" aria-label={t('perfil.navAria')}>
       <h1 className="px-3 text-lg font-bold text-secondary">{t('perfil.configuracion')}</h1>
-      <Grupo items={CUENTA} />
+      <Grupo items={CUENTA} t={t} />
       <hr className="border-gray-200" />
-      <Grupo items={ayuda} />
+      <Grupo items={ayuda} t={t} />
     </nav>
   );
 }

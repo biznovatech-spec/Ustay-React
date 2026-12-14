@@ -8,11 +8,12 @@ import { getPropertiesByPartner, getPropertyById } from '@/infrastructure/servic
 import { Paginator } from '@/presentation/components/common/Paginator';
 import { PropertyGridSkeleton } from '@/presentation/components/common/skeleton';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
+import { useUsuarioId } from '@/presentation/contexts/AuthContext';
 
 const POR_PAGINA = 6;
 
 export default function PropertyContent() {
-  const partnerId = localStorage.getItem('userId');
+  const partnerId = useUsuarioId();
   const [mostrarRegistro, setMostrarRegistro] = useState(false);
 
   const consultar = useCallback(

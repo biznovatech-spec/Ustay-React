@@ -7,9 +7,10 @@ import FavoriteTable from '@/presentation/components/favorite/FavoriteTable';
 import * as servicio from '@/infrastructure/services/favorite.service';
 
 // la sesion se simula: aqui se prueba la pantalla, no el contexto
-const sesion = { isAuthenticated: false };
+const sesion = { isAuthenticated: false, usuarioId: null };
 vi.mock('@/presentation/contexts/AuthContext', () => ({
   useAuth: () => sesion,
+  useUsuarioId: () => sesion.usuarioId,
 }));
 
 const navegar = vi.fn();
@@ -46,7 +47,7 @@ describe('Favoritos', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sesion.isAuthenticated = true;
-    localStorage.setItem('userId', '4');
+    sesion.usuarioId = 4;
   });
 
   test('mientras carga no dice que no hay favoritos', () => {
@@ -99,7 +100,7 @@ describe('Favoritos', () => {
 
     await waitFor(() =>
       expect(espia).toHaveBeenLastCalledWith(
-        '4',
+        4,
         expect.objectContaining({ orden: 'precio', direccion: 'desc' })
       )
     );

@@ -1,4 +1,4 @@
-import { enlaceCuarto, rutaCuarto } from '@/shared/rutasCuarto';
+import { copiarEnlaceCuarto, rutaCuarto } from '@/shared/rutasCuarto';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -20,9 +20,8 @@ const COLUMNAS = ['Miniatura', 'Dirección', 'Partner', 'Tipo', 'Precio', 'Opcio
 const Favorite = () => {
   const { t } = useTranslation();
   const navegar = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, usuarioId } = useAuth();
   const { alternar } = useFavorites();
-  const usuarioId = localStorage.getItem('userId');
   const [orden, setOrden] = useState('');
   const [aviso, setAviso] = useState(null);
   const [enlaceManual, setEnlaceManual] = useState(null);
@@ -56,15 +55,9 @@ const Favorite = () => {
   };
 
   const copiar = async (favorito) => {
-    const enlace = enlaceCuarto(favorito);
-    try {
-      await navigator.clipboard.writeText(enlace);
-      setEnlaceManual(null);
-      setAviso(t('favoritos.enlaceCopiado'));
-    } catch {
-      setAviso(null);
-      setEnlaceManual(enlace);
-    }
+    const { enlace, copiado } = await copiarEnlaceCuarto(favorito);
+    setAviso(copiado ? t('favoritos.enlaceCopiado') : null);
+    setEnlaceManual(copiado ? null : enlace);
   };
 
   // la tabla no pagina ni ordena en el navegador: solo pide otra pagina al servidor
