@@ -1,25 +1,22 @@
-import { IconLogo } from '@/presentation/assets/icons/icon-logo'
-import DashboardHeader from './DashboardHeader';
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom';
+import { FiArrowUpRight } from 'react-icons/fi';
+import { IconLogo } from '@/presentation/assets/icons/icon-logo';
 
 export default function Header() {
-    const { pathname } = useLocation();
-    if (['/IMS', '/IMS/dashboard'].includes(pathname.replace(/\/$/, ''))) return <DashboardHeader />;
-    return (
-        <div className='bg-secondary shadow-sm h-18 flex justify-between text-white px-4 sm:px-14'>
-            <div className='flex items-center justify-center'>
-                <IconLogo className='h-12 w-12' />
-                <span className='text-2xl sm:text-4xl font-logo'>IMS</span>
-            </div>
-            <div className='flex items-center'>
-                <Link
-                    to='/home'
-                >
-                    <button className='text-xs sm:text-base border border-white rounded px-3 py-1 hover:bg-white hover:text-black transition-colors'>
-                        Ir a vista de usuario
-                    </button>
-                </Link>
-            </div>
-        </div>
-    )
+  return (
+    <header className="bg-secondary text-white shadow-sm">
+      <div className="flex h-18 items-center justify-between gap-3 px-4 sm:px-14">
+        <Link to="/IMS/dashboard" aria-label="Dashboard IMS"
+          className="flex shrink-0 items-center gap-1 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <IconLogo className="size-9 sm:size-12" />
+          <span className="font-logo text-2xl leading-none sm:text-4xl">IMS</span>
+        </Link>
+        <Link to="/home"
+          className="inline-flex items-center gap-2 rounded-md border border-white px-3 py-2 text-xs font-medium transition-colors hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-4 sm:text-base">
+          Ir a vista de usuario
+          <FiArrowUpRight aria-hidden="true" className="hidden sm:block" />
+        </Link>
+      </div>
+    </header>
+  );
 }

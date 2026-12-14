@@ -72,6 +72,7 @@ export default function SupportContent() {
           <div className="w-full max-w-2xl">
             <p className="mb-2 flex items-center gap-2 text-sm font-bold text-orange-300"><FiHeadphones /> Soporte IMS</p>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">¿Cómo podemos ayudarte?</h1>
+{import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/faq" target="_blank" rel="noreferrer">FAQ</a><a href="/contact" target="_blank" rel="noreferrer">Contacto</a><a href="/complaints" target="_blank" rel="noreferrer">Libro de Reclamaciones</a></div>}
             <div role="search" className="mt-5 flex items-center gap-3 rounded-xl bg-white px-4 text-secondary focus-within:ring-2 focus-within:ring-primary">
               <FiSearch size={20} className="shrink-0 text-gray-500" />
               <input value={texto} onChange={e => buscar(e.target.value)} aria-label="Buscar en soporte"

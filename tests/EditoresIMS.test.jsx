@@ -1,0 +1,48 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
+import EditProperty from '@/presentation/partner/components/property/EditProperty';
+import EditRoom from '@/presentation/partner/components/room/EditRoom';
+import * as propiedades from '@/infrastructure/services/property.service';
+import * as cuartos from '@/infrastructure/services/room.service';
+
+vi.mock('@/infrastructure/cloudinary/upload', () => ({ subirImagenes: async () => [] }));
+vi.mock('@/presentation/partner/components/MapSelector', () => ({ default: () => null }));
+afterEach(() => vi.restoreAllMocks());
+
+function abrir(editor) {
+  render(<MemoryRouter initialEntries={['/editar/7']}><Routes>
+    <Route path="/editar/:id" element={editor} />
+  </Routes></MemoryRouter>);
+}
+
+it('actualiza la dirección y mantiene la foto restante', async () => {
+  vi.spyOn(propiedades, 'getPropertyById').mockResolvedValue({
+    propiedad: { propiedad_id: 7, direccion: 'Calle A', n_pisos: 2, foto: 'a.jpg', foto_2: 'b.jpg' },
+  });
+  const guardar = vi.spyOn(propiedades, 'updateProperty').mockResolvedValue({});
+  abrir(<EditProperty />);
+  await userEvent.type(await screen.findByDisplayValue('Calle A'), ' 123');
+  await userEvent.click(screen.getByLabelText('Quitar foto 1'));
+  await userEvent.click(screen.getByText('Actualizar'));
+  await waitFor(() => expect(guardar).toHaveBeenCalledWith('7', expect.objectContaining({
+    direccion: 'Calle A 123', n_pisos: 2, foto: 'b.jpg', foto_2: null,
+  })));
+});
+
+it('guarda precio decimal y disponibilidad del cuarto desde el panel de acciones', async () => {
+  vi.spyOn(cuartos, 'fetchRoomById').mockResolvedValue({
+    cuarto: { nombre: 'Suite', precio: 300, disponibilidad: 1 }, fotos: [{ url_imagen: 'a.jpg' }],
+  });
+  const guardar = vi.spyOn(cuartos, 'updateRoom').mockResolvedValue({});
+  abrir(<EditRoom />);
+  const precio = await screen.findByDisplayValue('300');
+  await userEvent.clear(precio);
+  await userEvent.type(precio, '350.75');
+  await userEvent.selectOptions(screen.getByLabelText('Estado'), 'No disponible');
+  await userEvent.click(screen.getByText('Actualizar'));
+  await waitFor(() => expect(guardar).toHaveBeenCalledWith('7', expect.objectContaining({
+    precio: '350.75', disponibilidad: 0, fotos: ['a.jpg'],
+  })));
+});

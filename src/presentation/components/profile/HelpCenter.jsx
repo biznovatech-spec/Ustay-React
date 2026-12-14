@@ -43,6 +43,7 @@ export default function HelpCenter() {
       </SettingCard>
 
       <SettingCard titulo={t('ayuda.contactoTitulo')} descripcion={t('ayuda.contactoNota')}>
+{import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/faq" target="_blank" rel="noreferrer">Preguntas frecuentes</a><a href="/safety" target="_blank" rel="noreferrer">Seguridad</a><a href="/contact" target="_blank" rel="noreferrer">Contacto</a></div>}
         <div className="grid gap-3 sm:grid-cols-2">
           <a
             href="mailto:soporte@ustay.pe"

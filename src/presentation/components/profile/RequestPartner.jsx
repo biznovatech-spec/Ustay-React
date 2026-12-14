@@ -136,6 +136,7 @@ export default function RequestPartner() {
 
   return (
     <div className="space-y-6">
+{import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/legal/partner-terms" target="_blank" rel="noreferrer">Condiciones para Partners · Borrador</a></div>}
       {aviso && <Alert message={aviso.mensaje} type={aviso.tipo} onClose={() => setAviso(null)} />}
 
       <SettingCard titulo={t('solicitud.titulo')} descripcion={t('solicitud.nota')}>

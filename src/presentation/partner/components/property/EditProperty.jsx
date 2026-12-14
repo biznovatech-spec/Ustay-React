@@ -6,10 +6,8 @@ import { subirImagenes } from '@/infrastructure/cloudinary/upload';
 import Alert from '@/presentation/components/common/Alert';
 import { TextInput, TextArea, Field } from '@/presentation/components/common/form';
 import MapSelector from '../MapSelector';
-import { FaRegEye, FaTimes } from 'react-icons/fa';
-
-const nombreArchivo = (imagen) =>
-  typeof imagen === 'string' ? imagen.split('/').pop() : imagen.name;
+import { EditPanel, FotosEditor } from '../EditPanel';
+import { FiMapPin, FiLayers, FiInfo } from 'react-icons/fi';
 
 const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
   const { id } = useParams();
@@ -100,121 +98,53 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
     return <div className="p-6">Edición bloqueada durante la revisión. <button className="underline" onClick={() => navegar('/IMS/property')}>Volver</button></div>;
   }
   return (
-    <div className="max-w-6xl mx-auto bg-white p-6 rounded flex flex-col gap-8 lg:flex-row">
-      <div className="w-full lg:w-2/3">
-        <h1 className="text-2xl font-bold mb-4 text-center">Editar Propiedad</h1>
-        <form id="edit-property-form" onSubmit={guardar}>
-          <TextInput
-            label="Dirección"
-            value={datos.direccion}
-            onChange={(e) => cambiar('direccion', e.target.value)}
-            required
-          />
-          <TextInput
-            label="Referencia"
-            value={datos.referencia}
-            onChange={(e) => cambiar('referencia', e.target.value)}
-          />
+    <EditPanel datos={datos} fotos={[...imagenes, ...nuevasImagenes]}
+      propiedad estado={estado} guardar={guardar} guardando={guardando || aviso}
+      cancelar={() => onClose ? onClose() : navegar('/IMS/property')}>
+      <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><FiMapPin />Dirección y referencia</h2>
+      <TextInput
+        label="Dirección" aria-label="Dirección"
+        value={datos.direccion}
+        onChange={(e) => cambiar('direccion', e.target.value)}
+        required
+      />
+      <TextInput
+        label="Referencia" aria-label="Referencia"
+        value={datos.referencia}
+        onChange={(e) => cambiar('referencia', e.target.value)}
+      />
 
-          <Field label="Imágenes">
-            <div className="space-y-2 mb-2">
-              {[...imagenes, ...nuevasImagenes].map((imagen, i) => (
-                <div key={`${nombreArchivo(imagen)}-${i}`} className="flex items-center border rounded px-3 py-2 bg-gray-50">
-                  <span className="flex-1 truncate">{nombreArchivo(imagen)}</span>
-                  <button
-                    type="button"
-                    className="mx-2 text-gray-500 hover:text-gray-700"
-                    aria-label="Ver imagen"
-                    onClick={() =>
-                      window.open(typeof imagen === 'string' ? imagen : URL.createObjectURL(imagen), '_blank')
-                    }
-                  >
-                    <FaRegEye />
-                  </button>
-                  <button
-                    type="button"
-                    className="text-gray-500 hover:text-red-600"
-                    aria-label="Quitar imagen"
-                    onClick={() => quitarImagen(i)}
-                  >
-                    <FaTimes />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <label className="inline-block cursor-pointer bg-secondary text-white px-4 py-2 rounded">
-              Subir
-              <input
-                type="file"
-                multiple
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => setNuevasImagenes((prev) => [...prev, ...Array.from(e.target.files)])}
-              />
-            </label>
-          </Field>
-
-          <TextInput
-            label="N° de Pisos"
-            type="number"
-            min="1"
-            value={datos.pisos}
-            onChange={(e) => cambiar('pisos', e.target.value)}
-            required
-          />
-          <TextArea
-            label="Reglas de la casa"
-            rows={3}
-            value={datos.reglas}
-            onChange={(e) => cambiar('reglas', e.target.value)}
-          />
-          <TextInput
-            label="Estado de verificación"
-            className="bg-gray-100"
-            value={estado}
-            readOnly
-          />
-
-          <p className="text-sm text-gray-600">Si cambias la dirección, la ubicación o el número de pisos de una propiedad verificada, deberás solicitar otra verificación.</p>
-          <Field label="Ubicación en el mapa">
-            <MapSelector selectedCoords={coords} onSelect={setCoords} />
-            {coords && (
-              <div className="text-sm mt-1 text-gray-700">
-                Coordenadas: lat {coords.lat.toFixed(6)}, lng {coords.lng.toFixed(6)}
-              </div>
-            )}
-          </Field>
-
-          {error && <div className="text-red-500">{error}</div>}
-        </form>
+      <FotosEditor imagenes={imagenes} nuevas={nuevasImagenes} agregar={setNuevasImagenes} quitar={quitarImagen} limite={3} />
+      <h2 className="mb-4 flex items-center gap-2 border-t border-gray-200 pt-5 text-base font-bold"><FiLayers />Detalles de la propiedad</h2>
+      <TextInput
+        label="N° de Pisos" aria-label="N° de Pisos"
+        type="number"
+        min="1"
+        value={datos.pisos}
+        onChange={(e) => cambiar('pisos', e.target.value)}
+        required
+      />
+      <TextArea
+        label="Reglas de la casa" aria-label="Reglas de la casa"
+        rows={3}
+        value={datos.reglas}
+        onChange={(e) => cambiar('reglas', e.target.value)}
+      />
+      <p className="mb-5 flex gap-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-600"><FiInfo className="mt-1 shrink-0" />Si cambias la dirección, la ubicación o el número de pisos de una propiedad verificada, deberás solicitar otra verificación.</p>
+      <div className="isolate overflow-hidden rounded-lg">
+      <Field label={<span className="flex items-center gap-2"><FiMapPin />Ubicación en el mapa</span>}>
+        <MapSelector selectedCoords={coords} onSelect={setCoords} />
+        {coords && (
+          <div className="text-sm mt-1 text-gray-700">
+            Coordenadas: lat {coords.lat.toFixed(6)}, lng {coords.lng.toFixed(6)}
+          </div>
+        )}
+      </Field>
       </div>
 
-      <div className="w-full lg:w-1/3 bg-gray-50 rounded p-4 h-fit">
-        <div className="mb-4">
-          <span className="font-semibold">Estado:</span>{' '}
-          <span className={estado === 'Verificado' ? 'text-emerald-700' : 'text-red-600'}>{estado}</span>
-        </div>
-        <button
-          type="button"
-          className="w-full border border-gray-400 py-2 rounded mb-2"
-          onClick={() => (onClose ? onClose() : navegar('/IMS/property'))}
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          form="edit-property-form"
-          className="w-full bg-secondary text-white py-2 rounded disabled:opacity-50"
-          disabled={guardando}
-        >
-          {guardando ? 'Guardando...' : 'Actualizar'}
-        </button>
-      </div>
-
-      {aviso && (
-        <Alert message="Se actualizó correctamente" onClose={() => setAviso(false)} type="success" />
-      )}
-    </div>
+      {error && <div className="text-red-500">{error}</div>}
+      {aviso && <Alert message="Se actualizó correctamente" onClose={() => setAviso(false)} type="success" />}
+    </EditPanel>
   );
 };
 

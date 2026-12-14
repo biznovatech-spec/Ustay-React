@@ -1,92 +1,107 @@
-import { IconInstragram } from '@/presentation/assets/icons/icon-instragram';
-import { IconWhatsapp } from '@/presentation/assets/icons/icon-whatsapp';
-import { IconApple } from '@/presentation/assets/icons/icon-apple';
-import { IconFacebook } from '@/presentation/assets/icons/icon-facebook';
-import { IconPlayStore } from '@/presentation/assets/icons/icon-play-store';
-
-import QrAplication from '@/presentation/assets/img/qr-aplication.png';
 import { useTranslation } from 'react-i18next';
+import { FiArrowUp, FiBookOpen, FiChevronDown, FiClock, FiMail, FiPhone } from 'react-icons/fi';
+// import { FiSmartphone } from 'react-icons/fi';
+// import { FaApple, FaGooglePlay } from 'react-icons/fa';
+import { IconLogo } from '@/presentation/assets/icons/icon-logo';
+// import qr from '@/presentation/assets/img/qr-aplication.png';
 
-const ENLACES = ['terminos', 'privacidad', 'faq', 'mapa', 'reclamaciones'];
+const acceso = [
+  ['inicio', '/home'], ['cuartos', '/room'], ['nosotros', import.meta.env.DEV ? '/nosotros' : '/contact'],
+  ['partner', '/ascendPartner'],
+];
+const ayuda = [['faq', '/faq'], ['seguridad', '/safety'], ['contacto', '/contact'], ['mapa', '/sitemap']];
+const legal = [
+  ['terminos', '/legal/terms'], ['privacidad', '/legal/privacy'], ['cookies', '/legal/cookies'],
+  ['condiciones', '/legal/partner-terms'], ['publicidad', '/legal/advertising'],
+  ['reservas', '/legal/reservations'], ['pagos', '/legal/payments'], ['reembolsos', '/legal/refunds'],
+];
+const enlace = 'inline-flex items-center gap-2.5 text-white/80 transition-colors hover:text-white hover:underline underline-offset-4';
 
-export default function Footer() {
+function Grupo({ titulo, enlaces }) {
   const { t } = useTranslation();
-
+  const lista = (
+      <ul className="space-y-2.5">
+        {enlaces.map(([clave, ruta]) => <li key={clave}>
+          <a className={enlace} href={ruta}>{t('pie.' + clave)}</a>
+        </li>)}
+      </ul>
+  );
   return (
-    <footer className='bg-secondary-dark'>
-      <div className='container mx-auto px-2 sm:px-3 lg:px-6 py-6 md:py-8'>
-        <div className='flex flex-wrap justify-between px-18 gap-8 text-white'>
-          <div className='w-[45%] lg:w-auto space-y-6'>
-            <div className='space-y-2'>
-              <h1 className='text-xl font-bold'>U Stay</h1>
-              <p className='text-sm text-white/80'>{t('pie.lema')}</p>
-            </div>
-            <div className='space-y-2'>
-              <p className='font-semibold'>{t('pie.oficina')}</p>
-              <p className='text-sm text-white/80'>{t('pie.direccion')}</p>
-            </div>
-            <div className='space-y-2'>
-              <div className='flex gap-2'>
-                <p className='font-semibold'>{t('pie.telefono')}</p>
-                <p className='text-white/80'>+51 918 955 833</p>
-              </div>
-              <div className='flex gap-2'>
-                <p className='font-semibold'>{t('pie.correo')}</p>
-                <p className='text-white/80'>ustayalquileres@gmail.com</p>
-              </div>
-            </div>
-            <div className='space-y-1'>
-              <h1 className='font-semibold'>{t('pie.horario')}</h1>
-              <p className='text-sm text-white/80'>{t('pie.semana')}</p>
-              <p className='text-sm text-white/80'>{t('pie.sabado')}</p>
-            </div>
-          </div>
-
-          <div className='w-[45%] lg:w-auto space-y-6'>
-            <div className='space-y-3'>
-              <h1 className='text-lg font-semibold'>{t('pie.enlaces')}</h1>
-              <nav className='flex flex-col space-y-2'>
-                {ENLACES.map((clave) => (
-                  <a
-                    key={clave}
-                    href='#'
-                    className='text-sm sm:text-base text-white/80 hover:text-white transition-colors'>
-                    {t(`pie.${clave}`)}
-                  </a>
-                ))}
-              </nav>
-            </div>
-            <div className='flex gap-4'>
-              <nav className='flex flex-wrap gap-4'>
-                <IconFacebook className='w-8 h-8' />
-                <IconWhatsapp className='w-8 h-8' />
-                <IconInstragram className='w-8 h-8' />
-                <IconApple className='w-8 h-8' />
-              </nav>
-            </div>
-          </div>
-
-          <div className='w-full lg:w-auto lg:flex lg:justify-end'>
-            <div className='space-y-4 flex flex-col items-center lg:items-end'>
-              <h1 className='text-lg font-semibold'>{t('pie.descarga')}</h1>
-              <div className='flex gap-4 '>
-                <IconApple className='w-8 h-8 text-gray-400' />
-                <IconPlayStore className='w-8 h-8 text-gray-400' />
-              </div>
-              <div>
-                {/* Add your QR code or app preview image here */}
-                <img src={QrAplication} alt="" className='w-28 h-28' />
-              </div>
-            </div>
-          </div>
-        </div>
+    <nav aria-label={t('pie.' + titulo)}>
+      <details className="group border-y border-white/15 sm:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-bold">
+          {t('pie.' + titulo)}<FiChevronDown className="transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="pb-4">{lista}</div>
+      </details>
+      <div className="hidden sm:block">
+        <h2 className="mb-4 text-base font-bold">{t('pie.' + titulo)}</h2>
+        {lista}
       </div>
+    </nav>
+  );
+}
 
-      <div className='mx-20 border-t border-white/10'>
-        <div className='container mx-auto px-2 sm:px-6 lg:px-4 py-6'>
-          <div className='space-y-2 text-sm text-white/80'>
-            <p className='font-semibold'>{t('pie.derechos')}</p>
-            <p>{t('pie.razonSocial')}</p>
+export default function Footer({ className = '' }) {
+  const { t } = useTranslation();
+  return (
+    <footer className={'bg-secondary-dark text-sm leading-relaxed text-white ' + className}>
+      <div className="mx-auto max-w-7xl px-6 sm:px-8">
+        <div className={'grid gap-x-8 gap-y-4 py-8 sm:gap-y-9 sm:py-10 sm:grid-cols-2 lg:py-12 ' +
+          (import.meta.env.DEV ? 'lg:grid-cols-[1.45fr_1fr_1fr]' : 'lg:grid-cols-[1.45fr_1fr]')}>
+          <div className="space-y-5">
+            <div>
+              <a href="/home" className="inline-flex items-center gap-1 text-2xl font-bold" aria-label="U Stay">
+                <IconLogo className="size-9" />Stay
+              </a>
+              <p className="mt-2 max-w-[29ch] text-white/75">{t('pie.lema')}</p>
+            </div>
+            <address className="flex flex-col items-start gap-2 not-italic">
+              <a href="tel:+51918955833" className={enlace}><FiPhone aria-hidden="true" />+51 918 955 833</a>
+              <a href="mailto:ustayalquileres@gmail.com" className={enlace}><FiMail aria-hidden="true" />ustayalquileres@gmail.com</a>
+            </address>
+            <div className="space-y-1 text-white/75">
+              <h2 className="flex items-center gap-2.5 font-semibold text-white"><FiClock aria-hidden="true" />{t('pie.horario')}</h2>
+              <p>{t('pie.semana')}</p>
+            </div>
+          </div>
+          <Grupo titulo="enlaces" enlaces={import.meta.env.DEV ? [...acceso, ...ayuda] : acceso} />
+          {import.meta.env.DEV && <Grupo titulo="legal" enlaces={legal} />}
+          {/* Descarga de la app desactivada temporalmente.
+          <section className="mt-3 flex flex-col items-start sm:mt-0 lg:justify-self-end">
+            <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><FiSmartphone aria-hidden="true" />{t('pie.descarga')}</h2>
+            <div className="flex items-center gap-4 lg:flex-col">
+              <a href="https://qr.me-qr.com/v9MoDIrh" target="_blank" rel="noopener noreferrer"
+                className="shrink-0 rounded-xl bg-white p-3 transition-shadow hover:ring-4 hover:ring-white/20">
+                <img src={qr} alt={t('pie.qr')} width="120" height="120" className="size-28 brightness-0 lg:size-[120px]" />
+              </a>
+              <div className="flex flex-col gap-3 lg:items-center">
+                <div className="flex items-center gap-4 text-white/80" aria-label="iOS, Android"><FaApple size={24} /><FaGooglePlay size={20} /></div>
+                <p className="max-w-[22ch] text-xs leading-5 text-white/70 lg:text-center">{t('pie.escanear')}</p>
+              </div>
+            </div>
+          </section>
+          */}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 py-5">
+          <p className="text-xs text-white/70">{t('pie.derechos', { year: new Date().getFullYear() })}</p>
+          <p className="flex flex-col items-center gap-1 text-xs text-white/85">
+            {t('pie.desarrollo')}
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-sky-400">
+              <svg aria-hidden="true" viewBox="0 0 28 20" className="h-5 w-6" fill="currentColor">
+                <path d="M2 16v-4a9 9 0 0 1 9-9 10 10 0 0 0-4 8v5a2.5 2.5 0 0 1-5 0Zm24 0v-4a9 9 0 0 0-9-9 10 10 0 0 1 4 8v5a2.5 2.5 0 0 0 5 0ZM11 16v-5c0-3 1-5 3-7 2 2 3 4 3 7v5a3 3 0 0 1-6 0Z"/>
+                <circle cx="24" cy="3" r="2"/>
+              </svg>
+              M3Biznovatech
+            </span>
+          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            {import.meta.env.DEV && <a className={enlace} href="/complaints"><FiBookOpen aria-hidden="true" />{t('pie.reclamaciones')}</a>}
+            <button type="button" aria-label={t('pie.arriba')} title={t('pie.arriba')}
+              className="grid size-10 place-items-center rounded-full border border-white/25 transition-colors hover:bg-white hover:text-secondary-dark"
+              onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>
+              <FiArrowUp size={18} />
+            </button>
           </div>
         </div>
       </div>

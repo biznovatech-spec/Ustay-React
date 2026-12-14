@@ -146,6 +146,7 @@ const ModalRegister = ({ isOpen, onClose, onSwitchToLogin }) => {
                                     />
                                     <span className='text-sm'>Acepto los Términos y Condiciones</span>
                                 </div>
+{import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/legal/terms" target="_blank" rel="noreferrer">Términos en revisión</a><a href="/legal/privacy" target="_blank" rel="noreferrer">Privacidad</a><a href="/legal/community" target="_blank" rel="noreferrer">Comunidad</a></div>}
                                 <button
                                     type='submit'
                                     disabled={isSubmitting}

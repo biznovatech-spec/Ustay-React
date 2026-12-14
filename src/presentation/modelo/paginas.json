@@ -1,0 +1,762 @@
+{
+  "/legal/terms": {
+    "titulo": "Términos y condiciones de USTAY",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "1. Identificación y finalidad",
+        "lineas": [
+          "USTAY es una plataforma de alojamiento universitario operada por {{LEGAL_NAME}}, RUC {{RUC}}, con domicilio en {{LEGAL_ADDRESS}} y contacto {{SUPPORT_EMAIL}}. Facilita la búsqueda, publicación, comunicación, solicitudes, reservas y gestión de alquileres de habitaciones cercanas a universidades. También ofrece herramientas de contratación, pagos y publicidad cuando estén habilitadas bajo sus condiciones específicas."
+        ]
+      },
+      {
+        "nombre": "2. Participantes",
+        "lineas": [
+          "El interesado es quien busca alojamiento; el arrendatario es quien celebra el contrato; el Partner es el propietario o administrador autorizado que ofrece el inmueble. USTAY presta servicios de intermediación y gestión digital según el alcance del servicio contratado. Salvo indicación expresa, no es propietario ni arrendador de los inmuebles. Si actúa por encargo de una parte, el alcance de dicho encargo se indicará en las condiciones correspondientes. USTAY responde por sus propios servicios y por las obligaciones que legalmente le correspondan."
+        ]
+      },
+      {
+        "nombre": "3. Acceso y cuentas",
+        "lineas": [
+          "La página pública muestra información general, cobertura y publicaciones patrocinadas. El catálogo completo y las operaciones privadas requieren una cuenta. El registro está sujeto a {{MINIMUM_AGE_POLICY}}. Para contratar, el usuario debe contar con capacidad legal o representación suficiente. Proporciona información auténtica, actualízala y protege tus credenciales. Comunica accesos indebidos a {{SECURITY_CONTACT}}. No uses cuentas ajenas ni suplantes identidades."
+        ]
+      },
+      {
+        "nombre": "4. Publicaciones y búsqueda",
+        "lineas": [
+          "Los Partners deben informar precio, garantía, servicios, gastos, disponibilidad, reglas, características y fotografías reales. USTAY podrá revisar o retirar información engañosa y atender reportes. Las universidades son referencias geográficas, no convenios ni avales salvo comunicación expresa. La distancia lineal y la distancia de recorrido se distinguen; los tiempos pueden variar."
+        ]
+      },
+      {
+        "nombre": "5. Publicidad y orden de resultados",
+        "lineas": [
+          "La portada prioriza habitaciones elegibles con publicidad activa. En el catálogo completo se muestran las habitaciones disponibles que satisfacen los filtros, paguen o no publicidad. El posicionamiento patrocinado se identifica expresamente y no equivale a verificación o descuento. Las reglas de distribución se explican en la Política de Publicidad."
+        ]
+      },
+      {
+        "nombre": "6. Verificación",
+        "lineas": [
+          "Las comprobaciones de identidad y autorización de alquiler tienen el alcance indicado en cada distintivo. No garantizan por sí solas la conducta de una persona ni todas las condiciones del inmueble. USTAY no exige selfies ni realiza reconocimiento facial, investigaciones automatizadas de redes sociales o consultas automatizadas de antecedentes penales."
+        ]
+      },
+      {
+        "nombre": "7. Solicitudes, reservas y contratos",
+        "lineas": [
+          "Una consulta o solicitud no constituye por sí misma una reserva confirmada ni un contrato de arrendamiento. Antes de asumir un compromiso, las partes tendrán acceso a las condiciones, fechas, importe total, cargos, requisitos de confirmación y reglas de cancelación. La confirmación se produce conforme al proceso informado en la operación. El contrato identifica a las partes y sus obligaciones; USTAY solo asume el carácter contractual que se le atribuya expresamente. Consulta las Condiciones de Reservas y Contratos."
+        ]
+      },
+      {
+        "nombre": "8. Pagos y comisiones",
+        "lineas": [
+          "El desglose previo identifica la renta, garantía, comisión de USTAY, gastos y tributos aplicables, destinatarios y medios de pago. Las operaciones se procesarán mediante {{PAYMENT_PROVIDER}} conforme a las Condiciones de Pagos. No se efectuarán cobros recurrentes sin autorización. No se ofrece custodia de fondos, seguro ni garantía financiera por el mero uso de la plataforma; cualquier servicio de esta naturaleza deberá identificarse expresamente y estar habilitado legalmente."
+        ]
+      },
+      {
+        "nombre": "9. Cancelaciones y controversias",
+        "lineas": [
+          "Puedes solicitar cancelación, devolución o asistencia según las condiciones aceptadas y la normativa aplicable. La plataforma informará qué importes son reembolsables, los plazos y el responsable del pago. Un contrato ya celebrado se rige también por sus propias condiciones y por la ley. El procedimiento de soporte no limita el acceso a autoridades o mecanismos de solución de controversias."
+        ]
+      },
+      {
+        "nombre": "10. Conducta, moderación y cuentas",
+        "lineas": [
+          "Se prohíben fraude, anuncios falsos, acceso indebido, acoso, discriminación ilícita, manipulación de reseñas y uso no autorizado de datos. USTAY podrá adoptar medidas proporcionales, incluyendo limitar publicaciones o cuentas, informar motivos cuando proceda y ofrecer revisión. La suspensión no extingue obligaciones pendientes ni impide acceder a comprobantes, reclamos o derechos cuando corresponda."
+        ]
+      },
+      {
+        "nombre": "11. Contenidos y propiedad intelectual",
+        "lineas": [
+          "Los recursos propios pertenecen a {{IP_OWNER}} o sus licenciantes. Los usuarios conservan derechos sobre sus contenidos y autorizan su reproducción y exhibición en lo necesario para prestar el servicio y promocionar publicaciones contratadas. Deben contar con los permisos respectivos. La autorización no transfiere en general la titularidad de los contenidos."
+        ]
+      },
+      {
+        "nombre": "12. Disponibilidad y responsabilidad",
+        "lineas": [
+          "Podemos realizar mantenimiento y actualizaciones. Atenderemos errores y afectaciones de servicios contratados conforme a la normativa. No garantizamos que toda habitación sea adecuada para cada usuario ni que la publicidad produzca alquileres; ello no restringe los derechos irrenunciables de consumidores ni excluye responsabilidad por actuaciones propias de USTAY."
+        ]
+      },
+      {
+        "nombre": "13. Privacidad y modificaciones",
+        "lineas": [
+          "Consulta la Política de Privacidad y la Política de Cookies. Informaremos cambios relevantes antes de que resulten aplicables; los cambios no alterarán retroactivamente condiciones ya aceptadas salvo fundamento legal o acuerdo válido. Solicitaremos nueva aceptación cuando corresponda."
+        ]
+      },
+      {
+        "nombre": "14. Ley aplicable y contacto",
+        "lineas": [
+          "Se aplica la legislación peruana, sin perjuicio de normas imperativas que correspondan. Para asistencia escribe a {{SUPPORT_EMAIL}} o utiliza nuestro Libro de Reclamaciones. Datos de registro inmobiliario, si corresponde: {{REAL_ESTATE_REGISTRATION}}."
+        ]
+      }
+    ]
+  },
+  "/legal/privacy": {
+    "titulo": "Política de privacidad",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "1. Responsable",
+        "lineas": [
+          "{{LEGAL_NAME}}, RUC {{RUC}}, domicilio {{LEGAL_ADDRESS}}, es responsable de los tratamientos de USTAY que se describen aquí. Contacto de privacidad: {{PRIVACY_EMAIL}}. La política se rige por la Ley 29733 y su reglamento."
+        ]
+      },
+      {
+        "nombre": "2. Datos, finalidades y fundamento",
+        "lineas": [
+          "| Datos | Finalidad | Fundamento por confirmar en inventario |",
+          "|---|---|---|",
+          "| Nombre, correo, credenciales protegidas, idioma | Registro, autenticación y cuenta | {{BASIS_ACCOUNT}} |",
+          "| Universidad, campus, preferencias, favoritos | Búsqueda y personalización solicitada | {{BASIS_SEARCH}} |",
+          "| Teléfono, identificación y documentos justificados | Verificación y prevención de fraude | {{BASIS_VERIFICATION}} |",
+          "| Dirección, autorización de alquiler, fotografías y datos del Partner | Publicación, revisión y gestión | {{BASIS_PARTNER}} |",
+          "| Mensajes, visitas, solicitudes, reservas, contrato y evidencias de aceptación | Gestión de la relación y soporte | {{BASIS_RENTAL}} |",
+          "| Importe, referencia de pago, facturación, cuenta de liquidación cuando proceda | Cobros, devoluciones y cumplimiento | {{BASIS_PAYMENT}} |",
+          "| IP, sesión, registros técnicos y reportes | Seguridad y atención de incidentes | {{BASIS_SECURITY}} |",
+          "| Correo y preferencias comerciales | Enviar novedades autorizadas | Consentimiento separado cuando corresponda |",
+          "| Datos de reclamos y derechos personales | Atención y obligaciones legales | {{BASIS_COMPLAINTS}} |",
+          "Recibimos datos de formularios, actividad en la plataforma, documentos aportados y proveedores de autenticación o pago cuando se habiliten. Informamos si un campo es obligatorio y sus consecuencias: no proporcionar un dato indispensable puede impedir crear una cuenta, completar una verificación o contratar; los datos opcionales de marketing no son requisito de acceso."
+        ]
+      },
+      {
+        "nombre": "3. Información visible y destinatarios",
+        "lineas": [
+          "Las publicaciones muestran información comercial y la ubicación autorizada. Los usuarios reciben únicamente los datos necesarios para sus solicitudes y contratos. Los documentos de identidad, propiedad y evidencias privadas no forman parte de perfiles públicos. Los Partners deben usar los datos recibidos para la finalidad legítima informada y cumplir sus propias obligaciones de privacidad. En el contrato se identificarán las partes según corresponda.",
+          "Podremos comunicar datos a proveedores que prestan servicios por nuestro encargo, a contrapartes cuando sea necesario para el contrato, a autoridades cuando exista obligación y a otros destinatarios descritos en el siguiente inventario. No utilizamos perfiles de peligrosidad ni investigamos automáticamente redes sociales."
+        ]
+      },
+      {
+        "nombre": "4. Proveedores y transferencias",
+        "lineas": [
+          "| Proveedor / destinatario | Datos y finalidad | País / región y garantías |",
+          "|---|---|---|",
+          "| {{HOSTING_PROVIDER}} | Alojamiento y registros técnicos | {{HOSTING_REGION}} |",
+          "| {{DATABASE_PROVIDER}} | Cuentas y operaciones | {{DATABASE_REGION}} |",
+          "| {{CLOUDINARY_ENTITY}} | Imágenes autorizadas | {{CLOUDINARY_REGION}} |",
+          "| {{PRIVATE_STORAGE_PROVIDER}} | Documentos de acceso restringido | {{PRIVATE_STORAGE_REGION}} |",
+          "| {{RESEND_ENTITY}} | Correos transaccionales | {{RESEND_REGION}} |",
+          "| {{AUTH_PROVIDER}} | Identificación para autenticación | {{AUTH_REGION}} |",
+          "| {{MAP_PROVIDER}} | Consultas geográficas | {{MAP_REGION}} |",
+          "| {{PAYMENT_PROVIDER}} | Operaciones de pago y liquidación | {{PAYMENT_REGION}} |",
+          "| {{SIGNATURE_PROVIDER}} | Documentos y evidencias de aceptación | {{SIGNATURE_REGION}} |",
+          "| {{OTHER_PROCESSORS}} | {{OTHER_PROCESSOR_PURPOSES}} | {{OTHER_PROCESSOR_REGIONS}} |",
+          "Las garantías de transferencia y datos de los destinatarios se detallan en {{TRANSFER_DETAILS}}. Solo se incluirán servicios activos. No se solicita el número completo de tarjeta ni el código de seguridad en formularios propios de USTAY; los datos de tarjeta se introducen en el entorno habilitado por el proveedor de pagos."
+        ]
+      },
+      {
+        "nombre": "5. Bancos de datos y conservación",
+        "lineas": [
+          "Bancos administrados e inscritos: {{DATA_BANK_REGISTRATIONS}}.",
+          "| Categoría | Plazo o criterio de conservación aprobado |",
+          "|---|---|",
+          "| Cuenta y perfil | {{RETENTION_ACCOUNT}} |",
+          "| Documentos de verificación | {{RETENTION_VERIFICATION}} |",
+          "| Mensajes y solicitudes | {{RETENTION_MESSAGES}} |",
+          "| Reservas, contratos y pagos | {{RETENTION_CONTRACTS_PAYMENTS}} |",
+          "| Reclamos y derechos | {{RETENTION_COMPLAINTS}} |",
+          "| Registros técnicos y consentimientos | {{RETENTION_LOGS_CONSENTS}} |",
+          "Al concluir la finalidad y el plazo aplicable, eliminamos o anonimizamos los datos, salvo conservación restringida por una obligación o controversia legítima."
+        ]
+      },
+      {
+        "nombre": "6. Derechos personales",
+        "lineas": [
+          "Puedes solicitar información, acceso, rectificación, cancelación, oposición y demás derechos reconocidos, así como retirar el consentimiento cuando corresponda, mediante {{PRIVACY_REQUEST_CHANNEL}}. Indica tu solicitud y los datos necesarios para identificarte de manera proporcional. Atenderemos los plazos legales; podrás acudir a la ANPD si corresponde. El cierre de cuenta no elimina obligaciones de conservación legal ni contratos pendientes."
+        ]
+      },
+      {
+        "nombre": "7. Seguridad y menores",
+        "lineas": [
+          "Aplicamos las medidas de protección efectivamente descritas en {{SECURITY_MEASURES_SUMMARY}}. Los incidentes se gestionan conforme a la normativa y se notifican cuando corresponda. La política de edad y representación es {{MINIMUM_AGE_POLICY}}. No se utilizan selfies ni biometría para verificar identidad."
+        ]
+      },
+      {
+        "nombre": "8. Preferencias y cambios",
+        "lineas": [
+          "Puedes modificar tus preferencias de cookies y comunicaciones comerciales desde los mecanismos habilitados. Informaremos cambios relevantes a esta política y recabaremos consentimiento cuando sea necesario."
+        ]
+      }
+    ]
+  },
+  "/legal/cookies": {
+    "titulo": "Política de cookies",
+    "inicio": [
+      "Las cookies y otras tecnologías de almacenamiento local permiten mantener sesiones, proteger operaciones o recordar configuraciones del navegador."
+    ],
+    "secciones": [
+      {
+        "nombre": "Categorías",
+        "lineas": [
+          "- Necesarias: proporcionan las funciones indispensables solicitadas, como autenticación y seguridad.",
+          "- Preferencias: recuerdan decisiones como el idioma; su tratamiento depende de su finalidad.",
+          "- Analítica: mide el funcionamiento cuando se habilita y cuenta con la base jurídica correspondiente.",
+          "- Marketing: permite medición o personalización publicitaria cuando exista autorización aplicable.",
+          "Las habitaciones patrocinadas pueden ordenarse por campus, disponibilidad y plan contratado sin seguimiento entre páginas web. La contratación de publicidad de un Partner no equivale a consentimiento del estudiante para ser rastreado."
+        ]
+      },
+      {
+        "nombre": "Inventario real",
+        "lineas": [
+          "| Nombre | Proveedor | Tipo de almacenamiento | Finalidad | Categoría | Duración |",
+          "|---|---|---|---|---|---|",
+          "| {{COOKIE_NAME}} | {{COOKIE_PROVIDER}} | {{STORAGE_TYPE}} | {{COOKIE_PURPOSE}} | {{COOKIE_CATEGORY}} | {{COOKIE_DURATION}} |"
+        ]
+      },
+      {
+        "nombre": "Control de preferencias",
+        "lineas": [
+          "Cuando existan tecnologías opcionales sujetas a consentimiento, podrás aceptarlas, rechazarlas o ajustar tu selección en Preferencias de cookies. Podrás cambiar tu decisión en cualquier momento. Las funciones indispensables podrán seguir activas. Consulta también nuestra Política de Privacidad."
+        ]
+      }
+    ]
+  },
+  "/faq": {
+    "titulo": "¿En qué podemos ayudarte?",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "Sobre USTAY",
+        "lineas": [
+          "**¿Qué es USTAY?** Es una plataforma de alojamiento universitario que conecta interesados y Partners y facilita la gestión de alquileres.",
+          "**¿Dónde está disponible?** Consulta las universidades, campus y zonas con cobertura en nuestra portada: {{COVERAGE_DESCRIPTION}}.",
+          "**¿Es una plataforma de mi universidad?** No necesariamente. Los campus sirven como referencias geográficas. Los convenios reales se identificarán expresamente.",
+          "**¿Necesito cuenta?** Puedes ver la portada y habitaciones destacadas sin registrarte. El catálogo completo y las operaciones privadas requieren inicio de sesión.",
+          "**¿Cuánto cuesta?** La búsqueda y registro se rigen por {{STUDENT_FREE_ACCESS_POLICY}}. Antes de contratar un servicio de pago verás su importe total."
+        ]
+      },
+      {
+        "nombre": "Estudiantes",
+        "lineas": [
+          "**¿Cómo encuentro un cuarto?** Elige universidad, campus, radio y presupuesto. Revisa las fotografías, servicios, disponibilidad y costos.",
+          "**¿La distancia es exacta?** Es una referencia calculada mediante el método identificado en pantalla. Los recorridos y tiempos pueden variar.",
+          "**¿Qué significa Patrocinado?** El Partner contrató visibilidad. No equivale a una oferta o verificación.",
+          "**¿Qué significa Verificado?** Se completaron las comprobaciones descritas en el distintivo. No es una garantía absoluta de seguridad.",
+          "**¿Cómo solicito una habitación?** Inicia sesión, revisa el detalle y envía una solicitud. Consulta la respuesta del Partner y las condiciones antes de confirmar una reserva.",
+          "**¿Una solicitud ya reserva el cuarto?** No. El estado de confirmación y los requisitos se muestran en tu operación.",
+          "**¿Cómo firmo el contrato?** Revisa la versión presentada y utiliza el mecanismo de aceptación habilitado. Podrás consultar el documento y sus evidencias. No confundas una aceptación electrónica con firma digital certificada.",
+          "**¿Cómo pago?** Utiliza el medio indicado en el checkout; comprueba importe, destinatario, concepto y estado. Si una operación falla, consulta su estado antes de volver a pagar.",
+          "**¿Puedo cancelar?** Consulta las condiciones de tu reserva o contrato y nuestra política de cancelaciones. Los efectos dependen de la etapa, motivo y condiciones aplicables.",
+          "**¿Y si el cuarto no coincide con el anuncio?** Guarda evidencias, avisa al Partner y reporta la incidencia desde soporte. Puedes acudir también al Libro de Reclamaciones y a las vías legales correspondientes."
+        ]
+      },
+      {
+        "nombre": "Partners",
+        "lineas": [
+          "**¿Cómo publico?** Solicita incorporación, acredita autorización y registra el inmueble y sus habitaciones. Completa la revisión aplicable.",
+          "**¿Puedo administrar varias propiedades?** Sí, cuando las herramientas correspondientes estén habilitadas en tu panel.",
+          "**¿Quién fija el precio?** Tú estableces renta y condiciones, respetando información comercial y obligaciones legales.",
+          "**¿Cómo funcionan ofertas y publicidad?** Una oferta modifica el precio; la publicidad aumenta la exposición. Antes de contratar, consulta el plan y sus condiciones.",
+          "**¿La publicidad garantiza alquileres?** No, garantiza las prestaciones publicitarias contratadas, no un resultado comercial determinado.",
+          "**¿Cuándo recibo el dinero?** Depende del mecanismo de pago y liquidación informado en la operación. Consulta el historial y {{SETTLEMENT_POLICY}}.",
+          "**¿Qué hago si la habitación se ocupa?** Actualiza disponibilidad, revisa solicitudes pendientes y consulta las condiciones de la publicidad activa."
+        ]
+      }
+    ]
+  },
+  "/sitemap": {
+    "titulo": "Explora USTAY",
+    "inicio": [
+      "Encuentra rápidamente las páginas y servicios de nuestra plataforma."
+    ],
+    "secciones": [
+      {
+        "nombre": "Descubre",
+        "lineas": [
+          "- Inicio",
+          "- Universidades y campus",
+          "- Zonas de cobertura",
+          "- Habitaciones destacadas",
+          "- Cómo funciona"
+        ]
+      },
+      {
+        "nombre": "Estudiantes",
+        "lineas": [
+          "- Marketplace",
+          "- Favoritos y comparación",
+          "- Mensajes y visitas",
+          "- Solicitudes y reservas",
+          "- Contratos y pagos",
+          "- Perfil y privacidad"
+        ]
+      },
+      {
+        "nombre": "Partners",
+        "lineas": [
+          "- Conviértete en Partner",
+          "- Propiedades y habitaciones",
+          "- Precios y disponibilidad",
+          "- Solicitudes y contratos",
+          "- Publicidad y liquidaciones"
+        ]
+      },
+      {
+        "nombre": "Ayuda",
+        "lineas": [
+          "- Preguntas frecuentes",
+          "- Centro de seguridad",
+          "- Contacto",
+          "- Libro de Reclamaciones"
+        ]
+      },
+      {
+        "nombre": "Legal",
+        "lineas": [
+          "- Términos y condiciones",
+          "- Privacidad y cookies",
+          "- Condiciones para Partners",
+          "- Publicidad y publicaciones",
+          "- Normas de la comunidad",
+          "- Reservas y contratos",
+          "- Pagos y liquidaciones",
+          "- Cancelaciones y reembolsos",
+          "Algunos espacios requieren iniciar sesión y contar con permisos."
+        ]
+      }
+    ]
+  },
+  "/complaints": {
+    "titulo": "Libro de Reclamaciones Virtual",
+    "inicio": [
+      "Puedes registrar gratuitamente una queja o reclamo relacionado con los servicios de USTAY. Atenderemos tu presentación por escrito dentro del plazo máximo legal de quince días hábiles improrrogables.",
+      "**Proveedor:** {{LEGAL_NAME}} · **RUC:** {{RUC}} · **Domicilio:** {{LEGAL_ADDRESS}}"
+    ],
+    "secciones": [
+      {
+        "nombre": "Hoja de reclamación",
+        "lineas": [
+          "### 1. Identificación del consumidor",
+          "Nombre y apellidos; domicilio; tipo y número de documento; teléfono y correo electrónico; nombre y datos del padre, madre o representante cuando corresponda.",
+          "### 2. Identificación del bien o servicio",
+          "Bien/servicio; descripción del servicio; monto reclamado, si corresponde; referencia de operación opcional.",
+          "### 3. Detalle y pedido",
+          "**Reclamo:** disconformidad con el bien o servicio. **Queja:** disconformidad con la atención u otro aspecto no directamente relacionado con el bien o servicio.",
+          "Selecciona el tipo, describe lo sucedido e indica la solución que solicitas.",
+          "### 4. Atención del proveedor",
+          "La fecha de respuesta, observaciones y acciones adoptadas se incorporarán al registro de atención conforme al formato aplicable.",
+          "La presentación no impide acudir a otras vías de protección del consumidor ni condiciona su ejercicio. Consulta nuestra Política de Privacidad."
+        ]
+      }
+    ]
+  },
+  "/safety": {
+    "titulo": "Tu próximo hogar, con mayor confianza",
+    "inicio": [
+      "USTAY facilita información y herramientas para tomar decisiones informadas. La verificación no elimina todos los riesgos."
+    ],
+    "secciones": [
+      {
+        "nombre": "Antes de alquilar",
+        "lineas": [
+          "Confirma que el inmueble existe, revisa fotografías, servicios, condiciones y precio total. Comprueba la autorización del arrendador; visita la habitación cuando sea posible y guarda los acuerdos escritos. Para una visita presencial, avisa a una persona de confianza y evita situaciones que te hagan sentir inseguro."
+        ]
+      },
+      {
+        "nombre": "Protege tu dinero",
+        "lineas": [
+          "Revisa el destinatario y concepto de cada pago. Desconfía de solicitudes urgentes, transferencias a cuentas no identificadas y cambios de cuenta sin confirmación. Si la operación se gestiona dentro de USTAY, utiliza exclusivamente el mecanismo indicado en la operación. No repitas un pago pendiente sin verificar su estado."
+        ]
+      },
+      {
+        "nombre": "Comprende nuestras etiquetas",
+        "lineas": [
+          "**Patrocinado:** visibilidad comercial contratada. **Oferta:** condición de precio vigente. **Identidad revisada:** comprobación definida del perfil. **Inmueble revisado:** comprobación específica indicada en el anuncio. Ninguna equivale a garantía financiera o certificación general de seguridad."
+        ]
+      },
+      {
+        "nombre": "Si eres Partner",
+        "lineas": [
+          "Publica información exacta y fotografías autorizadas. Protege los datos de interesados. No solicites antecedentes penales ni datos excesivos; utiliza los indicadores de confianza autorizados y las condiciones objetivas del alquiler."
+        ]
+      },
+      {
+        "nombre": "Protege tu cuenta",
+        "lineas": [
+          "Usa una contraseña única y segura. No compartas códigos de acceso. USTAY no te solicitará tu contraseña por soporte. Reporta cualquier acceso no reconocido."
+        ]
+      },
+      {
+        "nombre": "Incidencias durante el alquiler",
+        "lineas": [
+          "Si la habitación no está disponible, no coincide sustancialmente con el anuncio o existe una disputa sobre cobros, conserva evidencias y contacta a soporte. Consulta los procedimientos de reserva, pagos y cancelación correspondientes.",
+          "Ante peligro físico inmediato, prioriza tu seguridad y contacta a las autoridades correspondientes."
+        ]
+      }
+    ]
+  },
+  "/legal/partner-terms": {
+    "titulo": "Condiciones para Partners",
+    "inicio": [
+      "Estas condiciones complementan los Términos y Condiciones de USTAY para propietarios y administradores autorizados."
+    ],
+    "secciones": [
+      {
+        "nombre": "1. Incorporación y representación",
+        "lineas": [
+          "Debes acreditar identidad y facultad para alquilar o administrar el inmueble mediante el procedimiento informado. Cuando corresponda, suscribirás el acuerdo de intermediación o mandato con USTAY, que definirá facultades, alcance, duración, contraprestación y terminación. Publicar no autoriza por sí mismo a USTAY a celebrar contratos en tu nombre."
+        ]
+      },
+      {
+        "nombre": "2. Inmuebles y disponibilidad",
+        "lineas": [
+          "Ofrece únicamente inmuebles reales, legítimamente disponibles y aptos para el uso anunciado. Informa reglas, condiciones, servicios, restricciones legítimas, costos y fotografías auténticas. Actualiza inmediatamente la disponibilidad cuando se produzca una reserva o alquiler incompatible."
+        ]
+      },
+      {
+        "nombre": "3. Solicitudes y reservas",
+        "lineas": [
+          "Gestiona solicitudes dentro de las condiciones informadas. No aceptes compromisos incompatibles ni canceles una reserva confirmada sin atender las consecuencias aplicables. Comunica modificaciones relevantes al interesado y a USTAY; no alteres unilateralmente condiciones ya aceptadas."
+        ]
+      },
+      {
+        "nombre": "4. Contratos y entrega",
+        "lineas": [
+          "Revisa el contrato, identifica el inmueble y sus condiciones, entrega el alojamiento según lo acordado y documenta el estado inicial y final. Atiende las obligaciones de arrendador que correspondan, incluyendo las relativas al uso convenido y reparaciones aplicables. No uses la plataforma para desalojos de hecho ni medidas contrarias a ley."
+        ]
+      },
+      {
+        "nombre": "5. Precios, comisiones y pagos",
+        "lineas": [
+          "Establece los precios del alquiler de forma transparente. Las comisiones y cargos propios de USTAY se informarán antes de contratar. Autoriza expresamente los descuentos o deducciones acordados y verifica las referencias de liquidación. Las obligaciones tributarias del arrendador se mantienen; USTAY emitirá sus propios comprobantes cuando corresponda. Consulta las Condiciones de Pagos y Liquidaciones."
+        ]
+      },
+      {
+        "nombre": "6. Publicidad",
+        "lineas": [
+          "Puedes contratar visibilidad adicional. Las promociones no implican verificación preferente ni garantizan alquileres. Las ofertas de renta deben ser reales y cumplir las condiciones anunciadas."
+        ]
+      },
+      {
+        "nombre": "7. Privacidad y trato",
+        "lineas": [
+          "Usa los datos recibidos solo para gestionar legítimamente el alquiler. No divulgues documentos, realices discriminación ilícita ni solicites datos excesivos. Respeta las Normas de la Comunidad."
+        ]
+      },
+      {
+        "nombre": "8. Revisión y terminación",
+        "lineas": [
+          "USTAY podrá solicitar correcciones o limitar publicaciones por incumplimiento, fraude o riesgo razonable. Podrás solicitar revisión de la medida. La finalización de la cuenta no extingue contratos, pagos, devoluciones, reclamos ni obligaciones pendientes."
+        ]
+      }
+    ]
+  },
+  "/legal/advertising": {
+    "titulo": "Publicidad y promociones",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "Aumenta la visibilidad de tus habitaciones",
+        "lineas": [
+          "Los Partners pueden contratar espacios destacados para sus publicaciones elegibles. Las habitaciones patrocinadas tienen prioridad en la página pública según las reglas del plan. El catálogo completo conserva los resultados orgánicos disponibles."
+        ]
+      },
+      {
+        "nombre": "Condiciones del plan",
+        "lineas": [
+          "Antes de pagar se informa el precio total, impuestos aplicables, duración, inicio, fin, espacios de exposición, requisitos, reglas de distribución, renovación y cancelación. Planes vigentes: {{AD_PLANS}}."
+        ]
+      },
+      {
+        "nombre": "Posicionamiento",
+        "lineas": [
+          "Los espacios se distribuyen según {{AD_RANKING_RULES}}. Identificamos las publicaciones como Patrocinado. La publicidad no implica revisión favorable ni descuento en el alquiler."
+        ]
+      },
+      {
+        "nombre": "Disponibilidad y vigencia",
+        "lineas": [
+          "Solo son elegibles las habitaciones que cumplen los requisitos de publicación y disponibilidad. Si dejan de cumplirlos, se aplica {{AD_UNAVAILABLE_ROOM_POLICY}}. Los beneficios terminan al finalizar la vigencia. La renovación, si existe, será {{AD_RENEWAL_POLICY}}; no se cobrarán importes recurrentes sin autorización."
+        ]
+      },
+      {
+        "nombre": "Ofertas de alquiler",
+        "lineas": [
+          "Una oferta es una reducción o condición especial de renta y debe mostrar precio real, vigencia y requisitos. No es equivalente a la compra de publicidad. El precio anterior debe contar con sustento."
+        ]
+      },
+      {
+        "nombre": "Resultados y devoluciones",
+        "lineas": [
+          "La publicidad no garantiza una cantidad determinada de contactos ni alquileres. USTAY se obliga a prestar el servicio contratado. Si existe incumplimiento, cobro erróneo o cancelación, consulta la Política de Cancelaciones y Reembolsos y las condiciones del plan."
+        ]
+      }
+    ]
+  },
+  "/legal/refunds": {
+    "titulo": "Cancelaciones y reembolsos",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "1. Alcance",
+        "lineas": [
+          "Diferenciamos cancelación de solicitudes, reservas, contratos de alquiler y servicios publicitarios. Cada operación muestra las condiciones aplicables antes de confirmarse. Los derechos legales del consumidor prevalecen sobre cualquier condición incompatible."
+        ]
+      },
+      {
+        "nombre": "2. Solicitud no confirmada",
+        "lineas": [
+          "Puedes retirar una solicitud no vinculante. Si se produjo algún cargo, su tratamiento se informará expresamente; no se presumirá una penalidad por el solo retiro."
+        ]
+      },
+      {
+        "nombre": "3. Reservas",
+        "lineas": [
+          "| Situación | Condición aplicable |",
+          "|---|---|",
+          "| Cancelación por estudiante antes de confirmación | {{REFUND_BEFORE_CONFIRMATION}} |",
+          "| Cancelación por estudiante tras confirmación y antes de ingreso | {{REFUND_TENANT_BEFORE_MOVE_IN}} |",
+          "| Cancelación atribuible al Partner o falta de disponibilidad | {{REFUND_PARTNER_CANCELLATION}} |",
+          "| Diferencia sustancial entre anuncio y habitación | {{REFUND_MATERIAL_MISMATCH}} |",
+          "| Fuerza mayor o situación justificada | {{REFUND_EXCEPTION_POLICY}} |",
+          "| Operación duplicada o incorrecta | Revisión y corrección de los importes indebidamente cobrados |"
+        ]
+      },
+      {
+        "nombre": "4. Contratos en curso y garantías",
+        "lineas": [
+          "Una cancelación de reserva no equivale automáticamente a resolver un contrato ya celebrado. La finalización anticipada, entrega, restitución de garantía, deducciones justificadas y rentas pendientes se rigen por el contrato y la legislación. El procedimiento aplicable es {{LEASE_TERMINATION_POLICY}}. No se retendrá dinero sin causa y sustento conforme a las condiciones aplicables."
+        ]
+      },
+      {
+        "nombre": "5. Publicidad",
+        "lineas": [
+          "Antes de activarse: {{AD_REFUND_BEFORE_START}}. Tras activarse: {{AD_REFUND_AFTER_START}}. Por habitación no disponible: {{AD_UNAVAILABLE_ROOM_POLICY}}. Si USTAY no presta el servicio contratado, se ofrecerá la solución o devolución que corresponda."
+        ]
+      },
+      {
+        "nombre": "6. Cómo solicitar revisión",
+        "lineas": [
+          "Usa {{REFUND_REQUEST_CHANNEL}} e indica referencia, motivo y evidencias necesarias. Podrás consultar el estado y la decisión. Las controversias de cargo se coordinan con el proveedor de pago sin limitar tus derechos."
+        ]
+      },
+      {
+        "nombre": "7. Devolución",
+        "lineas": [
+          "Los importes aprobados se devolverán mediante {{REFUND_METHOD}} dentro de {{REFUND_TIMEFRAME}}, diferenciando el tiempo de gestión de USTAY y el tiempo del proveedor financiero. Informaremos el desglose de renta, garantía, comisiones e impuestos y el responsable de cada devolución. Puedes acudir al Libro de Reclamaciones."
+        ]
+      }
+    ]
+  },
+  "/contact": {
+    "titulo": "Estamos para ayudarte",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "Soy estudiante",
+        "lineas": [
+          "Recibe orientación sobre búsqueda, cuenta, solicitudes, reservas, contratos o pagos."
+        ]
+      },
+      {
+        "nombre": "Soy Partner",
+        "lineas": [
+          "Solicita asistencia con incorporación, publicaciones, disponibilidad, publicidad o liquidaciones."
+        ]
+      },
+      {
+        "nombre": "Seguridad y privacidad",
+        "lineas": [
+          "Comunícanos incidentes, anuncios sospechosos o solicitudes de protección de datos mediante el canal correspondiente."
+        ]
+      },
+      {
+        "nombre": "Envíanos un mensaje",
+        "lineas": [
+          "Tus datos se utilizarán para gestionar tu solicitud conforme a la Política de Privacidad."
+        ]
+      },
+      {
+        "nombre": "Canales oficiales",
+        "lineas": [
+          "- Atención: {{SUPPORT_EMAIL}}",
+          "- Privacidad: {{PRIVACY_EMAIL}}",
+          "- Seguridad: {{SECURITY_CONTACT}}",
+          "- Horario de atención humana: {{SUPPORT_HOURS}}",
+          "- Otros canales habilitados: {{OTHER_SUPPORT_CHANNELS}}",
+          "Puedes enviar solicitudes mediante los mecanismos digitales disponibles, incluso fuera del horario de atención humana. Para una queja o reclamo formal utiliza el Libro de Reclamaciones."
+        ]
+      }
+    ]
+  },
+  "/legal/community": {
+    "titulo": "Normas de la comunidad",
+    "inicio": [
+      "Queremos que USTAY sea un espacio de interacción respetuosa y transparente."
+    ],
+    "secciones": [
+      {
+        "nombre": "Respeto y trato justo",
+        "lineas": [
+          "No permitimos amenazas, intimidación, acoso, explotación ni discriminación ilícita. Las condiciones de alojamiento deben ser legítimas, objetivas y comunicadas claramente."
+        ]
+      },
+      {
+        "nombre": "Honestidad",
+        "lineas": [
+          "No publiques habitaciones falsas, fotografías engañosas, identidades ajenas, precios artificiales ni reseñas manipuladas. Las opiniones deben corresponder a experiencias reales; no se permite condicionar beneficios a reseñas positivas."
+        ]
+      },
+      {
+        "nombre": "Privacidad",
+        "lineas": [
+          "No divulgues documentos, direcciones privadas, datos de pago o conversaciones de terceros sin autorización y finalidad legítima. No investigues ni difundas datos personales ajenos a la gestión legítima del alojamiento."
+        ]
+      },
+      {
+        "nombre": "Seguridad y pagos",
+        "lineas": [
+          "No solicites credenciales, códigos, pagos fraudulentos o transferencias bajo engaño. No utilices USTAY para actividades ilícitas ni para interferir con su funcionamiento."
+        ]
+      },
+      {
+        "nombre": "Reportes y moderación",
+        "lineas": [
+          "Puedes reportar publicaciones, usuarios o mensajes. Revisaremos los reportes y podremos advertir, retirar contenido, limitar funciones o suspender cuentas conforme a la gravedad y circunstancias. Cuando corresponda, informaremos la medida y el mecanismo de revisión. Conservaremos la información necesaria para resolver incidentes según la normativa aplicable."
+        ]
+      }
+    ]
+  },
+  "/legal/listings": {
+    "titulo": "Política de publicaciones",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "Información auténtica",
+        "lineas": [
+          "Publica únicamente habitaciones reales sobre las que tengas autorización de alquiler. Las fotografías deben representar el espacio ofrecido y contar con permisos de uso. Si una imagen es ilustrativa, identifícala claramente y no ocultes características relevantes."
+        ]
+      },
+      {
+        "nombre": "Información mínima",
+        "lineas": [
+          "Indica título, descripción, ubicación autorizada, tipo y dimensiones cuando corresponda, renta y moneda, periodo de pago, garantía, servicios incluidos, gastos adicionales, mobiliario, reglas, disponibilidad, condiciones de ingreso y fotografías. Los importes estimados deben distinguirse de los definitivos."
+        ]
+      },
+      {
+        "nombre": "Precios, ofertas y publicidad",
+        "lineas": [
+          "Informa el costo total y cargos obligatorios antes de contratar. Las ofertas deben tener precio y vigencia verificables. Las publicaciones pagadas se distinguen como patrocinadas y las verificaciones se describen por separado."
+        ]
+      },
+      {
+        "nombre": "Disponibilidad y cambios",
+        "lineas": [
+          "Actualiza oportunamente los estados de habitación. Si cambian condiciones de una reserva o contrato existente, comunícalo y aplica las reglas del acuerdo; no sustituyas silenciosamente la oferta ya aceptada."
+        ]
+      },
+      {
+        "nombre": "Restricciones",
+        "lineas": [
+          "No se admiten anuncios falsos, ilícitos, duplicados abusivamente o discriminatorios, ni datos personales innecesarios. No publiques documentos de identidad, números de cuenta o información privada de terceros."
+        ]
+      },
+      {
+        "nombre": "Revisión",
+        "lineas": [
+          "USTAY puede solicitar información adicional, pedir correcciones, retirar publicaciones o restringir su visibilidad ante incumplimiento razonable. Los Partners podrán solicitar revisión de una medida mediante soporte."
+        ]
+      }
+    ]
+  },
+  "/legal/reservations": {
+    "titulo": "Reservas y contratos de alquiler",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "1. Solicitud y revisión",
+        "lineas": [
+          "Una solicitud expresa interés y permite al Partner revisar fechas y condiciones. No representa por sí sola un contrato ni obliga a realizar pagos no informados."
+        ]
+      },
+      {
+        "nombre": "2. Confirmación",
+        "lineas": [
+          "Antes de confirmar, podrás revisar inmueble, partes, fechas, renta, garantía, gastos, comisión, requisitos de confirmación y cancelación. La reserva se considera confirmada cuando se cumplen {{BOOKING_CONFIRMATION_RULES}}. La disponibilidad se bloqueará según {{HOLD_POLICY}}. Si no se completa el proceso, se aplicarán las reglas de expiración informadas."
+        ]
+      },
+      {
+        "nombre": "3. Contrato",
+        "lineas": [
+          "El contrato identifica al arrendador, arrendatario y, cuando corresponda, representante o intermediario; describe la habitación y áreas comunes, duración, renta, forma de pago, garantías, gastos, inventario, obligaciones, reparaciones, reglas de uso y causas y procedimiento de finalización.",
+          "USTAY facilita la formalización y gestión digital conforme al alcance del servicio contratado. La aceptación requiere conocer el texto íntegro y manifestar conformidad mediante {{SIGNATURE_METHOD}}. Cada parte podrá consultar y conservar la versión aceptada. Una aceptación electrónica no se presentará como firma digital certificada salvo que cumpla los requisitos correspondientes."
+        ]
+      },
+      {
+        "nombre": "4. Ingreso y entrega",
+        "lineas": [
+          "Las partes coordinarán la entrega y documentarán el estado de la habitación, inventario y llaves. Si el alojamiento no está disponible o presenta diferencias relevantes, notifícalo mediante soporte y conserva evidencias. Consulta la Política de Cancelaciones y Reembolsos."
+        ]
+      },
+      {
+        "nombre": "5. Durante el alquiler",
+        "lineas": [
+          "El arrendador y arrendatario deben cumplir las obligaciones acordadas y legales. Las incidencias, pagos, solicitudes de reparación y cambios podrán registrarse mediante las herramientas habilitadas. Las modificaciones del contrato deben acordarse válidamente y quedar documentadas."
+        ]
+      },
+      {
+        "nombre": "6. Terminación y garantía",
+        "lineas": [
+          "La salida, entrega de llaves, pagos pendientes, inventario final y restitución o deducción de la garantía se gestionarán conforme al contrato y a la ley. Las deducciones deberán justificarse. USTAY no ejecutará desalojos ni reemplazará procedimientos legalmente exigibles."
+        ]
+      },
+      {
+        "nombre": "7. Disputas",
+        "lineas": [
+          "Puedes acudir a soporte para solicitar revisión de incidencias relacionadas con nuestros servicios. Los desacuerdos contractuales podrán resolverse mediante los procedimientos correspondientes sin limitar derechos ni acceso a autoridades."
+        ]
+      }
+    ]
+  },
+  "/legal/payments": {
+    "titulo": "Pagos, garantías y liquidaciones",
+    "inicio": [],
+    "secciones": [
+      {
+        "nombre": "1. Alcance",
+        "lineas": [
+          "USTAY facilita el pago y seguimiento de operaciones relacionadas con alojamiento y publicidad mediante {{PAYMENT_PROVIDER}} conforme al alcance contratado. Identificamos quién recibe cada importe y quién es responsable de su liquidación. No ofrecemos cuentas de ahorro, crédito, dinero electrónico ni custodia por el solo uso de la plataforma."
+        ]
+      },
+      {
+        "nombre": "2. Desglose de cargos",
+        "lineas": [
+          "Antes de autorizar una operación verás moneda, renta, garantía, servicios adicionales, comisión, impuestos aplicables, importe total y destinatarios. Los cargos futuros y su periodicidad se mostrarán antes de contratar. No efectuamos cobros recurrentes sin autorización válida."
+        ]
+      },
+      {
+        "nombre": "3. Procesamiento",
+        "lineas": [
+          "Los medios habilitados son {{PAYMENT_METHODS}}. Una operación pendiente no equivale a pago confirmado. Los datos de tarjeta se introducen en el entorno del proveedor autorizado. Si aparece un error, verifica el estado antes de repetir el pago."
+        ]
+      },
+      {
+        "nombre": "4. Destino y liquidación de fondos",
+        "lineas": [
+          "El recorrido de fondos y el proveedor responsable son {{FUNDS_FLOW_DESCRIPTION}}. Los plazos, deducciones autorizadas, condiciones de liberación y eventos que pueden afectar una liquidación son {{SETTLEMENT_POLICY}}. Los Partners podrán consultar las operaciones y sus referencias. No se retendrán o compensarán importes sin fundamento y condiciones informadas."
+        ]
+      },
+      {
+        "nombre": "5. Garantía del alquiler",
+        "lineas": [
+          "El importe, destinatario, responsable de conservación, condiciones de devolución y posibles deducciones se indicarán en el contrato: {{DEPOSIT_HANDLING_POLICY}}. El registro de un depósito no significa que USTAY lo custodie. Cualquier custodia, segregación o servicio de garantía deberá contar con base jurídica, proveedor y condiciones expresas antes de habilitarse."
+        ]
+      },
+      {
+        "nombre": "6. Comprobantes",
+        "lineas": [
+          "USTAY emitirá los comprobantes de los servicios que presta conforme a sus obligaciones tributarias. El arrendador atenderá sus obligaciones respecto de la renta. Las confirmaciones de pago no sustituyen automáticamente los comprobantes tributarios correspondientes."
+        ]
+      },
+      {
+        "nombre": "7. Cobros erróneos y disputas",
+        "lineas": [
+          "Reporta cobros duplicados, no reconocidos, errores o servicios no prestados mediante {{REFUND_REQUEST_CHANNEL}}. Revisaremos las evidencias y coordinaremos las acciones correspondientes con el proveedor. Consulta nuestra Política de Cancelaciones y Reembolsos. Los procedimientos del proveedor no limitan los derechos del consumidor."
+        ]
+      },
+      {
+        "nombre": "8. Seguridad",
+        "lineas": [
+          "No compartas claves, códigos o datos de tarjeta con otros usuarios. Usa los canales oficiales y revisa el concepto y destinatario antes de autorizar una operación."
+        ]
+      }
+    ]
+  }
+}

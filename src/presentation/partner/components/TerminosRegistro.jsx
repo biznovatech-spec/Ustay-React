@@ -5,6 +5,7 @@ export default function TerminosRegistro({ aceptado, onAceptar, clausulas }) {
   const dialogo = useRef(null);
   return (
     <div className="mt-6 border-t border-slate-200 pt-5">
+{import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/legal/listings" target="_blank" rel="noreferrer">Política de publicaciones · Borrador</a><a href="/safety" target="_blank" rel="noreferrer">Seguridad</a></div>}
       <button type="button" aria-haspopup="dialog" onClick={() => dialogo.current.showModal()}
         className="flex items-center gap-2 text-left text-sm font-bold underline underline-offset-4 hover:text-orange-800">
         <FiFileText aria-hidden /> Términos y condiciones de registro

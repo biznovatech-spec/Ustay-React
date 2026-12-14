@@ -18,6 +18,7 @@ function Planes({ cuarto, saldo, guardar, ocupado }) {
   if (!planes.length) return <p>No hay planes disponibles.</p>;
   const renovar = cuarto.estado === 'Activa';
   return <div className="space-y-3">
+{import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/legal/advertising" target="_blank" rel="noreferrer">Publicidad · Borrador</a><a href="/legal/refunds" target="_blank" rel="noreferrer">Reembolsos</a></div>}
     <p className="text-sm">{renovar ? 'Los días se suman al plan activo.' : 'Elige cuánto tiempo quieres destacar tu anuncio.'}</p>
     {planes.map(p => <label key={p.plan_id} className={'flex cursor-pointer items-center gap-3 rounded-xl border p-4 ' + (plan === p ? 'border-primary bg-orange-50' : 'border-gray-200')}>
       <input type="radio" name="plan" className="accent-primary" checked={plan === p} onChange={() => elegir(p)} />
