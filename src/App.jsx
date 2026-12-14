@@ -63,6 +63,7 @@ function AppContent() {
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/room/*" element={<RoomPage />} />
+        <Route path="/help" element={<main className="mx-auto max-w-3xl p-6"><HelpCenter /></main>} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/favorite" element={<FavoritePage />} />
 

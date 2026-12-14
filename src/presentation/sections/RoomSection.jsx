@@ -1,3 +1,4 @@
+import { Button } from '@/presentation/components/common/Button'
 import { Routes, Route } from 'react-router-dom';
 import RoomList from '@/presentation/components/room/RoomList';
 import { RoomDetail } from '@/presentation/components/room/RoomDetail';
@@ -21,12 +22,11 @@ function ProtectedRoomDetail() {
         <p className="text-gray-600 text-center mb-6">
           Para ver los detalles de este cuarto, necesitas iniciar sesión.
         </p>
-        <button
+        <Button
           onClick={loginModal.openModal}
-          className="px-6 py-2 bg-secondary text-white rounded-lg hover:bg-opacity-90 transition-colors"
-        >
+>
           Iniciar Sesión
-        </button>
+        </Button>
 
         <ModalLogin isOpen={loginModal.isOpen} onClose={loginModal.closeModal} />
       </div>
