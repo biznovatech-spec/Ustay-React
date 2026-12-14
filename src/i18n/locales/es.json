@@ -1,4 +1,139 @@
 {
+  "portada": {
+    "intro": [
+      "Mucho más que encontrar",
+      "un cuarto."
+    ],
+    "about": "En UStay encuentras habitaciones y minidepartamentos para estudiantes universitarios en Perú.",
+    "introWord": "HOGAR",
+    "introAction": "Explorar alojamientos",
+    "introCards": [
+      ["Distintos espacios", "Habitaciones individuales, compartidas y minidepartamentos."],
+      ["Vivienda para estudiantes", "Elige según tu presupuesto y tu rutina."],
+      ["Cerca de tus clases", "Compara zonas y reduce tu tiempo de traslado."],
+      ["Contacto directo", "Habla con el propietario y coordina una visita."]
+    ],
+    "galleryLead": "Descubre",
+    "galleryTitle": "Tu próximo hogar",
+    "galleryDescription": "Explora habitaciones y minidepartamentos cerca de tu universidad.",
+    "galleryAction": "Ver todos",
+    "next": "Siguientes alojamientos",
+    "prev": "Alojamientos anteriores",
+    "empty": "Por ahora no hay alojamientos en esta categoría.",
+    "error": "No pudimos cargar los alojamientos.",
+    "retry": "Volver a intentar",
+    "space": [
+      "Cada estudiante tiene",
+      "su espacio."
+    ],
+    "choose": "¿Prefieres vivir por tu cuenta o compartir gastos? Elige el espacio que mejor se adapte a tu rutina.",
+    "spaceCards": [
+      [
+        "Habitación individual",
+        "Tu propio cuarto para estudiar y descansar."
+      ],
+      [
+        "Minidepartamento",
+        "Cocina y organiza tus horarios a tu manera."
+      ],
+      [
+        "Cuarto compartido",
+        "Comparte la habitación y divide los gastos."
+      ]
+    ],
+    "spaceAction": "Ver opciones",
+    "near": [
+      "Menos distancia.",
+      "Más tiempo para ti."
+    ],
+    "zones": "Encuentra habitaciones en San Miguel, Lince y Ate. Compara ubicaciones y acorta el viaje a clases.",
+    "example": "Imagen referencial",
+    "map": "Mapa orientativo de zonas",
+    "explore": "Explorar zonas",
+    "start": [
+      "Así de fácil es",
+      "empezar."
+    ],
+    "steps": [
+      [
+        "Explora",
+        "Busca por zona, tipo de vivienda y precio."
+      ],
+      [
+        "Compara",
+        "Revisa fotos, servicios y gastos incluidos."
+      ],
+      [
+        "Contacta",
+        "Habla con el propietario y coordina una visita."
+      ],
+      [
+        "Confirma",
+        "Visita el lugar y acuerda las condiciones de alquiler."
+      ]
+    ],
+    "study": "Que tu única preocupación sea estudiar.",
+    "overview": "Compara precios, fotos y ubicaciones, guarda tus favoritos y habla directamente con los propietarios.",
+    "browse": "Ver alojamientos",
+    "listProperty": "Publicar mi propiedad",
+    "trust": [
+      [
+        "Información a la vista",
+        "Consulta el precio, las fotos y la ubicación de cada opción."
+      ],
+      [
+        "Contacto directo",
+        "Resuelve tus dudas con quien alquila el espacio."
+      ],
+      [
+        "Tus favoritos",
+        "Guarda los lugares que te gustan y vuelve a ellos cuando quieras."
+      ]
+    ],
+    "numbers": [
+      "UStay",
+      "en números"
+    ],
+    "stats": [
+      "Alojamientos publicados",
+      "Tipos de alojamiento",
+      "Zonas en el catálogo"
+    ],
+    "owner": "Tu propiedad, una nueva oportunidad.",
+    "publish": "Publica tu habitación o minidepartamento y conecta con estudiantes que buscan vivir cerca de su universidad.",
+    "join": "Conviértete en partner",
+    "prevReview": "Testimonio anterior",
+    "nextReview": "Siguiente testimonio",
+    "allReviews": "Ver todos los testimonios",
+    "lessReviews": "Volver al carrusel",
+    "stories": [
+      "Cada hogar tiene",
+      "una historia."
+    ],
+    "help": [
+      "¿Tienes dudas?",
+      "Aquí te ayudamos."
+    ],
+    "more": "Resolvemos tus preguntas sobre UStay, los alquileres y las publicaciones.",
+    "faq": [
+      [
+        "¿Cómo funciona UStay?",
+        "Filtra por precio o zona, revisa los anuncios y contacta al propietario para conocer el lugar."
+      ],
+      [
+        "¿Qué debo revisar antes de alquilar?",
+        "Visita el inmueble, confirma la identidad del propietario y revisa el contrato y los gastos antes de hacer un pago."
+      ],
+      [
+        "¿Qué tipos de vivienda puedo encontrar?",
+        "Hay habitaciones individuales, compartidas, suites y minidepartamentos. La disponibilidad varía por zona."
+      ],
+      [
+        "¿Puedo publicar mi propiedad?",
+        "Sí. Selecciona «Conviértete en partner», inicia sesión y completa la solicitud para propietarios."
+      ]
+    ]
+  },
   "comun": {
     "guardar": "Guardar",
     "cancelar": "Cancelar",

@@ -1,4 +1,139 @@
 {
+  "portada": {
+    "intro": [
+      "More than just",
+      "a room."
+    ],
+    "about": "UStay helps university students find rooms and studio flats in Peru.",
+    "introWord": "HOME",
+    "introAction": "Explore listings",
+    "introCards": [
+      ["A space for you", "Single rooms, shared rooms and studio flats."],
+      ["Student housing", "Choose a space that fits your budget and routine."],
+      ["Close to class", "Compare areas and shorten your commute."],
+      ["Direct contact", "Talk to the owner and arrange a visit."]
+    ],
+    "galleryLead": "Discover",
+    "galleryTitle": "Your next home",
+    "galleryDescription": "Explore rooms and studio flats close to campus.",
+    "galleryAction": "View all",
+    "next": "Next listings",
+    "prev": "Previous listings",
+    "empty": "There are no listings in this category yet.",
+    "error": "We couldn’t load the listings.",
+    "retry": "Try again",
+    "space": [
+      "Every student needs",
+      "their own space."
+    ],
+    "choose": "Prefer living alone or sharing costs? Choose the space that fits your routine.",
+    "spaceCards": [
+      [
+        "Single room",
+        "Your own room to study and unwind."
+      ],
+      [
+        "Studio flat",
+        "Cook and plan your day on your own schedule."
+      ],
+      [
+        "Shared room",
+        "Share a room and split the costs."
+      ]
+    ],
+    "spaceAction": "View options",
+    "near": [
+      "Less travel.",
+      "More time for you."
+    ],
+    "zones": "Find rooms in San Miguel, Lince and Ate. Compare locations and shorten your commute.",
+    "example": "Illustrative image",
+    "map": "Illustrative area map",
+    "explore": "Explore areas",
+    "start": [
+      "It’s easy to",
+      "get started."
+    ],
+    "steps": [
+      [
+        "Explore",
+        "Search by area, housing type and price."
+      ],
+      [
+        "Compare",
+        "Check photos, amenities and included bills."
+      ],
+      [
+        "Contact",
+        "Talk to the owner and schedule a visit."
+      ],
+      [
+        "Confirm",
+        "Visit the property and agree on the rental terms."
+      ]
+    ],
+    "study": "Focus on your studies.",
+    "overview": "Compare prices, photos and locations, save your favourites and talk directly to property owners.",
+    "browse": "Browse listings",
+    "listProperty": "List my property",
+    "trust": [
+      [
+        "Clear information",
+        "See prices, photos and locations for each listing."
+      ],
+      [
+        "Direct contact",
+        "Ask the owner your questions directly."
+      ],
+      [
+        "Your favourites",
+        "Save places you like and revisit them anytime."
+      ]
+    ],
+    "numbers": [
+      "UStay",
+      "in numbers"
+    ],
+    "stats": [
+      "Published listings",
+      "Housing types",
+      "Areas listed"
+    ],
+    "owner": "Your property, a new opportunity.",
+    "publish": "List your room or studio flat and connect with students looking to live near campus.",
+    "join": "Become a partner",
+    "prevReview": "Previous testimonial",
+    "nextReview": "Next testimonial",
+    "allReviews": "View all testimonials",
+    "lessReviews": "Back to carousel",
+    "stories": [
+      "Every home has",
+      "a story."
+    ],
+    "help": [
+      "Questions?",
+      "We can help."
+    ],
+    "more": "Answers about UStay, rentals and listings.",
+    "faq": [
+      [
+        "How does UStay work?",
+        "Filter by price or area, browse listings and contact the owner to arrange a visit."
+      ],
+      [
+        "What should I check before renting?",
+        "Visit the property, verify the owner’s identity and check the lease and costs before paying."
+      ],
+      [
+        "What types of housing can I find?",
+        "Single rooms, shared rooms, suites and studio flats. Availability varies by area."
+      ],
+      [
+        "Can I list my property?",
+        "Yes. Select “Become a partner”, sign in and complete the owner application."
+      ]
+    ]
+  },
   "comun": {
     "guardar": "Save",
     "cancelar": "Cancel",

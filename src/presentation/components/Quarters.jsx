@@ -1,55 +1,60 @@
-import { useState } from 'react';
-import Carrousel from '@/presentation/user/components/NewCarrousel';
+import { useCallback, useRef, useState } from 'react';
+import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { A11y } from 'swiper/modules';
+import 'swiper/css';
+import { fetchRooms } from '@/infrastructure/services/room.service';
+import { usePaginado } from '../hooks/usePaginado';
+import RoomCard from './room/RoomCard';
 
-// cada boton es una consulta al servidor, no un filtro sobre lo ya descargado
-const BOTONES = [
-  { key: 'destacados', params: { orden: 'valoracion', direccion: 'desc' } },
-  { key: 'accesible', params: { precioMax: 400 } },
-  { key: 'minidepartamento', params: { tipo: 'Minidepartamento' } },
-  { key: 'valoradas', params: { valoraciones: [5] } },
-];
+const examples = ['single', 'flat', 'twin', 'studio', 'bedroom', 'shared', 'owner'];
 
-const CHIPS = {
-  destacados: 'chipDestacados',
-  accesible: 'chipAccesible',
-  minidepartamento: 'chipMinidepartamento',
-  valoradas: 'chipValoradas',
-};
-
-export default function Quarters() {
+export default function Quarters({ onTotal }) {
   const { t } = useTranslation();
-  const [activo, setActivo] = useState('');
+  const gallery = useRef(null);
+  const [edges, setEdges] = useState({ first: true, last: false });
+  const loadRooms = useCallback(async params => {
+    const result = await fetchRooms(params);
+    onTotal(result.paginacion.total);
+    return result;
+  }, [onTotal]);
 
-  const alternar = (key) => setActivo(activo === key ? '' : key);
-  const params = BOTONES.find((boton) => boton.key === activo)?.params || {};
+  const { datos, cargando, error, recargar } = usePaginado(loadRooms, {
+    porPagina: 12, parametros: { orden: 'valoracion', direccion: 'desc' }, desplazar: false,
+  });
 
-  return (
-    <div className='flex justify-center text-center'>
-      <div className='flex flex-col gap-4'>
-        <div>
-          <span className='text-gray-600 text-xl'>{t('inicio.inmueblesEtiqueta')}</span>
-          <h1 className='text-4xl font-bold bg-gradient-to-l from-orange-400 via-orange-600 to-orange-800 bg-clip-text text-transparent'>
-            {t('inicio.inmueblesTitulo')}
-          </h1>
-        </div>
+  function updateControls(swiper) {
+    setEdges({ first: swiper.isBeginning, last: swiper.isEnd || swiper.isLocked });
+  }
 
-        <div className='flex justify-center gap-4 flex-wrap'>
-          {BOTONES.map(({ key }) => (
-            <button
-              key={key}
-              onClick={() => alternar(key)}
-              className={`${activo === key ? 'bg-primary text-white' : 'bg-gray-200'} px-3 py-1 rounded-full hover:bg-gray-300`}
-            >
-              {t(`inicio.${CHIPS[key]}`)}
-            </button>
-          ))}
-        </div>
+  if (error) return <p>{t('portada.error')} <button className="underline" onClick={recargar}>{t('portada.retry')}</button></p>;
+  if (cargando) return <div className="stay-gallery-loading animate-pulse" aria-busy="true" />;
+  if (!datos?.cuartos?.length) return <p>{t('portada.empty')}</p>;
 
-        <div className='overflow-hidden'>
-          <Carrousel filtros={params} />
-        </div>
-      </div>
+  return <>
+    <Swiper
+      className="stay-gallery"
+      modules={[A11y]}
+      slidesPerView="auto"
+      spaceBetween={24}
+      grabCursor
+      onSwiper={swiper => {
+        gallery.current = swiper;
+        updateControls(swiper);
+      }}
+      onSlideChange={updateControls}
+      onResize={updateControls}
+    >
+      {datos.cuartos.map((room, index) => (
+        <SwiperSlide key={room.cuarto_id}>
+          <RoomCard muestra={examples[index % examples.length]} cuarto={room} variante="portada"/>
+        </SwiperSlide>
+      ))}
+    </Swiper>
+    <div className="stay-listings-pagination">
+      <button aria-label={t('portada.prev')} disabled={edges.first} onClick={() => gallery.current.slidePrev()}><FiChevronLeft/></button>
+      <button aria-label={t('portada.next')} disabled={edges.last} onClick={() => gallery.current.slideNext()}><FiChevronRight/></button>
     </div>
-  );
+  </>;
 }
