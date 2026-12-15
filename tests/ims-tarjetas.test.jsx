@@ -83,3 +83,19 @@ describe('tarjeta de propiedad del panel', () => {
     expect(container.querySelector('.ims-estado')).toBeInTheDocument();
   });
 });
+
+describe('el enlace que cubre la tarjeta', () => {
+  it('no se escapa de su tarjeta', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const hoja = await readFile('src/presentation/partner/ims.css', 'utf8');
+
+    // el titulo se estira con un ::after absoluto para que toda la tarjeta
+    // sea pulsable; si la tarjeta no esta posicionada, ese rectangulo crece
+    // hasta cubrir la pagina y se traga las pestanas del panel
+    const estirado = /\.ims-card h2 a::after\s*{[^}]*position:\s*absolute/.test(hoja);
+    const contenida = /\.ims-card\s*{[^}]*position:\s*relative/.test(hoja);
+
+    expect(estirado).toBe(true);
+    expect(contenida).toBe(true);
+  });
+});

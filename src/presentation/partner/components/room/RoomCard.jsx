@@ -32,7 +32,7 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
   }
 
   return <>
-    <article className="ims-card relative">
+    <article className="ims-card">
       <div className="ims-foto">
         {foto && !fallo
           ? <img src={foto} loading="lazy" onError={() => marcarFallo(true)} alt="" />

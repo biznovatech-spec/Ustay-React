@@ -1,5 +1,7 @@
 /* el panel toma los neutros calidos del sitio publico, con su propio azul oscuro */
 .ims-card {
+  /* el enlace del titulo se estira hasta aqui: sin esto tapa la pagina entera */
+  position: relative;
   --ink: #211f1c;
   --muted: #676460;
   --line: #eae8e5;
@@ -184,7 +186,6 @@
 /* la columna del dueno: se queda a la vista, y la tarjeta ya no se pega sola */
 .ims-room-side { position: sticky; top: 125px; align-self: start; display: grid; gap: 16px; }
 .ims-room-side .room-host { position: static; }
-.ims-room-side .room-cta { justify-content: center; }
 
 /* los tres modos de contacto, que la ficha publica no ensena */
 .ims-contacto { display: flex; justify-content: center; gap: 10px; }
@@ -199,3 +200,19 @@
   font-size: 19px;
 }
 .ims-contacto a:hover { background: #fff4ec; border-color: #f3c7a6; color: #b84609; }
+
+/* los cuartos de una propiedad, en fila con su foto */
+.ims-lista-cuartos { display: grid; gap: 12px; }
+.ims-lista-cuartos a { display: flex; align-items: center; gap: 16px; padding: 12px; border: 1px solid #eae8e5; border-radius: 16px; }
+.ims-lista-cuartos a:hover { background: #faf9f8; border-color: #d6d2cd; }
+.ims-lista-cuartos img { width: 92px; height: 72px; object-fit: cover; border-radius: 12px; flex-shrink: 0; }
+.ims-lista-cuartos strong { display: block; font-size: 16px; font-weight: 500; }
+.ims-lista-cuartos small { display: block; color: #676460; font-size: 14px; margin: 2px 0 4px; }
+
+/* la accion del dueno: naranja, para que no se confunda con lo que ve el visitante */
+.ims-room-side .room-cta {
+  justify-content: center;
+  background: linear-gradient(135deg, #f86b24, #ff9522 58%, #ffbd35);
+  text-shadow: 0 1px 3px #913c1066;
+}
+.ims-room-side .room-cta:hover { background: linear-gradient(135deg, #e85f1b, #f28a18 58%, #f5ad25); }
