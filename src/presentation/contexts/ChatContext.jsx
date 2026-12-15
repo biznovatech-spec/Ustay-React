@@ -10,6 +10,8 @@ const ChatContext = createContext(null);
 export function ChatProvider({ children }) {
   const { isAuthenticated, usuarioId } = useAuth();
   const [abierto, setAbierto] = useState(false);
+  const [preparando, setPreparando] = useState(false);
+  const [cargandoHilo, setCargandoHilo] = useState(false);
   const [conversaciones, setConversaciones] = useState([]);
   const [activa, setActiva] = useState(null);
   const [mensajes, setMensajes] = useState([]);
@@ -18,6 +20,7 @@ export function ChatProvider({ children }) {
   const activaRef = useRef(null);
 
   const cambiarActiva = useCallback((id) => {
+    if (id) setPreparando(false);
     activaRef.current = id;
     setActiva(id);
   }, []);
@@ -35,15 +38,18 @@ export function ChatProvider({ children }) {
     cambiarActiva(id);
     setMensajes([]);
     setError('');
+    setCargandoHilo(true);
     try {
       const { mensajes: hilo } = await fetchMensajes(id);
       setMensajes(hilo);
+      setCargandoHilo(false);
       await marcarLeidos(id);
       setConversaciones((previas) =>
         previas.map((c) => (c.conversacion_id === id ? { ...c, sin_leer: 0 } : c))
       );
     } catch (fallo) {
       setError(fallo.message);
+      setCargandoHilo(false);
     }
   }, [cambiarActiva]);
 
@@ -51,12 +57,17 @@ export function ChatProvider({ children }) {
   const escribirSobreCuarto = useCallback(async (cuartoId) => {
     setAbierto(true);
     setError('');
+    // mientras se abre, el panel ya se comporta como un hilo: si no, se veria la lista de cuartos
+    setPreparando(true);
     try {
       const { conversacion } = await abrirConversacion(cuartoId);
+      // la lista primero: de ella sale el nombre y el cuarto que lleva la cabecera
       await recargarLista();
       await verConversacion(conversacion.conversacion_id);
     } catch (fallo) {
       setError(fallo.message);
+    } finally {
+      setPreparando(false);
     }
   }, [recargarLista, verConversacion]);
 
@@ -99,8 +110,10 @@ export function ChatProvider({ children }) {
 
   const valor = useMemo(() => ({
     abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error,
+    preparando,
+    cargandoHilo,
     verConversacion, escribirSobreCuarto, enviar, volver: () => cambiarActiva(null),
-  }), [abierto, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, escribirSobreCuarto, enviar, cambiarActiva]);
+  }), [abierto, preparando, cargandoHilo, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, escribirSobreCuarto, enviar, cambiarActiva]);
 
   return <ChatContext.Provider value={valor}>{children}</ChatContext.Provider>;
 }

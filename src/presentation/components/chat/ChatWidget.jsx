@@ -75,7 +75,7 @@ function Hilo({ mensajes, usuarioId }) {
 
 export default function ChatWidget() {
   const { isAuthenticated, usuarioId } = useAuth();
-  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, enviar, volver } = useChat();
+  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, verConversacion, enviar, volver } = useChat();
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -108,17 +108,19 @@ export default function ChatWidget() {
   return (
     <section className="chat-panel" aria-label="Mensajes">
       <header className="chat-cabecera">
-        {activa && (
+        {(activa || preparando) && (
           <button type="button" className="chat-icono" onClick={volver} aria-label="Volver a la lista">
             <FiArrowLeft size={18} />
           </button>
         )}
         <div className="chat-cabecera-texto">
-          <h2>{conversacion ? [conversacion.otro_nombre, conversacion.otro_apellido].filter(Boolean).join(' ') : 'Mensajes'}</h2>
+          <h2>{conversacion ? [conversacion.otro_nombre, conversacion.otro_apellido].filter(Boolean).join(' ') : preparando ? 'Abriendo…' : 'Mensajes'}</h2>
           <small>
             {conversacion
               ? (conversacion.soy_dueno ? 'Interesado · ' : 'Propietario · ') + (conversacion.cuarto_nombre || 'Cuarto ' + conversacion.n_cuarto)
-              : conversaciones.length + (conversaciones.length === 1 ? ' conversación' : ' conversaciones')}
+              : preparando
+                ? 'Preparando la conversación'
+                : conversaciones.length + (conversaciones.length === 1 ? ' conversación' : ' conversaciones')}
           </small>
         </div>
         <button type="button" className="chat-icono" onClick={() => setAbierto(false)} aria-label="Cerrar mensajes">
@@ -130,12 +132,14 @@ export default function ChatWidget() {
       {error && <p className="chat-aviso" role="alert">{error}</p>}
 
       <div className="chat-cuerpo">
-        {activa
-          ? <Hilo mensajes={mensajes} usuarioId={usuarioId} />
-          : <Lista conversaciones={conversaciones} verConversacion={verConversacion} />}
+        {preparando || cargandoHilo
+          ? <div className="chat-espera" role="status" aria-label="Abriendo la conversación"><span /><span /><span /></div>
+          : activa
+            ? <Hilo mensajes={mensajes} usuarioId={usuarioId} />
+            : <Lista conversaciones={conversaciones} verConversacion={verConversacion} />}
       </div>
 
-      {activa && (
+      {(activa || preparando) && (
         <form className="chat-pie" onSubmit={(e) => { e.preventDefault(); mandar(); }}>
           <textarea
             value={texto}
