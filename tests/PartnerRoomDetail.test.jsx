@@ -64,7 +64,7 @@ describe('detalle del cuarto en el panel', () => {
 
     pintar();
 
-    await waitFor(() => expect(screen.getByText('En tus favoritos')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'En favoritos' })).toBeInTheDocument());
     expect(detalle).toHaveBeenCalledTimes(1);
     expect(parecidos).toHaveBeenCalledTimes(1);
     expect(favorito).toHaveBeenCalledWith(4, '3');
@@ -78,8 +78,10 @@ describe('detalle del cuarto en el panel', () => {
 
     pintar();
 
-    const boton = await screen.findByRole('button', { name: 'En tus favoritos' });
-    expect(boton).toBeDisabled();
+    const boton = await screen.findByRole('button', { name: 'En favoritos' });
+    expect(boton).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(boton);
     expect(guardar).not.toHaveBeenCalled();
   });
 
@@ -106,7 +108,7 @@ describe('detalle del cuarto en el panel', () => {
     expect(await screen.findByLabelText('Llamar al partner')).toHaveAttribute('href', 'tel:999111222');
     expect(screen.getByLabelText('Escribir por WhatsApp')).toHaveAttribute('href', expect.stringContaining('999111222'));
     expect(screen.getByLabelText('Escribir al correo del partner')).toHaveAttribute('href', 'mailto:lucia@ustay.pe');
-    expect(screen.getByRole('link', { name: /Información de la casa/ })).toHaveAttribute('href', '/IMS/property/7');
+    expect(screen.getByRole('link', { name: /Ver la propiedad en el panel/ })).toHaveAttribute('href', '/IMS/property/7');
   });
 
   test('un cuarto sin coordenadas no dibuja un mapa en el vacio', async () => {
@@ -116,6 +118,42 @@ describe('detalle del cuarto en el panel', () => {
 
     pintar();
 
-    expect(await screen.findByText('Este cuarto todavía no tiene ubicación en el mapa.')).toBeInTheDocument();
+    expect(await screen.findByText('No se especificó ubicación')).toBeInTheDocument();
+  });
+});
+
+describe('la ficha del panel se ve como la publica', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(cuartos, 'fetchRoomById').mockResolvedValue(CUARTO);
+    vi.spyOn(cuartos, 'fetchRooms').mockResolvedValue({ cuartos: [] });
+    vi.spyOn(favoritos, 'getFavoriteOfRoom').mockResolvedValue({});
+  });
+
+  test('usa el mismo armazon que ve el usuario', async () => {
+    const { container } = pintar();
+    await screen.findByRole('button', { name: 'Compartir' });
+
+    // de aqui cuelga todo detail.css: sin esta clase la ficha vuelve
+    // a las cajas blancas sueltas de antes
+    expect(container.querySelector('.room-page')).toBeInTheDocument();
+    expect(container.querySelector('.room-gallery')).toBeInTheDocument();
+    expect(container.querySelector('.room-price')).toBeInTheDocument();
+    expect(container.querySelector('.room-host')).toBeInTheDocument();
+  });
+
+  test('el dueno edita desde aqui en vez de resenar', async () => {
+    pintar();
+
+    const editar = await screen.findByRole('link', { name: /Editar este cuarto/ });
+    expect(editar).toHaveAttribute('href', '/IMS/room/editar-cuarto/3');
+    expect(screen.queryByRole('button', { name: /guardar reseña/i })).not.toBeInTheDocument();
+  });
+
+  test('volver lleva al listado del panel, no al publico', async () => {
+    pintar();
+
+    const volver = await screen.findByRole('link', { name: /Cuartos/ });
+    expect(volver).toHaveAttribute('href', '/IMS/room');
   });
 });

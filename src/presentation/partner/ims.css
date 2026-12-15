@@ -180,3 +180,22 @@
   line-height: 1;
 }
 .ims-contador-cifra svg { font-size: 32px; color: #ff9522; }
+
+/* la columna del dueno: se queda a la vista, y la tarjeta ya no se pega sola */
+.ims-room-side { position: sticky; top: 125px; align-self: start; display: grid; gap: 16px; }
+.ims-room-side .room-host { position: static; }
+.ims-room-side .room-cta { justify-content: center; }
+
+/* los tres modos de contacto, que la ficha publica no ensena */
+.ims-contacto { display: flex; justify-content: center; gap: 10px; }
+.ims-contacto a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid #eae8e5;
+  color: #514d48;
+  font-size: 19px;
+}
+.ims-contacto a:hover { background: #fff4ec; border-color: #f3c7a6; color: #b84609; }
