@@ -8,15 +8,15 @@ export const SettingRow = ({ etiqueta, nota, valor, vacio, onEditar, children })
   const tieneValor = Boolean(valor);
 
   return (
-    <div className="border-b border-gray-200 py-4">
+    <div className="profile-row">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-medium text-secondary">
+          <p className="profile-label">
             {etiqueta}
-            {nota && <span className="ml-1 text-sm font-normal text-gray-400">({nota})</span>}
+            {nota && <span className="ml-1">({nota})</span>}
           </p>
           {!children && (
-            <p className={`mt-0.5 break-words ${tieneValor ? 'text-gray-600' : 'text-gray-400 italic'}`}>
+            <p className={`profile-value break-words ${tieneValor ? '' : 'profile-empty'}`}>
               {tieneValor ? valor : vacio || t('comun.sinCompletar')}
             </p>
           )}
@@ -26,7 +26,7 @@ export const SettingRow = ({ etiqueta, nota, valor, vacio, onEditar, children })
           <button
             type="button"
             onClick={onEditar}
-            className="flex shrink-0 items-center gap-1 text-sm text-primary hover:underline"
+            className="profile-action shrink-0"
           >
             {tieneValor ? <MdEdit /> : <CgAddR />}
             {tieneValor ? t('comun.editar') : t('comun.agregar')}

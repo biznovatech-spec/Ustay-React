@@ -15,16 +15,12 @@ const CUENTA = [
   { icono: TbWorld, clave: 'idioma', to: 'language' },
 ];
 
-const enlace = ({ isActive }) =>
-  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-    isActive ? 'bg-primary/10 font-medium text-primary' : 'text-gray-700 hover:bg-gray-100'
-  }`;
-
+// el estilo vive en profile.css: aqui solo se marca cual esta abierto
 const Grupo = ({ items, t }) => (
-  <div className="space-y-1">
+  <div className="profile-group">
     {items.map(({ icono: Icono, clave, to }) => (
-      <NavLink key={to} to={to} className={enlace}>
-        <Icono className="shrink-0 text-lg" />
+      <NavLink key={to} to={to}>
+        <Icono />
         <span>{t(`perfil.nav.${clave}`)}</span>
       </NavLink>
     ))}
@@ -47,10 +43,10 @@ export default function ProfileNav() {
   ].filter(Boolean);
 
   return (
-    <nav className="space-y-4" aria-label={t('perfil.navAria')}>
-      <h1 className="px-3 text-lg font-bold text-secondary">{t('perfil.configuracion')}</h1>
+    <nav aria-label={t('perfil.navAria')}>
+      <h1>{t('perfil.configuracion')}</h1>
       <Grupo items={CUENTA} t={t} />
-      <hr className="border-gray-200" />
+      <hr />
       <Grupo items={ayuda} t={t} />
     </nav>
   );

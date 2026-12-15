@@ -1,0 +1,134 @@
+/* el perfil toma el mismo lenguaje que la ficha del cuarto: fondo blanco,
+   neutros calidos, lineas de un pixel en vez de cajas y titulares grandes */
+body:has(.profile-page) { background: white; }
+body:has(.profile-page) .stay-header {
+  color: #181818;
+  transition: none;
+  background: #ffffffd9;
+  backdrop-filter: blur(20px);
+}
+body:has(.profile-page) .stay-header::before { display: none; }
+body:has(.profile-page) .stay-logo img { filter: brightness(.08); }
+body:has(.profile-page) .stay-account .ui-button {
+  background-color: transparent;
+  --button-ink: #191919;
+  --button-line: #19191966;
+  --button-hover: #19191912;
+}
+
+.profile-page {
+  --ink: #211f1c;
+  --muted: #676460;
+  --line: #eae8e5;
+  --radius: clamp(18px, 1.65vw, 28px);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--font-text), sans-serif;
+  width: var(--site-content-width);
+  margin: 32px auto 96px;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 104px);
+  overflow-wrap: anywhere;
+}
+.profile-page button { cursor: pointer; }
+
+/* el menu lateral acompana al contenido sin competir con el */
+.profile-aside { position: sticky; top: 125px; align-self: start; }
+.profile-aside h1 {
+  font: 600 clamp(22px, 1.5vw, 27px)/1.2 var(--font-text);
+  letter-spacing: -.035em;
+  margin-bottom: 20px;
+}
+.profile-group { display: grid; gap: 2px; }
+.profile-aside a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-inline: -12px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #514d48;
+}
+.profile-aside a svg { font-size: 19px; flex-shrink: 0; color: var(--muted); }
+.profile-aside a:hover { background: #f7f6f4; }
+.profile-aside a[aria-current='page'] { color: #b84609; background: #fff4ec; }
+.profile-aside a[aria-current='page'] svg { color: #d9551a; }
+.profile-aside hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+
+/* la identidad: la unica pieza con relieve, como la tarjeta del propietario */
+.profile-id {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2vw, 28px);
+  padding: clamp(24px, 2.4vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 42px #36281a0d;
+}
+.profile-id h2 {
+  font: 600 clamp(24px, 2vw, 32px)/1.15 var(--font-text);
+  letter-spacing: -.035em;
+}
+.profile-id p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+.profile-tag {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f3f1ee;
+  color: #514d48;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* cada bloque se separa con una linea, no con un marco */
+.profile-block { padding: clamp(28px, 3vw, 40px) 0 4px; border-top: 1px solid var(--line); margin-top: clamp(28px, 3vw, 40px); }
+.profile-page > div > .profile-block:first-of-type { border-top: 0; }
+.profile-block > header { margin-bottom: 20px; }
+.profile-block h2 {
+  font: 600 clamp(22px, 1.75vw, 28px)/1.2 var(--font-text);
+  letter-spacing: -.035em;
+}
+.profile-block header p { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+/* una fila: etiqueta pequena arriba, valor con peso, y la accion a la derecha */
+.profile-row { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.profile-row:last-child { border-bottom: 0; }
+.profile-row dt, .profile-row .profile-label { color: var(--muted); font-size: 14px; }
+.profile-row .profile-value { font-size: 17px; font-weight: 500; margin-top: 4px; }
+.profile-row .profile-empty { color: #9b9792; font-style: italic; font-weight: 400; }
+.profile-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #b84609;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.profile-action:hover { color: #8f3506; }
+
+/* los formularios reutilizan el panel claro de las resenas */
+.profile-panel { background: #f7f6f4; border-radius: 18px; padding: 20px 22px; }
+.profile-page :is(input[type='text'], input[type='email'], input[type='password'], input[type='tel'], select, textarea) {
+  background: white;
+  border: 1px solid #dfdcd9;
+  border-radius: 12px;
+}
+
+/* dentro de la identidad, el avatar y los datos van juntos y la accion aparte */
+.profile-id-main { display: flex; align-items: center; gap: clamp(18px, 2vw, 28px); flex: 1; min-width: 0; }
+.profile-quitar { color: var(--muted); font-size: 13px; }
+.profile-quitar:hover { text-decoration: underline; }
+
+@media (width < 900px) {
+  .profile-page { grid-template-columns: 1fr; gap: 28px; margin-top: 24px; }
+  .profile-aside { position: static; }
+  .profile-group { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 6px; }
+  .profile-aside a { margin-inline: 0; }
+  .profile-aside hr { display: none; }
+  .profile-id { flex-direction: column; text-align: center; }
+}
