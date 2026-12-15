@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
 import { FiEye, FiRotateCcw } from 'react-icons/fi';
 import { getPartnerRoomFilters } from '@/infrastructure/services/property.service';
+import { useUsuarioId } from '@/presentation/contexts/AuthContext';
 
 export function PromotionFilters({ aplicar }) {
+  const usuarioId = useUsuarioId();
   const [listas, guardar] = useState({});
   const [intento, repetir] = useState(0);
   useEffect(() => {
+    if (!usuarioId) return undefined;
     let vigente = true;
-    getPartnerRoomFilters(localStorage.getItem('userId'))
+    getPartnerRoomFilters(usuarioId)
       .then(datos => { if (vigente) guardar(datos); })
       .catch(() => { if (vigente) guardar(null); });
     return () => { vigente = false; };
-  }, [intento]);
+  }, [intento, usuarioId]);
   const campos = [
     ['propiedad', 'Propiedad', listas?.propiedades],
     ['piso', 'Piso', listas?.pisos],

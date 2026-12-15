@@ -7,6 +7,11 @@ import Card from '@/presentation/partner/components/property/PropertyRoomCard';
 import Inspecciones from '@/presentation/components/profile/Inspecciones';
 import * as api from '@/infrastructure/services/property.service';
 
+vi.mock('@/presentation/contexts/AuthContext', () => ({
+  useAuth: () => ({ isAuthenticated: true, usuarioId: 1 }),
+  useUsuarioId: () => 1,
+}));
+
 afterEach(() => vi.restoreAllMocks());
 function tarjeta(estado, total_cuartos) {
   const onCambio = vi.fn();

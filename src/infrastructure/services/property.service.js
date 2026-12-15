@@ -1,4 +1,5 @@
-import { api, invalidarCache, consultaDe } from '@/infrastructure/http';
+import { api, consultaDe } from '@/infrastructure/http';
+import { escribir } from './escritura';
 
 export const getAllProperties = (parametros = {}) =>
   api.get(`/propiedad${consultaDe(parametros)}`, { auth: true });
@@ -17,23 +18,13 @@ export const getRoomsByPartner = (partnerId, parametros = {}) =>
 export const getPartnerRoomFilters = (partnerId) =>
   api.get(`/cuarto/partnerRoom/${partnerId}/filtros`, { auth: true });
 
-export const createProperty = async (datos) => {
-  const creada = await api.post('/propiedad', datos, { auth: true });
-  invalidarCache('cuartos');
-  return creada;
-};
+export const createProperty = (datos) => escribir(api.post('/propiedad', datos, { auth: true }));
 
-export const updateProperty = async (id, datos) => {
-  const actualizada = await api.put(`/propiedad/propiedad-edit/${id}`, datos, { auth: true });
-  invalidarCache('cuartos');
-  return actualizada;
-};
+export const updateProperty = (id, datos) =>
+  escribir(api.put(`/propiedad/propiedad-edit/${id}`, datos, { auth: true }));
 
-export const deleteProperty = async (id, confirmarCuartos = false) => {
-  const borrada = await api.delete(`/propiedad/${id}${confirmarCuartos ? '?confirmarCuartos=true' : ''}`, { auth: true });
-  invalidarCache('cuartos');
-  return borrada;
-};
+export const deleteProperty = (id, confirmarCuartos = false) =>
+  escribir(api.delete(`/propiedad/${id}${confirmarCuartos ? '?confirmarCuartos=true' : ''}`, { auth: true }));
 
 export const getZonas = () => api.get('/propiedad/zonas');
 

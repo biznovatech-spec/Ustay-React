@@ -15,29 +15,29 @@ import BackToTop from './presentation/components/BackToTop';
 import Error404Page from './presentation/pages/Error404Page';
 import { AuthProvider, useAuth } from '@/presentation/contexts/AuthContext';
 import { FavoritesProvider } from '@/presentation/contexts/FavoritesContext';
-import IMSPage from './presentation/partner/pages/IMSPage';
-import Error404PageIMS from './presentation/partner/pages/Error404PageIMS';
-import PartnerHeader from './presentation/partner/components/Header';
-import PartnerNavbar from './presentation/partner/components/Navbar';
-import Dashboard from '@/presentation/partner/content/DashboardContent'
-import Property from '@/presentation/partner/content/PropertyContent'
-import Room from '@/presentation/partner/content/RoomContent'
-import Promotion from '@/presentation/partner/content/PromotionContent'
-import Security from '@/presentation/partner/content/SecurityContent'
-import Support from '@/presentation/partner/content/SupportContent'
-import EditProperty from '@/presentation/partner/components/property/EditProperty';
-import EditRoom from './presentation/partner/components/room/EditRoom';
-import RoomDetail from './presentation/partner/components/room/RoomDetail';
-import PropertyRoomDetail from './presentation/partner/components/property/PropertyRoomDetail';
-import ProfilePage from './presentation/pages/ProfilePage';
+const IMSPage = lazy(() => import('./presentation/partner/pages/IMSPage'));
+const Error404PageIMS = lazy(() => import('./presentation/partner/pages/Error404PageIMS'));
+const PartnerHeader = lazy(() => import('./presentation/partner/components/Header'));
+const PartnerNavbar = lazy(() => import('./presentation/partner/components/Navbar'));
+const Dashboard = lazy(() => import('@/presentation/partner/content/DashboardContent'));
+const Property = lazy(() => import('@/presentation/partner/content/PropertyContent'));
+const Room = lazy(() => import('@/presentation/partner/content/RoomContent'));
+const Promotion = lazy(() => import('@/presentation/partner/content/PromotionContent'));
+const Security = lazy(() => import('@/presentation/partner/content/SecurityContent'));
+const Support = lazy(() => import('@/presentation/partner/content/SupportContent'));
+const EditProperty = lazy(() => import('@/presentation/partner/components/property/EditProperty'));
+const EditRoom = lazy(() => import('./presentation/partner/components/room/EditRoom'));
+const RoomDetail = lazy(() => import('./presentation/partner/components/room/RoomDetail'));
+const PropertyRoomDetail = lazy(() => import('./presentation/partner/components/property/PropertyRoomDetail'));
+const ProfilePage = lazy(() => import('./presentation/pages/ProfilePage'));
 
-import InformationProfile from './presentation/components/profile/InformationProfile';
-import SecurityProfile from './presentation/components/profile/SecurityProfile';
-import NotificationsProfile from './presentation/components/profile/NotificationsProfile';
-import LanguageProfile from './presentation/components/profile/LanguageProfile';
-import RequestPartner from './presentation/components/profile/RequestPartner';
-import StaffIMS from './presentation/components/StaffIMS';
-import HelpCenter from './presentation/components/profile/HelpCenter';
+const InformationProfile = lazy(() => import('./presentation/components/profile/InformationProfile'));
+const SecurityProfile = lazy(() => import('./presentation/components/profile/SecurityProfile'));
+const NotificationsProfile = lazy(() => import('./presentation/components/profile/NotificationsProfile'));
+const LanguageProfile = lazy(() => import('./presentation/components/profile/LanguageProfile'));
+const RequestPartner = lazy(() => import('./presentation/components/profile/RequestPartner'));
+const StaffIMS = lazy(() => import('./presentation/components/StaffIMS'));
+const HelpCenter = lazy(() => import('./presentation/components/profile/HelpCenter'));
 
 
 function AppContent() {
@@ -62,6 +62,8 @@ function AppContent() {
   return (
     <>
       {displayHeaderFooter && <Header />}
+      {/* el panel y el perfil se bajan al entrar, no en la portada */}
+      <Suspense fallback={null}>
       {rolId === ROLES.PARTNER && path.startsWith('/IMS') && <PartnerHeader />}
       {rolId === ROLES.PARTNER && path.startsWith('/IMS') && <PartnerNavbar />}
       <Routes>
@@ -125,6 +127,7 @@ function AppContent() {
         {/* Ruta catch-all general para otras rutas */}
         <Route path="*" element={<Error404Page />} />
       </Routes>
+      </Suspense>
       {displayHeaderFooter && <Footer className="mt-auto" />}
       {displayHeaderFooter && <BackToTop key={path} />}
     </>

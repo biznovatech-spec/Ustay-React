@@ -1,72 +1,17 @@
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
-import { useMemo, useEffect } from 'react';
-import { FaMapMarkerAlt } from 'react-icons/fa';
-import L from 'leaflet';
-import ReactDOMServer from 'react-dom/server';
-import 'leaflet/dist/leaflet.css';
+import { lazy, Suspense } from 'react';
 
-// Ñaña por defecto
-const defaultCenter = { lat: -11.9887986, lng: -76.8399675 };
+// leaflet pesa casi tanto como el resto de la aplicacion: se baja al abrir una
+// pantalla con mapa, no en la portada
+const MapaLeaflet = lazy(() => import('./MapaLeaflet'));
 
-// Ícono desde React
-const createReactIcon = () =>
-  L.divIcon({
-    html: ReactDOMServer.renderToString(
-      <div style={{ fontSize: '30px', color: '#ff3b3b' }}>
-        <FaMapMarkerAlt />
-      </div>
-    ),
-    className: '',
-    iconSize: [30, 30],
-    iconAnchor: [15, 30],
-  });
+const Hueco = () => (
+  <div className="h-64 w-full animate-pulse rounded-lg bg-gray-200" aria-hidden="true" />
+);
 
-// Centra el mapa si cambia la coordenada seleccionada
-function RecenterMap({ latlng }) {
-  const map = useMap();
-  useEffect(() => {
-    if (latlng) map.setView(latlng);
-  }, [latlng, map]);
-  return null;
-}
+const MapSelector = (props) => (
+  <Suspense fallback={<Hueco />}>
+    <MapaLeaflet {...props} />
+  </Suspense>
+);
 
-function ClickToAddMarker({ onSelect, markerPos }) {
-  const customIcon = useMemo(() => createReactIcon(), []);
-
-  useMapEvents({
-    click(e) {
-      onSelect(e.latlng);
-    },
-  });
-
-  return markerPos ? <Marker position={markerPos} icon={customIcon} /> : null;
-}
-
-export default function MapSelector({ selectedCoords, onSelect, readOnly = false }) {
-  const center = selectedCoords || defaultCenter;
-  const customIcon = useMemo(() => createReactIcon(), []);
-
-  return (
-    <div className="w-full h-[400px] rounded overflow-hidden">
-      <MapContainer
-        center={center}
-        zoom={16}
-        style={{ height: '100%', width: '100%' }}
-        scrollWheelZoom={!readOnly}
-        dragging={!readOnly}
-        doubleClickZoom={!readOnly}
-        zoomControl={!readOnly}
-      >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-
-        <RecenterMap latlng={selectedCoords} />
-
-        {readOnly ? (
-          selectedCoords && <Marker position={selectedCoords} icon={customIcon} />
-        ) : (
-          <ClickToAddMarker onSelect={onSelect} markerPos={selectedCoords} />
-        )}
-      </MapContainer>
-    </div>
-  );
-}
+export default MapSelector;

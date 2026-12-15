@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { FavoritesProvider, useFavorites } from '@/presentation/contexts/FavoritesContext';
 import * as servicio from '@/infrastructure/services/favorite.service';
 
-const sesion = { isAuthenticated: true };
+const sesion = { isAuthenticated: true, usuarioId: 4 };
 vi.mock('@/presentation/contexts/AuthContext', () => ({
   useAuth: () => sesion,
+  useUsuarioId: () => sesion.usuarioId,
 }));
 
 const Sonda = () => {
@@ -29,7 +30,7 @@ describe('FavoritesContext', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     sesion.isAuthenticated = true;
-    localStorage.setItem('userId', '4');
+    sesion.usuarioId = 4;
   });
 
   it('pide los favoritos una sola vez para toda la pagina', async () => {

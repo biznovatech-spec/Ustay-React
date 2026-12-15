@@ -10,8 +10,7 @@ const FavoritesContext = createContext(null);
 
 // los favoritos del usuario se piden una vez y los comparten todas las tarjetas
 export const FavoritesProvider = ({ children }) => {
-  const { isAuthenticated } = useAuth();
-  const usuarioId = localStorage.getItem('userId');
+  const { isAuthenticated, usuarioId } = useAuth();
   const [guardados, setGuardados] = useState({});
 
   const cargar = useCallback(async () => {

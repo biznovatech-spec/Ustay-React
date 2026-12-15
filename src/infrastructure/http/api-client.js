@@ -5,8 +5,11 @@ const TOKEN = 'token';
 
 export const obtenerToken = () => localStorage.getItem(TOKEN);
 
-const construirCabeceras = (auth) => {
-  const cabeceras = { 'Content-Type': 'application/json', Accept: 'application/json' };
+// Content-Type solo cuando hay cuerpo: en un GET obliga al navegador a preguntar
+// permiso aparte antes de cada peticion, y eso cuesta un viaje entero de ida y vuelta
+const construirCabeceras = (auth, conCuerpo) => {
+  const cabeceras = { Accept: 'application/json' };
+  if (conCuerpo) cabeceras['Content-Type'] = 'application/json';
   if (!auth) return cabeceras;
 
   const token = obtenerToken();
@@ -18,7 +21,7 @@ const construirCabeceras = (auth) => {
 const pedir = async (ruta, { metodo = 'GET', cuerpo, auth = false, error } = {}) => {
   const respuesta = await fetch(`${API_URL}${ruta}`, {
     method: metodo,
-    headers: construirCabeceras(auth),
+    headers: construirCabeceras(auth, cuerpo !== undefined),
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   });
 

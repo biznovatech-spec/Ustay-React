@@ -47,7 +47,8 @@ it('acepta los términos, conserva datos, controla fotos y permite reintentar el
   await user.click(screen.getByRole('radio', { name: '2' }));
   createProperty.mockRejectedValueOnce(new Error('Prueba de fallo')).mockResolvedValueOnce({});
   await click('Finalizar registro');
-  expect(await screen.findByRole('alert')).toHaveTextContent('Intenta de nuevo');
+  // el aviso repite lo que dijo el servidor, no una frase generica
+  expect(await screen.findByRole('alert')).toHaveTextContent('Prueba de fallo');
   await click('Finalizar registro');
   expect(createProperty).toHaveBeenLastCalledWith(expect.objectContaining({ direccion: 'Av. Lima 20', n_pisos: 2, foto: 'https://example.org/foto', latitud: null }));
   await click('Ver mis propiedades');

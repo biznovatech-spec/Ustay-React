@@ -1,15 +1,7 @@
 import { API_URL } from '@/infrastructure/config/api.config';
-import { fetchProfile, olvidarPerfil } from './user.service';
+import { fetchProfile } from './user.service';
+import { guardarSesion } from './sesion';
 import { api } from '@/infrastructure/http';
-
-// lo que la sesion guarda en el navegador
-const guardarSesion = ({ token, usuario }) => {
-  if (!token) return;
-  olvidarPerfil();
-  localStorage.setItem('token', token);
-  localStorage.setItem('user', JSON.stringify(usuario));
-  localStorage.setItem('userId', usuario?.usuario_id || usuario?.id || '');
-};
 
 export class AuthService {
   static loginWithGoogle() {
@@ -25,14 +17,13 @@ export class AuthService {
     const token = params.get('token');
     if (!token) throw new Error('No se recibió token');
 
-    localStorage.setItem('token', token);
-    olvidarPerfil();
+    // el token se guarda primero porque el perfil se pide con el, y la sesion entera despues
+    guardarSesion({ token });
     const datos = await fetchProfile();
     if (!datos?.user) throw new Error('Respuesta no válida del servidor');
 
-    localStorage.setItem('user', JSON.stringify(datos.user));
-    localStorage.setItem('userId', datos.user.usuario_id);
-    return datos;
+    guardarSesion({ token, usuario: datos.user });
+    return { token, usuario: datos.user };
   }
 
   static async login({ email, password }) {
@@ -52,7 +43,6 @@ export class AuthService {
       apellido_ma: datosUsuario.apellido_ma,
       correo_electronico: correo,
       contrasena: datosUsuario.password,
-      rol_id: 1,
     });
     return { success: true, message: datos.message, email: correo };
   }

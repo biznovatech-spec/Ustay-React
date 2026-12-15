@@ -41,7 +41,6 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
     try {
       const urls = await subirImagenes(imagenes);
       await createProperty({
-        partner_id: user?.id || user?.usuario_id || localStorage.getItem('userId'),
         nombre: datos.nombre.trim(),
         direccion: datos.direccion.trim(),
         referencia: datos.referencia.trim(),
@@ -56,8 +55,7 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
       });
       setPaso(PASOS + 1);
     } catch (err) {
-      console.error(err);
-      setError('Error al registrar la propiedad. Intenta de nuevo.');
+      setError(err.message || 'Error al registrar la propiedad. Intenta de nuevo.');
     } finally {
       setRegistrando(false);
     }

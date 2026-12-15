@@ -100,8 +100,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
 
       onSuccess?.({ ...cuartoProp, ...actualizado });
     } catch (err) {
-      console.error(err);
-      setError('Error al actualizar el cuarto');
+      setError(err.message || 'Error al actualizar el cuarto');
     } finally {
       setGuardando(false);
     }

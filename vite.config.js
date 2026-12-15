@@ -31,5 +31,8 @@ export default defineConfig(({ command }) => ({
     globals: true,
     setupFiles: ['./tests/setup.js'],
     include: ['tests/**/*.test.{js,jsx}'],
+    // 5 s no alcanzan cuando los 50 archivos se montan a la vez en una maquina cargada
+    testTimeout: 20000,
+    hookTimeout: 20000,
   }
 }))

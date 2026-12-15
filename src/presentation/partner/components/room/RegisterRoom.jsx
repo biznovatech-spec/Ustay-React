@@ -70,7 +70,7 @@ const RegisterRoom = ({ propiedadId, direccion, pisos, onClose }) => {
     8: {
       contenido: (
         <>
-        <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => cambiar('equipamiento', valor)} />
+        <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => formulario.cambiar('equipamiento', valor)} />
         <DetalleServicios datos={datos} direccion={direccion} imagenes={imagenes}
           servicios={servicios}
           detalles={formulario.detallesServicio}

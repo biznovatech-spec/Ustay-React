@@ -24,10 +24,7 @@ function CompareRoomPage() {
     setLoading(true);
     compareRooms(ids)
       .then(data => setRooms(data.cuartos || []))
-      .catch(err => {
-        console.error('Error al cargar cuartos para comparar:', err);
-        setRooms([]);
-      })
+      .catch(() => setRooms([]))
       .finally(() => setLoading(false));
   }, [location.search]);
 
