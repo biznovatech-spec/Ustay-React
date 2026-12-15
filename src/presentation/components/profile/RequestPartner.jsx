@@ -10,7 +10,7 @@ import { formatearFecha } from '@/shared/fechas';
 import { SettingCard } from './piezas';
 import { estiloDe } from './estadoSolicitud';
 
-const campo = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none';
+const campo = 'profile-field';
 
 const VACIA = { n_dni: '', direccion: '', telefono: '', dni_frontal: '', dni_trasero: '' };
 
@@ -51,8 +51,8 @@ const Estado = ({ solicitud }) => {
 
 const SubirDni = ({ etiqueta, url, subiendo, onSubir, textos }) => (
   <div>
-    <p className="mb-1 text-sm font-medium text-gray-700">{etiqueta}</p>
-    <label className="flex cursor-pointer items-center gap-4 rounded-lg border-2 border-dashed border-gray-300 p-3 hover:bg-gray-50">
+    <p className="profile-label mb-2">{etiqueta}</p>
+    <label className="profile-upload">
       {url ? (
         <img src={url} alt={etiqueta} className="h-16 w-24 rounded object-cover" />
       ) : (

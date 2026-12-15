@@ -8,16 +8,16 @@ import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
 import { usePerfil } from './usePerfil';
 import { SettingCard, EditForm } from './piezas';
 
-const campo = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none';
+const campo = 'profile-field';
 const MINIMO = 8;
 
 const Metodo = ({ Icono, titulo, detalle, estado, children }) => (
-  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 py-4 last:border-0">
+  <div className="profile-row flex flex-wrap items-center justify-between gap-4">
     <div className="flex items-start gap-3">
-      <Icono className="mt-0.5 text-xl text-gray-500" />
+      <Icono className="profile-icono" />
       <div>
-        <p className="font-medium text-secondary">{titulo}</p>
-        <p className="text-sm text-gray-500">{detalle}</p>
+        <p className="profile-value">{titulo}</p>
+        <p className="profile-label">{detalle}</p>
       </div>
     </div>
     <div className="flex items-center gap-3">
@@ -29,9 +29,7 @@ const Metodo = ({ Icono, titulo, detalle, estado, children }) => (
 
 const Etiqueta = ({ activa, si, no }) => (
   <span
-    className={`rounded-full px-3 py-0.5 text-xs font-medium ${
-      activa ? 'bg-secondary/10 text-secondary' : 'bg-gray-100 text-gray-500'
-    }`}
+    className={activa ? 'profile-tag profile-tag-si' : 'profile-tag'}
   >
     {activa ? si : no}
   </span>
@@ -116,7 +114,7 @@ export default function SecurityProfile() {
             <button
               type="button"
               onClick={() => setAbierto(true)}
-              className="text-sm text-primary hover:underline"
+              className="profile-action"
             >
               {t('seguridad.cambiar')}
             </button>

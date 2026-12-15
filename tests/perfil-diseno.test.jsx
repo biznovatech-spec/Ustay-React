@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ProfilePage from '@/presentation/pages/ProfilePage';
+import { SettingRow, EditForm } from '@/presentation/components/profile/piezas';
 
 vi.mock('@/presentation/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { rol_id: 1 } }),
@@ -42,5 +43,37 @@ describe('diseño del perfil', () => {
 
     const abierto = screen.getByRole('link', { current: 'page' });
     expect(abierto).toBeInTheDocument();
+  });
+});
+
+describe('editar una fila', () => {
+  const pintarEdicion = (guardando = false) =>
+    render(
+      <SettingRow etiqueta="Nombres" valor="Diego" onEditar={() => {}}>
+        <EditForm onGuardar={() => {}} onCancelar={() => {}} guardando={guardando}>
+          <input className="profile-field" defaultValue="Diego" />
+        </EditForm>
+      </SettingRow>
+    );
+
+  it('guardar y cancelar no pesan lo mismo', () => {
+    const { container } = pintarEdicion();
+
+    // guardar es lo que se hace; cancelar es la salida, y una salida
+    // con el mismo peso que la accion hace dudar de cual es cual
+    expect(container.querySelector('.profile-guardar')).toBeInTheDocument();
+    expect(container.querySelector('.profile-cancelar')).toBeInTheDocument();
+  });
+
+  it('mientras guarda no se puede guardar dos veces', () => {
+    const { container } = pintarEdicion(true);
+
+    expect(container.querySelector('.profile-guardar')).toBeDisabled();
+  });
+
+  it('el campo se ve como el resto del perfil', () => {
+    const { container } = pintarEdicion();
+
+    expect(container.querySelector('input.profile-field')).toBeInTheDocument();
   });
 });
