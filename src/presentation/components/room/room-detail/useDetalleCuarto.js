@@ -25,15 +25,24 @@ export const useDetalleCuarto = (id) => {
   const [cargando, setCargando] = useState(true);
   const [aviso, setAviso] = useState(null);
   const [enlaceManual, setEnlaceManual] = useState(null);
+  // separa el cuarto que no existe del servidor que fallo: no son lo mismo para quien mira
+  const [fallo, setFallo] = useState(null);
+  const [intento, reintentar] = useState(0);
 
   useEffect(() => {
     let vigente = true;
+
+    let llegoElCuarto = false;
+
+    setCargando(true);
 
     const cargar = async () => {
       try {
         const datos = await fetchRoomPublico(id);
         if (!vigente) return;
+        setFallo(null);
         setCuarto({ ...datos.cuarto, servicios: datos.servicios, fotos: datos.fotos || [] });
+        llegoElCuarto = true;
 
         setCargando(false);
         if (datos.cuarto.uuid && datos.cuarto.uuid !== id) return;
@@ -51,6 +60,7 @@ export const useDetalleCuarto = (id) => {
         if (vigente) {
           setCargando(false);
           setSimilares([]);
+          if (!llegoElCuarto) setFallo(error?.status === 404 ? 'noExiste' : 'servidor');
         }
       }
     };
@@ -59,7 +69,7 @@ export const useDetalleCuarto = (id) => {
     return () => {
       vigente = false;
     };
-  }, [id]);
+  }, [id, intento]);
 
   const cuartoId = cuarto?.cuarto_id;
   useEffect(() => {
@@ -88,6 +98,8 @@ export const useDetalleCuarto = (id) => {
   const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion, tiene_resenas: Number(valoracion) > 0 } : actual);
 
   return {
+    fallo,
+    reintentar: () => reintentar((n) => n + 1),
     cuarto,
     similares,
     cargando,

@@ -250,3 +250,18 @@ body:has(.room-viewer[open]) { overflow: hidden; }
 .room-host-contacto a { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 16px; border: 1px solid #dfdcd9; border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink); }
 .room-host-contacto a:hover { border-color: #c9c5c0; background: #faf9f8; }
 .room-host-contacto a svg { color: #b84609; }
+
+/* sin foto detras, la barra blanca sobre fondo claro: lo mismo que hace el perfil */
+body:has(.room-fallo) .stay-header {
+  color: #181818;
+  transition: none;
+  background: #ffffffd9;
+  backdrop-filter: blur(20px);
+}
+body:has(.room-fallo) .stay-header::before { display: none; }
+body:has(.room-fallo) .stay-logo img { filter: brightness(.08); }
+
+/* cuando la ficha no se puede mostrar: el motivo y por donde seguir */
+.room-fallo { display: grid; justify-items: center; gap: 18px; padding: clamp(60px, 12vh, 120px) 20px; text-align: center; }
+.room-fallo p { font-size: 17px; color: #676460; }
+.room-fallo-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; }

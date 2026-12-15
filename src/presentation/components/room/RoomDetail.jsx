@@ -62,11 +62,18 @@ function FichaCuarto({ referencia }) {
     cerrarEnlace,
     actualizarValoracion,
     puedeResenar, visitante, cuenta,
+    fallo, reintentar,
   } = useDetalleCuarto(referencia);
 
   if (cargando) return <RoomDetailSkeleton />;
   if (!cuarto) {
-    return <p className="py-20 text-center text-gray-500">{t('cuartos.noEncontrado')}</p>;
+    return <div className="room-fallo" role="status">
+      <p>{t(fallo === 'servidor' ? 'cuartos.noDisponible' : 'cuartos.noEncontrado')}</p>
+      <div className="room-fallo-acciones">
+        {fallo === 'servidor' && <button type="button" className="room-cta" onClick={reintentar}>{t('cuartos.reintentar')}</button>}
+        <Link className="room-link" to="/room">{t('cuartos.volverAlCatalogo')}</Link>
+      </div>
+    </div>;
   }
 
   if (cuarto.uuid && referencia !== cuarto.uuid) {

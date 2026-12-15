@@ -486,7 +486,7 @@
     },
     "noEncontrado": "No encontramos este cuarto.",
     "disponible": "Disponible",
-    "noDisponible": "No disponible",
+    "noDisponible": "No pudimos cargar este cuarto ahora mismo.",
     "anadirFavoritos": "Añadir a Favoritos",
     "enFavoritos": "En favoritos",
     "compartir": "Compartir",
@@ -523,7 +523,9 @@
     "foto": "Foto {{numero}}",
     "fotoAnterior": "Foto anterior",
     "fotoSiguiente": "Foto siguiente",
-    "filtrar": "Filtrar"
+    "filtrar": "Filtrar",
+    "reintentar": "Reintentar",
+    "volverAlCatalogo": "Volver al catálogo"
   },
   "catalogo": {
     "tipo": {

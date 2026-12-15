@@ -486,7 +486,7 @@
     },
     "noEncontrado": "We could not find this room.",
     "disponible": "Available",
-    "noDisponible": "Not available",
+    "noDisponible": "We could not load this room right now.",
     "anadirFavoritos": "Add to favorites",
     "enFavoritos": "In favorites",
     "compartir": "Share",
@@ -523,7 +523,9 @@
     "foto": "Photo {{numero}}",
     "fotoAnterior": "Previous photo",
     "fotoSiguiente": "Next photo",
-    "filtrar": "Filters"
+    "filtrar": "Filters",
+    "reintentar": "Try again",
+    "volverAlCatalogo": "Back to listings"
   },
   "catalogo": {
     "tipo": {
