@@ -420,6 +420,8 @@
     "testimoniosTitulo": "WHAT OUR PARTNERS SAY"
   },
   "detalle": {
+    "masServicios_other": "See {{count}} more services",
+    "masServicios_one": "See {{count}} more service",
     "sinResenas": "No reviews",
     "cuartos": "Rooms",
     "resenas": "Reviews",

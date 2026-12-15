@@ -420,6 +420,8 @@
     "testimoniosTitulo": "RESEÑAS DE NUESTROS PARTNERS"
   },
   "detalle": {
+    "masServicios_other": "Ver {{count}} servicios más",
+    "masServicios_one": "Ver {{count}} servicio más",
     "sinResenas": "Sin reseñas",
     "cuartos": "Cuartos",
     "resenas": "Reseñas",
