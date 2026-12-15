@@ -44,6 +44,28 @@ describe('RoomList', () => {
     });
   });
 
+  it('aplica los filtros de portada y los muestra seleccionados', async () => {
+    render(<MemoryRouter initialEntries={['/room?zona=Ñaña&tipo=Suite']}><RoomList /></MemoryRouter>);
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
+    expect(await screen.findByRole('button', { name: 'Ñaña' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Suite' })).toHaveAttribute('aria-pressed', 'true');
+    expect(roomService.fetchRooms).toHaveBeenCalledWith(expect.objectContaining({
+      zonas: ['Ñaña'], tipo: 'Suite',
+    }));
+  });
+
+  it('filtra por periodo y permite volver al catálogo completo', async () => {
+    pintar();
+    await screen.findByText('Cuarto 1');
+    await userEvent.click(screen.getByRole('combobox', { name: /Periodo/ }));
+    await userEvent.click(screen.getByRole('option', { name: 'Mensual' }));
+    expect(roomService.fetchRooms).toHaveBeenLastCalledWith(expect.objectContaining({ periodo: 'Mensual' }));
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(roomService.fetchRooms).toHaveBeenLastCalledWith(expect.objectContaining({ periodo: '' }));
+  });
+
   it('arranca en cuadricula', async () => {
     pintar();
     await screen.findByText('Cuarto 1');
@@ -70,7 +92,22 @@ describe('RoomList', () => {
     pintar();
 
     expect(await screen.findByRole('button', { name: 'Suite' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
     expect(screen.getByRole('button', { name: 'Ñaña' })).toBeInTheDocument();
+  });
+
+  it('combina servicios y los quita desde el panel de filtros', async () => {
+    pintar();
+    await screen.findByText('Cuarto 1');
+    await userEvent.click(screen.getByRole('button', { name: 'WiFi' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Agua' }));
+    expect(roomService.fetchRooms).toHaveBeenLastCalledWith(
+      expect.objectContaining({ servicios: ['wifi', 'agua'], pagina: 1 })
+    );
+    expect(screen.getByRole('button', { name: 'WiFi' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(roomService.fetchRooms).toHaveBeenLastCalledWith(expect.objectContaining({ servicios: [] }));
   });
 
   it('filtrar por tipo se lo pide al servidor', async () => {
@@ -88,6 +125,7 @@ describe('RoomList', () => {
     pintar();
     await screen.findByText('Cuarto 1');
 
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
     await userEvent.click(screen.getByRole('button', { name: /\(4\)/ }));
 
     expect(roomService.fetchRooms).toHaveBeenLastCalledWith(

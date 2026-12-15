@@ -30,13 +30,13 @@ export const useDetalleCuarto = (id) => {
     let vigente = true;
 
     const cargar = async () => {
-      setCargando(true);
-      setCuarto(null);
-      setEnlaceManual(null);
       try {
         const datos = await fetchRoomPublico(id);
         if (!vigente) return;
         setCuarto({ ...datos.cuarto, servicios: datos.servicios, fotos: datos.fotos || [] });
+
+        setCargando(false);
+        if (datos.cuarto.uuid && datos.cuarto.uuid !== id) return;
 
         // los similares son del mismo tipo: se piden siete y se descarta el actual
         const { cuartos } = await fetchRooms({
@@ -48,7 +48,6 @@ export const useDetalleCuarto = (id) => {
         setSimilares(shuffleArray(otros).slice(0, SIMILARES));
       } catch (error) {
         console.error('Error cargando el cuarto:', error);
-      } finally {
         if (vigente) setCargando(false);
       }
     };
@@ -61,7 +60,7 @@ export const useDetalleCuarto = (id) => {
 
   const cuartoId = cuarto?.cuarto_id;
   useEffect(() => {
-    if (puedeResenar && cuartoId && (id === cuarto.uuid || id === String(cuartoId))) {
+    if (puedeResenar && cuartoId && id === (cuarto.uuid || String(cuartoId))) {
       api.post('/participacion/cuartos/' + cuartoId + '/vista', {}, { auth: true }).catch(() => {});
     }
   }, [id, cuartoId, cuarto?.uuid, puedeResenar, user?.id, user?.usuario_id]);
@@ -89,7 +88,7 @@ export const useDetalleCuarto = (id) => {
     }
   }, [cuarto, t]);
 
-  const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion } : actual);
+  const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion, tiene_resenas: Number(valoracion) > 0 } : actual);
 
   return {
     cuarto,
@@ -104,5 +103,7 @@ export const useDetalleCuarto = (id) => {
     cerrarEnlace: () => setEnlaceManual(null),
     actualizarValoracion,
     puedeResenar,
+    visitante: !isAuthenticated,
+    cuenta: user?.usuario_id ?? user?.id ?? user?.uuid ?? user?.rol_id,
   };
 };

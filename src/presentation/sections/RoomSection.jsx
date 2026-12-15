@@ -37,11 +37,11 @@ function CompareRoomPage() {
 
 export default function RoomSection() {
   return (
-    <section className="min-h-screen my-8 px-4 md:px-8">
+    <section className="min-h-screen">
       <Routes>
         <Route index element={<RoomList />} />
-        <Route path=":referencia" element={<RoomDetail />} />
-        <Route path="compare" element={<CompareRoomPage />} />
+        <Route path=":referencia" element={<div className="my-8"><RoomDetail /></div>} />
+        <Route path="compare" element={<div className="my-8 mx-auto w-[var(--site-content-width)]"><CompareRoomPage /></div>} />
       </Routes>
     </section>
   );

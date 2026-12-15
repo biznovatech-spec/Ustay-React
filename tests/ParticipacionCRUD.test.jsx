@@ -13,12 +13,12 @@ it('crea, edita y elimina una reseña desde el cuarto', async () => {
   const borrar=vi.spyOn(api,'delete').mockResolvedValue({valoracion:0});
   const confirmar=vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
   render(<ResenasCuarto id={7} puedeResenar />);
-  await userEvent.selectOptions(screen.getByLabelText('Calificación'),'4');
+  await userEvent.click(screen.getByRole('radio', { name: 'Puntuar con 4 estrellas' }));
   await userEvent.type(screen.getByLabelText('Comentario de tu reseña'),'Buen cuarto');
   await userEvent.click(screen.getByRole('button',{name:'Guardar reseña'}));
   await screen.findByText('Reseña guardada.');
   expect(guardar).toHaveBeenCalledWith('/resena/cuarto/7',{calificacion:4,comentario:'Buen cuarto'},{auth:true});
-  await userEvent.selectOptions(screen.getByLabelText('Calificación'),'5');
+  await userEvent.click(screen.getByRole('radio', { name: 'Puntuar con 5 estrellas' }));
   await userEvent.click(screen.getByRole('button',{name:'Actualizar reseña'}));
   await screen.findByText('Reseña guardada.');
   expect(guardar).toHaveBeenLastCalledWith('/resena/cuarto/7',{calificacion:5,comentario:'Buen cuarto'},{auth:true});
