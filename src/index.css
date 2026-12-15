@@ -38,48 +38,8 @@
   font-style  : regular;
   font-weight : 200 700;
   font-display: swap;
-  src         : url('@/presentation/assets/fonts/Kadwa-Regular.ttf') format("truetype");
+  src         : url('@/presentation/assets/fonts/Kadwa-Regular.woff2') format("woff2");
 }
-@font-face {
-    font-family: 'Quicksand';
-    font-style: normal;
-    font-weight: 300;
-    font-display: swap;
-    src: url('@/presentation/assets/fonts/Quicksand-Light.ttf') format('truetype');
-}
-
-@font-face {
-    font-family: 'Quicksand';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('@/presentation/assets/fonts/Quicksand-Regular.ttf') format('truetype');
-}
-
-@font-face {
-    font-family: 'Quicksand';
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-    src: url('@/presentation/assets/fonts/Quicksand-Medium.ttf') format('truetype');
-}
-
-@font-face {
-    font-family: 'Quicksand';
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-    src: url('@/presentation/assets/fonts/Quicksand-SemiBold.ttf') format('truetype');
-}
-
-@font-face {
-    font-family: 'Quicksand';
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url('@/presentation/assets/fonts/Quicksand-Bold.ttf') format('truetype');
-}
-
 @layer base {
   html {
       /* @apply transition-colors duration-300; */
