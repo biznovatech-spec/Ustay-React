@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" preserveAspectRatio="none">
+  <defs>
+    <pattern id="blocks" width="82" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+      <path d="M0 60V0H82M0 28H82M14 0V28M27 0V60M41 0V28M56 0V60M68 28V60M0 44H27" fill="none" stroke="#514b48" stroke-width=".85"/>
+    </pattern>
+    <pattern id="east" href="#blocks" patternTransform="rotate(-32) scale(.85)"/>
+    <pattern id="center" href="#blocks" patternTransform="rotate(-8) scale(.76)"/>
+  </defs>
+  <rect width="800" height="460" fill="#242326"/>
+  <rect width="800" height="460" fill="url(#blocks)"/>
+  <g fill="#29272a">
+    <path id="mid" d="M196 0H490L534 184L458 271L394 460H302L333 332L255 221L297 98Z"/>
+    <path id="right" d="M490 0H800V460H394L458 271L534 184Z"/>
+  </g>
+  <use href="#mid" fill="url(#center)"/>
+  <use href="#right" fill="url(#east)"/>
+  <path fill="#1c1d21" d="M0 270L45 288L62 279Q132 313 188 318T290 357L311 379L339 391L359 432L397 460H0Z"/>
+  <path fill="#202124" d="M363 0L451 61L493 44L548 70L620 40L678 45L741 0ZM800 184L751 206L733 251L689 251L635 300L672 364L800 320Z"/>
+  <g stroke="#605752" stroke-opacity=".62" stroke-width="2" fill="none">
+    <path d="M0 265L68 273L179 301L255 326Q311 339 353 419L400 460M0 139L255 221L458 192L587 131L800 41M196 0L297 98L255 221L212 310M333 332L394 460M302 460L333 332L255 221M490 0L534 184L458 271L394 460"/>
+    <path d="M0 203L257 283L458 271L629 167L800 148M141 0L49 281M220 0L124 284M0 54L172 106L297 98L418 81L534 184L712 460M412 460L493 356L600 324L800 449M377 0L431 374M771 0L580 245L624 399L583 460"/>
+    <path d="M0 92L149 141L185 183L333 165L376 200L393 349L354 426M260 0L326 86L355 278L457 310L553 281L800 415M592 0L635 76L711 197L800 216"/>
+  </g>
+  <path d="M0 22Q107 72 161 66T293 93T404 113Q468 136 497 113T596 97L653 75Q708 74 800 10" stroke="#171a21" stroke-width="6" fill="none"/>
+  <path d="M0 256L110 207L255 250L344 239L426 198L498 161L587 131L800 41" stroke="#c89169" stroke-opacity=".32" stroke-width="2.5" fill="none"/>
+</svg>

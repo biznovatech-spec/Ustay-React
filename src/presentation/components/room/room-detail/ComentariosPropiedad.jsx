@@ -1,3 +1,4 @@
+import Opinion from './Opinion';
 import { useCallback, useEffect, useState } from 'react';
 import { api, consultaDe } from '@/infrastructure/http';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
@@ -22,7 +23,7 @@ export default function ComentariosPropiedad({ id, puedeComentar }) {
   }, [ruta, puedeComentar]);
   async function enviar(e, comentarioId) {
     e.preventDefault();
-    if (estado.cargando) return;
+    if (!puedeComentar || estado.cargando) return;
     const valor = new FormData(e.currentTarget).get(comentarioId ? 'motivo' : 'comentario');
     setEstado({ cargando: true });
     try {
@@ -61,10 +62,10 @@ export default function ComentariosPropiedad({ id, puedeComentar }) {
     {cargando && <p role="status">Cargando comentarios…</p>}
     {error && <button type="button" onClick={recargar}>No se pudieron cargar. Reintentar</button>}
     {!cargando && !error && !datos?.items.length && <p>Todavía no hay comentarios.</p>}
-    <ul className="space-y-3">{datos?.items.map(item => <li key={item.comentario_id} className="rounded-lg border bg-white p-4">
-      <strong>{item.autor}</strong><p className="whitespace-pre-wrap break-words">{item.comentario}</p>
+    <ul className="room-posts">{datos?.items.map(item => <li key={item.comentario_id}>
+      <Opinion item={item} />
       {puedeComentar && propio !== item.comentario_id && <button type="button" className="mt-2 text-sm underline" onClick={() => reportar(item.comentario_id)}>Reportar comentario</button>}
-      {reporte === item.comentario_id && <form onSubmit={e => enviar(e, item.comentario_id)} className="mt-2 space-y-2">
+      {puedeComentar && reporte === item.comentario_id && <form onSubmit={e => enviar(e, item.comentario_id)} className="mt-2 space-y-2">
         <label className="block">Motivo del reporte<textarea name="motivo" className="block w-full rounded border p-2" required maxLength={500} /></label>
         <Button type="submit" disabled={estado.cargando}>Enviar reporte</Button>
         <button type="button" className="ml-3 underline" onClick={() => reportar(null)}>Cancelar</button>

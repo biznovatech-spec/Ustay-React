@@ -1,4 +1,6 @@
 :root {
+    --site-gutter: clamp(24px, 5vw, 120px);
+    --site-content-width: calc(100% - 2 * var(--site-gutter));
     margin: 0;
     padding: 0;
     overflow: auto;

@@ -1,14 +1,14 @@
-export const IconLogo = ({ className }) => (
-  <svg
-    viewBox="0 0 47 45"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className} // Aquí puedes controlar el color desde el CSS
-  >
-    <g transform="translate(0.000000,45.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
-      <path d="M125 353 c-130 -89 -118 -79 -114 -92 2 -6 53 23 113 64 60 41 114 72 120 68 6 -4 52 -34 101 -68 114 -78 115 -79 115 -63 -1 7 -19 25 -40 40 -34 24 -40 33 -40 63 0 19 5 35 10 35 6 0 10 7 10 15 0 10 -10 15 -30 15 -30 0 -30 -1 -24 -41 l7 -42 -59 40 -60 41 -109 -75z" />
-      <path d="M162 332 c-55 -36 -72 -52 -72 -70 0 -22 4 -21 68 24 37 26 72 47 77 47 6 0 40 -21 78 -47 63 -45 67 -46 67 -24 0 16 -14 32 -48 54 -109 71 -88 69 -170 16z" />
-      <path d="M157 273 c-4 -3 -7 -48 -7 -99 0 -105 -1 -104 90 -104 37 0 62 5 69 14 16 19 11 188 -6 194 -10 3 -13 -19 -13 -87 l0 -91 -55 0 -55 0 0 90 c0 83 -5 101 -23 83z" />
-      <path d="M108 236 c-15 -11 -18 -28 -18 -90 0 -68 3 -80 25 -101 22 -23 32 -25 120 -25 88 0 98 2 120 25 22 21 25 33 25 102 0 67 -3 80 -20 91 -19 12 -20 10 -20 -66 0 -102 -10 -112 -106 -112 -38 0 -76 5 -84 10 -11 6 -16 34 -20 94 -5 78 -6 84 -22 72z" />
-    </g>
-  </svg>
-);
+export const IconLogo = ({ className, full = false, color }) => {
+  const src = full ? '/viveaca-com.svg' : '/viveaca.svg';
+  const aspectRatio = full ? '928 / 830' : '940 / 586';
+  // Render the brushwork directly unless the view requests a tint.
+  if (!color) {
+    return <img src={src} alt="Viveaca" className={className}
+      srcSet={full ? '/viveaca-com-sm.svg 309w, /viveaca-com.svg 928w' : undefined}
+      sizes={full ? '112px' : undefined}
+      style={{ aspectRatio, objectFit: 'contain' }} />;
+  }
+  const mask = `url(${src}) center / contain no-repeat`;
+  return <span role="img" aria-label="Viveaca" className={className}
+    style={{ display: 'inline-block', aspectRatio, backgroundColor: color, mask, WebkitMask: mask }} />;
+};

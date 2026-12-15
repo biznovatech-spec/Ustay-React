@@ -1,64 +1,55 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
-import { FOTO_POR_DEFECTO } from '@/shared/fotos';
+import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiGrid, FiX } from 'react-icons/fi';
+import { FOTO_POR_DEFECTO, fotoPublica, esMuestra } from '@/shared/fotos';
 
-const urlDe = (foto) => foto?.url_imagen || foto?.foto || foto || FOTO_POR_DEFECTO;
-
-// la tira de fotos del cuarto: tres a la vista en pantalla ancha, una en el movil
-const ImageGallery = ({ images = [] }) => {
+export default function ImageGallery({ cuarto, children, precio }) {
   const { t } = useTranslation();
-  const tira = useRef(null);
-
-  const desplazar = (hacia) => {
-    const ancho = tira.current?.clientWidth || 0;
-    tira.current?.scrollBy({ left: hacia === 'izquierda' ? -ancho / 3 : ancho / 3, behavior: 'smooth' });
+  const dialog = useRef(null);
+  const [indice, seleccionar] = useState(0);
+  const urls = cuarto.fotos.map(f => typeof f === 'string' ? f : f?.url_imagen || f?.foto).filter(Boolean);
+  const fotos = urls.map((url, i) => fotoPublica(url, cuarto.cuarto_id, i));
+  const total = fotos.length;
+  const mover = delta => seleccionar(actual => (actual + delta + total) % total);
+  const abrir = i => {
+    seleccionar(i);
+    dialog.current.showModal();
   };
-
-  if (!images.length) {
-    return <img src={FOTO_POR_DEFECTO} alt="" className="h-full w-full object-cover" />;
-  }
-
+  const reemplazar = e => {
+    if (e.currentTarget.getAttribute('src') !== FOTO_POR_DEFECTO) e.currentTarget.src = FOTO_POR_DEFECTO;
+  };
+  const foto = i => (
+    <button className="room-shot" type="button" onClick={() => abrir(i)}
+      aria-label={t('cuartos.foto', { numero: i + 1 })} key={i}>
+      <img src={fotos[i]} alt="" onError={reemplazar} fetchPriority={i === 0 ? 'high' : 'auto'} />
+      {i === 1 && <FiArrowUpRight className="room-expand" />}
+      {(i === 3 || (i === 1 && total === 2) || (i === 2 && total === 3)) &&
+        <span className="room-count"><FiGrid />{t('detalle.fotos', { count: total })}</span>}
+    </button>
+  );
   return (
-    <div className="relative h-full w-full">
-      <div
-        ref={tira}
-        className="scrollbar-hide flex h-full cursor-grab gap-1 overflow-x-auto active:cursor-grabbing"
-        style={{ scrollSnapType: 'x mandatory' }}
-      >
-        {images.map((foto, i) => (
-          <img
-            key={urlDe(foto)}
-            src={urlDe(foto)}
-            alt={t('cuartos.foto', { numero: i + 1 })}
-            style={{ scrollSnapAlign: 'start' }}
-            className="h-full w-full flex-shrink-0 object-cover md:w-1/2 lg:w-1/3"
-          />
-        ))}
+    <div className="room-gallery" data-count={Math.min(total, 4)}>
+      <div className="room-cover">
+        {total ? foto(0) : <img src={FOTO_POR_DEFECTO} alt="" />}
+        {children}
+        {urls.some(esMuestra) && <small>{t('portada.example')}</small>}
       </div>
-
-      {images.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={() => desplazar('izquierda')}
-            aria-label={t('cuartos.fotoAnterior')}
-            className="absolute top-1/2 left-2 -translate-y-1/2 bg-secondary/80 p-2 text-white transition hover:bg-secondary"
-          >
-            <FaChevronLeft />
-          </button>
-          <button
-            type="button"
-            onClick={() => desplazar('derecha')}
-            aria-label={t('cuartos.fotoSiguiente')}
-            className="absolute top-1/2 right-2 -translate-y-1/2 bg-secondary/80 p-2 text-white transition hover:bg-secondary"
-          >
-            <FaChevronRight />
-          </button>
-        </>
-      )}
+      {total > 1 && foto(1)}
+      {precio}
+      {total > 2 && <div className="room-thumbs">{foto(2)}{total > 3 && foto(3)}</div>}
+      {total > 0 && <dialog className="room-viewer" ref={dialog} aria-label={cuarto.nombre}
+        onKeyDown={e => {
+          if (e.key === 'ArrowRight') mover(1);
+          if (e.key === 'ArrowLeft') mover(-1);
+        }}>
+        <button type="button" aria-label={t('detalle.cerrar')} onClick={() => dialog.current.close()}><FiX /></button>
+        <img src={fotos[indice]} onError={reemplazar} alt={t('cuartos.foto', { numero: indice + 1 })} />
+        <div>
+          {total > 1 && <button aria-label={t('cuartos.fotoAnterior')} onClick={() => mover(-1)}><FiChevronLeft /></button>}
+          <span aria-live="polite">{indice + 1} / {total}</span>
+          {total > 1 && <button aria-label={t('cuartos.fotoSiguiente')} onClick={() => mover(1)}><FiChevronRight /></button>}
+        </div>
+      </dialog>}
     </div>
   );
-};
-
-export default ImageGallery;
+}

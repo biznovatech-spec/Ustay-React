@@ -11,6 +11,7 @@ import ContactPage from './presentation/pages/ContacPage';
 import FavoritePage from './presentation/pages/FavoritePage';
 import Header from './presentation/components/Header';
 import Footer from './presentation/components/Footer';
+import BackToTop from './presentation/components/BackToTop';
 import Error404Page from './presentation/pages/Error404Page';
 import { AuthProvider, useAuth } from '@/presentation/contexts/AuthContext';
 import { FavoritesProvider } from '@/presentation/contexts/FavoritesContext';
@@ -125,6 +126,7 @@ function AppContent() {
         <Route path="*" element={<Error404Page />} />
       </Routes>
       {displayHeaderFooter && <Footer className="mt-auto" />}
+      {displayHeaderFooter && <BackToTop key={path} />}
     </>
   );
 }

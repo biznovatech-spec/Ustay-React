@@ -43,7 +43,7 @@ function Resumen() {
   const consultar = useCallback(() => api.get(admin + '/resumen', acceso), []);
   const consulta = usePaginado(consultar);
   if (!consulta.datos || consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
-  return <section aria-label="Métricas de UStay" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  return <section aria-label="Métricas de Viveaca" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {Object.entries(metrica).map(([clave, etiqueta]) => <div key={clave} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       <FiActivity className="mb-3 text-primary" aria-hidden="true" />
       <p className="text-sm text-slate-600">{etiqueta}</p>
@@ -186,7 +186,7 @@ export default function StaffIMS({ esAdmin }) {
       </div>
     </nav>
     <div className="border-b border-gray-200 bg-secondary text-white"><div className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
-      <h1 className="flex items-center gap-3 text-2xl font-bold">{esAdmin ? <FiHome /> : <FiClipboard />}{esAdmin ? 'Administración de UStay' : 'Panel de inspección'}</h1>
+      <h1 className="flex items-center gap-3 text-2xl font-bold">{esAdmin ? <FiHome /> : <FiClipboard />}{esAdmin ? 'Administración de Viveaca' : 'Panel de inspección'}</h1>
     </div></div>
     <main className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
       <Routes>

@@ -51,7 +51,7 @@ const CompareRoom = ({ rooms = [] }) => {
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <h2 className="mb-6 text-2xl font-bold text-secondary">{t('comparar.titulo')}</h2>
 
       <div className="overflow-x-auto rounded-lg border border-gray-200">
