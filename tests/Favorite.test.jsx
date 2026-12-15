@@ -6,6 +6,9 @@ import Favorite from '@/presentation/components/favorite/Favorite';
 import FavoriteTable from '@/presentation/components/favorite/FavoriteTable';
 import * as servicio from '@/infrastructure/services/favorite.service';
 
+// los huecos que laten, con o sin la guarda de movimiento reducido
+const LATIDO = '[class*="animate-pulse"]';
+
 // la sesion se simula: aqui se prueba la pantalla, no el contexto
 const sesion = { isAuthenticated: false, usuarioId: null };
 vi.mock('@/presentation/contexts/AuthContext', () => ({
@@ -56,7 +59,7 @@ describe('Favoritos', () => {
     const { container } = pintar();
 
     expect(screen.queryByText(/no tienes favoritos/i)).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(LATIDO).length).toBeGreaterThan(0);
   });
 
   test('cada fila lleva el nombre, la direccion, el tipo y el precio con su periodo', async () => {

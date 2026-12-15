@@ -3,6 +3,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Testimonials from '@/presentation/components/Testimonials';
 import * as servicio from '@/infrastructure/services/testimonial.service';
 
+// los huecos que laten, con o sin la guarda de movimiento reducido
+const LATIDO = '[class*="animate-pulse"]';
+
 const testimonio = (extra = {}) => ({
   testimonio_id: 1,
   nombre: 'Lucia Ramos',
@@ -24,7 +27,7 @@ describe('Testimonials', () => {
     const { container } = render(<Testimonials />);
 
     expect(screen.getByRole('heading', { name: 'Cada hogar tiene una historia.' })).toBeInTheDocument();
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(LATIDO).length).toBeGreaterThan(0);
   });
 
   test('con datos pinta el nombre, el cargo y el texto del partner', async () => {
