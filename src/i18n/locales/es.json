@@ -8,10 +8,22 @@
     "introWord": "HOGAR",
     "introAction": "Explorar alojamientos",
     "introCards": [
-      ["Distintos espacios", "Habitaciones individuales, compartidas y minidepartamentos."],
-      ["Vivienda para estudiantes", "Elige según tu presupuesto y tu rutina."],
-      ["Cerca de tus clases", "Compara zonas y reduce tu tiempo de traslado."],
-      ["Contacto directo", "Habla con el propietario y coordina una visita."]
+      [
+        "Distintos espacios",
+        "Habitaciones individuales, compartidas y minidepartamentos."
+      ],
+      [
+        "Vivienda para estudiantes",
+        "Elige según tu presupuesto y tu rutina."
+      ],
+      [
+        "Cerca de tus clases",
+        "Compara zonas y reduce tu tiempo de traslado."
+      ],
+      [
+        "Contacto directo",
+        "Habla con el propietario y coordina una visita."
+      ]
     ],
     "galleryLead": "Descubre",
     "galleryTitle": "Tu próximo hogar",
@@ -297,7 +309,12 @@
     "enlazada": "Enlazada",
     "sinEnlazar": "Sin enlazar",
     "estado": "Estado de la cuenta",
-    "activaDesde": "Tu cuenta está activa desde el {{fecha}}."
+    "activaDesde": "Tu cuenta está activa desde el {{fecha}}.",
+    "cambiarCorreo": "Cambiar correo",
+    "nuevoCorreo": "Nuevo correo electrónico",
+    "correoActualizado": "Correo actualizado. Revisa tu bandeja para verificarlo.",
+    "correoInvalido": "Escribe un correo válido.",
+    "correoIgual": "Escribe una dirección distinta a la actual."
   },
   "notificaciones": {
     "titulo": "Notificaciones por correo",

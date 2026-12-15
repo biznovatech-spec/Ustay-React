@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FcGoogle } from 'react-icons/fc';
 import { MdLockOutline, MdOutlineMailOutline, MdOutlineVerified } from 'react-icons/md';
-import { changePassword } from '@/infrastructure/services/user.service';
+import { changePassword, updateEmail } from '@/infrastructure/services/user.service';
 import Alert from '@/presentation/components/common/Alert';
 import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
 import { usePerfil } from './usePerfil';
@@ -42,6 +42,8 @@ export default function SecurityProfile() {
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState(null);
   const [claves, setClaves] = useState({ actual: '', nueva: '', repetida: '' });
+  const [correoAbierto, setCorreoAbierto] = useState(false);
+  const [correoNuevo, setCorreoNuevo] = useState('');
 
   if (cargando) return <ProfileSkeleton filas={3} />;
   if (error || !perfil) {
@@ -76,6 +78,28 @@ export default function SecurityProfile() {
     }
   };
 
+  const guardarCorreo = async () => {
+    const direccion = correoNuevo.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(direccion)) {
+      return setAviso({ mensaje: t('seguridad.correoInvalido'), tipo: 'error' });
+    }
+    if (direccion.toLowerCase() === perfil.correo_electronico.toLowerCase()) {
+      return setAviso({ mensaje: t('seguridad.correoIgual'), tipo: 'error' });
+    }
+
+    setGuardando(true);
+    try {
+      await updateEmail(direccion);
+      setAviso({ mensaje: t('seguridad.correoActualizado'), tipo: 'success' });
+      setCorreoAbierto(false);
+      setCorreoNuevo('');
+    } catch (fallo) {
+      setAviso({ mensaje: fallo.message || t('seguridad.errorCambiar'), tipo: 'error' });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {aviso && <Alert message={aviso.mensaje} type={aviso.tipo} onClose={() => setAviso(null)} />}
@@ -92,7 +116,35 @@ export default function SecurityProfile() {
               no={t('seguridad.sinVerificar')}
             />
           }
-        />
+        >
+          {!correoAbierto && (
+            <button type="button" onClick={() => setCorreoAbierto(true)} className="profile-action"
+              aria-label={t('seguridad.cambiarCorreo')}>
+              {t('seguridad.cambiar')}
+            </button>
+          )}
+        </Metodo>
+
+        {correoAbierto && (
+          <div className="pt-4">
+            <EditForm
+              guardando={guardando}
+              onGuardar={guardarCorreo}
+              onCancelar={() => { setCorreoAbierto(false); setCorreoNuevo(''); }}
+              textoGuardar={t('seguridad.cambiarCorreo')}
+            >
+              <input
+                className={campo}
+                type="email"
+                value={correoNuevo}
+                onChange={(evento) => setCorreoNuevo(evento.target.value)}
+                placeholder={t('seguridad.nuevoCorreo')}
+                aria-label={t('seguridad.nuevoCorreo')}
+                autoFocus
+              />
+            </EditForm>
+          </div>
+        )}
 
         <Metodo
           Icono={MdLockOutline}
@@ -115,6 +167,7 @@ export default function SecurityProfile() {
               type="button"
               onClick={() => setAbierto(true)}
               className="profile-action"
+              aria-label={t('seguridad.cambiarContrasena')}
             >
               {t('seguridad.cambiar')}
             </button>

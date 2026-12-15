@@ -8,10 +8,22 @@
     "introWord": "HOME",
     "introAction": "Explore listings",
     "introCards": [
-      ["A space for you", "Single rooms, shared rooms and studio flats."],
-      ["Student housing", "Choose a space that fits your budget and routine."],
-      ["Close to class", "Compare areas and shorten your commute."],
-      ["Direct contact", "Talk to the owner and arrange a visit."]
+      [
+        "A space for you",
+        "Single rooms, shared rooms and studio flats."
+      ],
+      [
+        "Student housing",
+        "Choose a space that fits your budget and routine."
+      ],
+      [
+        "Close to class",
+        "Compare areas and shorten your commute."
+      ],
+      [
+        "Direct contact",
+        "Talk to the owner and arrange a visit."
+      ]
     ],
     "galleryLead": "Discover",
     "galleryTitle": "Your next home",
@@ -297,7 +309,12 @@
     "enlazada": "Linked",
     "sinEnlazar": "Not linked",
     "estado": "Account status",
-    "activaDesde": "Your account has been active since {{fecha}}."
+    "activaDesde": "Your account has been active since {{fecha}}.",
+    "cambiarCorreo": "Change email",
+    "nuevoCorreo": "New email address",
+    "correoActualizado": "Email updated. Check your inbox to verify it.",
+    "correoInvalido": "Enter a valid email address.",
+    "correoIgual": "Enter an address different from the current one."
   },
   "notificaciones": {
     "titulo": "Email notifications",

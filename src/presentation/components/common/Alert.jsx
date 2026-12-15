@@ -23,8 +23,9 @@ const Alert = ({ message, onClose, type = 'success' }) => {
 
   return (
     <div
-      role="status"
-      aria-live="polite"
+      // un error interrumpe la lectura; un acierto espera su turno
+      role={type === 'error' ? "alert" : "status"}
+      aria-live={type === 'error' ? "assertive" : "polite"}
       className={`fixed right-4 top-24 flex max-w-sm items-start gap-3 rounded-lg ${fondo} ${CAPAS.aviso} px-4 py-3 text-white shadow-xl`}
     >
       <Icono className="mt-0.5 shrink-0 text-lg" />

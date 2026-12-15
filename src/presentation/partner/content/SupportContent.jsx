@@ -29,20 +29,20 @@ function Ilustracion() {
 
 function Contacto() {
   return (
-    <aside className="self-start rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-      <span className="mb-4 grid size-12 place-items-center rounded-xl bg-orange-50 text-orange-700"><FiHeadphones size={24} /></span>
-      <h2 className="text-xl font-bold">¿Necesitas más ayuda?</h2>
-      <p className="mb-5 mt-2 text-sm leading-6 text-slate-600">Cuéntanos en qué paso te quedaste y qué mensaje apareció.</p>
+    <aside className="self-start rounded-[22px] border border-[#eae8e5] bg-white p-6 shadow-[0_12px_42px_#36281a0d]">
+      <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-[#fff0e6] text-[#b84609]"><FiHeadphones size={24} /></span>
+      <h2 className="text-xl font-semibold tracking-tight">¿Necesitas más ayuda?</h2>
+      <p className="mb-5 mt-2 text-[15px] leading-6 text-[#676460]">Cuéntanos en qué paso te quedaste y qué mensaje apareció.</p>
       <a href={'mailto:' + canales.correo + '?subject=' + encodeURIComponent('Soporte Viveaca · Panel IMS')}
-        className="flex items-center gap-3 rounded-lg bg-secondary px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">
+        className="flex items-center gap-3 rounded-full bg-gradient-to-br from-[#f86b24] via-[#ff9522] to-[#ffbd35] px-5 py-3.5 text-[15px] font-semibold text-white">
         <FiMail size={19} /> Escribir por correo <FiArrowUpRight className="ml-auto" />
       </a>
       <a href={canales.whatsapp} target="_blank" rel="noopener noreferrer"
-        className="mt-3 flex items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 text-sm font-bold hover:bg-gray-50">
+        className="mt-3 flex items-center gap-3 rounded-full border border-[#dfdcd9] px-5 py-3.5 text-[15px] font-semibold hover:bg-[#f3f1ee]">
         <FaWhatsapp size={20} className="text-emerald-700" /> Abrir WhatsApp <FiArrowUpRight className="ml-auto" />
       </a>
-      <p className="mt-4 break-words text-center text-sm text-slate-600">{canales.correo}</p>
-      <p className="mt-5 flex gap-2 border-t border-gray-200 pt-4 text-xs font-medium leading-5 text-slate-600">
+      <p className="mt-4 break-words text-center text-sm text-[#676460]">{canales.correo}</p>
+      <p className="mt-5 flex gap-2 border-t border-[#eae8e5] pt-4 text-[13px] leading-5 text-[#676460]">
         <FiShield className="mt-1 shrink-0" /> Nunca compartas tu contraseña ni códigos de verificación.
       </p>
     </aside>
@@ -67,13 +67,13 @@ export default function SupportContent() {
 
   return (
     <main className="pb-14 text-secondary">
-      <header className="bg-secondary text-white">
+      <header className="bg-[#211f1c] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-4 py-7 sm:px-8">
           <div className="w-full max-w-2xl">
-            <p className="mb-2 flex items-center gap-2 text-sm font-bold text-orange-300"><FiHeadphones /> Soporte IMS</p>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">¿Cómo podemos ayudarte?</h1>
+            <p className="mb-2 flex items-center gap-2 text-sm font-medium text-[#ffbd35]"><FiHeadphones /> Soporte IMS</p>
+            <h1 className="text-3xl font-semibold tracking-[-.035em] sm:text-4xl">¿Cómo podemos ayudarte?</h1>
 {import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/faq" target="_blank" rel="noreferrer">FAQ</a><a href="/contact" target="_blank" rel="noreferrer">Contacto</a><a href="/complaints" target="_blank" rel="noreferrer">Libro de Reclamaciones</a></div>}
-            <div role="search" className="mt-5 flex items-center gap-3 rounded-xl bg-white px-4 text-secondary focus-within:ring-2 focus-within:ring-primary">
+            <div role="search" className="mt-5 flex items-center gap-3 rounded-2xl bg-white px-5 text-[#211f1c] focus-within:ring-2 focus-within:ring-[#d9551a]">
               <FiSearch size={20} className="shrink-0 text-gray-500" />
               <input value={texto} onChange={e => buscar(e.target.value)} aria-label="Buscar en soporte"
                 placeholder="Busca por tema o palabra clave" className="min-w-0 flex-1 py-4 text-sm outline-none sm:text-base" />
@@ -89,25 +89,25 @@ export default function SupportContent() {
             const Icono = iconos[i];
             return <button type="button" key={nombre} aria-pressed={tema === i}
               onClick={() => { setTema(i); setAbierta(null); }}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold hover:border-orange-400 aria-pressed:border-primary aria-pressed:bg-orange-50 aria-pressed:text-orange-800 sm:px-5">
+              className="flex items-center gap-2 rounded-full border border-[#eae8e5] bg-white px-4 py-2.5 text-[15px] font-medium hover:border-[#f3c7a6] aria-pressed:border-[#e8661f] aria-pressed:bg-[#fff7f1] aria-pressed:text-[#b84609] sm:px-5">
               <Icono aria-hidden />{nombre}
             </button>;
           })}
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
-          <section className="min-w-0 rounded-2xl border border-gray-200 bg-white px-5 shadow-sm sm:px-7">
-            <div className="flex items-center justify-between gap-3 border-b border-gray-200 py-5">
-              <h2 className="text-xl font-bold">{palabras.length ? 'Resultados' : 'Preguntas frecuentes'}</h2>
-              <span role="status" className="text-sm text-slate-500">{resultados.length} {resultados.length === 1 ? 'pregunta' : 'preguntas'}</span>
+          <section className="min-w-0 rounded-[22px] border border-[#eae8e5] bg-white px-5 shadow-[0_12px_42px_#36281a0d] sm:px-7">
+            <div className="flex items-center justify-between gap-3 border-b border-[#eae8e5] py-5">
+              <h2 className="text-xl font-semibold tracking-tight">{palabras.length ? 'Resultados' : 'Preguntas frecuentes'}</h2>
+              <span role="status" className="text-sm text-[#676460]">{resultados.length} {resultados.length === 1 ? 'pregunta' : 'preguntas'}</span>
             </div>
             {resultados.length === 0 && <div className="py-10 text-center">
-              <p className="font-semibold">No encontramos coincidencias.</p>
-              <button type="button" className="mt-3 font-bold text-orange-800 underline" onClick={() => { buscar(''); setTema(0); }}>Ver todas las preguntas</button>
+              <p className="font-medium">No encontramos coincidencias.</p>
+              <button type="button" className="mt-3 font-medium text-[#b84609] underline underline-offset-4" onClick={() => { buscar(''); setTema(0); }}>Ver todas las preguntas</button>
             </div>}
             {resultados.map(({ grupo, titulo, respuesta, id }) => {
               const abierto = abierta === id;
               const Icono = iconos[grupo];
-              return <div key={id} className="border-b border-gray-200 last:border-0">
+              return <div key={id} className="border-b border-[#eae8e5] last:border-0">
                 <h3><button type="button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierta(abierto ? null : id)}
                   className="flex w-full items-center gap-3 py-4 text-left text-[15px] font-semibold hover:text-orange-800 sm:gap-4">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-orange-700"><Icono size={17} /></span>
