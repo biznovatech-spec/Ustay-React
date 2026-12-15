@@ -1,24 +1,57 @@
+import { FiArrowDownLeft, FiArrowUpRight, FiInbox } from 'react-icons/fi';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import Paginator from '@/presentation/components/common/Paginator';
+import '../ims.css';
 
-const fecha = valor => valor.slice(0, 10).split('-').reverse().join('/');
+const dia = (valor) => valor.slice(0, 10).split('-').reverse().join('/');
+
+const momento = (valor) =>
+  new Date(valor).toLocaleString('es-PE', {
+    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'America/Lima',
+  });
 
 export default function HistoryModal({ consultar, recargas = false }) {
   const { datos, cargando, error, recargar, paginacion, irAPagina } = usePaginado(consultar, { porPagina: 8, desplazar: false });
-  if (cargando) return <p role="status">Cargando movimientos…</p>;
-  if (error) return <button onClick={recargar} className="underline">Reintentar consulta</button>;
+
+  if (cargando) return <p role="status" className="ims-modal-vacio">Cargando movimientos…</p>;
+  if (error) {
+    return (
+      <div className="ims-modal-vacio">
+        <p>No se pudo consultar el historial.</p>
+        <button onClick={recargar} className="font-medium text-[#b84609] underline underline-offset-4">Reintentar</button>
+      </div>
+    );
+  }
+
   const filas = recargas ? datos.recargas : datos.historial;
-  if (!filas.length) return <p className="py-6 text-center text-gray-500">Todavía no hay movimientos.</p>;
-  return <>
-    <ul className="divide-y divide-gray-100">
-      {filas.map(f => <li key={f.recarga_id ?? f.promocion_id} className="flex items-center justify-between gap-3 py-3 text-sm">
-        <div>
-          <strong>{recargas ? 'S/ ' + f.monto_soles : f.nombre_plan}</strong>
-          <p className="text-xs text-gray-500">{recargas ? new Date(f.fecha_recarga).toLocaleString('es-PE', { timeZone: 'America/Lima' }) : fecha(f.fecha_inicio) + ' – ' + fecha(f.fecha_fin)}</p>
-        </div>
-        <strong className={recargas ? 'text-emerald-700' : ''}>{recargas ? '+' + f.puntos_obtenidos : '−' + f.puntos_utilizados} pts</strong>
-      </li>)}
-    </ul>
-    <div className="overflow-x-auto"><Paginator paginacion={paginacion} onPageChange={irAPagina} mostrarTotal={false} /></div>
-  </>;
+  if (!filas.length) {
+    return (
+      <div className="ims-modal-vacio">
+        <FiInbox size={30} aria-hidden />
+        <p>{recargas ? 'Todavía no has depositado puntos.' : 'Este cuarto no se ha promocionado todavía.'}</p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <ul>
+        {filas.map((f) => (
+          <li key={f.recarga_id ?? f.promocion_id} className="ims-movimiento">
+            <span className={'ims-movimiento-icono ' + (recargas ? 'ims-movimiento-entra' : 'ims-movimiento-sale')} aria-hidden>
+              {recargas ? <FiArrowDownLeft size={18} /> : <FiArrowUpRight size={18} />}
+            </span>
+            <span className="ims-movimiento-texto">
+              <strong>{recargas ? 'Depósito de S/ ' + f.monto_soles : f.nombre_plan}</strong>
+              <small>{recargas ? momento(f.fecha_recarga) : dia(f.fecha_inicio) + ' al ' + dia(f.fecha_fin)}</small>
+            </span>
+            <span className={'ims-movimiento-puntos ' + (recargas ? 'ims-movimiento-mas' : 'ims-movimiento-menos')}>
+              {recargas ? '+' + f.puntos_obtenidos : '−' + f.puntos_utilizados} pts
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Paginator paginacion={paginacion} onPageChange={irAPagina} mostrarTotal={false} />
+    </>
+  );
 }

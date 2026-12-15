@@ -99,3 +99,17 @@ describe('el enlace que cubre la tarjeta', () => {
     expect(contenida).toBe(true);
   });
 });
+
+describe('la marca sobre la foto', () => {
+  it('dice de que habla el numero, no lo deja suelto', () => {
+    pintarCuarto();
+    const marca = document.querySelector('.ims-marca');
+    expect(marca).toHaveTextContent('Piso 2');
+    expect(marca.textContent.trim()).not.toBe('2');
+  });
+
+  it('sin piso no dibuja la marca', () => {
+    pintarCuarto({ n_piso: null });
+    expect(document.querySelector('.ims-marca')).toBeNull();
+  });
+});

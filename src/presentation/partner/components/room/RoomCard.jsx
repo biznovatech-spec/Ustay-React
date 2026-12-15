@@ -38,9 +38,7 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
           ? <img src={foto} loading="lazy" onError={() => marcarFallo(true)} alt="" />
           : <FiImage size={34} />}
         {piso != null && (
-          <span className="ims-marca" title={'Piso ' + piso}>
-            <span className="sr-only">Piso </span>{piso}
-          </span>
+          <span className="ims-marca">Piso {piso}</span>
         )}
         {promocion?.estado === 'Activa' && <span className="ims-destacado">Destacado</span>}
       </div>
