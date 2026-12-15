@@ -31,6 +31,7 @@ import { useConsulta } from '@/presentation/hooks/useConsulta';
 import { useUsuarioId } from '@/presentation/contexts/AuthContext';
 import { copiarEnlaceCuarto } from '@/shared/rutasCuarto';
 import { enlaceWhatsApp } from '@/shared/contacto';
+import { fotoPublica } from '@/shared/fotos';
 
 /* ---------- Specs helpers ---------- */
 const SPECS = [
@@ -127,7 +128,7 @@ const RoomDetail = () => {
                         room.fotos.map((f, i) => (
                             <SwiperSlide key={i}>
                                 <img
-                                    src={f.url_imagen}
+                                    src={fotoPublica(f.url_imagen, room.cuarto_id, i)}
                                     alt={room.tipo_cuarto}
                                     className="h-full w-full object-cover"
                                 />

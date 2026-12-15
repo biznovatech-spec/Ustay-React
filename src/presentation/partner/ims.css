@@ -1,0 +1,182 @@
+/* el panel toma los neutros calidos del sitio publico, con su propio azul oscuro */
+.ims-card {
+  --ink: #211f1c;
+  --muted: #676460;
+  --line: #eae8e5;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: 340px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 10px 34px #36281a0a;
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.ims-card:hover { box-shadow: 0 16px 44px #36281a1a; transform: translateY(-2px); }
+
+/* la foto manda: manda el alto y lleva encima las marcas */
+.ims-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  flex-shrink: 0;
+  background: #f3f1ee;
+  overflow: hidden;
+}
+.ims-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ims-foto svg { color: #bdb8b2; }
+.ims-marca {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #1b1917b8;
+  backdrop-filter: blur(6px);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ims-destacado {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f86b24, #ffa32b);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.ims-cuerpo { display: flex; flex: 1; flex-direction: column; padding: 18px 20px 16px; gap: 10px; }
+.ims-card h2 { font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
+.ims-card h2 a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ims-card h2 a::after { content: ''; position: absolute; inset: 0; }
+.ims-card h2 a:hover { color: #b84609; }
+
+/* el precio es lo que se mira primero de un anuncio */
+.ims-precio { font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
+.ims-precio small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.ims-meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ims-meta span + span::before { content: '·'; margin-right: 6px; }
+.ims-direccion { color: var(--muted); font-size: 14px; line-height: 1.45; min-height: 41px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* un estado se lee de un vistazo por su punto, no solo por el color del texto */
+.ims-estado { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: #f3f1ee; color: #514d48; font-size: 13px; font-weight: 500; }
+.ims-estado::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #a8a39d; }
+.ims-estado-si { background: #eaf5ee; color: #216137; }
+.ims-estado-si::before { background: #2d7a46; }
+.ims-estado-no { background: #fdeeec; color: #9c2f22; }
+.ims-estado-no::before { background: #c0392b; }
+.ims-estado-espera { background: #fff4e6; color: #8a5312; }
+.ims-estado-espera::before { background: #d08214; }
+
+/* la fila de abajo: editar, borrar y la nota */
+.ims-acciones { margin-top: auto; display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); position: relative; z-index: 1; }
+.ims-icono {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  color: #514d48;
+  background: white;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.ims-icono:hover { background: #faf9f8; border-color: #d6d2cd; color: var(--ink); }
+.ims-icono:disabled { opacity: .5; }
+.ims-icono-riesgo:hover { background: #fdeeec; border-color: #f0c6c0; color: #9c2f22; }
+.ims-nota { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; }
+.ims-nota svg { color: #e8661f; }
+.ims-boton {
+  margin-left: auto;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f86b24, #ff9522 58%, #ffbd35);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ims-boton:hover:not(:disabled) { filter: brightness(.93); }
+.ims-boton:disabled { opacity: .6; }
+.ims-aviso { color: #9c2f22; font-size: 13px; line-height: 1.45; word-break: break-word; }
+
+.ims-card :focus-visible { outline: 2px solid #d9551a; outline-offset: 3px; border-radius: 12px; }
+
+/* las pestanas del panel: solo la abierta se subraya, y en el naranja de la marca */
+.ims-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 80rem;
+  margin: 0 auto;
+  overflow-x: auto;
+  background: white;
+  padding: 0 12px;
+}
+@media (width >= 768px) { .ims-nav { display: flex; padding: 0 32px; } }
+.ims-nav a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 4px 13px;
+  border-bottom: 3px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: #676460;
+  transition: color .15s ease, border-color .15s ease;
+}
+.ims-nav a:hover { color: #211f1c; }
+.ims-nav a[aria-current='page'] { color: #211f1c; font-weight: 600; border-bottom-color: #e8661f; }
+.ims-nav a[aria-current='page'] svg { color: #e8661f; }
+.ims-nav a:focus-visible { outline: 2px solid #d9551a; outline-offset: -3px; }
+
+/* el menu de secciones del dashboard, igual que el del perfil */
+.ims-menu-item {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #514d48;
+}
+.ims-menu-item:hover { background: #f7f6f4; }
+.ims-menu-item[aria-current] { background: #fff4ec; color: #b84609; font-weight: 600; }
+
+/* los contadores: la cifra manda y el icono la acompana */
+.ims-contador {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: #1b2232;
+  color: white;
+  transition: background .2s ease, transform .2s ease;
+}
+.ims-contador:hover { background: #243049; transform: translateY(-2px); }
+.ims-contador-titulo { font-size: 14px; font-weight: 500; color: #ffffffb8; }
+.ims-contador-cifra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+.ims-contador-cifra svg { font-size: 32px; color: #ff9522; }

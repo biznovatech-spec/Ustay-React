@@ -6,6 +6,7 @@ import { PiBuildings, PiDoorOpen } from 'react-icons/pi';
 import { fetchDashboard } from '@/infrastructure/services/partner.service';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import equipo from '@/presentation/assets/img/IMS-logo.webp';
+import '../ims.css';
 
 const precio = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const porPagina = 5;
@@ -30,25 +31,25 @@ function Menu() {
   return <nav aria-label="Secciones del dashboard" className="flex flex-wrap gap-1 rounded-lg bg-white p-3 lg:sticky lg:top-5 lg:flex-col lg:gap-0 lg:p-5">
     {secciones.map(([id, titulo]) => <a key={id} href={'#' + id} onClick={() => setActivo(id)}
       aria-current={activo === id ? 'location' : undefined}
-      className="border-b-2 border-slate-200 px-3 py-2.5 text-sm hover:bg-gray-50 aria-[current]:border-secondary aria-[current]:font-bold lg:border-b-0 lg:border-l-2 lg:px-5">{titulo}</a>)}
-    {accesos.map(([ruta, titulo]) => <Link key={ruta} to={'/IMS/' + ruta} className="border-b-2 border-slate-200 px-3 py-2.5 text-sm hover:border-secondary hover:bg-gray-50 lg:border-b-0 lg:border-l-2 lg:px-5">{titulo}</Link>)}
+      className="ims-menu-item">{titulo}</a>)}
+    {accesos.map(([ruta, titulo]) => <Link key={ruta} to={'/IMS/' + ruta} className="ims-menu-item">{titulo}</Link>)}
   </nav>;
 }
 
 function Contador({ propiedades, cuartos }) {
   const minis = cuartos.filter(c => c.tipo_cuarto_id === 4).length;
   const tarjetas = [
-    ['Propiedades', propiedades, FiHome, 'bg-blue-500', 'property'],
-    ['Minidepartamentos', minis, PiBuildings, 'bg-[#ff7557]', 'room'],
-    ['Cuartos', cuartos.length - minis, PiDoorOpen, 'bg-amber-400', 'room'],
+    ['Propiedades', propiedades, FiHome, 'property'],
+    ['Minidepartamentos', minis, PiBuildings, 'room'],
+    ['Cuartos', cuartos.length - minis, PiDoorOpen, 'room'],
   ];
   return <section id="contador" className="scroll-mt-5 rounded-lg bg-white p-4 sm:p-5">
     <h2 className="mb-4 flex items-center gap-3 text-xl font-bold"><FiColumns /> Contador</h2>
     <div className="grid gap-3 sm:grid-cols-3 lg:gap-5">
-      {tarjetas.map(([titulo, valor, Icono, color, ruta]) =>
-        <Link key={titulo} to={'/IMS/' + ruta} className="rounded-md bg-secondary p-4 text-white shadow-md transition hover:bg-slate-800 sm:py-5 xl:px-5">
-          <div className="flex items-center justify-between gap-1 text-sm font-bold xl:text-base">{titulo}<span className={'size-3 shrink-0 rounded-full ' + color} /></div>
-          <div className="mt-3 flex items-center justify-between text-4xl font-medium">{valor}<Icono size={34} aria-hidden /></div>
+      {tarjetas.map(([titulo, valor, Icono, ruta]) =>
+        <Link key={titulo} to={'/IMS/' + ruta} className="ims-contador">
+          <span className="ims-contador-titulo">{titulo}</span>
+          <span className="ims-contador-cifra">{valor}<Icono aria-hidden /></span>
         </Link>)}
     </div>
   </section>;
