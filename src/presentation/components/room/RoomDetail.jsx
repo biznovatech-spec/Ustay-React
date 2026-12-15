@@ -12,7 +12,7 @@ import './room-detail/detail.css';
 import EnlaceParaCopiar from '@/presentation/components/common/EnlaceParaCopiar';
 import Alert from '@/presentation/components/common/Alert';
 import ImageGallery from '../common/ImageCarousel';
-import { RoomDetailSkeleton } from '@/presentation/components/common/skeleton';
+import { RoomDetailSkeleton, Skeleton } from '@/presentation/components/common/skeleton';
 import ResenasCuarto from './room-detail/ResenasCuarto';
 import ComentariosPropiedad from './room-detail/ComentariosPropiedad';
 import { RoomCard } from './RoomCard';
@@ -110,10 +110,13 @@ function FichaCuarto({ referencia }) {
         <ResenasCuarto key={'r' + cuarto.cuarto_id + '-' + cuenta} id={cuarto.cuarto_id} puedeResenar={puedeResenar} alGuardar={actualizarValoracion} />
         {cuarto.propiedad_id && <ComentariosPropiedad key={'c' + cuarto.propiedad_id + '-' + cuenta} id={cuarto.propiedad_id} puedeComentar={puedeResenar} />}
       </div>
-      {similares.length > 0 && <section className="room-similar">
+      {(similares === null || similares.length > 0) && <section className="room-similar">
         <h2>{t('detalle.similares')}</h2>
-        <div className="room-other-grid">
-          {similares.map(c => <RoomCard key={c.cuarto_id} cuarto={c} variante="explorar" muestra={muestraDe(c.cuarto_id)} />)}
+        <div className="room-other-grid" aria-busy={similares === null}>
+          {similares === null && [1, 2, 3].map(n => (
+            <Skeleton key={n} className="aspect-[1.55] w-full !rounded-xl" />
+          ))}
+          {similares?.map(c => <RoomCard key={c.cuarto_id} cuarto={c} variante="explorar" muestra={muestraDe(c.cuarto_id)} />)}
         </div>
       </section>}
     </div>

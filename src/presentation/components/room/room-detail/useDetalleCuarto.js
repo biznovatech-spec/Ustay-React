@@ -21,7 +21,7 @@ export const useDetalleCuarto = (id) => {
   const puedeResenar = isAuthenticated && Number(user?.rol_id) === ROLES.USUARIO;
   const { esFavorito, alternar } = useFavorites();
   const [cuarto, setCuarto] = useState(null);
-  const [similares, setSimilares] = useState([]);
+  const [similares, setSimilares] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [aviso, setAviso] = useState(null);
   const [enlaceManual, setEnlaceManual] = useState(null);
@@ -43,12 +43,15 @@ export const useDetalleCuarto = (id) => {
           tipo: datos.cuarto?.tipo_cuarto,
           porPagina: SIMILARES + 1,
         });
-        if (!vigente || !Array.isArray(cuartos)) return;
-        const otros = cuartos.filter((c) => Number(c.cuarto_id) !== Number(datos.cuarto.cuarto_id));
+        if (!vigente) return;
+        const otros = (Array.isArray(cuartos) ? cuartos : []).filter((c) => Number(c.cuarto_id) !== Number(datos.cuarto.cuarto_id));
         setSimilares(shuffleArray(otros).slice(0, SIMILARES));
       } catch (error) {
         console.error('Error cargando el cuarto:', error);
-        if (vigente) setCargando(false);
+        if (vigente) {
+          setCargando(false);
+          setSimilares([]);
+        }
       }
     };
 

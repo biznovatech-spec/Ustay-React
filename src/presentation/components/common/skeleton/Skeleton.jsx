@@ -2,7 +2,7 @@
 export const Skeleton = ({ className = '' }) => (
   <span
     aria-hidden='true'
-    className={`block bg-gray-200 animate-pulse rounded ${className}`}
+    className={`block bg-gray-200 motion-safe:animate-pulse rounded ${className}`}
   />
 );
 

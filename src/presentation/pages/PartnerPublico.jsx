@@ -1,3 +1,4 @@
+import { Skeleton, SkeletonArea } from '../components/common/skeleton';
 import { useTranslation } from 'react-i18next';
 import { FiArrowLeft, FiMapPin } from 'react-icons/fi';
 import { Avatar } from '../components/common/Avatar';
@@ -43,8 +44,12 @@ function Propiedad({ item }) {
 }
 
 export default function PartnerPublico() {
-  const { t } = useTranslation();
   const { uuid } = useParams();
+  return <PerfilPublico key={uuid} uuid={uuid} />;
+}
+
+function PerfilPublico({ uuid }) {
+  const { t } = useTranslation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [uuid]);
@@ -57,7 +62,27 @@ export default function PartnerPublico() {
   }, [ruta]);
   const { datos, paginacion, irAPagina, cargando, error, recargar } = usePaginado(consultar);
   if (error) return <main className="p-8"><button onClick={recargar}>No se pudo abrir el perfil. Reintentar</button></main>;
-  if (cargando || !datos) return <p className="p-8">Cargando perfil…</p>;
+  if (!datos) return <main className="host-page">
+    <SkeletonArea label="Cargando perfil">
+      <div className="room-back"><Skeleton className="h-5 w-36" /></div>
+      <div className="host-body" aria-hidden="true">
+        <div className="room-host">
+          <Skeleton className="h-32 w-32 !rounded-full" />
+          <Skeleton className="mt-5 h-8 w-40 max-w-full" />
+        </div>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-56 max-w-full" />
+          {[1, 2, 3].map(n => <div key={n} className="host-unit">
+            <Skeleton className="h-24 w-28 shrink-0 !rounded-xl" />
+            <div className="w-full space-y-2">
+              <Skeleton className="h-5 w-4/5" />
+              <Skeleton className="h-4 w-1/2" />
+            </div>
+          </div>)}
+        </div>
+      </div>
+    </SkeletonArea>
+  </main>;
   const { partner, items } = datos;
   return <main className="host-page">
     <Link to="/room" className="room-back"><FiArrowLeft />{t('cabecera.cuartos')}</Link>
@@ -76,7 +101,7 @@ export default function PartnerPublico() {
           {partner.facebook && <a href={partner.facebook} target="_blank" rel="noreferrer">Facebook</a>}
         </div>
       </aside>
-      <div>
+      <div aria-busy={cargando}>
         <h2>{t('detalle.publicaciones')}{paginacion && ' · ' + paginacion.total}</h2>
         {!items.length && <p>Este propietario todavía no tiene propiedades publicadas.</p>}
         {items.some(p => p.cuartos.some(c => esMuestra(c.portada))) &&
