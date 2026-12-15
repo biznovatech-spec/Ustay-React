@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-// la caja de edicion de una fila: continua la fila en un panel claro
+// la caja de edicion de una fila: los campos, guardar y cancelar
 export const EditForm = ({ onGuardar, onCancelar, guardando, children, textoGuardar }) => {
   const { t } = useTranslation();
 
@@ -9,6 +9,10 @@ export const EditForm = ({ onGuardar, onCancelar, guardando, children, textoGuar
       onSubmit={(evento) => {
         evento.preventDefault();
         onGuardar();
+      }}
+      // escapar cierra la edicion, como en cualquier caja que se abre
+      onKeyDown={(evento) => {
+        if (evento.key === 'Escape') onCancelar();
       }}
       className="profile-edit"
     >

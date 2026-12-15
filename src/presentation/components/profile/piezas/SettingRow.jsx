@@ -8,7 +8,7 @@ export const SettingRow = ({ etiqueta, nota, valor, vacio, onEditar, children })
   const tieneValor = Boolean(valor);
 
   return (
-    <div className="profile-row">
+    <div className={`profile-row ${children ? 'profile-row-editando' : ''}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="profile-label">
@@ -34,7 +34,7 @@ export const SettingRow = ({ etiqueta, nota, valor, vacio, onEditar, children })
         )}
       </div>
 
-      {children && <div className="mt-3">{children}</div>}
+      {children}
     </div>
   );
 };

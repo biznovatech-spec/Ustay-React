@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ProfilePage from '@/presentation/pages/ProfilePage';
 import { SettingRow, EditForm } from '@/presentation/components/profile/piezas';
@@ -75,5 +75,67 @@ describe('editar una fila', () => {
     const { container } = pintarEdicion();
 
     expect(container.querySelector('input.profile-field')).toBeInTheDocument();
+  });
+});
+
+describe('cambiar de apartado', () => {
+  it('la pagina sube al abrir otro apartado', async () => {
+    const subidas = [];
+    window.scrollTo = (opciones) => subidas.push(opciones);
+
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/profile/information']}>
+        <Routes>
+          <Route path="/profile" element={<ProfilePage />}>
+            <Route path="information" element={<p>uno</p>} />
+            <Route path="language" element={<p>dos</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+
+    // quien venia leyendo el final de un apartado abria el siguiente
+    // por la mitad, porque la pagina se quedaba donde estaba
+    rerender(
+      <MemoryRouter initialEntries={['/profile/language']}>
+        <Routes>
+          <Route path="/profile" element={<ProfilePage />}>
+            <Route path="information" element={<p>uno</p>} />
+            <Route path="language" element={<p>dos</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(subidas.at(-1)).toMatchObject({ top: 0 });
+  });
+});
+
+describe('la fila abierta', () => {
+  it('se separa del resto mientras se edita', () => {
+    const { container } = render(
+      <SettingRow etiqueta="Nombres" valor="Diego" onEditar={() => {}}>
+        <EditForm onGuardar={() => {}} onCancelar={() => {}}>
+          <input className="profile-field" defaultValue="Diego" />
+        </EditForm>
+      </SettingRow>
+    );
+
+    expect(container.querySelector('.profile-row-editando')).toBeInTheDocument();
+  });
+
+  it('escapar cierra la edicion sin guardar', () => {
+    let cerrada = false;
+    let guardada = false;
+    const { container } = render(
+      <EditForm onGuardar={() => { guardada = true; }} onCancelar={() => { cerrada = true; }}>
+        <input className="profile-field" defaultValue="Diego" />
+      </EditForm>
+    );
+
+    fireEvent.keyDown(container.querySelector('form'), { key: 'Escape' });
+
+    expect(cerrada).toBe(true);
+    expect(guardada).toBe(false);
   });
 });

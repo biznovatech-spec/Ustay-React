@@ -133,24 +133,29 @@ body:has(.profile-page) .stay-account .ui-button {
   border-radius: 10px;
 }
 
-/* editar una fila: un panel claro que continua la fila, no una caja aparte */
-.profile-edit {
-  margin-top: 14px;
-  padding: 18px 20px;
-  border-radius: 16px;
-  background: #f7f6f4;
-  display: grid;
-  gap: 12px;
+/* al editar, la fila entera se convierte en el bloque que se esta tocando */
+.profile-row-editando {
+  background: #faf9f8;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px 24px;
+  margin: 10px 0;
 }
+.profile-row-editando + .profile-row { border-top: 1px solid var(--line); }
+.profile-row-editando .profile-label { font-size: 15px; font-weight: 500; color: var(--ink); }
+
+.profile-edit { margin-top: 14px; display: grid; gap: 14px; max-width: 460px; }
 .profile-edit p { color: var(--muted); font-size: 14px; }
 .profile-field {
   width: 100%;
   background: white;
   border: 1px solid #dfdcd9;
-  border-radius: 12px;
-  padding: 11px 14px;
+  border-radius: 14px;
+  padding: 14px 16px;
   font-size: 16px;
+  line-height: 1.4;
   color: var(--ink);
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
 .profile-field::placeholder { color: #a8a39d; }
 .profile-field:focus { border-color: #d9551a; outline: none; box-shadow: 0 0 0 3px #d9551a1f; }
