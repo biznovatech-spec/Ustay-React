@@ -42,9 +42,12 @@ export default function ImageGallery({ cuarto, children, precio }) {
           if (e.key === 'ArrowRight') mover(1);
           if (e.key === 'ArrowLeft') mover(-1);
         }}>
+        <div className="room-viewer-ambient" aria-hidden="true">
+          <img src={fotos[indice]} alt="" onError={reemplazar} />
+        </div>
         <button type="button" aria-label={t('detalle.cerrar')} onClick={() => dialog.current.close()}><FiX /></button>
-        <img src={fotos[indice]} onError={reemplazar} alt={t('cuartos.foto', { numero: indice + 1 })} />
-        <div>
+        <img className="room-viewer-photo" src={fotos[indice]} onError={reemplazar} alt={t('cuartos.foto', { numero: indice + 1 })} />
+        <div className="room-viewer-nav">
           {total > 1 && <button aria-label={t('cuartos.fotoAnterior')} onClick={() => mover(-1)}><FiChevronLeft /></button>}
           <span aria-live="polite">{indice + 1} / {total}</span>
           {total > 1 && <button aria-label={t('cuartos.fotoSiguiente')} onClick={() => mover(1)}><FiChevronRight /></button>}

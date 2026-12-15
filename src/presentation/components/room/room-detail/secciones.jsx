@@ -6,7 +6,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import { Rating } from '@/presentation/components/common/Rating';
-import { buscarServicio } from '@/shared/servicios';
+import { buscarServicio, normalizarServicio } from '@/shared/servicios';
 import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
 
 export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
@@ -28,13 +28,36 @@ export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
 export function Precio({ cuarto }) {
   const { t } = useTranslation();
   const whatsapp = enlaceWhatsApp(cuarto.partner?.telefono);
+  const periodo = traducirPeriodo(cuarto.periodo);
+  const nombresServicios = (cuarto.servicios ?? [])
+    .map(({ servicio }) => normalizarServicio(servicio ?? ''))
+    .filter(Boolean);
+  const servicios = [...new Set(nombresServicios)];
+  const visibles = servicios.slice(0, 3);
+  const restantes = servicios.length - visibles.length;
+
   return <div className="room-price">
-    <div>
-      <span className={cuarto.disponibilidad ? 'available' : ''}>{t(cuarto.disponibilidad ? 'cuartos.disponible' : 'cuartos.noDisponible')}</span>
-      <a href="#resenas">{cuarto.tiene_resenas !== false && Number(cuarto.valoracion) > 0
-        ? <Rating valor={cuarto.valoracion} /> : t('detalle.sinResenas')}</a>
+    <div className="room-price-top">
+      <p className="room-rate"><strong>S/ {Number(cuarto.precio).toLocaleString('es-PE')}</strong>{periodo && <span>/ {periodo}</span>}</p>
+      <div className="room-price-status">
+        <span className={cuarto.disponibilidad ? 'available' : ''}>{t(cuarto.disponibilidad ? 'cuartos.disponible' : 'cuartos.noDisponible')}</span>
+        <a href="#resenas">{cuarto.tiene_resenas !== false && Number(cuarto.valoracion) > 0
+          ? <Rating valor={cuarto.valoracion} /> : t('detalle.sinResenas')}</a>
+      </div>
     </div>
-    <p><strong>S/ {Number(cuarto.precio).toLocaleString('es-PE')}</strong> / {traducirPeriodo(cuarto.periodo)}</p>
+    {visibles.length > 0 ? (
+      <ul className="room-price-summary" aria-label={t('cuartos.servicios')}>
+        {visibles.map(servicio => {
+          const Icono = buscarServicio(servicio)?.Icono ?? FiHome;
+          return <li key={servicio}><Icono aria-hidden="true" />{traducirServicio(servicio)}</li>;
+        })}
+        {restantes > 0 && <li>
+          <a href="#servicios-cuarto" aria-label={t('detalle.masServicios', { count: restantes })}>+{restantes}</a>
+        </li>}
+      </ul>
+    ) : cuarto.tipo_cuarto && <p className="room-price-summary">
+      <span><FiHome aria-hidden="true" />{traducirTipo(cuarto.tipo_cuarto)}</span>
+    </p>}
     {whatsapp ? <a className="room-cta" href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp />{t('detalle.contactar')}</a>
       : <a className="room-cta" href="#propietario">{t('detalle.propietario')} <FiArrowRight /></a>}
   </div>;
@@ -69,7 +92,7 @@ export function Specs({ cuarto }) {
   )}</dl>;
 }
 
-const Seccion = ({ titulo, children }) => <section><h2>{titulo}</h2>{children}</section>;
+const Seccion = ({ id, titulo, children }) => <section id={id}><h2>{titulo}</h2>{children}</section>;
 
 export const InformacionAdicional = ({ texto }) => {
   const { t } = useTranslation();
@@ -90,7 +113,7 @@ export const Servicios = ({ servicios }) => {
   const { t } = useTranslation();
 
   return (
-    <Seccion titulo={t('cuartos.servicios')}>
+    <Seccion id="servicios-cuarto" titulo={t('cuartos.servicios')}>
       {servicios?.length ? (
         <div className="room-services">
           {servicios.map((servicio) => {

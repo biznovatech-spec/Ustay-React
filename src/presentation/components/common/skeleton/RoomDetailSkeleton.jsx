@@ -11,9 +11,14 @@ export function RoomDetailSkeleton() {
           </div>
           <Skeleton className="room-shot" />
           <div className="room-price">
-            <Skeleton className="h-6 w-24" />
-            <Skeleton className="h-11 w-40 max-w-full" />
-            <Skeleton className="mt-1.5 h-[51px] w-full !rounded-xl" />
+            <div className="room-price-top">
+              <Skeleton className="h-10 w-36 max-w-full" />
+              <Skeleton className="h-4 w-24" />
+            </div>
+            <div className="room-price-summary">
+              {[1, 2, 3].map(n => <Skeleton key={n} className="h-5 w-12" />)}
+            </div>
+            <Skeleton className="h-11 w-full !rounded-xl" />
           </div>
           <div className="room-thumbs">
             <Skeleton className="room-shot" />
