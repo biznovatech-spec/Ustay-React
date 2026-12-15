@@ -98,6 +98,8 @@ describe('RoomDetail', () => {
       .mockResolvedValue({ valoracion: 4.5, resena: { calificacion: 5 } });
 
     pintar();
+    // el formulario esta plegado: primero hay que pedirlo
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar mi reseña' }));
     await userEvent.click(await screen.findByRole('radio', { name: 'Puntuar con 5 estrellas' }));
     await userEvent.click(screen.getByRole('button', { name: 'Actualizar reseña' }));
 

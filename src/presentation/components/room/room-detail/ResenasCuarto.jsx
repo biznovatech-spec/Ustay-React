@@ -15,6 +15,8 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
   const [form, editar] = useState({ calificacion: '', comentario: '' });
   const [propia, setPropia] = useState(false);
   const [estado, notificar] = useState({});
+  // el formulario no ocupa sitio hasta que alguien dice que quiere resenar
+  const [abierto, abrir] = useState(false);
   useEffect(() => {
     if (!puedeResenar) return;
     let vigente = true;
@@ -32,6 +34,7 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
       setPropia(true);
       alGuardar?.(valoracion);
       await recargar();
+      abrir(false);
       notificar({ aviso: 'Reseña guardada.' });
     } catch (e) { notificar({ error: e.message }); }
   }
@@ -45,12 +48,16 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
       alGuardar?.(valoracion);
       if (pagina > 1) irAPagina(1);
       else await recargar();
+      abrir(false);
       notificar({ aviso: 'Reseña eliminada.' });
     } catch (e) { notificar({ error: e.message }); }
   }
   return <section className="space-y-3 border-t py-5">
     <h2 className="text-lg font-bold">Reseñas del cuarto</h2>
-    {puedeResenar && <form onSubmit={enviar} className="space-y-2">
+    {puedeResenar && !abierto && <Button type="button" onClick={() => abrir(true)}>
+      {propia ? 'Editar mi reseña' : '¿Deseas agregar una reseña?'}
+    </Button>}
+    {puedeResenar && abierto && <form onSubmit={enviar} className="space-y-2">
       <fieldset>
         <legend>Calificación</legend>
         <div className="room-stars">{[1, 2, 3, 4, 5].map(n =>
@@ -67,6 +74,7 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
       <label className="block">Comentario de tu reseña<textarea className="block w-full rounded border p-2" maxLength={500}
         value={form.comentario} onChange={e => editar({ ...form, comentario: e.target.value })} /></label>
       <Button type="submit" disabled={estado.cargando}>{propia ? 'Actualizar reseña' : 'Guardar reseña'}</Button>
+      <button type="button" className="ml-3 underline" disabled={estado.cargando} onClick={() => abrir(false)}>Cancelar</button>
       {propia && <button type="button" className="ml-3 text-red-700 underline" disabled={estado.cargando} onClick={quitar}>Eliminar mi reseña</button>}
     </form>}
     {estado.aviso && <p role="status">{estado.aviso}</p>}
