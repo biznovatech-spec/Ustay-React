@@ -33,7 +33,7 @@ function Contacto() {
       <span className="mb-4 grid size-12 place-items-center rounded-xl bg-orange-50 text-orange-700"><FiHeadphones size={24} /></span>
       <h2 className="text-xl font-bold">¿Necesitas más ayuda?</h2>
       <p className="mb-5 mt-2 text-sm leading-6 text-slate-600">Cuéntanos en qué paso te quedaste y qué mensaje apareció.</p>
-      <a href={'mailto:' + canales.correo + '?subject=' + encodeURIComponent('Soporte UStay · Panel IMS')}
+      <a href={'mailto:' + canales.correo + '?subject=' + encodeURIComponent('Soporte Viveaca · Panel IMS')}
         className="flex items-center gap-3 rounded-lg bg-secondary px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">
         <FiMail size={19} /> Escribir por correo <FiArrowUpRight className="ml-auto" />
       </a>

@@ -143,7 +143,7 @@ export default function SecurityContent() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-8 sm:px-8">
         <div>
           <h1 className="flex items-center gap-3 text-3xl font-bold"><FiShield /> Seguridad</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-200">Administra el acceso a tu cuenta de UStay desde el panel de partner.</p>
+          <p className="mt-3 text-sm leading-6 text-slate-200">Administra el acceso a tu cuenta de Viveaca desde el panel de partner.</p>
         </div>
         <div aria-hidden className="relative mr-12 hidden size-28 place-items-center rounded-full bg-white/5 ring-1 ring-white/15 sm:grid">
           <FiShield size={90} strokeWidth={1.2} className="fill-orange-100 text-orange-400" />
@@ -164,7 +164,7 @@ export default function SecurityContent() {
               accion={!editar && perfil.tiene_contrasena && 'Cambiar correo'} editar={() => abrir('correo')} />
             {editar === 'correo' && formulario}
             <div className="border-y border-gray-200">
-              <Metodo icono={FiKey} titulo="Contraseña" detalle={perfil.tiene_contrasena ? 'Para cambiarla, confirma tu contraseña actual.' : 'Esta cuenta no tiene una contraseña de UStay.'}
+              <Metodo icono={FiKey} titulo="Contraseña" detalle={perfil.tiene_contrasena ? 'Para cambiarla, confirma tu contraseña actual.' : 'Esta cuenta no tiene una contraseña de Viveaca.'}
                 activo={perfil.tiene_contrasena} estado={perfil.tiene_contrasena ? 'Configurada' : 'Sin configurar'}
                 accion={!editar && perfil.tiene_contrasena && 'Cambiar contraseña'} editar={() => abrir('clave')} />
               {editar === 'clave' && formulario}
@@ -173,7 +173,7 @@ export default function SecurityContent() {
               activo={perfil.tiene_google} estado={perfil.tiene_google ? 'Vinculada' : 'Sin vincular'} />
           </section>
           <Cuenta perfil={perfil} cerrar={() => setSalir(true)} />
-          <ConfirmModal visible={salir} title="¿Cerrar sesión?" message="Saldrás de UStay en este dispositivo." confirmLabel="Salir" onConfirm={logout} onClose={() => setSalir(false)} />
+          <ConfirmModal visible={salir} title="¿Cerrar sesión?" message="Saldrás de Viveaca en este dispositivo." confirmLabel="Salir" onConfirm={logout} onClose={() => setSalir(false)} />
         </div>}
     </div>
   </main>;

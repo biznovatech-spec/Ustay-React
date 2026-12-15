@@ -18,7 +18,7 @@ export default function PointsHeader({ saldo, abrir }) {
     }
   }
   return <section className="overflow-hidden rounded-lg border border-gray-200 bg-white text-sm shadow-sm">
-    <h2 className="flex items-center justify-center gap-3 bg-secondary py-3 text-base font-semibold text-white"><FiCreditCard />Sistema de Puntos de USTAY</h2>
+    <h2 className="flex items-center justify-center gap-3 bg-secondary py-3 text-base font-semibold text-white"><FiCreditCard />Sistema de Puntos de Viveaca</h2>
     <div className="grid items-center gap-5 p-5 sm:grid-cols-2 lg:grid-cols-[auto_1fr_auto] lg:gap-7 lg:px-6">
       <div className="flex flex-col gap-4 lg:border-r lg:border-gray-200 lg:pr-7">
         {saldo.error ? <button onClick={saldo.recargar}>Reintentar saldo</button> :

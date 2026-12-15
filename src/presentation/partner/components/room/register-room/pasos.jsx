@@ -13,7 +13,7 @@ const campo = 'mt-2 block w-full min-w-0 rounded-lg border border-gray-300 bg-wh
 const condiciones = [
   ['Autorización', 'Registra solo cuartos de una propiedad verificada que tengas autorización para gestionar. Comprueba la dirección antes de continuar.'],
   ['Información del cuarto', 'Describe el espacio, su capacidad, medidas y estado actual con precisión. Indica si es compartido y qué zonas son de uso común.'],
-  ['Fotografías', 'Usa imágenes actuales que tengas derecho a publicar. Evita rostros, documentos y pertenencias identificables. Autorizas a UStay a alojarlas en Cloudinary mediante enlaces públicos y mostrarlas junto a tu anuncio.'],
+  ['Fotografías', 'Usa imágenes actuales que tengas derecho a publicar. Evita rostros, documentos y pertenencias identificables. Autorizas a Viveaca a alojarlas en Cloudinary mediante enlaces públicos y mostrarlas junto a tu anuncio.'],
   ['Precio y servicios', 'Indica el alquiler en soles para el periodo elegido. Detalla los cargos adicionales, las condiciones de los servicios y cualquier garantía exigida antes de acordar el alquiler.'],
   ['Disponibilidad y convivencia', 'El cuarto se registra como disponible. Actualiza el anuncio cuando cambien el precio, las condiciones o la disponibilidad. Respeta la privacidad de los ocupantes y evita condiciones discriminatorias.'],
   ['Gestión del anuncio', 'Puedes revisar el cuarto en tu panel y corregir su información. Si necesitas asistencia, consulta el Centro de ayuda de tu perfil. Registrar el cuarto no garantiza que se alquile.'],

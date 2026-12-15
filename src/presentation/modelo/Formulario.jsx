@@ -59,7 +59,7 @@ export default function Formulario({ libro = false }) {
     }
   }
   if (recibo) {
-    const copia = [libro ? 'USTAY · Constancia de recepción' : 'USTAY · Prueba local sin validez oficial', recibo.numero, recibo.fecha,
+    const copia = [libro ? 'Viveaca · Constancia de recepción' : 'Viveaca · Prueba local sin validez oficial', recibo.numero, recibo.fecha,
       ...Object.entries(recibo.datos).map(([k,v]) => k + ' · ' + v)].join('\n');
     return <div role="status" className="space-y-3 rounded-xl bg-emerald-50 p-4">
       <h3 className="font-bold">{libro ? 'Reclamación registrada' : 'Registro de prueba guardado'} · {recibo.numero}</h3>
