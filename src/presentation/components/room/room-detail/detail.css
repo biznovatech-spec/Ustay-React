@@ -244,3 +244,9 @@ body:has(.room-viewer[open]) { overflow: hidden; }
   .room-other-grid, .room-services { grid-template-columns: 1fr; }
   .room-services { gap: 16px; }
 }
+
+/* el telefono y el correo del dueno, debajo de su nombre */
+.room-host-contacto { display: grid; gap: 8px; width: 100%; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.room-host-contacto a { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 16px; border: 1px solid #dfdcd9; border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.room-host-contacto a:hover { border-color: #c9c5c0; background: #faf9f8; }
+.room-host-contacto a svg { color: #b84609; }

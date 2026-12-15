@@ -453,7 +453,9 @@
     "pisos": "Floors",
     "similares": "Similar rooms",
     "publicaciones": "Listed properties",
-    "ejemplo": "Example"
+    "ejemplo": "Example",
+    "contactarPropietario": "Message the owner",
+    "correo": "Email"
   },
   "cuartos": {
     "titulo": "Our listings",

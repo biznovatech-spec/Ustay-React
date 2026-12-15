@@ -453,7 +453,9 @@
     "pisos": "Pisos",
     "similares": "Cuartos similares",
     "publicaciones": "Propiedades publicadas",
-    "ejemplo": "Ejemplo"
+    "ejemplo": "Ejemplo",
+    "contactarPropietario": "Contactar al propietario",
+    "correo": "Correo"
   },
   "cuartos": {
     "titulo": "Nuestras Inmobiliarias",

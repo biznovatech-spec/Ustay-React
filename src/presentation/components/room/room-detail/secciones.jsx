@@ -1,7 +1,9 @@
 import { enlaceWhatsApp } from '@/shared/contacto';
+import { useChat } from '@/presentation/contexts/ChatContext';
+import { useAuth } from '@/presentation/contexts/AuthContext';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiHome } from 'react-icons/fi';
+import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiHome, FiMessageCircle, FiMail } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { Avatar } from '@/presentation/components/common/Avatar';
@@ -27,7 +29,9 @@ export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
 
 export function Precio({ cuarto }) {
   const { t } = useTranslation();
-  const whatsapp = enlaceWhatsApp(cuarto.partner?.telefono);
+  const { escribirSobreCuarto } = useChat();
+  const { isAuthenticated, usuarioId } = useAuth();
+  const esMio = usuarioId && cuarto.partner?.usuario_id === usuarioId;
   const periodo = traducirPeriodo(cuarto.periodo);
   const nombresServicios = (cuarto.servicios ?? [])
     .map(({ servicio }) => normalizarServicio(servicio ?? ''))
@@ -58,13 +62,21 @@ export function Precio({ cuarto }) {
     ) : cuarto.tipo_cuarto && <p className="room-price-summary">
       <span><FiHome aria-hidden="true" />{traducirTipo(cuarto.tipo_cuarto)}</span>
     </p>}
-    {whatsapp ? <a className="room-cta" href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp />{t('detalle.contactar')}</a>
-      : <a className="room-cta" href="#propietario">{t('detalle.propietario')} <FiArrowRight /></a>}
+    {esMio
+      ? <a className="room-cta" href="#propietario">{t('detalle.propietario')} <FiArrowRight /></a>
+      : isAuthenticated
+        ? <button type="button" className="room-cta" onClick={() => escribirSobreCuarto(cuarto.cuarto_id)}>
+            <FiMessageCircle />{t('detalle.contactarPropietario')}
+          </button>
+        : <Link className="room-cta" to="/home?acceder=1" state={{ volverA: window.location.pathname }}>
+            <FiMessageCircle />{t('detalle.contactarPropietario')}
+          </Link>}
   </div>;
 }
 
 export function Propietario({ partner }) {
   const { t } = useTranslation();
+  const whatsapp = enlaceWhatsApp(partner?.telefono);
   const nombre = [partner?.nombre, partner?.apellido].filter(Boolean).join(' ');
   return <aside className="room-host" id="propietario">
     <Avatar nombre={partner?.nombre || ''} apellido={partner?.apellido || ''} foto={partner?.foto} tamano="lg" />
@@ -74,6 +86,10 @@ export function Propietario({ partner }) {
     <div className="room-social">
       {partner?.instagram && <a href={partner.instagram} target="_blank" rel="noreferrer">Instagram</a>}
       {partner?.facebook && <a href={partner.facebook} target="_blank" rel="noreferrer">Facebook</a>}
+    </div>
+    <div className="room-host-contacto">
+      {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp />WhatsApp</a>}
+      {partner?.correo_contacto && <a href={'mailto:' + partner.correo_contacto}><FiMail />{t('detalle.correo')}</a>}
     </div>
     <a className="room-link" href="#informacion-casa"><FiHome />{t('cuartos.infoCasa')}</a>
   </aside>;

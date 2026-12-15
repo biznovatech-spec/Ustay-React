@@ -41,3 +41,6 @@ if (!window.ResizeObserver) {
     disconnect() {}
   };
 }
+
+// jsdom no mueve la pagina: el hilo del chat llama a esto al llegar un mensaje
+Element.prototype.scrollIntoView = vi.fn();

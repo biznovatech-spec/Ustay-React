@@ -6,6 +6,9 @@ import * as cuartos from '@/infrastructure/services/room.service';
 import * as favoritos from '@/infrastructure/services/favorite.service';
 import RoomDetail from '@/presentation/partner/components/room/RoomDetail';
 
+// el boton de escribir al propietario vive en el contexto del chat
+vi.mock('@/presentation/contexts/ChatContext', () => ({ useChat: () => ({ escribirSobreCuarto: vi.fn() }) }));
+
 vi.mock('@/presentation/contexts/AuthContext', () => ({
   useAuth: () => ({ isAuthenticated: true, usuarioId: 4 }),
   useUsuarioId: () => 4,

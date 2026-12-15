@@ -422,3 +422,40 @@ a.ims-panel-cifra:hover { border-color: #f3c7a6; background: #fffaf6; }
 .ims-movimiento-mas { color: #216137; }
 .ims-movimiento-menos { color: #676460; }
 .ims-modal-vacio { display: grid; justify-items: center; gap: 10px; padding: 44px 10px; color: #676460; text-align: center; }
+
+/* la barra del panel: marca, secciones y cuenta en una sola fila */
+.ims-barra { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid #eae8e5; background: #ffffffeb; backdrop-filter: blur(14px); }
+.ims-barra-fila { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 40px); width: min(1180px, 100% - 48px); margin: 0 auto; height: 68px; }
+
+.ims-barra-marca { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; white-space: nowrap; color: #211f1c; }
+.ims-barra-logo { width: 34px; height: 22px; flex-shrink: 0; }
+.ims-barra-marca span { font-family: var(--font-logo, inherit); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.ims-barra-marca small { padding: 4px 10px; border-radius: 999px; background: #fff4ec; font-size: 12px; font-weight: 600; color: #b84609; }
+
+.ims-barra-menu { display: flex; align-items: center; gap: clamp(6px, 1vw, 20px); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ims-barra-menu::-webkit-scrollbar { display: none; }
+.ims-barra-menu a { position: relative; flex-shrink: 0; padding: 8px 2px; font-size: 15px; font-weight: 500; color: #676460; white-space: nowrap; }
+.ims-barra-menu a:hover { color: #211f1c; }
+.ims-barra-menu a.ims-activo { color: #211f1c; font-weight: 600; }
+.ims-barra-menu a.ims-activo::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 3px; border-radius: 3px; background: #e8661f; }
+.ims-barra-menu a:focus-visible { outline: 2px solid #d9551a; outline-offset: 3px; border-radius: 6px; }
+
+.ims-barra-cuenta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.ims-barra-salir { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px; border: 1px solid #dfdcd9; border-radius: 999px; font-size: 14px; font-weight: 500; color: #211f1c; white-space: nowrap; }
+.ims-barra-salir:hover { border-color: #c9c5c0; background: #faf9f8; }
+.ims-barra-yo { display: grid; place-items: center; border-radius: 50%; }
+.ims-barra-yo:hover { box-shadow: 0 0 0 3px #fff4ec; }
+.ims-barra-hamburguesa { display: none; }
+
+@media (max-width: 900px) {
+  .ims-barra-fila { width: calc(100% - 32px); gap: 12px; }
+  .ims-barra-marca small { display: none; }
+  .ims-barra-salir span, .ims-barra-salir { display: none; }
+  .ims-barra-hamburguesa { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #211f1c; }
+  .ims-barra-hamburguesa:hover { background: #f3f1ee; }
+  .ims-barra-menu { position: absolute; left: 0; right: 0; top: 68px; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 16px 16px; border-bottom: 1px solid #eae8e5; background: white; }
+  .ims-barra-menu.ims-barra-abierto { display: flex; }
+  .ims-barra-menu a { padding: 13px 10px; border-radius: 12px; font-size: 16px; }
+  .ims-barra-menu a.ims-activo { background: #fff4ec; color: #b84609; }
+  .ims-barra-menu a.ims-activo::after { display: none; }
+}

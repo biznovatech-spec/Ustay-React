@@ -15,10 +15,11 @@ import BackToTop from './presentation/components/BackToTop';
 import Error404Page from './presentation/pages/Error404Page';
 import { AuthProvider, useAuth } from '@/presentation/contexts/AuthContext';
 import { FavoritesProvider } from '@/presentation/contexts/FavoritesContext';
+import { ChatProvider } from '@/presentation/contexts/ChatContext';
+const ChatWidget = lazy(() => import('./presentation/components/chat/ChatWidget'));
 const IMSPage = lazy(() => import('./presentation/partner/pages/IMSPage'));
 const Error404PageIMS = lazy(() => import('./presentation/partner/pages/Error404PageIMS'));
 const PartnerHeader = lazy(() => import('./presentation/partner/components/Header'));
-const PartnerNavbar = lazy(() => import('./presentation/partner/components/Navbar'));
 const Dashboard = lazy(() => import('@/presentation/partner/content/DashboardContent'));
 const Property = lazy(() => import('@/presentation/partner/content/PropertyContent'));
 const Room = lazy(() => import('@/presentation/partner/content/RoomContent'));
@@ -65,7 +66,6 @@ function AppContent() {
       {/* el panel y el perfil se bajan al entrar, no en la portada */}
       <Suspense fallback={null}>
       {rolId === ROLES.PARTNER && path.startsWith('/IMS') && <PartnerHeader />}
-      {rolId === ROLES.PARTNER && path.startsWith('/IMS') && <PartnerNavbar />}
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
@@ -130,6 +130,7 @@ function AppContent() {
       </Suspense>
       {displayHeaderFooter && <Footer className="mt-auto" />}
       {displayHeaderFooter && <BackToTop key={path} />}
+      <Suspense fallback={null}><ChatWidget /></Suspense>
     </>
   );
 }
@@ -138,7 +139,9 @@ function App() {
   return (
     <AuthProvider>
       <FavoritesProvider>
-        <AppContent />
+        <ChatProvider>
+          <AppContent />
+        </ChatProvider>
       </FavoritesProvider>
     </AuthProvider>
   );

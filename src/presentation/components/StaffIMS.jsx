@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { FiActivity, FiArrowUpRight, FiClipboard, FiHome, FiPercent, FiUsers } from 'react-icons/fi';
-import { IconLogo } from '@/presentation/assets/icons/icon-logo';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { FiActivity, FiClipboard, FiHome, FiPercent, FiUsers } from 'react-icons/fi';
+import ImsHeader from '@/presentation/partner/components/Header';
 import { api, consultaDe } from '@/infrastructure/http';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Paginator } from '@/presentation/components/common/Paginator';
@@ -173,18 +173,11 @@ export default function StaffIMS({ esAdmin }) {
   const base = esAdmin ? '/IMS/admin' : '/IMS/inspector';
   const nav = esAdmin ? navAdmin : navInspector;
   return <div className="min-h-screen bg-gray-50 text-secondary">
-    <header className="bg-secondary text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <Link to={base} className="flex items-center gap-3 font-semibold"><IconLogo className="size-10" /> IMS · {esAdmin ? 'Administración' : 'Inspección'}</Link>
-        <Link to="/home" className="inline-flex items-center gap-2 rounded-md border border-white/60 px-3 py-2 text-sm">Ir a vista de usuario <FiArrowUpRight /></Link>
-      </div>
-    </header>
-    <nav className="border-b border-gray-200 bg-white" aria-label="Navegación IMS">
-      <div className="mx-auto flex max-w-7xl gap-4 overflow-x-auto px-5 sm:px-8">
-        {nav.map(([ruta, titulo]) => <NavLink to={base + '/' + ruta} key={ruta}
-          className={({ isActive }) => 'shrink-0 border-b-4 px-2 py-4 text-sm font-semibold ' + (isActive ? 'border-primary' : 'border-transparent')}>{titulo}</NavLink>)}
-      </div>
-    </nav>
+    <ImsHeader
+      rol={esAdmin ? 'Administración' : 'Inspección'}
+      inicio={base + '/' + nav[0][0]}
+      enlaces={nav.map(([ruta, titulo]) => [base + '/' + ruta, titulo])}
+    />
     <div className="border-b border-gray-200 bg-secondary text-white"><div className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
       <h1 className="flex items-center gap-3 text-2xl font-bold">{esAdmin ? <FiHome /> : <FiClipboard />}{esAdmin ? 'Administración de Viveaca' : 'Panel de inspección'}</h1>
     </div></div>

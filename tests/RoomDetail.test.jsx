@@ -14,6 +14,10 @@ vi.mock('@/presentation/partner/components/MapSelector', () => ({
 const sesion = { isAuthenticated: true, user: { rol_id: 1 } };
 vi.mock('@/presentation/contexts/AuthContext', () => ({ useAuth: () => sesion }));
 
+// el boton de escribir al propietario vive en el contexto del chat
+export const escribir = vi.fn();
+vi.mock('@/presentation/contexts/ChatContext', () => ({ useChat: () => ({ escribirSobreCuarto: escribir }) }));
+
 const favoritos = { esFavorito: () => false, alternar: vi.fn().mockResolvedValue('agregado') };
 vi.mock('@/presentation/contexts/FavoritesContext', () => ({
   useFavorites: () => favoritos,
