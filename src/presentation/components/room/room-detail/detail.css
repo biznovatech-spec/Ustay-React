@@ -145,6 +145,9 @@ body:has(.room-page, .host-page) { background: var(--page-bg); }
   border-radius: 12px; min-height: 44px; padding: 8px 10px;
 }
 .room-cta svg { font-size: 20px; }
+/* el boton apagado se ve, para que se entienda que ahi va algo */
+.room-cta:disabled { background: #efedea; color: #8c8882; cursor: not-allowed; }
+.room-cta-nota { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
 .room-cta:hover { background: #413b36; }
 .room-viewer[open] {
   position: fixed; inset: 0; max-width: none; max-height: none; width: 100%; height: 100%;

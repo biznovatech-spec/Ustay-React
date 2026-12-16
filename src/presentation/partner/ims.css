@@ -84,6 +84,12 @@
 .ims-estado-no::before { background: #c0392b; }
 .ims-estado-espera { background: #fff4e6; color: #8a5312; }
 .ims-estado-espera::before { background: #d08214; }
+.ims-estado-reservado { background: #fff1e8; color: #9a4410; }
+.ims-estado-reservado::before { background: #e8661f; }
+/* quien reservo el cuarto, con la salida para devolverlo al catalogo */
+.ims-reserva { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.ims-liberar { color: #b84609; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ims-liberar:disabled { opacity: .5; }
 
 /* la fila de abajo: editar, borrar y la nota */
 .ims-acciones { margin-top: auto; display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); position: relative; z-index: 1; }

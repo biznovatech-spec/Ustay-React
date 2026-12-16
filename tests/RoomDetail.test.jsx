@@ -190,4 +190,29 @@ describe('RoomDetail', () => {
     expect(await screen.findByText('No se especificó ubicación')).toBeInTheDocument();
     expect(screen.queryByTestId('mapa')).not.toBeInTheDocument();
   });
+  it('quien busca cuarto puede escribir al propietario', async () => {
+    sesion.user = { rol_id: 1 };
+    pintar();
+
+    const boton = await screen.findByRole('button', { name: /contactar al propietario/i });
+    expect(boton).toBeEnabled();
+    await userEvent.click(boton);
+    expect(escribir).toHaveBeenCalledWith(7);
+  });
+
+  it('a un propietario el boton se le ve, pero apagado', async () => {
+    sesion.user = { rol_id: 2 };
+    escribir.mockClear();
+    pintar();
+
+    const boton = await screen.findByRole('button', { name: /contactar al propietario/i });
+    // esconderlo haria pensar que la pagina esta rota
+    expect(boton).toBeInTheDocument();
+    expect(boton).toBeDisabled();
+    expect(screen.getByText('Los propietarios no se escriben entre ellos')).toBeInTheDocument();
+
+    await userEvent.click(boton, { pointerEventsCheck: 0 });
+    expect(escribir).not.toHaveBeenCalled();
+    sesion.user = { rol_id: 1 };
+  });
 });

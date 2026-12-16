@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { FiEdit2, FiImage, FiTrash2 } from 'react-icons/fi';
 import { FaStar } from 'react-icons/fa';
 import { deleteRoom } from '@/infrastructure/services/room.service';
+import { liberarReserva } from '@/infrastructure/services/chat.service';
 import { fotoPublica } from '@/shared/fotos';
 import ConfirmModal from '../ConfirmModal';
 import '../../ims.css';
@@ -20,6 +21,19 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
   const nota = Number(valoracion);
   const titulo = nombre || 'Cuarto ' + cuarto.n_cuarto;
   const periodo = cuarto.periodo || cuarto.propiedad?.periodo;
+
+  // liberar devuelve el cuarto al catalogo cuando la reserva se cae
+  async function liberar() {
+    bloquearLiberar(true);
+    try {
+      await liberarReserva(reserva.reserva_id);
+      avisar({ tipo: 'success', mensaje: 'El cuarto vuelve a estar disponible' });
+      onDeleted();
+    } catch (error) {
+      avisar({ tipo: 'error', mensaje: error.message || 'No se pudo liberar el cuarto.' });
+      bloquearLiberar(false);
+    }
+  }
 
   async function eliminar() {
     mostrar(false);
@@ -62,10 +76,17 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
         </p>
 
         <p>
-          <span className={'ims-estado ' + (disponible ? 'ims-estado-si' : 'ims-estado-no')}>
-            {disponible ? 'Disponible' : 'No disponible'}
+          <span className={'ims-estado ' + (reserva ? 'ims-estado-reservado' : disponible ? 'ims-estado-si' : 'ims-estado-no')}>
+            {reserva ? 'Reservado' : disponible ? 'Disponible' : 'No disponible'}
           </span>
         </p>
+
+        {reserva && (
+          <p className="ims-reserva">
+            Reservado por {reserva.reservado_por}
+            <button type="button" className="ims-liberar" disabled={liberando} onClick={liberar}>Liberar</button>
+          </p>
+        )}
 
         <div className="ims-acciones">
           <Link to={'/IMS/room/editar-cuarto/' + id} title="Editar" aria-label={'Editar ' + titulo} className="ims-icono">

@@ -5,6 +5,7 @@ import RoomCard from '@/presentation/partner/components/room/RoomCard';
 import PropertyRoomCard from '@/presentation/partner/components/property/PropertyRoomCard';
 
 vi.mock('@/infrastructure/services/room.service', () => ({ deleteRoom: vi.fn() }));
+vi.mock('@/infrastructure/services/chat.service', () => ({ liberarReserva: vi.fn().mockResolvedValue({}) }));
 vi.mock('@/infrastructure/services/property.service', () => ({
   deleteProperty: vi.fn(),
   solicitarVerificacion: vi.fn(),
@@ -29,6 +30,24 @@ const pintarCuarto = (extra = {}) =>
   );
 
 describe('tarjeta de cuarto del panel', () => {
+  it('un cuarto reservado se distingue de uno retirado, y dice por quien', () => {
+    const { container } = pintarCuarto({
+      disponibilidad: 0,
+      reserva: { reserva_id: 3, reservado_por: 'Diego Huaman' },
+    });
+
+    expect(container.querySelector('.ims-estado-reservado')).toHaveTextContent('Reservado');
+    expect(screen.getByText(/Diego Huaman/)).toBeInTheDocument();
+    // sin esta salida el cuarto se queda apartado para siempre
+    expect(screen.getByRole('button', { name: 'Liberar' })).toBeInTheDocument();
+  });
+
+  it('sin reserva no aparece nada de liberar', () => {
+    pintarCuarto();
+
+    expect(screen.queryByRole('button', { name: 'Liberar' })).not.toBeInTheDocument();
+  });
+
   it('el precio se lee entero, con su periodo', () => {
     const { container } = pintarCuarto();
 

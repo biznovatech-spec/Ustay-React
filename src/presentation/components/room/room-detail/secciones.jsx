@@ -10,6 +10,7 @@ import MapSelector from '@/presentation/partner/components/MapSelector';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import { Rating } from '@/presentation/components/common/Rating';
 import { buscarServicio, normalizarServicio } from '@/shared/servicios';
+import { ROLES } from '@/shared/roles';
 import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
 
 export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
@@ -31,8 +32,10 @@ export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
 export function Precio({ cuarto }) {
   const { t } = useTranslation();
   const { escribirSobreCuarto } = useChat();
-  const { isAuthenticated, usuarioId } = useAuth();
+  const { isAuthenticated, usuarioId, user } = useAuth();
   const esMio = usuarioId && cuarto.partner?.usuario_id === usuarioId;
+  // un propietario no escribe a otro: el boton se queda a la vista, pero apagado
+  const soyPropietario = user?.rol_id === ROLES.PARTNER;
   const periodo = traducirPeriodo(cuarto.periodo);
   const nombresServicios = (cuarto.servicios ?? [])
     .map(({ servicio }) => normalizarServicio(servicio ?? ''))
@@ -66,12 +69,20 @@ export function Precio({ cuarto }) {
     {esMio
       ? <a className="room-cta" href="#propietario">{t('detalle.propietario')} <FiArrowRight /></a>
       : isAuthenticated
-        ? <button type="button" className="room-cta" onClick={() => escribirSobreCuarto(cuarto.cuarto_id)}>
+        ? <button
+            type="button"
+            className="room-cta"
+            onClick={() => escribirSobreCuarto(cuarto.cuarto_id)}
+            disabled={soyPropietario}
+            title={soyPropietario ? t('detalle.propietarioNoEscribe') : undefined}
+          >
             <FiMessageCircle />{t('detalle.contactarPropietario')}
           </button>
         : <Link className="room-cta" to="/home?acceder=1" state={{ volverA: window.location.pathname }}>
             <FiMessageCircle />{t('detalle.contactarPropietario')}
           </Link>}
+    {!esMio && isAuthenticated && soyPropietario &&
+      <p className="room-cta-nota">{t('detalle.propietarioNoEscribe')}</p>}
   </div>;
 }
 
