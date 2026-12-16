@@ -218,3 +218,52 @@ body:has(.profile-page) { background: var(--page-bg); }
   .profile-aside hr { display: none; }
   .profile-id { flex-direction: column; text-align: center; }
 }
+
+.profile-edit-campos { display: grid; gap: 12px; min-width: 0; }
+.profile-edit-acciones { display: flex; align-items: center; gap: 18px; margin-top: 2px; }
+
+/* con un solo campo, guardar y cancelar caben al costado y nada se mueve hacia abajo */
+.profile-edit-linea { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; max-width: 560px; }
+.profile-edit-linea .profile-edit-acciones { margin-top: 0; gap: 8px; }
+.profile-boton-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  font-size: 20px;
+  transition: filter .15s ease, background .15s ease, color .15s ease;
+}
+.profile-boton-icono-ok { color: white; background: linear-gradient(135deg, #f86b24, #ff9522 58%, #ffbd35); }
+.profile-boton-icono-ok:hover:not(:disabled) { filter: brightness(.93); }
+.profile-boton-icono-ok:disabled { opacity: .6; }
+.profile-boton-icono-no { color: var(--muted); background: var(--surface-bg); border: 1px solid #dfdcd9; }
+.profile-boton-icono-no:hover { color: var(--ink); background: #f2f0ed; }
+.profile-guardar {
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #f86b24, #ff9522 58%, #ffbd35);
+  text-shadow: 0 1px 3px #913c1066;
+}
+.profile-guardar:hover:not(:disabled) { filter: brightness(.93); }
+.profile-guardar:disabled { opacity: .6; }
+.profile-cancelar { color: var(--muted); font-size: 15px; font-weight: 500; }
+.profile-cancelar:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* el interruptor, con los mismos neutros calidos */
+.profile-toggle { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.profile-toggle:last-child { border-bottom: 0; }
+.profile-toggle .profile-value { margin-top: 0; }
+.profile-toggle small { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; line-height: 1.5; }
+
+@media (width < 640px) {
+  /* en el movil no caben el campo y sus botones en la misma linea */
+  .profile-edit-linea { grid-template-columns: 1fr; }
+  .profile-edit-linea .profile-edit-acciones { justify-content: flex-end; }
+  /* el avatar, el nombre y cambiar foto se apilan antes de estrujarse */
+  .profile-id-main { flex-direction: column; text-align: center; }
+}

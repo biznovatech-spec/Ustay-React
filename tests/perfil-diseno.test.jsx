@@ -61,14 +61,41 @@ describe('editar una fila', () => {
 
     // guardar es lo que se hace; cancelar es la salida, y una salida
     // con el mismo peso que la accion hace dudar de cual es cual
-    expect(container.querySelector('.profile-guardar')).toBeInTheDocument();
-    expect(container.querySelector('.profile-cancelar')).toBeInTheDocument();
+    expect(container.querySelector('.profile-boton-icono-ok')).toBeInTheDocument();
+    expect(container.querySelector('.profile-boton-icono-no')).toBeInTheDocument();
+  });
+
+  it('las acciones van al costado del campo, no debajo', () => {
+    const { container } = pintarEdicion();
+
+    // dos botones apilados debajo empujan todo lo que viene despues
+    expect(container.querySelector('.profile-edit-linea')).toBeInTheDocument();
+    expect(container.querySelector('.profile-edit-campos input')).toBeInTheDocument();
+  });
+
+  it('se llega a guardar y a cancelar por su nombre', () => {
+    pintarEdicion();
+
+    // son iconos: sin nombre nadie sabria cual es cual
+    expect(screen.getByRole('button', { name: /guardar/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /cancelar/i })).toBeInTheDocument();
+  });
+
+  it('un formulario con su propia accion sigue con el boton escrito', () => {
+    const { container } = render(
+      <EditForm onGuardar={() => {}} onCancelar={() => {}} textoGuardar="Cambiar contrasena">
+        <input className="profile-field" type="password" />
+      </EditForm>
+    );
+
+    expect(container.querySelector('.profile-edit-linea')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cambiar contrasena' })).toBeInTheDocument();
   });
 
   it('mientras guarda no se puede guardar dos veces', () => {
     const { container } = pintarEdicion(true);
 
-    expect(container.querySelector('.profile-guardar')).toBeDisabled();
+    expect(container.querySelector('.profile-boton-icono-ok')).toBeDisabled();
   });
 
   it('el campo se ve como el resto del perfil', () => {

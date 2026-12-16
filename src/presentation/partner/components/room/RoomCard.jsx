@@ -12,6 +12,8 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
   const [confirmar, mostrar] = useState(false);
   const [ocupado, bloquear] = useState(false);
   const [fallo, marcarFallo] = useState(false);
+  const [liberando, bloquearLiberar] = useState(false);
+  const reserva = cuarto.reserva;
   const { cuarto_id: id, nombre, n_piso: piso, valoracion, promocion } = cuarto;
   const foto = fotoPublica(cuarto.foto || cuarto.fotos?.[0] || cuarto.foto_propiedad, id);
   const disponible = Number(cuarto.disponibilidad) === 1;

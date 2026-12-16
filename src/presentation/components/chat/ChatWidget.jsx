@@ -43,7 +43,38 @@ function Lista({ conversaciones, verConversacion }) {
   );
 }
 
-function Hilo({ mensajes, usuarioId }) {
+const TEXTO_RESERVA = {
+  Pendiente: { mio: 'Pediste reservar este cuarto. Falta que el propietario responda.', suyo: 'Quiere reservar este cuarto.' },
+  Aceptada: { mio: 'Reserva aceptada. El cuarto ya no aparece en el catalogo.', suyo: 'Aceptaste la reserva. El cuarto salio del catalogo.' },
+  Rechazada: { mio: 'El propietario no acepto la reserva.', suyo: 'Rechazaste la reserva.' },
+  Cancelada: { mio: 'La reserva se cancelo y el cuarto volvio al catalogo.', suyo: 'Liberaste el cuarto: vuelve al catalogo.' },
+};
+
+function TarjetaReserva({ mensaje, esMio, responder }) {
+  const estado = mensaje.reserva_estado || 'Pendiente';
+  const copia = TEXTO_RESERVA[estado] || TEXTO_RESERVA.Pendiente;
+  // el dueno es quien no pidio la reserva: a el le toca decidir
+  const decido = !esMio && estado === 'Pendiente';
+  return (
+    <div className={'chat-reserva chat-reserva-' + estado.toLowerCase()}>
+      <p className="chat-reserva-titulo">Solicitud de reserva</p>
+      <p className="chat-reserva-texto">{esMio ? copia.mio : copia.suyo}</p>
+      {decido && (
+        <div className="chat-reserva-acciones">
+          <button type="button" className="chat-reserva-si" onClick={() => responder(mensaje.reserva_id, true)}>
+            Aceptar
+          </button>
+          <button type="button" className="chat-reserva-no" onClick={() => responder(mensaje.reserva_id, false)}>
+            Rechazar
+          </button>
+        </div>
+      )}
+      <time dateTime={mensaje.fecha_envio}>{hora(mensaje.fecha_envio)}</time>
+    </div>
+  );
+}
+
+function Hilo({ mensajes, usuarioId, responder }) {
   const fondo = useRef(null);
   useEffect(() => { fondo.current?.scrollIntoView({ block: 'end' }); }, [mensajes.length]);
 
@@ -61,10 +92,14 @@ function Hilo({ mensajes, usuarioId }) {
         return (
           <div key={m.mensaje_id} className="contents">
             {cambia && <p className="chat-dia">{suDia}</p>}
-            <div className={'chat-globo ' + (m.autor_id === usuarioId ? 'chat-mio' : 'chat-suyo')}>
-              {m.texto}
-              <time dateTime={m.fecha_envio}>{hora(m.fecha_envio)}</time>
-            </div>
+            {m.tipo === 'reserva'
+              ? <TarjetaReserva mensaje={m} esMio={m.autor_id === usuarioId} responder={responder} />
+              : (
+                <div className={'chat-globo ' + (m.autor_id === usuarioId ? 'chat-mio' : 'chat-suyo')}>
+                  {m.texto}
+                  <time dateTime={m.fecha_envio}>{hora(m.fecha_envio)}</time>
+                </div>
+              )}
           </div>
         );
       })}
@@ -75,7 +110,7 @@ function Hilo({ mensajes, usuarioId }) {
 
 export default function ChatWidget() {
   const { isAuthenticated, usuarioId } = useAuth();
-  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, verConversacion, enviar, volver } = useChat();
+  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, reservar, responder, verConversacion, enviar, volver } = useChat();
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -135,9 +170,21 @@ export default function ChatWidget() {
         {preparando || cargandoHilo
           ? <div className="chat-espera" role="status" aria-label="Abriendo la conversación"><span /><span /><span /></div>
           : activa
-            ? <Hilo mensajes={mensajes} usuarioId={usuarioId} />
+            ? <Hilo mensajes={mensajes} usuarioId={usuarioId} responder={responder} />
             : <Lista conversaciones={conversaciones} verConversacion={verConversacion} />}
       </div>
+
+      {activa && conversacion && !conversacion.soy_dueno && (
+        conversacion.reserva_estado === 'Pendiente' || conversacion.reserva_estado === 'Aceptada'
+          ? null
+          : conversacion.cuarto_publico
+            ? (
+              <button type="button" className="chat-reservar" onClick={reservar}>
+                Reservar cuarto
+              </button>
+            )
+            : <p className="chat-nota">Este cuarto ya no esta disponible.</p>
+      )}
 
       {(activa || preparando) && (
         <form className="chat-pie" onSubmit={(e) => { e.preventDefault(); mandar(); }}>
