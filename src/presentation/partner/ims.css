@@ -459,3 +459,12 @@ a.ims-panel-cifra:hover { border-color: #f3c7a6; background: #fffaf6; }
   .ims-barra-menu a.ims-activo { background: #fff4ec; color: #b84609; }
   .ims-barra-menu a.ims-activo::after { display: none; }
 }
+
+/* un cuarto reservado: ni disponible ni retirado a mano */
+.ims-estado-reservado { color: #8a4b12; background: #fdf2e6; }
+.ims-reserva { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 6px 0 0; font-size: 12px; color: #676460; }
+.ims-liberar { padding: 4px 10px; border: 1px solid #eae8e5; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 12px; color: #211f1c; background: #fff; }
+.ims-liberar:hover:not(:disabled) { border-color: #e8661f; color: #b84609; }
+.ims-liberar:disabled { opacity: .55; cursor: default; }

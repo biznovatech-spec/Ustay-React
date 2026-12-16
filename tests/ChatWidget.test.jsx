@@ -17,6 +17,7 @@ const CONVERSACION = {
   conversacion_id: 1, cuarto_id: 7, otro_id: 2, otro_nombre: 'Lucia', otro_apellido: 'Ramos',
   otro_foto: null, portada: null, cuarto_nombre: 'Suite con balcon', n_cuarto: 202,
   soy_dueno: false, ultimo_texto: 'Hola', ultimo_autor: 5, sin_leer: 2,
+  cuarto_publico: true, reserva_estado: null, reserva_id: null, disponibilidad: 1,
 };
 const MENSAJES = [
   { mensaje_id: 1, conversacion_id: 1, autor_id: 5, texto: 'Sigue libre?', fecha_envio: '2026-12-15T15:00:00.000Z', leido: true },
@@ -199,5 +200,93 @@ describe('al abrir una conversacion', () => {
 
     soltar();
     await waitFor(() => expect(screen.getByText('Si, hasta enero')).toBeInTheDocument());
+  });
+});
+
+const TARJETA = {
+  mensaje_id: 3, conversacion_id: 1, autor_id: 5, texto: 'Solicitud de reserva',
+  fecha_envio: '2026-12-15T16:00:00.000Z', leido: false, tipo: 'reserva', reserva_id: 8,
+  reserva_estado: 'Pendiente',
+};
+
+const abrirHilo = async (usuario) => {
+  await usuario.click(await screen.findByRole('button', { name: /Mensajes/ }));
+  await usuario.click(await screen.findByRole('button', { name: /Lucia Ramos/ }));
+  await screen.findByText('Si, hasta enero');
+};
+
+describe('reservar el cuarto desde el chat', () => {
+  it('el interesado ve el boton y el dueno no', async () => {
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+    expect(screen.getByRole('button', { name: 'Reservar cuarto' })).toBeInTheDocument();
+  });
+
+  it('el dueno del cuarto no puede reservarselo', async () => {
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, soy_dueno: true }] });
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+    expect(screen.queryByRole('button', { name: 'Reservar cuarto' })).not.toBeInTheDocument();
+  });
+
+  it('si el cuarto ya no esta libre lo dice en vez de ofrecer la reserva', async () => {
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, cuarto_publico: false }] });
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+    expect(screen.queryByRole('button', { name: 'Reservar cuarto' })).not.toBeInTheDocument();
+    expect(screen.getByText(/ya no esta disponible/i)).toBeInTheDocument();
+  });
+
+  it('pedida una vez, no se vuelve a ofrecer', async () => {
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, reserva_estado: 'Pendiente' }] });
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+    expect(screen.queryByRole('button', { name: 'Reservar cuarto' })).not.toBeInTheDocument();
+  });
+
+  it('al pedirla, la tarjeta entra en el hilo', async () => {
+    chat.pedirReserva.mockResolvedValue({ reserva: { reserva_id: 8, estado: 'Pendiente' }, mensaje: TARJETA });
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+    await usuario.click(screen.getByRole('button', { name: 'Reservar cuarto' }));
+
+    await waitFor(() => expect(screen.getByText('Solicitud de reserva')).toBeInTheDocument());
+    expect(chat.pedirReserva).toHaveBeenCalledWith(1);
+    // quien pide no decide
+    expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
+  });
+
+  it('el dueno acepta desde la tarjeta y el cuarto queda reservado', async () => {
+    sesion = { isAuthenticated: true, usuarioId: 2 };
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, soy_dueno: true, reserva_estado: 'Pendiente' }] });
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [TARJETA] });
+    chat.responderReserva.mockResolvedValue({ reserva: { reserva_id: 8, estado: 'Aceptada' } });
+    const usuario = userEvent.setup();
+    pintar();
+    await usuario.click(await screen.findByRole('button', { name: /Mensajes/ }));
+    await usuario.click(await screen.findByRole('button', { name: /Lucia Ramos/ }));
+    await screen.findByText('Solicitud de reserva');
+
+    await usuario.click(screen.getByRole('button', { name: 'Aceptar' }));
+    await waitFor(() => expect(chat.responderReserva).toHaveBeenCalledWith(8, true));
+    await waitFor(() => expect(screen.getByText(/salio del catalogo/i)).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
+  });
+
+  it('la respuesta del dueno llega sin recargar', async () => {
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [TARJETA] });
+    const usuario = userEvent.setup();
+    pintar();
+    await usuario.click(await screen.findByRole('button', { name: /Mensajes/ }));
+    await usuario.click(await screen.findByRole('button', { name: /Lucia Ramos/ }));
+    await screen.findByText('Solicitud de reserva');
+
+    empujar('reserva', { reserva_id: 8, estado: 'Aceptada' });
+    await waitFor(() => expect(screen.getByText(/ya no aparece en el catalogo/i)).toBeInTheDocument());
   });
 });

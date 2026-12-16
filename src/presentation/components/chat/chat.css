@@ -162,3 +162,24 @@
 .chat-espera span:nth-child(3) { animation-delay: .3s; }
 @keyframes chat-latido { 0%, 80%, 100% { opacity: .35; transform: scale(.85); } 40% { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .chat-espera span { animation: none; opacity: .6; } }
+
+/* pedir la reserva: la unica accion naranja del panel */
+.chat-reservar { margin: 0 12px 8px; padding: 10px 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 600; font-size: 14px; color: #fff;
+  background: linear-gradient(135deg, #f86b24, #ff9522 58%, #ffbd35); }
+.chat-reservar:hover { filter: brightness(1.05); }
+.chat-nota { margin: 0 12px 8px; font-size: 13px; color: #676460; }
+
+/* la tarjeta de la reserva dentro del hilo */
+.chat-reserva { align-self: stretch; margin: 4px 0; padding: 12px 14px; border: 1px solid #eae8e5;
+  border-radius: 14px; background: #faf9f8; }
+.chat-reserva-titulo { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #211f1c; }
+.chat-reserva-texto { margin: 0; font-size: 13px; line-height: 1.45; color: #676460; }
+.chat-reserva time { display: block; margin-top: 6px; font-size: 11px; color: #9b9792; }
+.chat-reserva-acciones { display: flex; gap: 8px; margin-top: 10px; }
+.chat-reserva-acciones button { flex: 1; padding: 8px 10px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; }
+.chat-reserva-si { border: 0; color: #fff; background: linear-gradient(135deg, #f86b24, #ff9522 58%, #ffbd35); }
+.chat-reserva-no { border: 1px solid #eae8e5; color: #676460; background: #fff; }
+.chat-reserva-aceptada { border-color: #cfe3d3; background: #f3faf4; }
+.chat-reserva-rechazada, .chat-reserva-cancelada { background: #fff; }

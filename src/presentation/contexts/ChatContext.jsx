@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   abrirConversacion, escucharChat, fetchConversaciones, fetchMensajes,
-  enviarMensaje, marcarLeidos,
+  enviarMensaje, marcarLeidos, pedirReserva, responderReserva,
 } from '@/infrastructure/services/chat.service';
 import { useAuth } from './AuthContext';
 
@@ -71,6 +71,36 @@ export function ChatProvider({ children }) {
     }
   }, [recargarLista, verConversacion]);
 
+  // la tarjeta de la reserva se queda en el hilo y cambia de estado donde esta
+  const cambiarReserva = useCallback((reserva) => {
+    setMensajes((previos) => previos.map((m) =>
+      (m.reserva_id === reserva.reserva_id ? { ...m, reserva_estado: reserva.estado } : m)));
+    recargarLista();
+  }, [recargarLista]);
+
+  const reservar = useCallback(async () => {
+    const id = activaRef.current;
+    if (!id) return;
+    setError('');
+    try {
+      const { mensaje } = await pedirReserva(id);
+      setMensajes((previos) => [...previos, mensaje]);
+      recargarLista();
+    } catch (fallo) {
+      setError(fallo.message);
+    }
+  }, [recargarLista]);
+
+  const responder = useCallback(async (reservaId, acepta) => {
+    setError('');
+    try {
+      const { reserva } = await responderReserva(reservaId, acepta);
+      cambiarReserva(reserva);
+    } catch (fallo) {
+      setError(fallo.message);
+    }
+  }, [cambiarReserva]);
+
   const enviar = useCallback(async (texto) => {
     const id = activaRef.current;
     if (!id) return;
@@ -97,11 +127,14 @@ export function ChatProvider({ children }) {
         }
         recargarLista();
       }
+      if (tipo === 'reserva') {
+        cambiarReserva(datos);
+      }
       if (tipo === 'leidos') {
         setMensajes((previos) => previos.map((m) => ({ ...m, leido: true })));
       }
     }, setEstado);
-  }, [isAuthenticated, usuarioId, recargarLista, cambiarActiva]);
+  }, [isAuthenticated, usuarioId, recargarLista, cambiarActiva, cambiarReserva]);
 
   const sinLeer = useMemo(
     () => conversaciones.reduce((total, c) => total + (c.sin_leer || 0), 0),
@@ -112,8 +145,9 @@ export function ChatProvider({ children }) {
     abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error,
     preparando,
     cargandoHilo,
+    reservar, responder,
     verConversacion, escribirSobreCuarto, enviar, volver: () => cambiarActiva(null),
-  }), [abierto, preparando, cargandoHilo, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, escribirSobreCuarto, enviar, cambiarActiva]);
+  }), [abierto, preparando, cargandoHilo, reservar, responder, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, escribirSobreCuarto, enviar, cambiarActiva]);
 
   return <ChatContext.Provider value={valor}>{children}</ChatContext.Provider>;
 }

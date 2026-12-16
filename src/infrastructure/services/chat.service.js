@@ -15,6 +15,15 @@ export const marcarLeidos = (id) => api.post('/chat/conversaciones/' + id + '/le
 
 export const fetchSinLeer = () => api.get('/chat/sin-leer', { auth: true });
 
+export const pedirReserva = (conversacionId) =>
+  api.post('/chat/conversaciones/' + conversacionId + '/reserva', {}, { auth: true });
+
+export const responderReserva = (reservaId, acepta) =>
+  api.post('/chat/reservas/' + reservaId + '/respuesta', { acepta }, { auth: true });
+
+export const liberarReserva = (reservaId) =>
+  api.post('/chat/reservas/' + reservaId + '/liberar', {}, { auth: true });
+
 // el canal abierto; va por fetch y no por EventSource para mandar el token en la cabecera
 // y no en la direccion, donde quedaria escrito en los registros del servidor
 export const escucharChat = (alLlegar, alCambiarEstado) => {

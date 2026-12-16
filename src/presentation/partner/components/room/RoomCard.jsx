@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FiEdit2, FiImage, FiTrash2 } from 'react-icons/fi';
 import { FaStar } from 'react-icons/fa';
 import { deleteRoom } from '@/infrastructure/services/room.service';
+import { liberarReserva } from '@/infrastructure/services/chat.service';
 import { fotoPublica } from '@/shared/fotos';
 import ConfirmModal from '../ConfirmModal';
 import '../../ims.css';
@@ -11,12 +12,27 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
   const [confirmar, mostrar] = useState(false);
   const [ocupado, bloquear] = useState(false);
   const [fallo, marcarFallo] = useState(false);
+  const [liberando, bloquearLiberar] = useState(false);
+  const reserva = cuarto.reserva;
   const { cuarto_id: id, nombre, n_piso: piso, valoracion, promocion } = cuarto;
   const foto = fotoPublica(cuarto.foto || cuarto.fotos?.[0] || cuarto.foto_propiedad, id);
   const disponible = Number(cuarto.disponibilidad) === 1;
   const nota = Number(valoracion);
   const titulo = nombre || 'Cuarto ' + cuarto.n_cuarto;
   const periodo = cuarto.periodo || cuarto.propiedad?.periodo;
+
+  // liberar devuelve el cuarto al catalogo sin tocar nada mas
+  async function liberar() {
+    bloquearLiberar(true);
+    try {
+      await liberarReserva(reserva.reserva_id);
+      avisar({ tipo: 'success', mensaje: 'Cuarto liberado: vuelve al catálogo' });
+      onDeleted();
+    } catch (error) {
+      avisar({ tipo: 'error', mensaje: error.message || 'No se pudo liberar el cuarto.' });
+      bloquearLiberar(false);
+    }
+  }
 
   async function eliminar() {
     mostrar(false);
@@ -59,10 +75,19 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
         </p>
 
         <p>
-          <span className={'ims-estado ' + (disponible ? 'ims-estado-si' : 'ims-estado-no')}>
-            {disponible ? 'Disponible' : 'No disponible'}
+          <span className={'ims-estado ' + (reserva ? 'ims-estado-reservado' : disponible ? 'ims-estado-si' : 'ims-estado-no')}>
+            {reserva ? 'Reservado' : disponible ? 'Disponible' : 'No disponible'}
           </span>
         </p>
+
+        {reserva && (
+          <p className="ims-reserva">
+            Reservado por {reserva.reservado_por}
+            <button type="button" className="ims-liberar" disabled={liberando} onClick={liberar}>
+              Liberar
+            </button>
+          </p>
+        )}
 
         <div className="ims-acciones">
           <Link to={'/IMS/room/editar-cuarto/' + id} title="Editar" aria-label={'Editar ' + titulo} className="ims-icono">
