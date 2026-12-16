@@ -212,8 +212,10 @@ body:has(.profile-page) { background: var(--page-bg); }
 
 @media (width < 900px) {
   .profile-page { grid-template-columns: 1fr; gap: 28px; margin-top: 24px; }
-  .profile-aside { position: static; }
-  .profile-group { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 6px; }
+  .profile-aside { position: static; min-width: 0; }
+  /* el min-width: 0 no sobra: sin el, la tira de secciones estira la pagina
+     en vez de desplazarse, y el movil queda con scroll horizontal */
+  .profile-group { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 6px; min-width: 0; }
   .profile-aside a { margin-inline: 0; }
   .profile-aside hr { display: none; }
   .profile-id { flex-direction: column; text-align: center; }

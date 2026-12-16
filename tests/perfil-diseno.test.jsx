@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ProfilePage from '@/presentation/pages/ProfilePage';
@@ -164,5 +166,42 @@ describe('la fila abierta', () => {
 
     expect(cerrada).toBe(true);
     expect(guardada).toBe(false);
+  });
+});
+
+describe('el perfil en pantalla estrecha', () => {
+  // jsdom no calcula anchos, asi que la regla se mira en la hoja: se ha
+  // perdido dos veces en mezclas y deja el movil con scroll horizontal
+  const hoja = readFileSync(
+    resolve(process.cwd(), 'src/presentation/components/profile/profile.css'),
+    'utf8'
+  );
+
+  const bloqueAngosto = hoja.slice(hoja.indexOf('@media (width < 900px)'));
+
+  it('la tira de secciones se desplaza en vez de estirar la pagina', () => {
+    const tira = bloqueAngosto.slice(
+      bloqueAngosto.indexOf('.profile-group'),
+      bloqueAngosto.indexOf('.profile-group') + 220
+    );
+
+    expect(tira).toContain('overflow-x: auto');
+    expect(tira).toContain('min-width: 0');
+  });
+
+  it('la columna que la contiene tampoco crece', () => {
+    const aside = bloqueAngosto.slice(
+      bloqueAngosto.indexOf('.profile-aside { position: static'),
+      bloqueAngosto.indexOf('.profile-aside { position: static') + 80
+    );
+
+    expect(aside).toContain('min-width: 0');
+  });
+
+  it('el avatar y sus datos se apilan antes de estrujarse', () => {
+    const movil = hoja.slice(hoja.indexOf('@media (width < 640px)'));
+
+    expect(movil).toContain('.profile-id-main { flex-direction: column');
+    expect(movil).toContain('.profile-edit-linea { grid-template-columns: 1fr; }');
   });
 });
