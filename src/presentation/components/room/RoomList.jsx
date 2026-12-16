@@ -1,17 +1,21 @@
-import { Button } from '@/presentation/components/common/Button'
-import { useState } from 'react';
+import { muestraDe } from '@/shared/fotos';
+import { SERVICIOS } from '@/shared/servicios';
+import { ChoiceField } from '@/presentation/components/common/ChoiceField';
+import { useState, useRef, useEffect } from 'react';
+import { FiSearch, FiChevronLeft, FiChevronRight, FiX, FiCheck } from 'react-icons/fi';
+import { PiSquaresFour, PiBed, PiUsers, PiBuildings, PiHouse, PiArmchair } from 'react-icons/pi';
+import { traducirTipo, traducirPeriodo, traducirServicio } from '@/shared/catalogo';
+import './explore.css';
 import { useTranslation } from 'react-i18next';
-import { CiSearch } from 'react-icons/ci';
 import { MdCompare, MdOutlineGridView, MdOutlineMenu, MdTune } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { RoomCard } from './RoomCard';
 import { RoomFilters } from './RoomFilters/RoomFilters';
 import { ORDENES, useListadoCuartos } from './room-list/useListadoCuartos';
-import { RoomListSkeleton } from '@/presentation/components/common/skeleton';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import { CAPAS } from '@/shared/capas';
 
-const POR_PAGINA = 9;
+const POR_PAGINA = 24;
 
 const VISTAS = [
   { clave: 'reja', Icono: MdOutlineGridView },
@@ -25,8 +29,9 @@ const RoomList = () => {
     cuartos,
     paginacion,
     cargando,
-    error,
+    error, recargar, limpiar,
     irAPagina,
+    filtros,
     aplicarFiltros,
     orden,
     cambiarOrden,
@@ -37,7 +42,7 @@ const RoomList = () => {
 
   const [vista, setVista] = useState('reja');
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
-  const [mostrarBusqueda, setMostrarBusqueda] = useState(false);
+  const resultados = useRef(null);
   const [modoComparar, setModoComparar] = useState(false);
   const [seleccionados, setSeleccionados] = useState([]);
 
@@ -57,147 +62,156 @@ const RoomList = () => {
     if (seleccionados.length === 2) navigate(`/room/compare?ids=${seleccionados.join(',')}`);
   };
 
-  if (error) {
-    return <div className="p-10 text-center text-red-500">{t('cuartos.error')}</div>;
-  }
+  const filtrado = !!(texto.trim() || filtros.tipo || filtros.periodo || filtros.zonas.length ||
+    filtros.precio || filtros.valoraciones.length || filtros.servicios.length);
+  const agrupar = !filtrado && !orden.orden && vista === 'reja';
+  const grupos = agrupar ? Object.groupBy(cuartos, c => c.tipo_cuarto || '') : { '': cuartos };
+  const zona = filtros.zonas.length > 1 ? '*' : filtros.zonas[0] || '';
 
   return (
-    <div className="flex flex-col gap-8 px-4 md:px-8 lg:flex-row lg:px-32">
-      <aside className="w-full lg:w-64 lg:flex-shrink-0">
-        <h2 className="mb-4 text-2xl font-bold leading-tight text-secondary">
-          {t('cuartos.titulo')}
-        </h2>
-
-        {/* en el movil los filtros ocupaban toda la pantalla antes de ver un solo cuarto */}
-        <Button variant="outline"
-          type="button"
-          onClick={() => setFiltrosAbiertos((abiertos) => !abiertos)}
-          aria-expanded={filtrosAbiertos}
-          className="mb-4 w-full lg:hidden"
-        >
-          <MdTune size={16} />
-          {t('cuartos.filtrar')}
-        </Button>
-
-        <div className={filtrosAbiertos ? 'block' : 'hidden lg:block'}>
-          <RoomFilters onFilterChange={aplicarFiltros} opciones={opciones} />
-        </div>
-      </aside>
-
-      <div className="flex-1">
-        <div className="mb-6 flex flex-wrap justify-between gap-4">
-          <div className="flex flex-col gap-3">
-            <span className="text-lg font-semibold text-secondary lg:text-xl">
-              {t('cuartos.ordenarPor')}
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {ORDENES.map((opcion) => (
-                <Button size="sm"
-                  key={`${opcion.orden}-${opcion.direccion}`}
-                  onClick={() => cambiarOrden(opcion)}
-                  aria-pressed={orden.orden === opcion.orden && orden.direccion === opcion.direccion}
-                  variant={orden.orden === opcion.orden && orden.direccion === opcion.direccion ? 'primary' : 'outline'}
-                >
-                  {t(`cuartos.${opcion.clave}`)}
-                  <opcion.Icono className="text-xs" />
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col items-end gap-3">
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2">
-                {VISTAS.map(({ clave, Icono }) => (
-                  <button
-                    key={clave}
-                    type="button"
-                    onClick={() => setVista(clave)}
-                    aria-pressed={vista === clave}
-                    aria-label={t(`cuartos.vista.${clave}`)}
-                    className={`rounded border-2 p-1 transition ${
-                      vista === clave
-                        ? 'border-primary text-primary'
-                        : 'border-gray-300 text-gray-500 hover:border-gray-400'
-                    }`}
-                  >
-                    <Icono size={16} />
-                  </button>
-                ))}
-              </div>
-
-              <button
-                className={`flex items-center gap-2 rounded border px-3 py-1 ${
-                  modoComparar && seleccionados.length === 2
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-gray-300 text-gray-500'
-                }`}
-                onClick={comparar}
-                disabled={modoComparar && seleccionados.length !== 2}
-              >
-                <span>{t('cuartos.comparar')}</span>
-                <MdCompare size={16} />
-              </button>
-            </div>
-
-            {mostrarBusqueda || texto ? (
-              <input
-                type="text"
-                className="w-52 border-b border-gray-300 bg-white px-2 py-1 text-gray-700 placeholder-gray-400 focus:border-primary focus:outline-none"
-                placeholder={t('cuartos.buscar')}
-                value={texto}
-                onChange={(evento) => setTexto(evento.target.value)}
-                onBlur={() => setMostrarBusqueda(false)}
-                autoFocus
-              />
-            ) : (
-              <button
-                type="button"
-                aria-label={t('cuartos.buscar')}
-                onClick={() => setMostrarBusqueda(true)}
-              >
-                <CiSearch className="h-5 w-5" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {cargando ? (
-          <RoomListSkeleton cards={POR_PAGINA} soloTarjetas />
-        ) : cuartos.length === 0 ? (
-          <p className="py-16 text-center text-gray-500">{t('cuartos.vacio')}</p>
-        ) : (
-          <div
-            className={
-              vista === 'reja'
-                ? 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6'
-                : 'flex flex-col gap-4'
-            }
-          >
-            {cuartos.map((cuarto) => (
-              <div key={cuarto.cuarto_id} className="relative">
-                {modoComparar && (
-                  <input
-                    type="checkbox"
-                    checked={seleccionados.includes(cuarto.cuarto_id)}
-                    onChange={() => alternarSeleccion(cuarto.cuarto_id)}
-                    aria-label={t('cuartos.comparar')}
-                    className={`absolute top-3 right-3 ${CAPAS.tarjeta} h-5 w-5 accent-primary`}
-                    disabled={
-                      !seleccionados.includes(cuarto.cuarto_id) && seleccionados.length === 2
-                    }
-                  />
-                )}
-                <RoomCard cuarto={cuarto} variante={vista} />
-              </div>
-            ))}
-          </div>
-        )}
-
-        <Paginator paginacion={paginacion} onPageChange={irAPagina} />
+    <div className="explore">
+      <div className="explore-banner">
+        <span>{t('cabecera.cuartos')}</span>
+        <h1>{t('explore.title')}</h1>
+        <form role="search" onSubmit={e => {
+          e.preventDefault();
+          resultados.current.focus({ preventScroll: true });
+          resultados.current.scrollIntoView({ block: 'start' });
+        }}>
+          <label>{t('cuartos.cuarto')}
+            <input type="search" value={texto} placeholder={t('explore.query')}
+              onChange={e => setTexto(e.target.value)} />
+          </label>
+          <ChoiceField label={t('cuartos.zona')} value={zona}
+            summary={zona === '*' ? filtros.zonas.join(', ') : undefined}
+            options={[
+              { value: '', label: t('explore.areas') },
+              ...[...new Set([...(opciones?.zonas || []), ...filtros.zonas])].map(z => ({ value: z, label: z })),
+            ]}
+            onChange={z => aplicarFiltros({ ...filtros, zonas: z ? [z] : [] })} />
+          <ChoiceField label={t('cuartos.periodo')} value={filtros.periodo}
+            options={[
+              { value: '', label: t('explore.periods') },
+              ...(opciones?.periodos || []).map(p => ({ value: p, label: traducirPeriodo(p) })),
+            ]}
+            onChange={periodo => aplicarFiltros({ ...filtros, periodo })} />
+          <ChoiceField label={t('cuartos.ordenarPor').replace(/:$/, '')}
+            value={ORDENES.find(o => o.orden === orden.orden && o.direccion === orden.direccion)?.clave || ''}
+            options={[
+              { value: '', label: t('explore.defaultOrder') },
+              ...ORDENES.map(o => ({ value: o.clave, label: t('cuartos.' + o.clave) })),
+            ]}
+            onChange={clave => cambiarOrden(ORDENES.find(o => o.clave === clave) || orden)} />
+          <button type="submit" aria-label={t('explore.search')}><FiSearch /></button>
+        </form>
       </div>
+
+      <div ref={resultados} tabIndex={-1} className="explore-tools">
+        <div className="explore-types">
+          {['', ...(opciones?.tipos || [])].map(tipo => {
+            const Icon = iconos[tipo] || PiHouse;
+            return <button key={tipo} aria-pressed={filtros.tipo === tipo}
+              onClick={() => aplicarFiltros({ ...filtros, tipo: filtros.tipo === tipo ? '' : tipo })}>
+              <Icon aria-hidden />{tipo ? traducirTipo(tipo) : t('explore.all')}
+            </button>;
+          })}
+        </div>
+        <div className="explore-actions">
+          {VISTAS.map(({ clave, Icono }) => <button key={clave} onClick={() => setVista(clave)}
+            aria-pressed={vista === clave} aria-label={t('cuartos.vista.' + clave)}><Icono /></button>)}
+          <button onClick={comparar} disabled={modoComparar && seleccionados.length !== 2}>
+            <MdCompare />{t('cuartos.comparar')} {modoComparar && seleccionados.length + '/2'}
+          </button>
+          {modoComparar && <button aria-label={t('comun.cancelar')} onClick={() => setModoComparar(false)}><FiX /></button>}
+          <button className="explore-toggle" aria-expanded={filtrosAbiertos}
+            aria-controls={filtrosAbiertos ? 'explore-filter-panel' : undefined} onClick={() => setFiltrosAbiertos(!filtrosAbiertos)}>
+            <MdTune />{t('cuartos.filtrar')}
+          </button>
+        </div>
+      </div>
+      <div className="explore-amenities" role="group" aria-labelledby="explore-amenities-title">
+        <h2 id="explore-amenities-title">{t('explore.requiredServices')}</h2>
+        <div className="explore-options">
+          {SERVICIOS.map(({ id, Icono }) => {
+            const activo = filtros.servicios.includes(id);
+            return (
+              <button type="button" key={id} aria-pressed={activo}
+                onClick={() => aplicarFiltros(previos => ({
+                  ...previos,
+                  servicios: activo ? previos.servicios.filter(servicio => servicio !== id) : [...previos.servicios, id],
+                }))}>
+                {activo ? <FiCheck aria-hidden /> : <Icono aria-hidden />}
+                {traducirServicio(id)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {filtrosAbiertos && (
+        <div id="explore-filter-panel" className="explore-filter-panel">
+          <RoomFilters filtros={filtros} onFilterChange={aplicarFiltros} opciones={opciones} />
+          <div className="explore-filter-footer">
+            <button type="button" className="explore-clear" onClick={limpiar} disabled={!filtrado}>
+              <FiX aria-hidden />{t('explore.clear')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div aria-busy={cargando}>
+        {error ? <p role="alert">{t('cuartos.error')} <button onClick={recargar}>{t('explore.retry')}</button></p>
+          : cargando ? <div className="explore-grid" aria-label={t('comun.cargando')}>
+            {[1,2,3,4].map(n => <div key={n} className="aspect-square rounded-xl bg-stone-100 motion-safe:animate-pulse" />)}
+          </div> : !cuartos.length ? <p role="status">{t('cuartos.vacio')}</p> :
+          Object.entries(grupos).map(([tipo, items]) => (
+            <Collection key={tipo} rail={agrupar} lista={vista === 'fila'}
+              title={tipo ? t('explore.' + tipo, { defaultValue: traducirTipo(tipo) }) : t('explore.results')}>
+              {items.map((cuarto, i) => (
+                <div key={cuarto.cuarto_id} className="relative">
+                  {modoComparar && <input type="checkbox" checked={seleccionados.includes(cuarto.cuarto_id)}
+                    onChange={() => alternarSeleccion(cuarto.cuarto_id)}
+                    aria-label={t('cuartos.comparar') + ' ' + cuarto.nombre}
+                    className={`absolute top-3 right-3 ${CAPAS.tarjeta} h-6 w-6 accent-primary`}
+                    disabled={!seleccionados.includes(cuarto.cuarto_id) && seleccionados.length === 2} />}
+                  <RoomCard cuarto={cuarto} variante={vista === 'fila' ? 'fila' : 'explorar'}
+                    muestra={muestraDe(cuarto.cuarto_id || i)} />
+                </div>
+              ))}
+            </Collection>
+          ))}
+      </div>
+      {!error && !cargando && <Paginator paginacion={paginacion} onPageChange={irAPagina} />}
     </div>
   );
 };
+
+const iconos = { '': PiSquaresFour, Simple: PiBed, Compartido: PiUsers, Suite: PiArmchair, Minidepartamento: PiBuildings };
+
+function Collection({ rail, lista, title, children }) {
+  const { t } = useTranslation();
+  const track = useRef(null);
+  const [limits, setLimits] = useState({ start: true, end: true });
+  useEffect(() => {
+    if (!rail) return;
+    const el = track.current;
+    const update = () => setLimits({ start: el.scrollLeft < 1, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 });
+    update();
+    const observer = window.ResizeObserver && new ResizeObserver(update);
+    observer?.observe(el);
+    el.addEventListener('scroll', update);
+    return () => { observer?.disconnect(); el.removeEventListener('scroll', update); };
+  }, [rail, children.length]);
+  const move = dir => track.current.scrollBy({ left: dir * track.current.clientWidth });
+  return <section className="explore-collection" aria-label={title}>
+    <div className="explore-heading">
+      <h2>{title}</h2>
+      {rail && !(limits.start && limits.end) && <>
+        <button aria-label={t('comun.paginaAnterior')} disabled={limits.start} onClick={() => move(-1)}><FiChevronLeft /></button>
+        <button aria-label={t('comun.paginaSiguiente')} disabled={limits.end} onClick={() => move(1)}><FiChevronRight /></button>
+      </>}
+    </div>
+    <div ref={track} className={lista ? 'explore-list' : rail ? 'explore-grid rail' : 'explore-grid'}>{children}</div>
+  </section>;
+}
 
 export default RoomList;

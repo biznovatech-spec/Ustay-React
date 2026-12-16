@@ -1,7 +1,7 @@
 @layer components {
   .ui-button {
     --button-ink: #182131;
-    --button-fill: #fff;
+    --button-fill: var(--surface-bg);
     --button-line: #18213166;
     --button-hover: #1821310d;
     --button-solid-hover: #354157;
@@ -38,7 +38,7 @@
   }
   .ui-button[data-variant="danger"] {
     --button-ink: #a62c24;
-    --button-fill: #fff;
+    --button-fill: var(--surface-bg);
     --button-solid-hover: #842019;
   }
   .ui-button[data-variant="outline"] { border-color: var(--button-line); }

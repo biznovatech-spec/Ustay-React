@@ -1,4 +1,208 @@
 {
+  "ficha": {
+    "capacidad": "Capacidad",
+    "personas_one": "1 persona",
+    "personas_other": "{{count}} personas",
+    "bano": "Baño",
+    "privado": "Privado",
+    "compartido": "Compartido",
+    "exclusivo": "Exclusivo",
+    "sin_wifi": "Sin WiFi",
+    "pagos": "Condiciones de pago",
+    "cuando": "Pago del alquiler",
+    "inicio": "Al inicio del periodo",
+    "fin": "Al final del periodo",
+    "garantia": "Garantía",
+    "adelanto": "Alquiler adelantado",
+    "aclaracion": "El adelanto cuenta como parte del alquiler.",
+    "internet": "Conexión a internet",
+    "wifi": "WiFi",
+    "cable": "Conexión por cable",
+    "propio": "Puedes instalar tu propio internet",
+    "si": "Sí",
+    "no": "No",
+    "fotoCasa": "Foto de la casa {{numero}}",
+    "convivencia": "Espacios y convivencia",
+    "banos": "Baños compartidos",
+    "cocina": "Cocina compartida",
+    "visitas": "Se permiten visitas",
+    "mascotas": "Se permiten mascotas",
+    "fumar": "Se permite fumar",
+    "silencio": "Horario de silencio",
+    "campus": "Universidades cercanas",
+    "distancia": "Distancias en línea recta. Abre la ruta para consultar el recorrido a pie.",
+    "ruta": "Ver ruta",
+    "incluido": "Incluido en el alquiler",
+    "aparte": "Se paga aparte",
+    "consumo": "Según consumo"
+  },
+  "portada": {
+    "intro": [
+      "Mucho más que encontrar",
+      "un cuarto."
+    ],
+    "about": "En Viveaca encuentras habitaciones y minidepartamentos para estudiantes universitarios en Perú.",
+    "introWord": "HOGAR",
+    "introAction": "Explorar alojamientos",
+    "introCards": [
+      [
+        "Distintos espacios",
+        "Habitaciones individuales, compartidas y minidepartamentos."
+      ],
+      [
+        "Vivienda para estudiantes",
+        "Elige según tu presupuesto y tu rutina."
+      ],
+      [
+        "Cerca de tus clases",
+        "Compara zonas y reduce tu tiempo de traslado."
+      ],
+      [
+        "Contacto directo",
+        "Habla con el propietario y coordina una visita."
+      ]
+    ],
+    "galleryLead": "Descubre",
+    "galleryTitle": "Tu próximo hogar",
+    "galleryDescription": "Explora habitaciones y minidepartamentos cerca de tu universidad.",
+    "galleryAction": "Ver todos",
+    "next": "Siguientes alojamientos",
+    "prev": "Alojamientos anteriores",
+    "empty": "Por ahora no hay alojamientos en esta categoría.",
+    "error": "No pudimos cargar los alojamientos.",
+    "retry": "Volver a intentar",
+    "space": [
+      "Cada estudiante tiene",
+      "su espacio."
+    ],
+    "choose": "¿Prefieres vivir por tu cuenta o compartir gastos? Elige el espacio que mejor se adapte a tu rutina.",
+    "spaceCards": [
+      [
+        "Habitación individual",
+        "Tu propio cuarto para estudiar y descansar."
+      ],
+      [
+        "Minidepartamento",
+        "Cocina y organiza tus horarios a tu manera."
+      ],
+      [
+        "Cuarto compartido",
+        "Comparte la habitación y divide los gastos."
+      ]
+    ],
+    "spaceAction": "Ver opciones",
+    "near": [
+      "Menos distancia.",
+      "Más tiempo para ti."
+    ],
+    "zones": "Encuentra habitaciones en San Miguel, Lince y Ate. Compara ubicaciones y acorta el viaje a clases.",
+    "example": "Imagen referencial",
+    "map": "Mapa orientativo de zonas",
+    "explore": "Explorar zonas",
+    "start": [
+      "Así de fácil es",
+      "empezar."
+    ],
+    "steps": [
+      [
+        "Explora",
+        "Busca por zona, tipo de vivienda y precio."
+      ],
+      [
+        "Compara",
+        "Revisa fotos, servicios y gastos incluidos."
+      ],
+      [
+        "Contacta",
+        "Habla con el propietario y coordina una visita."
+      ],
+      [
+        "Confirma",
+        "Visita el lugar y acuerda las condiciones de alquiler."
+      ]
+    ],
+    "study": "Que tu única preocupación sea estudiar.",
+    "overview": "Compara precios, fotos y ubicaciones, guarda tus favoritos y habla directamente con los propietarios.",
+    "browse": "Ver alojamientos",
+    "listProperty": "Publicar mi propiedad",
+    "trust": [
+      [
+        "Información a la vista",
+        "Consulta el precio, las fotos y la ubicación de cada opción."
+      ],
+      [
+        "Contacto directo",
+        "Resuelve tus dudas con quien alquila el espacio."
+      ],
+      [
+        "Tus favoritos",
+        "Guarda los lugares que te gustan y vuelve a ellos cuando quieras."
+      ]
+    ],
+    "numbers": [
+      "Viveaca",
+      "en números"
+    ],
+    "stats": [
+      "Alojamientos publicados",
+      "Tipos de alojamiento",
+      "Zonas en el catálogo"
+    ],
+    "owner": "Tu propiedad, una nueva oportunidad.",
+    "publish": "Publica tu habitación o minidepartamento y conecta con estudiantes que buscan vivir cerca de su universidad.",
+    "join": "Conviértete en partner",
+    "prevReview": "Testimonio anterior",
+    "nextReview": "Siguiente testimonio",
+    "allReviews": "Ver todos los testimonios",
+    "lessReviews": "Volver al carrusel",
+    "stories": [
+      "Cada hogar tiene",
+      "una historia."
+    ],
+    "help": [
+      "¿Tienes dudas?",
+      "Aquí te ayudamos."
+    ],
+    "more": "Resolvemos tus preguntas sobre Viveaca, los alquileres y las publicaciones.",
+    "faq": [
+      [
+        "¿Cómo funciona Viveaca?",
+        "Filtra por precio o zona, revisa los anuncios y contacta al propietario para conocer el lugar."
+      ],
+      [
+        "¿Qué debo revisar antes de alquilar?",
+        "Visita el inmueble, confirma la identidad del propietario y revisa el contrato y los gastos antes de hacer un pago."
+      ],
+      [
+        "¿Qué tipos de vivienda puedo encontrar?",
+        "Hay habitaciones individuales, compartidas, suites y minidepartamentos. La disponibilidad varía por zona."
+      ],
+      [
+        "¿Puedo publicar mi propiedad?",
+        "Sí. Selecciona «Conviértete en partner», inicia sesión y completa la solicitud para propietarios."
+      ]
+    ]
+  },
+  "explore": {
+    "requiredServices": "Que incluya",
+    "minPrice": "Precio mínimo",
+    "maxPrice": "Precio máximo",
+    "defaultOrder": "Predeterminado",
+    "title": "Encuentra tu espacio",
+    "query": "Nombre o dirección",
+    "areas": "Todas las zonas",
+    "periods": "Todos",
+    "all": "Todos",
+    "browse": "Explorar alojamientos",
+    "results": "Resultados",
+    "clear": "Limpiar filtros",
+    "retry": "Volver a intentar",
+    "Simple": "Habitaciones individuales",
+    "Compartido": "Habitaciones compartidas",
+    "Suite": "Suites",
+    "Minidepartamento": "Minidepartamentos",
+    "search": "Buscar alojamientos"
+  },
   "comun": {
     "guardar": "Guardar",
     "cancelar": "Cancelar",
@@ -55,7 +259,7 @@
     "mapa": "Mapa del Sitio",
     "reclamaciones": "Libro de reclamaciones",
     "descarga": "Descarga la app",
-    "derechos": "© {{year}} U Stay. Todos los derechos reservados.",
+    "derechos": "© {{year}} Viveaca. Todos los derechos reservados.",
     "inicio": "Inicio",
     "cuartos": "Habitaciones",
     "nosotros": "Nosotros",
@@ -89,7 +293,7 @@
     "cargandoAjustes": "Cargando ajustes",
     "errorCargar": "No se pudo cargar tu perfil.",
     "datosPersonales": "Datos personales",
-    "datosPersonalesNota": "Así te ven los demás en Ustay.",
+    "datosPersonalesNota": "Así te ven los demás en Viveaca.",
     "nombres": "Nombres",
     "apellidos": "Apellidos",
     "apellidoPaterno": "Apellido paterno",
@@ -118,7 +322,7 @@
   },
   "seguridad": {
     "titulo": "Formas de inicio de sesión",
-    "nota": "Con qué puedes entrar a tu cuenta de Ustay.",
+    "nota": "Con qué puedes entrar a tu cuenta de Viveaca.",
     "errorCargar": "No se pudo cargar tu cuenta.",
     "correo": "Correo electrónico",
     "sinVerificar": "Sin verificar",
@@ -142,14 +346,19 @@
     "enlazada": "Enlazada",
     "sinEnlazar": "Sin enlazar",
     "estado": "Estado de la cuenta",
-    "activaDesde": "Tu cuenta está activa desde el {{fecha}}."
+    "activaDesde": "Tu cuenta está activa desde el {{fecha}}.",
+    "cambiarCorreo": "Cambiar correo",
+    "nuevoCorreo": "Nuevo correo electrónico",
+    "correoActualizado": "Correo actualizado. Revisa tu bandeja para verificarlo.",
+    "correoInvalido": "Escribe un correo válido.",
+    "correoIgual": "Escribe una dirección distinta a la actual."
   },
   "notificaciones": {
     "titulo": "Notificaciones por correo",
     "nota": "Cada cambio se guarda al momento.",
     "errorCargar": "No se pudieron cargar tus preferencias",
     "errorCargarLargo": "No se pudieron cargar tus preferencias.",
-    "novedades": "Novedades de Ustay",
+    "novedades": "Novedades de Viveaca",
     "novedadesNota": "Cuartos nuevos en las zonas que sueles mirar.",
     "favoritos": "Cambios en tus favoritos",
     "favoritosNota": "Te avisamos si baja el precio o deja de estar disponible.",
@@ -161,7 +370,7 @@
   },
   "idioma": {
     "titulo": "Idioma",
-    "nota": "En qué idioma quieres ver Ustay.",
+    "nota": "En qué idioma quieres ver Viveaca.",
     "guardadoAqui": "La preferencia se guarda en este navegador y se aplica al momento.",
     "es": "Español",
     "esDetalle": "Perú",
@@ -170,7 +379,7 @@
   },
   "solicitud": {
     "titulo": "Solicitar ser partner",
-    "nota": "Un partner publica propiedades y cuartos en Ustay.",
+    "nota": "Un partner publica propiedades y cuartos en Viveaca.",
     "errorCargar": "No se pudo cargar tu solicitud",
     "enviar": "Enviar solicitud",
     "enviada": "Solicitud enviada",
@@ -218,7 +427,7 @@
     "p3": "¿Cómo contacto al dueño de un cuarto?",
     "r3": "En el detalle del cuarto verás los datos del partner. Si ya inició sesión y tiene teléfono registrado, puedes escribirle directamente.",
     "p4": "¿Qué es un partner y cómo me convierto en uno?",
-    "r4": "Un partner publica propiedades y cuartos en Ustay. Para serlo, envía tu solicitud desde Solicitar Partner con tu DNI y las fotos del documento. Un administrador la revisa y te avisa por correo.",
+    "r4": "Un partner publica propiedades y cuartos en Viveaca. Para serlo, envía tu solicitud desde Solicitar Partner con tu DNI y las fotos del documento. Un administrador la revisa y te avisa por correo.",
     "p5": "¿Qué son los puntos y las promociones?",
     "r5": "Los puntos son el saldo con el que un partner destaca sus cuartos. Cada plan de promoción cuesta puntos y mantiene el cuarto arriba en los resultados durante los días que dure.",
     "p6": "Olvidé mi contraseña, ¿qué hago?",
@@ -235,7 +444,7 @@
     "heroCierre": "sienta tuyo.",
     "heroTexto": "Encuentra habitaciones para estudiantes cerca de tu universidad y vive con comodidad.",
     "heroBoton": "Ver habitaciones",
-    "conoce": "Conoce UStay",
+    "conoce": "Conoce Viveaca",
     "cerca": "Cerca de tu universidad",
     "verificados": "Cuartos verificados",
     "directo": "Contacto directo",
@@ -249,7 +458,7 @@
     "chipAccesible": "Precio accesible",
     "chipMinidepartamento": "Minidepartamentos",
     "chipValoradas": "En casas mejor valoradas",
-    "manifiesto": "EN USTAY ENCONTRARÁS PUBLICACIONES DE INMUEBLES DE DIFERENTES PROPIETARIOS, PENSADOS PARA QUIENES BUSCAN UN ESPACIO ACCESIBLE, CÓMODO Y DIGNO PARA ESTUDIAR, DESCANSAR Y VIVIR TRANQUILOS.",
+    "manifiesto": "EN Viveaca ENCONTRARÁS PUBLICACIONES DE INMUEBLES DE DIFERENTES PROPIETARIOS, PENSADOS PARA QUIENES BUSCAN UN ESPACIO ACCESIBLE, CÓMODO Y DIGNO PARA ESTUDIAR, DESCANSAR Y VIVIR TRANQUILOS.",
     "confianza": "Ellos confian en nosotros o Certificado por....",
     "partnerEtiqueta": "Conviertete en Partner",
     "partnerTitulo": "PUBLICA TUS HABITACIONES DE FORMA SIMPLE, ORGANIZADA Y SEGURA.",
@@ -263,6 +472,27 @@
     "apoyo3Texto": "Atención y respuestas claras para dudas sobre cuartos o procesos, todos los días.",
     "testimoniosEtiqueta": "TESTIMONIOS",
     "testimoniosTitulo": "RESEÑAS DE NUESTROS PARTNERS"
+  },
+  "detalle": {
+    "masServicios_other": "Ver {{count}} servicios más",
+    "masServicios_one": "Ver {{count}} servicio más",
+    "sinResenas": "Sin reseñas",
+    "cuartos": "Cuartos",
+    "resenas": "Reseñas",
+    "media": "Promedio",
+    "sobre": "Sobre este cuarto",
+    "acceso": "Inicia sesión para escribir una reseña o comentar sobre la propiedad.",
+    "fotos_other": "{{count}} fotos",
+    "cerrar": "Cerrar galería",
+    "contactar": "Contactar por WhatsApp",
+    "propietario": "Propietario",
+    "perfil": "Ver perfil",
+    "pisos": "Pisos",
+    "similares": "Cuartos similares",
+    "publicaciones": "Propiedades publicadas",
+    "ejemplo": "Ejemplo",
+    "contactarPropietario": "Contactar al propietario",
+    "correo": "Correo"
   },
   "cuartos": {
     "titulo": "Nuestras Inmobiliarias",
@@ -293,7 +523,7 @@
     },
     "noEncontrado": "No encontramos este cuarto.",
     "disponible": "Disponible",
-    "noDisponible": "No disponible",
+    "noDisponible": "No pudimos cargar este cuarto ahora mismo.",
     "anadirFavoritos": "Añadir a Favoritos",
     "enFavoritos": "En favoritos",
     "compartir": "Compartir",
@@ -330,7 +560,9 @@
     "foto": "Foto {{numero}}",
     "fotoAnterior": "Foto anterior",
     "fotoSiguiente": "Foto siguiente",
-    "filtrar": "Filtrar"
+    "filtrar": "Filtrar",
+    "reintentar": "Reintentar",
+    "volverAlCatalogo": "Volver al catálogo"
   },
   "catalogo": {
     "tipo": {
@@ -370,7 +602,8 @@
     "vacio": "No tienes favoritos agregados.",
     "iniciaSesion": "Inicia sesión para ver tus favoritos.",
     "ordenarPrecio": "Ordenar por precio",
-    "sinPartner": "No especificado"
+    "sinPartner": "No especificado",
+    "noDisponible": "No disponible"
   },
   "comparar": {
     "titulo": "Comparar cuartos",

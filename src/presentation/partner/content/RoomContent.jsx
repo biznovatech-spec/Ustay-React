@@ -13,11 +13,12 @@ import RegisterRoom from '../components/room/RegisterRoom';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import { PartnerRoomGridSkeleton } from '@/presentation/components/common/skeleton';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
+import { useUsuarioId } from '@/presentation/contexts/AuthContext';
 
 const POR_PAGINA = 6;
 
 export default function RoomContent() {
-  const partnerId = localStorage.getItem('userId');
+  const partnerId = useUsuarioId();
   const [aviso, avisar] = useState(null);
   const [mostrarRegistro, setMostrarRegistro] = useState(false);
   const [propiedades, setPropiedades] = useState([]);
@@ -37,7 +38,7 @@ export default function RoomContent() {
           }))
         )
       )
-      .catch((error) => console.error('Error al cargar propiedades:', error));
+      .catch((error) => avisar({ tipo: 'error', mensaje: error.message || 'No se pudieron cargar tus propiedades.' }));
   }, [partnerId]);
 
   const consultar = useCallback(

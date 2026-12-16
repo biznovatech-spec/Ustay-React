@@ -1,18 +1,18 @@
 {
   "/legal/terms": {
-    "titulo": "Términos y condiciones de USTAY",
+    "titulo": "Términos y condiciones de Viveaca",
     "inicio": [],
     "secciones": [
       {
         "nombre": "1. Identificación y finalidad",
         "lineas": [
-          "USTAY es una plataforma de alojamiento universitario operada por {{LEGAL_NAME}}, RUC {{RUC}}, con domicilio en {{LEGAL_ADDRESS}} y contacto {{SUPPORT_EMAIL}}. Facilita la búsqueda, publicación, comunicación, solicitudes, reservas y gestión de alquileres de habitaciones cercanas a universidades. También ofrece herramientas de contratación, pagos y publicidad cuando estén habilitadas bajo sus condiciones específicas."
+          "Viveaca es una plataforma de alojamiento universitario operada por {{LEGAL_NAME}}, RUC {{RUC}}, con domicilio en {{LEGAL_ADDRESS}} y contacto {{SUPPORT_EMAIL}}. Facilita la búsqueda, publicación, comunicación, solicitudes, reservas y gestión de alquileres de habitaciones cercanas a universidades. También ofrece herramientas de contratación, pagos y publicidad cuando estén habilitadas bajo sus condiciones específicas."
         ]
       },
       {
         "nombre": "2. Participantes",
         "lineas": [
-          "El interesado es quien busca alojamiento; el arrendatario es quien celebra el contrato; el Partner es el propietario o administrador autorizado que ofrece el inmueble. USTAY presta servicios de intermediación y gestión digital según el alcance del servicio contratado. Salvo indicación expresa, no es propietario ni arrendador de los inmuebles. Si actúa por encargo de una parte, el alcance de dicho encargo se indicará en las condiciones correspondientes. USTAY responde por sus propios servicios y por las obligaciones que legalmente le correspondan."
+          "El interesado es quien busca alojamiento; el arrendatario es quien celebra el contrato; el Partner es el propietario o administrador autorizado que ofrece el inmueble. Viveaca presta servicios de intermediación y gestión digital según el alcance del servicio contratado. Salvo indicación expresa, no es propietario ni arrendador de los inmuebles. Si actúa por encargo de una parte, el alcance de dicho encargo se indicará en las condiciones correspondientes. Viveaca responde por sus propios servicios y por las obligaciones que legalmente le correspondan."
         ]
       },
       {
@@ -24,7 +24,7 @@
       {
         "nombre": "4. Publicaciones y búsqueda",
         "lineas": [
-          "Los Partners deben informar precio, garantía, servicios, gastos, disponibilidad, reglas, características y fotografías reales. USTAY podrá revisar o retirar información engañosa y atender reportes. Las universidades son referencias geográficas, no convenios ni avales salvo comunicación expresa. La distancia lineal y la distancia de recorrido se distinguen; los tiempos pueden variar."
+          "Los Partners deben informar precio, garantía, servicios, gastos, disponibilidad, reglas, características y fotografías reales. Viveaca podrá revisar o retirar información engañosa y atender reportes. Las universidades son referencias geográficas, no convenios ni avales salvo comunicación expresa. La distancia lineal y la distancia de recorrido se distinguen; los tiempos pueden variar."
         ]
       },
       {
@@ -36,19 +36,19 @@
       {
         "nombre": "6. Verificación",
         "lineas": [
-          "Las comprobaciones de identidad y autorización de alquiler tienen el alcance indicado en cada distintivo. No garantizan por sí solas la conducta de una persona ni todas las condiciones del inmueble. USTAY no exige selfies ni realiza reconocimiento facial, investigaciones automatizadas de redes sociales o consultas automatizadas de antecedentes penales."
+          "Las comprobaciones de identidad y autorización de alquiler tienen el alcance indicado en cada distintivo. No garantizan por sí solas la conducta de una persona ni todas las condiciones del inmueble. Viveaca no exige selfies ni realiza reconocimiento facial, investigaciones automatizadas de redes sociales o consultas automatizadas de antecedentes penales."
         ]
       },
       {
         "nombre": "7. Solicitudes, reservas y contratos",
         "lineas": [
-          "Una consulta o solicitud no constituye por sí misma una reserva confirmada ni un contrato de arrendamiento. Antes de asumir un compromiso, las partes tendrán acceso a las condiciones, fechas, importe total, cargos, requisitos de confirmación y reglas de cancelación. La confirmación se produce conforme al proceso informado en la operación. El contrato identifica a las partes y sus obligaciones; USTAY solo asume el carácter contractual que se le atribuya expresamente. Consulta las Condiciones de Reservas y Contratos."
+          "Una consulta o solicitud no constituye por sí misma una reserva confirmada ni un contrato de arrendamiento. Antes de asumir un compromiso, las partes tendrán acceso a las condiciones, fechas, importe total, cargos, requisitos de confirmación y reglas de cancelación. La confirmación se produce conforme al proceso informado en la operación. El contrato identifica a las partes y sus obligaciones; Viveaca solo asume el carácter contractual que se le atribuya expresamente. Consulta las Condiciones de Reservas y Contratos."
         ]
       },
       {
         "nombre": "8. Pagos y comisiones",
         "lineas": [
-          "El desglose previo identifica la renta, garantía, comisión de USTAY, gastos y tributos aplicables, destinatarios y medios de pago. Las operaciones se procesarán mediante {{PAYMENT_PROVIDER}} conforme a las Condiciones de Pagos. No se efectuarán cobros recurrentes sin autorización. No se ofrece custodia de fondos, seguro ni garantía financiera por el mero uso de la plataforma; cualquier servicio de esta naturaleza deberá identificarse expresamente y estar habilitado legalmente."
+          "El desglose previo identifica la renta, garantía, comisión de Viveaca, gastos y tributos aplicables, destinatarios y medios de pago. Las operaciones se procesarán mediante {{PAYMENT_PROVIDER}} conforme a las Condiciones de Pagos. No se efectuarán cobros recurrentes sin autorización. No se ofrece custodia de fondos, seguro ni garantía financiera por el mero uso de la plataforma; cualquier servicio de esta naturaleza deberá identificarse expresamente y estar habilitado legalmente."
         ]
       },
       {
@@ -60,7 +60,7 @@
       {
         "nombre": "10. Conducta, moderación y cuentas",
         "lineas": [
-          "Se prohíben fraude, anuncios falsos, acceso indebido, acoso, discriminación ilícita, manipulación de reseñas y uso no autorizado de datos. USTAY podrá adoptar medidas proporcionales, incluyendo limitar publicaciones o cuentas, informar motivos cuando proceda y ofrecer revisión. La suspensión no extingue obligaciones pendientes ni impide acceder a comprobantes, reclamos o derechos cuando corresponda."
+          "Se prohíben fraude, anuncios falsos, acceso indebido, acoso, discriminación ilícita, manipulación de reseñas y uso no autorizado de datos. Viveaca podrá adoptar medidas proporcionales, incluyendo limitar publicaciones o cuentas, informar motivos cuando proceda y ofrecer revisión. La suspensión no extingue obligaciones pendientes ni impide acceder a comprobantes, reclamos o derechos cuando corresponda."
         ]
       },
       {
@@ -72,7 +72,7 @@
       {
         "nombre": "12. Disponibilidad y responsabilidad",
         "lineas": [
-          "Podemos realizar mantenimiento y actualizaciones. Atenderemos errores y afectaciones de servicios contratados conforme a la normativa. No garantizamos que toda habitación sea adecuada para cada usuario ni que la publicidad produzca alquileres; ello no restringe los derechos irrenunciables de consumidores ni excluye responsabilidad por actuaciones propias de USTAY."
+          "Podemos realizar mantenimiento y actualizaciones. Atenderemos errores y afectaciones de servicios contratados conforme a la normativa. No garantizamos que toda habitación sea adecuada para cada usuario ni que la publicidad produzca alquileres; ello no restringe los derechos irrenunciables de consumidores ni excluye responsabilidad por actuaciones propias de Viveaca."
         ]
       },
       {
@@ -96,7 +96,7 @@
       {
         "nombre": "1. Responsable",
         "lineas": [
-          "{{LEGAL_NAME}}, RUC {{RUC}}, domicilio {{LEGAL_ADDRESS}}, es responsable de los tratamientos de USTAY que se describen aquí. Contacto de privacidad: {{PRIVACY_EMAIL}}. La política se rige por la Ley 29733 y su reglamento."
+          "{{LEGAL_NAME}}, RUC {{RUC}}, domicilio {{LEGAL_ADDRESS}}, es responsable de los tratamientos de Viveaca que se describen aquí. Contacto de privacidad: {{PRIVACY_EMAIL}}. La política se rige por la Ley 29733 y su reglamento."
         ]
       },
       {
@@ -138,7 +138,7 @@
           "| {{PAYMENT_PROVIDER}} | Operaciones de pago y liquidación | {{PAYMENT_REGION}} |",
           "| {{SIGNATURE_PROVIDER}} | Documentos y evidencias de aceptación | {{SIGNATURE_REGION}} |",
           "| {{OTHER_PROCESSORS}} | {{OTHER_PROCESSOR_PURPOSES}} | {{OTHER_PROCESSOR_REGIONS}} |",
-          "Las garantías de transferencia y datos de los destinatarios se detallan en {{TRANSFER_DETAILS}}. Solo se incluirán servicios activos. No se solicita el número completo de tarjeta ni el código de seguridad en formularios propios de USTAY; los datos de tarjeta se introducen en el entorno habilitado por el proveedor de pagos."
+          "Las garantías de transferencia y datos de los destinatarios se detallan en {{TRANSFER_DETAILS}}. Solo se incluirán servicios activos. No se solicita el número completo de tarjeta ni el código de seguridad en formularios propios de Viveaca; los datos de tarjeta se introducen en el entorno habilitado por el proveedor de pagos."
         ]
       },
       {
@@ -197,15 +197,15 @@
         "lineas": [
           "| Nombre | Proveedor | Tipo de almacenamiento | Finalidad | Categoría | Duración |",
           "|---|---|---|---|---|---|",
-          "| connect.sid | API de UStay | Cookie de sesión | Identifica una sesión cuando el servidor la guarda | Necesaria | Sesión del navegador |",
-          "| token, user, userId | UStay | localStorage | Mantiene la autenticación y la información de la cuenta en el navegador | Necesaria para la sesión iniciada | Hasta cerrar sesión o borrar los datos del sitio |",
-          "| i18nextLng | UStay | localStorage | Recuerda el idioma elegido | Preferencias | Hasta cambiar el idioma o borrar los datos del sitio |"
+          "| connect.sid | API de Viveaca | Cookie de sesión | Identifica una sesión cuando el servidor la guarda | Necesaria | Sesión del navegador |",
+          "| token, user, userId | Viveaca | localStorage | Mantiene la autenticación y la información de la cuenta en el navegador | Necesaria para la sesión iniciada | Hasta cerrar sesión o borrar los datos del sitio |",
+          "| i18nextLng | Viveaca | localStorage | Recuerda el idioma elegido | Preferencias | Hasta cambiar el idioma o borrar los datos del sitio |"
         ]
       },
       {
         "nombre": "Control de preferencias",
         "lineas": [
-          "Puedes borrar las cookies y el almacenamiento de UStay desde la configuración de datos de sitios de tu navegador. Esto puede cerrar tu sesión y restablecer el idioma. Si usas el inicio de sesión con Google, Google puede gestionar cookies en su propio dominio."
+          "Puedes borrar las cookies y el almacenamiento de Viveaca desde la configuración de datos de sitios de tu navegador. Esto puede cerrar tu sesión y restablecer el idioma. Si usas el inicio de sesión con Google, Google puede gestionar cookies en su propio dominio."
         ]
       }
     ]
@@ -215,9 +215,9 @@
     "inicio": [],
     "secciones": [
       {
-        "nombre": "Sobre USTAY",
+        "nombre": "Sobre Viveaca",
         "lineas": [
-          "**¿Qué es USTAY?** Es una plataforma de alojamiento universitario que conecta interesados y Partners y facilita la gestión de alquileres.",
+          "**¿Qué es Viveaca?** Es una plataforma de alojamiento universitario que conecta interesados y Partners y facilita la gestión de alquileres.",
           "**¿Dónde está disponible?** Consulta las universidades, campus y zonas con cobertura en nuestra portada: {{COVERAGE_DESCRIPTION}}.",
           "**¿Es una plataforma de mi universidad?** No necesariamente. Los campus sirven como referencias geográficas. Los convenios reales se identificarán expresamente.",
           "**¿Necesito cuenta?** Puedes ver la portada y habitaciones destacadas sin registrarte. El catálogo completo y las operaciones privadas requieren inicio de sesión.",
@@ -254,7 +254,7 @@
     ]
   },
   "/sitemap": {
-    "titulo": "Explora USTAY",
+    "titulo": "Explora Viveaca",
     "inicio": [
       "Encuentra rápidamente las páginas y servicios de nuestra plataforma."
     ],
@@ -318,7 +318,7 @@
   "/complaints": {
     "titulo": "Libro de Reclamaciones Virtual",
     "inicio": [
-      "Puedes registrar gratuitamente una queja o reclamo relacionado con los servicios de USTAY. Atenderemos tu presentación por escrito dentro del plazo máximo legal de quince días hábiles improrrogables.",
+      "Puedes registrar gratuitamente una queja o reclamo relacionado con los servicios de Viveaca. Atenderemos tu presentación por escrito dentro del plazo máximo legal de quince días hábiles improrrogables.",
       "**Proveedor:** {{LEGAL_NAME}} · **RUC:** {{RUC}} · **Domicilio:** {{LEGAL_ADDRESS}}"
     ],
     "secciones": [
@@ -342,7 +342,7 @@
   "/safety": {
     "titulo": "Tu próximo hogar, con mayor confianza",
     "inicio": [
-      "USTAY facilita información y herramientas para tomar decisiones informadas. La verificación no elimina todos los riesgos."
+      "Viveaca facilita información y herramientas para tomar decisiones informadas. La verificación no elimina todos los riesgos."
     ],
     "secciones": [
       {
@@ -354,7 +354,7 @@
       {
         "nombre": "Protege tu dinero",
         "lineas": [
-          "Revisa el destinatario y concepto de cada pago. Desconfía de solicitudes urgentes, transferencias a cuentas no identificadas y cambios de cuenta sin confirmación. Si la operación se gestiona dentro de USTAY, utiliza exclusivamente el mecanismo indicado en la operación. No repitas un pago pendiente sin verificar su estado."
+          "Revisa el destinatario y concepto de cada pago. Desconfía de solicitudes urgentes, transferencias a cuentas no identificadas y cambios de cuenta sin confirmación. Si la operación se gestiona dentro de Viveaca, utiliza exclusivamente el mecanismo indicado en la operación. No repitas un pago pendiente sin verificar su estado."
         ]
       },
       {
@@ -372,7 +372,7 @@
       {
         "nombre": "Protege tu cuenta",
         "lineas": [
-          "Usa una contraseña única y segura. No compartas códigos de acceso. USTAY no te solicitará tu contraseña por soporte. Reporta cualquier acceso no reconocido."
+          "Usa una contraseña única y segura. No compartas códigos de acceso. Viveaca no te solicitará tu contraseña por soporte. Reporta cualquier acceso no reconocido."
         ]
       },
       {
@@ -387,13 +387,13 @@
   "/legal/partner-terms": {
     "titulo": "Condiciones para Partners",
     "inicio": [
-      "Estas condiciones complementan los Términos y Condiciones de USTAY para propietarios y administradores autorizados."
+      "Estas condiciones complementan los Términos y Condiciones de Viveaca para propietarios y administradores autorizados."
     ],
     "secciones": [
       {
         "nombre": "1. Incorporación y representación",
         "lineas": [
-          "Debes acreditar identidad y facultad para alquilar o administrar el inmueble mediante el procedimiento informado. Cuando corresponda, suscribirás el acuerdo de intermediación o mandato con USTAY, que definirá facultades, alcance, duración, contraprestación y terminación. Publicar no autoriza por sí mismo a USTAY a celebrar contratos en tu nombre."
+          "Debes acreditar identidad y facultad para alquilar o administrar el inmueble mediante el procedimiento informado. Cuando corresponda, suscribirás el acuerdo de intermediación o mandato con Viveaca, que definirá facultades, alcance, duración, contraprestación y terminación. Publicar no autoriza por sí mismo a Viveaca a celebrar contratos en tu nombre."
         ]
       },
       {
@@ -405,7 +405,7 @@
       {
         "nombre": "3. Solicitudes y reservas",
         "lineas": [
-          "Gestiona solicitudes dentro de las condiciones informadas. No aceptes compromisos incompatibles ni canceles una reserva confirmada sin atender las consecuencias aplicables. Comunica modificaciones relevantes al interesado y a USTAY; no alteres unilateralmente condiciones ya aceptadas."
+          "Gestiona solicitudes dentro de las condiciones informadas. No aceptes compromisos incompatibles ni canceles una reserva confirmada sin atender las consecuencias aplicables. Comunica modificaciones relevantes al interesado y a Viveaca; no alteres unilateralmente condiciones ya aceptadas."
         ]
       },
       {
@@ -417,7 +417,7 @@
       {
         "nombre": "5. Precios, comisiones y pagos",
         "lineas": [
-          "Establece los precios del alquiler de forma transparente. Las comisiones y cargos propios de USTAY se informarán antes de contratar. Autoriza expresamente los descuentos o deducciones acordados y verifica las referencias de liquidación. Las obligaciones tributarias del arrendador se mantienen; USTAY emitirá sus propios comprobantes cuando corresponda. Consulta las Condiciones de Pagos y Liquidaciones."
+          "Establece los precios del alquiler de forma transparente. Las comisiones y cargos propios de Viveaca se informarán antes de contratar. Autoriza expresamente los descuentos o deducciones acordados y verifica las referencias de liquidación. Las obligaciones tributarias del arrendador se mantienen; Viveaca emitirá sus propios comprobantes cuando corresponda. Consulta las Condiciones de Pagos y Liquidaciones."
         ]
       },
       {
@@ -435,7 +435,7 @@
       {
         "nombre": "8. Revisión y terminación",
         "lineas": [
-          "USTAY podrá solicitar correcciones o limitar publicaciones por incumplimiento, fraude o riesgo razonable. Podrás solicitar revisión de la medida. La finalización de la cuenta no extingue contratos, pagos, devoluciones, reclamos ni obligaciones pendientes."
+          "Viveaca podrá solicitar correcciones o limitar publicaciones por incumplimiento, fraude o riesgo razonable. Podrás solicitar revisión de la medida. La finalización de la cuenta no extingue contratos, pagos, devoluciones, reclamos ni obligaciones pendientes."
         ]
       }
     ]
@@ -477,7 +477,7 @@
       {
         "nombre": "Resultados y devoluciones",
         "lineas": [
-          "La publicidad no garantiza una cantidad determinada de contactos ni alquileres. USTAY se obliga a prestar el servicio contratado. Si existe incumplimiento, cobro erróneo o cancelación, consulta la Política de Cancelaciones y Reembolsos y las condiciones del plan."
+          "La publicidad no garantiza una cantidad determinada de contactos ni alquileres. Viveaca se obliga a prestar el servicio contratado. Si existe incumplimiento, cobro erróneo o cancelación, consulta la Política de Cancelaciones y Reembolsos y las condiciones del plan."
         ]
       }
     ]
@@ -520,7 +520,7 @@
       {
         "nombre": "5. Publicidad",
         "lineas": [
-          "Antes de activarse: {{AD_REFUND_BEFORE_START}}. Tras activarse: {{AD_REFUND_AFTER_START}}. Por habitación no disponible: {{AD_UNAVAILABLE_ROOM_POLICY}}. Si USTAY no presta el servicio contratado, se ofrecerá la solución o devolución que corresponda."
+          "Antes de activarse: {{AD_REFUND_BEFORE_START}}. Tras activarse: {{AD_REFUND_AFTER_START}}. Por habitación no disponible: {{AD_UNAVAILABLE_ROOM_POLICY}}. Si Viveaca no presta el servicio contratado, se ofrecerá la solución o devolución que corresponda."
         ]
       },
       {
@@ -532,7 +532,7 @@
       {
         "nombre": "7. Devolución",
         "lineas": [
-          "Los importes aprobados se devolverán mediante {{REFUND_METHOD}} dentro de {{REFUND_TIMEFRAME}}, diferenciando el tiempo de gestión de USTAY y el tiempo del proveedor financiero. Informaremos el desglose de renta, garantía, comisiones e impuestos y el responsable de cada devolución. Puedes acudir al Libro de Reclamaciones."
+          "Los importes aprobados se devolverán mediante {{REFUND_METHOD}} dentro de {{REFUND_TIMEFRAME}}, diferenciando el tiempo de gestión de Viveaca y el tiempo del proveedor financiero. Informaremos el desglose de renta, garantía, comisiones e impuestos y el responsable de cada devolución. Puedes acudir al Libro de Reclamaciones."
         ]
       }
     ]
@@ -581,7 +581,7 @@
   "/legal/community": {
     "titulo": "Normas de la comunidad",
     "inicio": [
-      "Queremos que USTAY sea un espacio de interacción respetuosa y transparente."
+      "Queremos que Viveaca sea un espacio de interacción respetuosa y transparente."
     ],
     "secciones": [
       {
@@ -605,7 +605,7 @@
       {
         "nombre": "Seguridad y pagos",
         "lineas": [
-          "No solicites credenciales, códigos, pagos fraudulentos o transferencias bajo engaño. No utilices USTAY para actividades ilícitas ni para interferir con su funcionamiento."
+          "No solicites credenciales, códigos, pagos fraudulentos o transferencias bajo engaño. No utilices Viveaca para actividades ilícitas ni para interferir con su funcionamiento."
         ]
       },
       {
@@ -653,7 +653,7 @@
       {
         "nombre": "Revisión",
         "lineas": [
-          "USTAY puede solicitar información adicional, pedir correcciones, retirar publicaciones o restringir su visibilidad ante incumplimiento razonable. Los Partners podrán solicitar revisión de una medida mediante soporte."
+          "Viveaca puede solicitar información adicional, pedir correcciones, retirar publicaciones o restringir su visibilidad ante incumplimiento razonable. Los Partners podrán solicitar revisión de una medida mediante soporte."
         ]
       }
     ]
@@ -678,7 +678,7 @@
         "nombre": "3. Contrato",
         "lineas": [
           "El contrato identifica al arrendador, arrendatario y, cuando corresponda, representante o intermediario; describe la habitación y áreas comunes, duración, renta, forma de pago, garantías, gastos, inventario, obligaciones, reparaciones, reglas de uso y causas y procedimiento de finalización.",
-          "USTAY facilita la formalización y gestión digital conforme al alcance del servicio contratado. La aceptación requiere conocer el texto íntegro y manifestar conformidad mediante {{SIGNATURE_METHOD}}. Cada parte podrá consultar y conservar la versión aceptada. Una aceptación electrónica no se presentará como firma digital certificada salvo que cumpla los requisitos correspondientes."
+          "Viveaca facilita la formalización y gestión digital conforme al alcance del servicio contratado. La aceptación requiere conocer el texto íntegro y manifestar conformidad mediante {{SIGNATURE_METHOD}}. Cada parte podrá consultar y conservar la versión aceptada. Una aceptación electrónica no se presentará como firma digital certificada salvo que cumpla los requisitos correspondientes."
         ]
       },
       {
@@ -696,7 +696,7 @@
       {
         "nombre": "6. Terminación y garantía",
         "lineas": [
-          "La salida, entrega de llaves, pagos pendientes, inventario final y restitución o deducción de la garantía se gestionarán conforme al contrato y a la ley. Las deducciones deberán justificarse. USTAY no ejecutará desalojos ni reemplazará procedimientos legalmente exigibles."
+          "La salida, entrega de llaves, pagos pendientes, inventario final y restitución o deducción de la garantía se gestionarán conforme al contrato y a la ley. Las deducciones deberán justificarse. Viveaca no ejecutará desalojos ni reemplazará procedimientos legalmente exigibles."
         ]
       },
       {
@@ -714,7 +714,7 @@
       {
         "nombre": "1. Alcance",
         "lineas": [
-          "USTAY facilita el pago y seguimiento de operaciones relacionadas con alojamiento y publicidad mediante {{PAYMENT_PROVIDER}} conforme al alcance contratado. Identificamos quién recibe cada importe y quién es responsable de su liquidación. No ofrecemos cuentas de ahorro, crédito, dinero electrónico ni custodia por el solo uso de la plataforma."
+          "Viveaca facilita el pago y seguimiento de operaciones relacionadas con alojamiento y publicidad mediante {{PAYMENT_PROVIDER}} conforme al alcance contratado. Identificamos quién recibe cada importe y quién es responsable de su liquidación. No ofrecemos cuentas de ahorro, crédito, dinero electrónico ni custodia por el solo uso de la plataforma."
         ]
       },
       {
@@ -738,13 +738,13 @@
       {
         "nombre": "5. Garantía del alquiler",
         "lineas": [
-          "El importe, destinatario, responsable de conservación, condiciones de devolución y posibles deducciones se indicarán en el contrato: {{DEPOSIT_HANDLING_POLICY}}. El registro de un depósito no significa que USTAY lo custodie. Cualquier custodia, segregación o servicio de garantía deberá contar con base jurídica, proveedor y condiciones expresas antes de habilitarse."
+          "El importe, destinatario, responsable de conservación, condiciones de devolución y posibles deducciones se indicarán en el contrato: {{DEPOSIT_HANDLING_POLICY}}. El registro de un depósito no significa que Viveaca lo custodie. Cualquier custodia, segregación o servicio de garantía deberá contar con base jurídica, proveedor y condiciones expresas antes de habilitarse."
         ]
       },
       {
         "nombre": "6. Comprobantes",
         "lineas": [
-          "USTAY emitirá los comprobantes de los servicios que presta conforme a sus obligaciones tributarias. El arrendador atenderá sus obligaciones respecto de la renta. Las confirmaciones de pago no sustituyen automáticamente los comprobantes tributarios correspondientes."
+          "Viveaca emitirá los comprobantes de los servicios que presta conforme a sus obligaciones tributarias. El arrendador atenderá sus obligaciones respecto de la renta. Las confirmaciones de pago no sustituyen automáticamente los comprobantes tributarios correspondientes."
         ]
       },
       {

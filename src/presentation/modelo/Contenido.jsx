@@ -62,7 +62,7 @@ export default function Contenido({ ruta }) {
   const Icono = ruta === '/safety' ? FiShield : ruta === '/faq' ? FiHelpCircle : FiFileText;
   useEffect(() => {
     const original = document.title;
-    document.title = titulo + ' · USTAY';
+    document.title = titulo + ' · Viveaca';
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
     return () => { document.title = original; };

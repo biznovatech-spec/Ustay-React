@@ -3,12 +3,17 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Favorite from '@/presentation/components/favorite/Favorite';
+import FavoriteTable from '@/presentation/components/favorite/FavoriteTable';
 import * as servicio from '@/infrastructure/services/favorite.service';
 
+// los huecos que laten, con o sin la guarda de movimiento reducido
+const LATIDO = '[class*="animate-pulse"]';
+
 // la sesion se simula: aqui se prueba la pantalla, no el contexto
-const sesion = { isAuthenticated: false };
+const sesion = { isAuthenticated: false, usuarioId: null };
 vi.mock('@/presentation/contexts/AuthContext', () => ({
   useAuth: () => sesion,
+  useUsuarioId: () => sesion.usuarioId,
 }));
 
 const navegar = vi.fn();
@@ -45,7 +50,7 @@ describe('Favoritos', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sesion.isAuthenticated = true;
-    localStorage.setItem('userId', '4');
+    sesion.usuarioId = 4;
   });
 
   test('mientras carga no dice que no hay favoritos', () => {
@@ -54,7 +59,7 @@ describe('Favoritos', () => {
     const { container } = pintar();
 
     expect(screen.queryByText(/no tienes favoritos/i)).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(LATIDO).length).toBeGreaterThan(0);
   });
 
   test('cada fila lleva el nombre, la direccion, el tipo y el precio con su periodo', async () => {
@@ -98,7 +103,7 @@ describe('Favoritos', () => {
 
     await waitFor(() =>
       expect(espia).toHaveBeenLastCalledWith(
-        '4',
+        4,
         expect.objectContaining({ orden: 'precio', direccion: 'desc' })
       )
     );
@@ -141,5 +146,30 @@ describe('Favoritos', () => {
 
     expect(escribir).toHaveBeenCalledWith(expect.stringContaining('/room/cuarto-uuid-1'));
     expect(await screen.findByText('Enlace copiado')).toBeInTheDocument();
+  });
+});
+
+describe('un favorito que ya no se puede abrir', () => {
+  test('no deja pulsar el nombre ni los botones de enlace', async () => {
+    const cerrado = { ...favorito, publico: false };
+    render(
+      <FavoriteTable
+        favoritos={[cerrado]}
+        orden="asc"
+        onOrden={() => {}}
+        onQuitar={() => {}}
+        onCopiar={() => {}}
+        onAbrir={() => {}}
+        paginacion={{ pagina: 1, totalPaginas: 1, total: 1 }}
+        onPageChange={() => {}}
+      />,
+      { wrapper: MemoryRouter }
+    );
+
+    expect(screen.getByText('No disponible')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: cerrado.nombre_cuarto })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver el cuarto' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Copiar enlace' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Quitar de favoritos' })).toBeEnabled();
   });
 });

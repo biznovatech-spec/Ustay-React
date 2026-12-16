@@ -3,26 +3,30 @@ import { Link } from 'react-router-dom';
 import { MdOutlineHome } from 'react-icons/md';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { deleteProperty, solicitarVerificacion } from '@/infrastructure/services/property.service';
+import { fotoPublica } from '@/shared/fotos';
 import ConfirmModal from '../ConfirmModal';
 import { estadoPropiedad } from './estado';
+import '../../ims.css';
 
+// cada estado tiene su punto de color, no solo el texto
 const colores = {
-  Verificado: 'text-emerald-700',
-  Pendiente: 'text-amber-700',
-  Rechazado: 'text-red-700',
-  'No verificado': 'text-red-600',
+  Verificado: 'ims-estado-si',
+  Pendiente: 'ims-estado-espera',
+  Rechazado: 'ims-estado-no',
+  'No verificado': 'ims-estado-no',
 };
 
 export default function PropertyRoomCard({ propiedad, numero, onCambio }) {
   const { propiedad_id: id, foto, n_pisos, direccion_completa, direccion, motivo_rechazo } = propiedad;
   const estado = estadoPropiedad(propiedad.estado_verificacion);
+  const imagen = fotoPublica(foto, id);
   const solicitar = ['No verificado', 'Rechazado'].includes(estado);
   const [confirmar, setConfirmar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [sinFoto, setSinFoto] = useState(false);
   const titulo = propiedad.nombre || 'Propiedad ' + numero;
-  const icono = 'grid size-7 place-items-center rounded border border-gray-400 text-sm hover:bg-gray-100';
+  const icono = 'ims-icono';
 
   async function ejecutar(borrar) {
     const confirmarCuartos = confirmar === 2;
@@ -44,38 +48,36 @@ export default function PropertyRoomCard({ propiedad, numero, onCambio }) {
   }
 
   return (
-    <article className="flex h-[406px] w-full min-w-0 max-w-[325px] flex-col rounded bg-white text-gray-900 shadow-sm ring-1 ring-gray-200 transition-shadow hover:shadow-md">
+    <article className="ims-card">
       <Link to={'/IMS/property/' + id} className="group block" aria-label={'Ver detalle de ' + titulo}>
-        <div className="relative grid h-[178px] place-items-center overflow-hidden rounded-t bg-slate-100">
+        <div className="ims-foto">
           {foto && !sinFoto ? (
-            <img src={foto} alt="" loading="lazy" onError={() => setSinFoto(true)}
-              className="absolute inset-0 size-full object-cover transition-transform group-hover:scale-105" />
-          ) : <MdOutlineHome className="text-6xl text-slate-400" />}
-          <span className="absolute left-3.5 top-3.5 grid size-7 place-items-center rounded-full border-2 border-white bg-black/45 text-sm font-semibold text-white">{numero}</span>
+            <img src={imagen} alt="" loading="lazy" onError={() => setSinFoto(true)}
+              className="transition-transform group-hover:scale-105" />
+          ) : <MdOutlineHome size={44} />}
+          <span className="ims-marca">{numero}</span>
         </div>
-        <h2 className="mx-[26px] mt-4 truncate text-center text-[13px] font-bold leading-5 group-hover:underline">{titulo}</h2>
       </Link>
-      <div className="flex min-h-0 flex-1 flex-col px-[26px] pb-3 pt-3 text-[13px] leading-5">
-        <p className="line-clamp-2 min-h-10 break-words text-gray-600"><strong className="text-gray-900">Dirección: </strong>{direccion || direccion_completa || 'Sin dirección'}</p>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
-          <span><strong>N.º de pisos: </strong>{n_pisos ?? '—'}</span>
-          <span className="rounded bg-slate-100 px-2 font-semibold text-slate-700">Cuartos: {propiedad.total_cuartos ?? '—'}</span>
-        </div>
-        <div className="my-1 min-h-0 overflow-y-auto text-xs">
-        {estado === 'Rechazado' && motivo_rechazo && <p className="break-words text-red-700">{motivo_rechazo}</p>}
-        {error && <p role="alert" className="break-words text-red-700">{error}</p>}
-        </div>
-        <div className="mt-auto flex shrink-0 items-center gap-2">
+      <div className="ims-cuerpo">
+        <h2><Link to={'/IMS/property/' + id}>{titulo}</Link></h2>
+        <p className="ims-direccion">{direccion || direccion_completa || 'Sin dirección'}</p>
+        <p className="ims-meta">
+          <span>{(n_pisos ?? '—') + ' pisos'}</span>
+          <span>{'Cuartos: ' + (propiedad.total_cuartos ?? '—')}</span>
+        </p>
+        <p><span className={'ims-estado ' + colores[estado]}>{estado}</span></p>
+        {estado === 'Rechazado' && motivo_rechazo && <p className="ims-aviso">{motivo_rechazo}</p>}
+        {error && <p role="alert" className="ims-aviso">{error}</p>}
+        <div className="ims-acciones">
           {(solicitar || estado === 'Verificado') && <Link aria-label="Editar" title="Editar" className={icono} to={'/IMS/property/editar-propiedad/' + id}><FiEdit2 /></Link>}
           {solicitar && <>
             <button aria-label="Eliminar" title="Eliminar" className={icono + ' hover:text-red-700'} disabled={ocupado} onClick={() => setConfirmar(1)}><FiTrash2 /></button>
-            <button disabled={ocupado} onClick={() => ejecutar(false)} className="ml-auto rounded bg-gray-900 px-3 py-1 font-semibold text-white hover:bg-gray-700 disabled:opacity-60">
+            <button disabled={ocupado} onClick={() => ejecutar(false)} className="ims-boton">
               {ocupado ? 'Procesando…' : estado === 'Rechazado' ? 'Reenviar' : 'Verificar'}
             </button>
           </>}
-          {estado === 'Pendiente' && <span className="ml-auto rounded bg-gray-500 px-3 py-1 text-white">En revisión</span>}
+          {estado === 'Pendiente' && <span className="ims-estado ims-estado-espera ml-auto">En revisión</span>}
         </div>
-        <div className="mt-2.5 border-t border-gray-200 pt-2.5 text-center">Estado: <strong className={colores[estado]}>{estado}</strong></div>
       </div>
       <ConfirmModal visible={confirmar} title={confirmar === 2 ? 'Confirmar eliminación de cuartos' : 'Eliminar ' + titulo}
         message={confirmar === 2

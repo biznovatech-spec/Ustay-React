@@ -2,14 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <script src="/surface-light.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/viveaca-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ustay</title>
+    <title>Viveaca</title>
   </head>
   <body>
     <div id="root"></div>
 
     <script src="/runtime-config.js"></script>
+    <script>
+      // abre la conexion con la API mientras se descarga la aplicacion: cuando
+      // llega la primera peticion el saludo TLS ya esta hecho
+      if (globalThis.USTAY_API_URL) {
+        var enlace = document.createElement('link');
+        enlace.rel = 'preconnect';
+        enlace.href = globalThis.USTAY_API_URL;
+        enlace.crossOrigin = '';
+        document.head.appendChild(enlace);
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

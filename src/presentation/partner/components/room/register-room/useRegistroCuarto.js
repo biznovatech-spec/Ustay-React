@@ -2,6 +2,8 @@ import { useState, useRef } from 'react';
 import { createRoom } from '@/infrastructure/services/room.service';
 import { subirImagen } from '@/infrastructure/cloudinary/upload';
 
+import { extrasCuarto } from '../../DatosFicha';
+
 const INICIAL = {
   title: '',
   description: '',
@@ -72,7 +74,7 @@ export const useRegistroCuarto = (propiedadId, onListo) => {
         descripcion: datos.description.trim(),
         disponibilidad: 1,
         informacion_adicional: datos.extraInfo.trim(),
-        fotos,
+        ...extrasCuarto(datos, imagenes, servicios, fotos),
         servicios,
         serviceDetails: detalles,
         equipamiento: datos.equipamiento,

@@ -1,4 +1,6 @@
 :root {
+    --site-gutter: clamp(24px, 5vw, 120px);
+    --site-content-width: calc(100% - 2 * var(--site-gutter));
     margin: 0;
     padding: 0;
     overflow: auto;
@@ -25,7 +27,7 @@
     /* Colores Personalizados */
     --color-secondary: #111827;
     --color-secondary-dark: #070A13;
-    --color-background: #F9F9F9;
+    --color-background: var(--page-bg, white);
     --color-primary: #F05B20;
     
     /* Texto Personaliado */
@@ -81,6 +83,12 @@
 }
 
 @layer base {
+  :root {
+    --page-bg: white;
+    --surface-bg: white;
+    --panel-bg: #f6f5f3;
+    --band-bg: #efeeeb;
+  }
   html {
       /* @apply transition-colors duration-300; */
       background-color:  var(--color-background);
@@ -88,4 +96,10 @@
       font-family: var(--font-text);
 
   }
+}
+
+@layer utilities {
+  .bg-white { background-color: var(--surface-bg); }
+  .bg-gray-50, .bg-slate-50 { background-color: var(--panel-bg); }
+  main.bg-gray-50, .min-h-screen.bg-gray-50 { background-color: var(--page-bg); }
 }

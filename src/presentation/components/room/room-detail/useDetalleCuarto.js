@@ -1,4 +1,4 @@
-import { enlaceCuarto } from '@/shared/rutasCuarto';
+import { copiarEnlaceCuarto } from '@/shared/rutasCuarto';
 import { api } from '@/infrastructure/http';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,35 +21,47 @@ export const useDetalleCuarto = (id) => {
   const puedeResenar = isAuthenticated && Number(user?.rol_id) === ROLES.USUARIO;
   const { esFavorito, alternar } = useFavorites();
   const [cuarto, setCuarto] = useState(null);
-  const [similares, setSimilares] = useState([]);
+  const [similares, setSimilares] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [aviso, setAviso] = useState(null);
   const [enlaceManual, setEnlaceManual] = useState(null);
+  // separa el cuarto que no existe del servidor que fallo: no son lo mismo para quien mira
+  const [fallo, setFallo] = useState(null);
+  const [intento, reintentar] = useState(0);
 
   useEffect(() => {
     let vigente = true;
 
+    let llegoElCuarto = false;
+
+    setCargando(true);
+
     const cargar = async () => {
-      setCargando(true);
-      setCuarto(null);
-      setEnlaceManual(null);
       try {
         const datos = await fetchRoomPublico(id);
         if (!vigente) return;
+        setFallo(null);
         setCuarto({ ...datos.cuarto, servicios: datos.servicios, fotos: datos.fotos || [] });
+        llegoElCuarto = true;
+
+        setCargando(false);
+        if (datos.cuarto.uuid && datos.cuarto.uuid !== id) return;
 
         // los similares son del mismo tipo: se piden siete y se descarta el actual
         const { cuartos } = await fetchRooms({
           tipo: datos.cuarto?.tipo_cuarto,
           porPagina: SIMILARES + 1,
         });
-        if (!vigente || !Array.isArray(cuartos)) return;
-        const otros = cuartos.filter((c) => Number(c.cuarto_id) !== Number(datos.cuarto.cuarto_id));
+        if (!vigente) return;
+        const otros = (Array.isArray(cuartos) ? cuartos : []).filter((c) => Number(c.cuarto_id) !== Number(datos.cuarto.cuarto_id));
         setSimilares(shuffleArray(otros).slice(0, SIMILARES));
       } catch (error) {
         console.error('Error cargando el cuarto:', error);
-      } finally {
-        if (vigente) setCargando(false);
+        if (vigente) {
+          setCargando(false);
+          setSimilares([]);
+          if (!llegoElCuarto) setFallo(error?.status === 404 ? 'noExiste' : 'servidor');
+        }
       }
     };
 
@@ -57,11 +69,11 @@ export const useDetalleCuarto = (id) => {
     return () => {
       vigente = false;
     };
-  }, [id]);
+  }, [id, intento]);
 
   const cuartoId = cuarto?.cuarto_id;
   useEffect(() => {
-    if (puedeResenar && cuartoId && (id === cuarto.uuid || id === String(cuartoId))) {
+    if (puedeResenar && cuartoId && id === (cuarto.uuid || String(cuartoId))) {
       api.post('/participacion/cuartos/' + cuartoId + '/vista', {}, { auth: true }).catch(() => {});
     }
   }, [id, cuartoId, cuarto?.uuid, puedeResenar, user?.id, user?.usuario_id]);
@@ -78,20 +90,16 @@ export const useDetalleCuarto = (id) => {
   }, [alternar, cuartoId, t]);
 
   const compartir = useCallback(async () => {
-    const enlace = enlaceCuarto(cuarto);
-    try {
-      await navigator.clipboard.writeText(enlace);
-      setEnlaceManual(null);
-      setAviso({ mensaje: t('cuartos.enlaceCopiado'), tipo: 'success' });
-    } catch {
-      setAviso(null);
-      setEnlaceManual(enlace);
-    }
+    const { enlace, copiado } = await copiarEnlaceCuarto(cuarto);
+    setAviso(copiado ? { mensaje: t('cuartos.enlaceCopiado'), tipo: 'success' } : null);
+    setEnlaceManual(copiado ? null : enlace);
   }, [cuarto, t]);
 
-  const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion } : actual);
+  const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion, tiene_resenas: Number(valoracion) > 0 } : actual);
 
   return {
+    fallo,
+    reintentar: () => reintentar((n) => n + 1),
     cuarto,
     similares,
     cargando,
@@ -104,5 +112,7 @@ export const useDetalleCuarto = (id) => {
     cerrarEnlace: () => setEnlaceManual(null),
     actualizarValoracion,
     puedeResenar,
+    visitante: !isAuthenticated,
+    cuenta: user?.usuario_id ?? user?.id ?? user?.uuid ?? user?.rol_id,
   };
 };

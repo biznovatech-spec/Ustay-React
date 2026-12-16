@@ -1,3 +1,4 @@
+import { DatosFicha, Etiquetas } from '../DatosFicha';
 import { useState } from 'react';
 import PanelRegistro from '../PanelRegistro';
 import { numeroValido, precioValido } from './register-room/validacion';
@@ -43,20 +44,20 @@ const RegisterRoom = ({ propiedadId, direccion, pisos, onClose }) => {
     },
     3: {
       contenido: (
-        <Imagenes
+        <><Imagenes
           imagenes={imagenes}
           onAgregar={formulario.agregarImagenes}
           onQuitar={formulario.quitarImagen}
-        />
+        /><Etiquetas fotos={imagenes} datos={datos} cambiar={formulario.cambiar} /></>
       ),
       listo: imagenes.length > 0,
     },
     4: {
-      contenido: <Detalles pisos={pisos} datos={datos} onCambio={formulario.cambiar} />,
+      contenido: <><Detalles pisos={pisos} datos={datos} onCambio={formulario.cambiar} /><DatosFicha grupo="espacio" datos={datos} cambiar={formulario.cambiar} servicios={servicios} /></>,
       listo: Boolean(datos.roomType && datos.dimensions.trim() && datos.floor && numeroValido(datos.roomNumber)),
     },
     5: {
-      contenido: <Costo datos={datos} onCambio={formulario.cambiar} />,
+      contenido: <><Costo datos={datos} onCambio={formulario.cambiar} /><DatosFicha grupo="pago" datos={datos} cambiar={formulario.cambiar} servicios={servicios} /></>,
       listo: Boolean(precioValido(datos.precio) && datos.periodo),
     },
     6: {
@@ -64,13 +65,13 @@ const RegisterRoom = ({ propiedadId, direccion, pisos, onClose }) => {
       listo: Boolean(datos.extraInfo.trim()),
     },
     7: {
-      contenido: <Servicios servicios={servicios} onAlternar={formulario.alternarServicio} />,
+      contenido: <><Servicios servicios={servicios} onAlternar={formulario.alternarServicio} /><DatosFicha grupo="internet" datos={datos} cambiar={formulario.cambiar} servicios={servicios} /></>,
       listo: servicios.length > 0,
     },
     8: {
       contenido: (
         <>
-        <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => cambiar('equipamiento', valor)} />
+        <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => formulario.cambiar('equipamiento', valor)} />
         <DetalleServicios datos={datos} direccion={direccion} imagenes={imagenes}
           servicios={servicios}
           detalles={formulario.detallesServicio}

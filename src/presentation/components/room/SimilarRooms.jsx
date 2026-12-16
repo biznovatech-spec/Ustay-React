@@ -1,20 +1,19 @@
 import { useTranslation } from 'react-i18next';
 import { RoomCard } from './RoomCard';
+import { muestraDe } from '@/shared/fotos';
 
-// la fila de recomendaciones que comparten el detalle publico y el del partner
+// la fila de recomendaciones, con las mismas tarjetas que la ficha publica
 export const SimilarRooms = ({ cuartos = [], titulo }) => {
   const { t } = useTranslation();
 
   if (!cuartos.length) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 md:px-8">
-      <h2 className="my-6 text-2xl font-semibold text-secondary">
-        {titulo || t('cuartos.similares')}
-      </h2>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {cuartos.map((cuarto) => (
-          <RoomCard key={cuarto.cuarto_id} cuarto={cuarto} variante="fila" />
+    <section className="room-similar">
+      <h2>{titulo || t('cuartos.similares')}</h2>
+      <div className="room-other-grid">
+        {cuartos.slice(0, 3).map((cuarto) => (
+          <RoomCard key={cuarto.cuarto_id} cuarto={cuarto} variante="explorar" muestra={muestraDe(cuarto.cuarto_id)} />
         ))}
       </div>
     </section>

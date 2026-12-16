@@ -1,0 +1,15 @@
+.datos-ficha, .etiquetas-ficha { margin: 22px 0; padding: 18px; border-radius: 18px; background: var(--panel-bg); color: #282522; font-size: 14px; }
+.datos-ficha { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 18px; }
+.datos-ficha fieldset { min-width: 0; }
+.datos-ficha legend, .datos-ficha label, .etiquetas-ficha :is(summary,label) { font-weight: 600; }
+.datos-ficha fieldset div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.datos-ficha button, .datos-ficha input, .etiquetas-ficha input { border: 1px solid #e6dfd8; border-radius: 11px; padding: 9px 11px; font-weight: 400; background: var(--surface-bg); color: #282522; min-height: 42px; }
+.datos-ficha button[aria-pressed=true] { background: #282522; color: white; border-color: #282522; }
+.datos-ficha input, .etiquetas-ficha input { display: block; margin-top: 8px; width: 100%; }
+.etiquetas-ficha summary { cursor: pointer; }
+.etiquetas-ficha > div { display: grid; grid-template-columns: 72px 1fr 2fr; gap: 12px; align-items: end; margin-top: 16px; }
+.etiquetas-ficha img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
+@media(max-width:640px) { .etiquetas-ficha > div { grid-template-columns: 64px 1fr; } .etiquetas-ficha label:last-child { grid-column: 1/-1; } }
+.etiquetas-ficha nav { display: flex; gap: 12px; grid-column: 2/-1; }
+.etiquetas-ficha nav button { color: #99430d; padding: 6px 10px; font-weight: 500; }
+.etiquetas-ficha nav button:disabled { color: #98918b; }

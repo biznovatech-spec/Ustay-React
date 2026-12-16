@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Range } from 'react-range';
+import { useState } from 'react';
+import { Range, getTrackBackground } from 'react-range';
 import { useTranslation } from 'react-i18next';
-import { traducirPeriodo, traducirTipo } from '@/shared/catalogo';
-import { Rating } from '@/presentation/components/common/Rating';
+import { FiCheck, FiStar } from 'react-icons/fi';
 
 const Grupo = ({ titulo, children }) => (
-  <div className="border-t border-gray-200 pt-4">
-    <h3 className="mb-2 font-bold text-secondary">{titulo}</h3>
-    <div className="space-y-1.5">{children}</div>
+  <div className="min-w-0">
+    <h3 className="explore-filter-title">{titulo}</h3>
+    <div className="explore-options">{children}</div>
   </div>
 );
 
@@ -16,35 +15,20 @@ const Opcion = ({ activa, onClick, children }) => (
     type="button"
     onClick={onClick}
     aria-pressed={activa}
-    className={`block w-full text-left text-sm transition-colors ${
-      activa ? 'font-semibold text-primary' : 'text-gray-600 hover:text-secondary'
-    }`}
   >
     {children}
+    {activa && <FiCheck aria-hidden />}
   </button>
 );
 
 // los valores salen de la base: no hay listas escritas a mano
-export const RoomFilters = ({ onFilterChange = () => {}, opciones }) => {
+export const RoomFilters = ({ filtros, onFilterChange, opciones }) => {
   const { t } = useTranslation();
   const limites = opciones?.precios;
-  const [filtros, setFiltros] = useState({
-    tipo: '',
-    periodo: '',
-    precio: null,
-    zonas: [],
-    valoraciones: [],
-  });
-  const [rango, setRango] = useState([0, 1000]);
-
-  // el deslizador arranca en el precio real mas bajo y mas alto que hay
-  useEffect(() => {
-    if (limites) setRango([limites.minimo, limites.maximo]);
-  }, [limites]);
+  const [rango, setRango] = useState(null);
 
   const cambiar = (campo, valor) => {
     const nuevos = { ...filtros, [campo]: valor };
-    setFiltros(nuevos);
     onFilterChange(nuevos);
   };
 
@@ -58,63 +42,47 @@ export const RoomFilters = ({ onFilterChange = () => {}, opciones }) => {
 
   if (!opciones) return null;
 
-  // en el primer dibujo los limites aun no se han aplicado al deslizador
-  const valores = [
-    Math.max(rango[0], limites.minimo),
-    Math.min(rango[1], limites.maximo),
-  ];
+  const valores = rango ?? filtros.precio ?? [limites.minimo, limites.maximo];
 
   return (
-    <div className="space-y-5">
-      <Grupo titulo={t('cuartos.tipos')}>
-        {opciones.tipos.map((tipo) => (
-          <Opcion
-            key={tipo}
-            activa={filtros.tipo === tipo}
-            onClick={() => cambiar('tipo', filtros.tipo === tipo ? '' : tipo)}
-          >
-            {traducirTipo(tipo)}
-          </Opcion>
-        ))}
-      </Grupo>
+    <div className="explore-filters">
 
-      <div className="border-t border-gray-200 pt-4">
-        <h3 className="mb-2 font-bold text-secondary">{t('cuartos.precios')}</h3>
-        <Range
-          step={10}
+      <div className="min-w-0">
+        <h3 className="explore-filter-title">{t('cuartos.precios')}</h3>
+        <div className="explore-price-values">
+          <span>S/ {valores[0]}</span><span>S/ {valores[1]}</span>
+        </div>
+        {limites.maximo > limites.minimo && <Range
+          step={1}
           min={limites.minimo}
           max={limites.maximo}
           values={valores}
           onChange={setRango}
-          onFinalChange={(elegidos) => cambiar('precio', elegidos)}
+          onFinalChange={elegidos => {
+            setRango(null);
+            cambiar('precio', elegidos[0] === limites.minimo && elegidos[1] === limites.maximo ? null : elegidos);
+          }}
           renderTrack={({ props, children }) => (
-            <div {...props} className="relative mt-5 mb-4 h-px bg-secondary">
+            <div {...props} className="explore-price-track">
+              <div className="explore-price-fill" style={{
+                background: getTrackBackground({
+                  min: limites.minimo, max: limites.maximo, values: valores,
+                  colors: ['#e6e1db', '#f77921', '#e6e1db'],
+                }),
+              }} />
               {children}
             </div>
           )}
-          renderThumb={({ props, index, isDragged }) => {
+          renderThumb={({ props, index }) => {
             const { key, ...resto } = props;
             return (
-              <div key={key} {...resto} className="flex flex-col items-center">
-                <span className="mb-1 text-xs text-gray-500">{valores[index]}</span>
-                <div className={`h-5 w-0.5 ${isDragged ? 'bg-primary' : 'bg-primary/80'}`} />
-              </div>
+              <div key={key} {...resto} className="explore-price-thumb"
+                aria-label={t(index === 0 ? 'explore.minPrice' : 'explore.maxPrice')} />
             );
           }}
-        />
+        />}
       </div>
 
-      <Grupo titulo={t('cuartos.periodo')}>
-        {opciones.periodos.map((periodo) => (
-          <Opcion
-            key={periodo}
-            activa={filtros.periodo === periodo}
-            onClick={() => cambiar('periodo', filtros.periodo === periodo ? '' : periodo)}
-          >
-            {traducirPeriodo(periodo)}
-          </Opcion>
-        ))}
-      </Grupo>
 
       <Grupo titulo={t('cuartos.zona')}>
         {opciones.zonas.length > 0 ? (
@@ -139,10 +107,7 @@ export const RoomFilters = ({ onFilterChange = () => {}, opciones }) => {
             activa={filtros.valoraciones.includes(valor)}
             onClick={() => alternar('valoraciones', valor)}
           >
-            <span className="flex items-center gap-2">
-              <span className="text-gray-500">({valor})</span>
-              <Rating valor={valor} estrellas className="text-secondary" />
-            </span>
+            <FiStar aria-hidden /> ({valor})
           </Opcion>
         ))}
       </Grupo>

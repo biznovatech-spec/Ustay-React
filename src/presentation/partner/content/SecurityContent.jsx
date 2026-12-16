@@ -1,180 +1,218 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FiArrowRight, FiCheck, FiEye, FiEyeOff, FiKey, FiLock, FiLogOut, FiMail, FiShield, FiUser } from 'react-icons/fi';
-import { FcGoogle } from 'react-icons/fc';
-import { useAuth } from '@/presentation/contexts/AuthContext';
-import { usePerfil } from '@/presentation/components/profile/usePerfil';
-import { Avatar } from '@/presentation/components/common/Avatar';
-import { changePassword, updateEmail } from '@/infrastructure/services/user.service';
+import { useCallback, useState } from 'react';
+import { FiAlertTriangle, FiCheckCircle, FiClock, FiFileText, FiPlus, FiSearch, FiShield, FiTrash2, FiUser, FiX } from 'react-icons/fi';
+import Alert from '@/presentation/components/common/Alert';
+import { Paginator } from '@/presentation/components/common/Paginator';
+import { usePaginado } from '@/presentation/hooks/usePaginado';
+import { useConsulta } from '@/presentation/hooks/useConsulta';
+import {
+  eliminarVerificacion, fetchResumenVerificaciones, fetchVerificaciones, solicitarVerificacion,
+} from '@/infrastructure/services/verification.service';
 import ConfirmModal from '../components/ConfirmModal';
+import '../ims.css';
 
-const campo = 'mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-3 pr-12 font-medium focus:border-primary focus:outline-none focus:ring-2 focus:ring-orange-100';
+const POR_PAGINA = 8;
 
-function Clave({ etiqueta, nombre, nueva = false }) {
-  const [visible, setVisible] = useState(false);
-  return <div>
-    <label htmlFor={nombre} className="text-sm font-semibold">{etiqueta}</label>
-    <div className="relative">
-      <input className={campo} id={nombre} name={nombre} required type={visible ? 'text' : 'password'}
-        autoComplete={nueva ? 'new-password' : 'current-password'} />
-      <button type="button" className="absolute bottom-0 right-0 p-4 text-slate-600"
-        aria-label={(visible ? 'Ocultar ' : 'Mostrar ') + etiqueta.toLowerCase()} onClick={() => setVisible(!visible)}>
-        {visible ? <FiEyeOff /> : <FiEye />}
-      </button>
+// cada estado se dice con palabra, color y forma, no solo con color
+const ESTADOS = {
+  pendiente: { texto: 'En revisión', clase: 'ims-estado-espera', Icono: FiClock },
+  sin_hallazgos: { texto: 'Sin hallazgos', clase: 'ims-estado-si', Icono: FiCheckCircle },
+  con_hallazgos: { texto: 'Con hallazgos', clase: 'ims-estado-no', Icono: FiAlertTriangle },
+};
+
+const fecha = (iso) =>
+  iso ? new Date(iso).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+
+function Contador({ Icono, titulo, valor, tono }) {
+  return (
+    <div className={'ims-verifica-contador ' + (tono || '')}>
+      <span><Icono size={18} /></span>
+      <div>
+        <p>{titulo}</p>
+        <strong>{valor ?? '—'}</strong>
+      </div>
     </div>
-  </div>;
+  );
 }
 
-function SeguridadFormulario({ correo, perfil, alGuardar, cancelar }) {
+function Formulario({ cerrar, alGuardar }) {
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
 
   async function enviar(evento) {
     evento.preventDefault();
     if (ocupado) return;
-    const valores = new FormData(evento.currentTarget);
-    const actual = valores.get('actual');
-    const nueva = valores.get('nueva');
-    const email = valores.get('correo')?.trim();
-    if (correo) {
-      if (email.toLowerCase() === perfil.correo_electronico.toLowerCase()) return setError('Escribe una dirección distinta a la actual.');
-    } else {
-      if (nueva.trim().length < 8) return setError('La nueva contraseña debe tener al menos 8 caracteres.');
-      if (actual === nueva) return setError('Elige una contraseña distinta de la actual.');
-      if (nueva !== valores.get('repetir')) return setError('Las contraseñas no coinciden.');
-    }
-    setError('');
+    const valores = Object.fromEntries(new FormData(evento.currentTarget));
     setOcupado(true);
+    setError('');
     try {
-      if (correo) {
-        const { user } = await updateEmail(email, actual);
-        await alGuardar('Correo actualizado. Usa esta dirección para iniciar sesión.', user);
-      } else {
-        await changePassword(actual, nueva);
-        await alGuardar('Contraseña actualizada.');
-      }
-    } catch (e) {
-      setError(e.message || 'No se pudieron guardar los cambios.');
+      await solicitarVerificacion(valores);
+      alGuardar();
+    } catch (fallo) {
+      setError(fallo.message || 'No se pudo enviar la consulta');
       setOcupado(false);
     }
   }
 
-  return <form className="mb-5 rounded-xl bg-slate-50 p-4 sm:p-6" onSubmit={enviar}>
-    <fieldset disabled={ocupado} className="min-w-0 space-y-4">
-      {correo && <label className="block text-sm font-semibold">Nuevo correo electrónico
-        <input className={campo} name="correo" type="email" autoComplete="email" required maxLength={150} placeholder="nombre@ejemplo.com" />
-      </label>}
-      <Clave nombre="actual" etiqueta="Contraseña actual" />
-      {!correo && <>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Clave nombre="nueva" etiqueta="Nueva contraseña" nueva />
-          <Clave nombre="repetir" etiqueta="Confirmar contraseña" nueva />
-        </div>
-        <p className="text-xs text-slate-600">Usa al menos 8 caracteres y una contraseña distinta de la actual.</p>
-      </>}
-      {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
-      <div className="flex flex-wrap justify-end gap-3 text-sm font-bold">
-        <button type="button" className="rounded-lg border border-gray-300 bg-white px-4 py-3" onClick={cancelar}>Cancelar</button>
-        <button className="rounded-lg bg-secondary px-4 py-3 text-white disabled:opacity-60">{ocupado ? 'Guardando…' : 'Guardar cambios'}</button>
+  return (
+    <form className="ims-verifica-form" onSubmit={enviar}>
+      <h2><FiUser />Datos del postulante</h2>
+      <p className="ims-verifica-nota">
+        Pide su documento antes de escribirlo. La consulta queda registrada a tu nombre.
+      </p>
+      <div className="ims-verifica-campos">
+        <label>Nombre<input name="nombre" required maxLength={60} autoComplete="off" /></label>
+        <label>Apellidos<input name="apellido" required maxLength={60} autoComplete="off" /></label>
+        <label>DNI<input name="dni" required inputMode="numeric" pattern="[0-9]{8}" maxLength={8} placeholder="8 dígitos" autoComplete="off" /></label>
+        <label>Teléfono<input name="telefono" inputMode="tel" maxLength={20} autoComplete="off" /></label>
+        <label className="ims-verifica-ancho">Correo<input name="correo" type="email" maxLength={120} autoComplete="off" /></label>
       </div>
-    </fieldset>
-  </form>;
-}
-
-function Metodo({ icono: Icono, titulo, detalle, activo, estado, accion, editar }) {
-  return <div className="flex flex-wrap items-center justify-between gap-4 py-6">
-    <div className="flex min-w-0 items-start gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-700"><Icono size={21} /></span>
-      <div className="min-w-0">
-        <h3 className="font-bold">{titulo}</h3>
-        <p className="mt-1 break-words text-sm text-slate-600">{detalle}</p>
+      {error && <p role="alert" className="ims-verifica-error">{error}</p>}
+      <div className="ims-verifica-acciones">
+        <button type="submit" className="ims-filtrar" disabled={ocupado}>
+          {ocupado ? 'Enviando…' : 'Enviar consulta'}
+        </button>
+        <button type="button" className="ims-editor-cancelar px-5" onClick={cerrar}>Cancelar</button>
       </div>
-    </div>
-    <div className="flex flex-wrap items-center gap-3">
-      <span className={'rounded-full px-3 py-1 text-xs font-bold ' + (activo ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-slate-600')}>{estado}</span>
-      {accion && <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold hover:border-primary" onClick={editar}>{accion}</button>}
-    </div>
-  </div>;
-}
-
-function Cuenta({ perfil, cerrar }) {
-  return <aside className="space-y-5">
-    <div className="rounded-xl bg-secondary p-6 text-white shadow-sm">
-      <div className="flex items-center gap-4">
-        <Avatar nombre={perfil.nombre || ''} apellido={perfil.apellido_pa || ''} foto={perfil.foto || perfil.google_foto} className="shrink-0 ring-2 ring-white" />
-        <div className="min-w-0"><p className="break-words text-lg font-bold">{perfil.nombre} {perfil.apellido_pa}</p><p className="text-sm text-orange-300">Partner</p></div>
-      </div>
-      <Link className="mt-5 flex items-center gap-2 border-t border-white/20 pt-4 text-sm font-semibold hover:underline" to="/profile/information"><FiUser /> Mi perfil <FiArrowRight className="ml-auto" /></Link>
-      <button type="button" onClick={cerrar} className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg border border-white/60 py-3 text-sm font-bold hover:bg-white/10"><FiLogOut /> Cerrar sesión</button>
-    </div>
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <FiShield size={26} className="text-primary" />
-      <h2 className="mb-2 mt-3 font-bold">¿No reconoces un cambio?</h2>
-      <p className="text-sm leading-6 text-slate-600">Cambia tu contraseña y comunícate con soporte. Evita compartir claves o códigos de verificación.</p>
-      <Link to="/IMS/support" className="mt-4 flex items-center gap-2 text-sm font-bold text-orange-800 hover:underline">Ir a Soporte <FiArrowRight /></Link>
-    </div>
-  </aside>;
+    </form>
+  );
 }
 
 export default function SecurityContent() {
-  const { logout, refrescarUsuario } = useAuth();
-  const { perfil, setPerfil, cargando, error, recargar } = usePerfil();
-  const [editar, setEditar] = useState('');
-  const [aviso, setAviso] = useState('');
-  const [salir, setSalir] = useState(false);
+  const [estado, setEstado] = useState('');
+  const [formulario, abrirFormulario] = useState(false);
+  const [porBorrar, marcarBorrado] = useState(null);
+  const [aviso, avisar] = useState('');
 
-  function abrir(seccion) {
-    setAviso('');
-    setEditar(seccion);
-  }
-  async function guardar(mensaje, actualizado) {
-    if (actualizado) {
-      setPerfil(actualizado);
-      await refrescarUsuario();
-    }
-    setEditar('');
-    setAviso(mensaje);
-  }
-  const formulario = editar && <SeguridadFormulario key={editar} correo={editar === 'correo'} perfil={perfil}
-    alGuardar={guardar} cancelar={() => setEditar('')} />;
+  const consultar = useCallback((parametros) => fetchVerificaciones({ ...parametros, estado }), [estado]);
+  const { datos, paginacion, irAPagina, cargando, error, recargar } = usePaginado(consultar, { porPagina: POR_PAGINA });
 
-  return <main className="min-h-screen bg-[#f8f8f8] pb-12 text-secondary">
-    <header className="bg-secondary text-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-8 sm:px-8">
+  const pedirResumen = useCallback(() => fetchResumenVerificaciones(), []);
+  const { datos: resumenDatos, recargar: recargarResumen } = useConsulta(pedirResumen);
+  const resumen = resumenDatos?.resumen;
+
+  const lista = datos?.verificaciones || [];
+
+  function refrescar(mensaje) {
+    avisar(mensaje);
+    recargar();
+    recargarResumen();
+  }
+
+  async function borrar() {
+    const id = porBorrar.verificacion_id;
+    marcarBorrado(null);
+    await eliminarVerificacion(id);
+    refrescar('Consulta eliminada');
+  }
+
+  return (
+    <main className="ims-verifica">
+      {aviso && <Alert message={aviso} onClose={() => avisar('')} />}
+
+      <header className="ims-verifica-cabecera">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl font-bold"><FiShield /> Seguridad</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-200">Administra el acceso a tu cuenta de UStay desde el panel de partner.</p>
+          <p><FiShield />Antecedentes del inquilino</p>
+          <h1>Mira con quién vas a firmar</h1>
+          <p className="ims-verifica-bajada">
+            Consulta los antecedentes de quien quiere alquilar tu cuarto antes de entregarle la llave.
+          </p>
         </div>
-        <div aria-hidden className="relative mr-12 hidden size-28 place-items-center rounded-full bg-white/5 ring-1 ring-white/15 sm:grid">
-          <FiShield size={90} strokeWidth={1.2} className="fill-orange-100 text-orange-400" />
-          <FiLock className="absolute text-secondary" size={31} />
-          <FiCheck className="absolute right-0 bottom-2 rounded-full bg-primary p-1.5 ring-4 ring-secondary" size={32} />
+        {!formulario && (
+          <button className="ims-filtrar ims-verifica-nueva" onClick={() => abrirFormulario(true)}>
+            <FiPlus />Nueva consulta
+          </button>
+        )}
+      </header>
+
+      <section className="ims-verifica-contadores">
+        <Contador Icono={FiFileText} titulo="Consultas" valor={resumen?.total} />
+        <Contador Icono={FiClock} titulo="En revisión" valor={resumen?.pendientes} tono="ims-tono-espera" />
+        <Contador Icono={FiCheckCircle} titulo="Sin hallazgos" valor={resumen?.limpias} tono="ims-tono-si" />
+        <Contador Icono={FiAlertTriangle} titulo="Con hallazgos" valor={resumen?.con_hallazgos} tono="ims-tono-no" />
+      </section>
+
+      {formulario && (
+        <Formulario
+          cerrar={() => abrirFormulario(false)}
+          alGuardar={() => { abrirFormulario(false); refrescar('Consulta enviada. Te avisamos cuando haya resultado.'); }}
+        />
+      )}
+
+      <section className="ims-tabla ims-verifica-tabla">
+        <div className="ims-verifica-filtro">
+          <h2>Consultas realizadas</h2>
+          <label>
+            <span className="sr-only">Filtrar por estado</span>
+            <select value={estado} onChange={(evento) => { setEstado(evento.target.value); irAPagina(1); }}>
+              <option value="">Todos los estados</option>
+              <option value="pendiente">En revisión</option>
+              <option value="sin_hallazgos">Sin hallazgos</option>
+              <option value="con_hallazgos">Con hallazgos</option>
+            </select>
+          </label>
         </div>
-      </div>
-    </header>
-    <div className="mx-auto max-w-7xl px-4 py-7 sm:px-8">
-      {cargando ? <p role="status">Cargando seguridad…</p> : error || !perfil ?
-        <p role="alert">No se pudo cargar el perfil. <button onClick={recargar} className="font-bold underline">Reintentar</button></p> :
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
-          <section className="min-w-0 rounded-xl border border-gray-200 bg-white px-5 shadow-sm sm:px-7">
-            <h2 className="border-b border-gray-200 py-5 text-xl font-bold">Métodos de acceso</h2>
-            {aviso && <p role="status" className="mt-4 rounded-lg bg-green-50 p-4 text-sm font-semibold text-green-800">{aviso}</p>}
-            <Metodo icono={FiMail} titulo="Correo electrónico" detalle={perfil.correo_electronico}
-              activo={perfil.correo_verificado} estado={perfil.correo_verificado ? 'Verificado' : 'Sin verificar'}
-              accion={!editar && perfil.tiene_contrasena && 'Cambiar correo'} editar={() => abrir('correo')} />
-            {editar === 'correo' && formulario}
-            <div className="border-y border-gray-200">
-              <Metodo icono={FiKey} titulo="Contraseña" detalle={perfil.tiene_contrasena ? 'Para cambiarla, confirma tu contraseña actual.' : 'Esta cuenta no tiene una contraseña de UStay.'}
-                activo={perfil.tiene_contrasena} estado={perfil.tiene_contrasena ? 'Configurada' : 'Sin configurar'}
-                accion={!editar && perfil.tiene_contrasena && 'Cambiar contraseña'} editar={() => abrir('clave')} />
-              {editar === 'clave' && formulario}
+
+        {cargando ? <p role="status" className="ims-verifica-vacio">Cargando consultas…</p>
+          : error ? <p role="alert" className="ims-verifica-vacio">No se pudieron cargar tus consultas. <button onClick={recargar} className="underline">Reintentar</button></p>
+          : !lista.length ? (
+            <div className="ims-verifica-vacio">
+              <FiSearch size={26} />
+              <p>{estado ? 'No hay consultas con ese estado.' : 'Todavía no has consultado a nadie.'}</p>
             </div>
-            <Metodo icono={FcGoogle} titulo="Google" detalle={perfil.tiene_google ? 'Puedes iniciar sesión con tu cuenta de Google.' : 'No tienes una cuenta de Google asociada.'}
-              activo={perfil.tiene_google} estado={perfil.tiene_google ? 'Vinculada' : 'Sin vincular'} />
-          </section>
-          <Cuenta perfil={perfil} cerrar={() => setSalir(true)} />
-          <ConfirmModal visible={salir} title="¿Cerrar sesión?" message="Saldrás de UStay en este dispositivo." confirmLabel="Salir" onConfirm={logout} onClose={() => setSalir(false)} />
-        </div>}
-    </div>
-  </main>;
+          ) : (
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Consultas de antecedentes">
+              <table>
+                <caption className="sr-only">Consultas de antecedentes</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Postulante</th><th scope="col">DNI</th><th scope="col">Contacto</th>
+                    <th scope="col">Cuarto</th><th scope="col">Solicitada</th><th scope="col">Estado</th><th scope="col">Opciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lista.map((fila) => {
+                    const { texto, clase, Icono } = ESTADOS[fila.estado] || ESTADOS.pendiente;
+                    return (
+                      <tr key={fila.verificacion_id}>
+                        <td>
+                          <strong className="block font-medium">{fila.nombre} {fila.apellido}</strong>
+                          {fila.notas && <small className="ims-verifica-notas">{fila.notas}</small>}
+                        </td>
+                        <td>{fila.dni}</td>
+                        <td>{fila.telefono || fila.correo || '—'}</td>
+                        <td>{fila.nombre_cuarto || '—'}</td>
+                        <td>{fecha(fila.fecha_solicitud)}</td>
+                        <td><span className={'ims-estado ' + clase}><Icono size={14} />{texto}</span></td>
+                        <td>
+                          <button className="ims-accion" aria-label={'Eliminar la consulta de ' + fila.nombre}
+                            onClick={() => marcarBorrado(fila)}><FiTrash2 size={16} /></button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <Paginator paginacion={paginacion} onPageChange={irAPagina} />
+            </div>
+          )}
+      </section>
+
+      <p className="ims-verifica-pie">
+        <FiShield />
+        Usa esta consulta solo para decidir un alquiler. Guardas datos de otra persona: no los compartas
+        ni los uses para nada más.
+      </p>
+
+      {porBorrar && (
+        <ConfirmModal
+          visible
+          title="Eliminar la consulta"
+          message={'Se borrará la consulta de ' + porBorrar.nombre + ' ' + porBorrar.apellido + '. No se puede deshacer.'}
+          confirmLabel="Eliminar"
+          onConfirm={borrar}
+          onClose={() => marcarBorrado(null)}
+        />
+      )}
+    </main>
+  );
 }

@@ -11,7 +11,7 @@ import { ROLES, NOMBRE_ROL } from '@/shared/roles';
 import { usePerfil } from './usePerfil';
 import { SettingCard, SettingRow, EditForm } from './piezas';
 
-const campo = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none';
+const campo = 'profile-field';
 
 const fechaLarga = (valor, idioma) => {
   if (!valor) return '';
@@ -129,8 +129,8 @@ export default function InformationProfile() {
         <Alert message={aviso.mensaje} type={aviso.tipo} onClose={() => setAviso(null)} />
       )}
 
-      <SettingCard>
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+      <section className="profile-id">
+        <div className="profile-id-main">
           <Avatar
             nombre={perfil.nombre}
             apellido={perfil.apellido_pa}
@@ -139,10 +139,10 @@ export default function InformationProfile() {
             tamano="lg"
           />
 
-          <div className="min-w-0 flex-1 text-center sm:text-left">
-            <h1 className="truncate text-xl font-semibold text-gray-900">{nombreCompleto}</h1>
-            <p className="truncate text-sm text-gray-500">{perfil.correo_electronico}</p>
-            <span className="mt-2 inline-block rounded-full bg-secondary/10 px-3 py-0.5 text-xs font-medium text-secondary">
+          <div className="min-w-0 flex-1">
+            <h1>{nombreCompleto}</h1>
+            <p>{perfil.correo_electronico}</p>
+            <span className="profile-tag">
               {t(`roles.${perfil.rol_id}`, { defaultValue: NOMBRE_ROL[perfil.rol_id] })}
             </span>
           </div>
@@ -152,7 +152,7 @@ export default function InformationProfile() {
               type="button"
               onClick={() => avatarInput.current?.click()}
               disabled={subiendo === 'foto'}
-              className="flex items-center gap-1 text-sm text-primary hover:underline disabled:opacity-60"
+              className="profile-action disabled:opacity-60"
             >
               <MdEdit />
               {subiendo === 'foto' ? t('comun.subiendo') : t('comun.cambiarFoto')}
@@ -161,7 +161,7 @@ export default function InformationProfile() {
               <button
                 type="button"
                 onClick={() => guardar(() => updateProfile({ foto: '' }), t('perfil.fotoQuitada'))}
-                className="text-xs text-gray-500 hover:underline"
+                className="profile-quitar"
               >
                 {t('comun.quitar')}
               </button>
@@ -177,7 +177,7 @@ export default function InformationProfile() {
             />
           </div>
         </div>
-      </SettingCard>
+      </section>
 
       <SettingCard
         titulo={t('perfil.datosPersonales')}
@@ -337,6 +337,15 @@ export default function InformationProfile() {
                 />
               </EditForm>
             )}
+          </SettingRow>
+
+          <SettingRow etiqueta="Correo de contacto público" valor={perfil.correo_contacto}
+            onEditar={() => abrir('correo_contacto', { correo_contacto: perfil.correo_contacto || '' })}>
+            {editando === 'correo_contacto' && <EditForm guardando={guardando} onCancelar={cerrar}
+              onGuardar={() => guardar(() => updatePartnerData({ correo_contacto: borrador.correo_contacto }), 'Correo de contacto actualizado')}>
+              <input className={campo} type="email" maxLength={150} value={borrador.correo_contacto}
+                onChange={cambiar('correo_contacto')} placeholder="contacto@ejemplo.com" autoFocus />
+            </EditForm>}
           </SettingRow>
 
           {['instagram', 'facebook'].map(red => (

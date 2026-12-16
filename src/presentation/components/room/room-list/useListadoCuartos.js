@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 import { fetchFiltrosCuarto, fetchRooms } from '@/infrastructure/services/room.service';
@@ -11,11 +12,14 @@ export const ORDENES = [
   { clave: 'valoracionBaja', orden: 'valoracion', direccion: 'asc', Icono: FaArrowUp },
 ];
 
-const SIN_FILTROS = { tipo: '', precio: null, zonas: [], valoraciones: [] };
+const SIN_FILTROS = { tipo: '', periodo: '', precio: null, zonas: [], valoraciones: [], servicios: [] };
 
 // todo el estado del buscador: filtros, orden, busqueda y la pagina que pide el servidor
 export const useListadoCuartos = (porPagina = 9) => {
-  const [filtros, setFiltros] = useState(SIN_FILTROS);
+  const [params] = useSearchParams();
+  const [filtros, setFiltros] = useState(() => ({
+    ...SIN_FILTROS, tipo: params.get('tipo') || '', zonas: params.getAll('zona'),
+  }));
   const [orden, setOrden] = useState({ orden: '', direccion: '' });
   const [texto, setTexto] = useState('');
   const [opciones, setOpciones] = useState(null);
@@ -31,10 +35,12 @@ export const useListadoCuartos = (porPagina = 9) => {
   const parametros = useMemo(
     () => ({
       tipo: filtros.tipo,
+      periodo: filtros.periodo,
       precioMin: filtros.precio?.[0],
       precioMax: filtros.precio?.[1],
       zonas: filtros.zonas,
       valoraciones: filtros.valoraciones,
+      servicios: filtros.servicios,
       buscar: busqueda.trim(),
       orden: orden.orden,
       direccion: orden.direccion,
@@ -55,6 +61,7 @@ export const useListadoCuartos = (porPagina = 9) => {
     cuartos: pagina.datos?.cuartos || [],
     filtros,
     aplicarFiltros: setFiltros,
+    limpiar: () => { setFiltros(SIN_FILTROS); setTexto(''); },
     orden,
     cambiarOrden,
     texto,

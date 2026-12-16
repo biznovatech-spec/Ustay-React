@@ -1,3 +1,4 @@
+import { simbolo } from '@/shared/moneda';
 import { rutaCuarto } from '@/shared/rutasCuarto';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -51,7 +52,7 @@ const CompareRoom = ({ rooms = [] }) => {
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <h2 className="mb-6 text-2xl font-bold text-secondary">{t('comparar.titulo')}</h2>
 
       <div className="overflow-x-auto rounded-lg border border-gray-200">
@@ -86,7 +87,7 @@ const CompareRoom = ({ rooms = [] }) => {
             <Fila titulo={t('comparar.precio')} impar={FILAS.length % 2 === 0}>
               {rooms.map((cuarto) => (
                 <Celda key={cuarto.cuarto_id}>
-                  <span className="font-semibold text-secondary">S/ {cuarto.precio}</span>
+                  <span className="font-semibold text-secondary">{simbolo(cuarto.moneda)} {cuarto.precio}</span>
                   <span>/{traducirPeriodo(cuarto.periodo)}</span>
                 </Celda>
               ))}

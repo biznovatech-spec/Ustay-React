@@ -14,6 +14,10 @@ vi.mock('@/presentation/partner/components/MapSelector', () => ({
 const sesion = { isAuthenticated: true, user: { rol_id: 1 } };
 vi.mock('@/presentation/contexts/AuthContext', () => ({ useAuth: () => sesion }));
 
+// el boton de escribir al propietario vive en el contexto del chat
+export const escribir = vi.fn();
+vi.mock('@/presentation/contexts/ChatContext', () => ({ useChat: () => ({ escribirSobreCuarto: escribir }) }));
+
 const favoritos = { esFavorito: () => false, alternar: vi.fn().mockResolvedValue('agregado') };
 vi.mock('@/presentation/contexts/FavoritesContext', () => ({
   useFavorites: () => favoritos,
@@ -98,7 +102,9 @@ describe('RoomDetail', () => {
       .mockResolvedValue({ valoracion: 4.5, resena: { calificacion: 5 } });
 
     pintar();
-    await userEvent.selectOptions(await screen.findByLabelText('Calificación'), '5');
+    // el formulario esta plegado: primero hay que pedirlo
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar mi reseña' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Puntuar con 5 estrellas' }));
     await userEvent.click(screen.getByRole('button', { name: 'Actualizar reseña' }));
 
     expect(guardar).toHaveBeenCalledWith(7, { calificacion: 5, comentario: '' });
@@ -120,6 +126,30 @@ describe('RoomDetail', () => {
     expect(await screen.findByRole('heading', {name: cuarto.nombre})).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('/room/cuarto-uuid-7');
     expect(roomService.fetchRoomPublico).toHaveBeenLastCalledWith('cuarto-uuid-7');
+  });
+
+  it('abre un cuarto similar sin redirigir al anterior', async () => {
+    const otro = { ...cuarto, cuarto_id: 11, uuid: 'cuarto-11', nombre: 'Cuarto del parque' };
+    roomService.fetchRooms.mockResolvedValueOnce({ cuartos: [otro] });
+    roomService.fetchRoomPublico.mockResolvedValueOnce({ cuarto }).mockResolvedValueOnce({ cuarto: otro });
+    pintar();
+    await userEvent.click(await screen.findByText(otro.nombre));
+    expect(await screen.findByRole('heading', { name: otro.nombre, level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('/room/cuarto-11')).toBeInTheDocument();
+  });
+
+  it('muestra los comentarios de ejemplo al visitante y pide sesión para publicar', async () => {
+    sesion.isAuthenticated = false;
+    sesion.user = null;
+    roomService.fetchRoomPublico.mockResolvedValue({ cuarto: { ...cuarto, propiedad_id: 2 } });
+    api.get.mockImplementation(async ruta => ({ items: ruta.includes('comentarios')
+      ? [{ comentario_id: 1, autor: 'Luz', comentario: '[Demo] ¿Hay lavandería?' }] : [] }));
+    pintar();
+    expect(await screen.findByText('¿Hay lavandería?')).toBeInTheDocument();
+    expect(screen.getByText('Ejemplo')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    expect(screen.getByPlaceholderText('Correo E-mail')).toBeInTheDocument();
   });
 
   it('compartir copia el enlace de la pagina', async () => {

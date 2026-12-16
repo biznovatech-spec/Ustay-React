@@ -15,3 +15,9 @@ export const segundaFoto = (cuarto) => {
 };
 
 export { ROOM as FOTO_POR_DEFECTO };
+
+const muestras = ['single', 'twin', 'owner', 'flat', 'bedroom', 'shared', 'studio'];
+export const muestraDe = (id, indice = 0) => muestras[((Number(id) || 0) + indice) % muestras.length];
+export const esMuestra = url => url?.startsWith('https://picsum.photos/seed/ustay-');
+export const fotoPublica = (url, id, indice = 0) =>
+  esMuestra(url) ? '/home/' + muestraDe(id, indice) + '.webp' : url || ROOM;

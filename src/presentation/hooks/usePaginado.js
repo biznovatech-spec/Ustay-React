@@ -43,9 +43,8 @@ export const usePaginado = (
       }
       setDatos(respuesta);
       setPaginacion(respuesta?.paginacion || null);
-    } catch (fallo) {
+    } catch {
       if (solicitud !== turno.current) return;
-      console.error('Error pidiendo la pagina:', fallo);
       setError(true);
     } finally {
       if (solicitud === turno.current) setCargando(false);

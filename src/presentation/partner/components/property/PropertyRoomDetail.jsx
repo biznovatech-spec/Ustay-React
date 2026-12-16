@@ -1,140 +1,131 @@
-import { rutaCuarto } from '@/shared/rutasCuarto';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { simbolo } from '@/shared/moneda';
+import { Casa, Campus } from '@/presentation/components/room/room-detail/FichaEstudiante';
+import { Link, useParams } from 'react-router-dom';
+import { useCallback } from 'react';
+import { FiArrowLeft, FiEdit2, FiHash, FiLayers, FiMapPin, FiHome } from 'react-icons/fi';
 import { estadoPropiedad } from './estado';
 import { getPropertyByUuid, getPropertyById } from '@/infrastructure/services/property.service';
-import ROOM from '@/presentation/assets/img/room.png';
-import MapSelector from '@/presentation/partner/components/MapSelector';
+import ImageGallery from '@/presentation/components/common/ImageCarousel';
+import { Ubicacion } from '@/presentation/components/room/room-detail/secciones';
 import { PropertyDetailSkeleton } from '@/presentation/components/common/skeleton';
 import { Rating } from '@/presentation/components/common/Rating';
+import { useConsulta } from '@/presentation/hooks/useConsulta';
+import { rutaCuarto } from '@/shared/rutasCuarto';
+import { fotoPublica } from '@/shared/fotos';
+import '@/presentation/components/room/explore.css';
+import '@/presentation/components/room/room-detail/detail.css';
+import '../../ims.css';
+
+// cada estado tiene su punto de color, no solo el texto
+const TONO = {
+  Verificado: 'ims-estado-si',
+  Pendiente: 'ims-estado-espera',
+  Rechazado: 'ims-estado-no',
+  'No verificado': 'ims-estado-no',
+};
 
 const PropertyRoomDetail = () => {
   const { id, uuid } = useParams();
-  const [property, setProperty] = useState(null);
-  const [error, setError] = useState(false);
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await (uuid ? getPropertyByUuid(uuid) : getPropertyById(id));
-        setProperty(data.propiedad);
-      } catch (err) {
-        setError(err.message || 'No se pudo cargar la propiedad');
-      }
-    };
-    load();
-  }, [id, uuid]);
+  // el enlace puede traer el uuid publico o el id antiguo
+  const consultar = useCallback(
+    () => (uuid ? getPropertyByUuid(uuid) : getPropertyById(id)),
+    [id, uuid]
+  );
 
-  if (error) return <p role="alert" className="p-6">{error}</p>;
-  if (!property) return <PropertyDetailSkeleton />;
+  const { datos, cargando, error } = useConsulta(consultar);
+  const propiedad = datos?.propiedad ?? null;
 
-  const estado = estadoPropiedad(property.estado_verificacion);
+  if (cargando) return <PropertyDetailSkeleton />;
+  if (error || !propiedad) {
+    return <p role="alert" className="p-6">{error?.message || 'No se pudo cargar la propiedad'}</p>;
+  }
+
+  const estado = estadoPropiedad(propiedad.estado_verificacion);
+  const cuartos = propiedad.cuartos || [];
+  const titulo = propiedad.nombre
+    || 'Propiedad de ' + [propiedad.nombre_partner, propiedad.apellido_partner].filter(Boolean).join(' ');
+  const fotos = [propiedad.foto, propiedad.foto_2, propiedad.foto_3].filter(Boolean);
+  const galeria = { cuarto_id: propiedad.propiedad_id, nombre: titulo, fotos };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <div className="lg:col-span-2">
-        <div className="grid grid-cols-3 gap-2 mb-6">
-          {[property.foto, property.foto_2, property.foto_3].map((url, i) => (
-            <img key={i} src={url || ROOM} className="w-full h-40 object-cover rounded" alt="" />
-          ))}
+    <div className="room-page">
+      <Link to="/IMS/property" className="room-back"><FiArrowLeft />Propiedades</Link>
+
+      <ImageGallery cuarto={galeria}>
+        <div className="room-tools">
+          <span className={'ims-estado ' + (TONO[estado] || '')}>{estado}</span>
         </div>
+        <div className="room-caption">
+          <h1>{titulo}</h1>
+          <a href="#ubicacion"><FiMapPin />{propiedad.direccion || propiedad.direccion_completa}</a>
+        </div>
+      </ImageGallery>
 
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h2 className="text-xl font-semibold mb-4">
-            {property.nombre || 'Propiedad de ' + [property.nombre_partner, property.apellido_partner].filter(Boolean).join(' ')}
-          </h2>
-          <p className="text-gray-600 mb-2">{property.direccion || property.direccion_completa}</p>
-          {property.referencia && <p className="mb-2 text-sm text-gray-600"><strong>Referencia</strong> · {property.referencia}</p>}
-          {property.reglas && <p className="mb-2 whitespace-pre-wrap text-sm text-gray-600"><strong>Reglas</strong> · {property.reglas}</p>}
-          <p className="text-sm text-gray-500 mb-4">
-            A verificar los datos del propietario y su condición de titular del predio.
-          </p>
+      <div className="room-body">
+        <div className="room-details">
+          <section>
+            <h2>Sobre esta propiedad</h2>
+            <dl className="room-specs">
+              <div><dt><FiLayers />Pisos</dt><dd>{propiedad.n_pisos ?? '—'}</dd></div>
+              <div><dt><FiHash />Cuartos</dt><dd>{cuartos.length}</dd></div>
+              <div><dt><FiMapPin />Zona</dt><dd>{propiedad.zona || '—'}</dd></div>
+              <div><dt><FiHome />Verificación</dt><dd>{estado}</dd></div>
+            </dl>
+            <Casa casa={propiedad} />
+            {propiedad.descripcion && <p className="whitespace-pre-wrap">{propiedad.descripcion}</p>}
+            {propiedad.referencia && <p className="mt-2">Referencia: {propiedad.referencia}</p>}
+          </section>
 
-          <div className="flex flex-col gap-2 text-sm text-gray-700">
-            <div><strong>Teléfono:</strong> {property.telefono_partner}</div>
-            <div><strong>Correo:</strong> {property.correo_partner}</div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 mt-6 gap-4">
-            <div className="text-center">
-              <p className="text-sm text-gray-500">Cant. Pisos</p>
-              <p className="font-semibold text-lg">{property.n_pisos}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-sm text-gray-500">Cant. Cuartos</p>
-              <p className="font-semibold text-lg">{property.cuartos?.length ?? 0}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-sm text-gray-500">Zona</p>
-              <p className="font-semibold text-lg">{property.zona}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-sm text-gray-500">Verificación</p>
-              <p className="font-semibold text-lg">{estado}</p>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            {property.latitud != null && property.longitud != null && <MapSelector
-              selectedCoords={{
-                lat: parseFloat(property.latitud),
-                lng: parseFloat(property.longitud),
-              }}
-              readOnly={true}
-            />}
-          </div>
-
-          <div className="mt-6">
-            <h3 className="text-lg font-semibold mb-2">Reglas de la casa</h3>
-            <p className="text-sm text-gray-700 whitespace-pre-line">
-              {property.reglas}
-            </p>
-          </div>
-
-          {property.descripcion && (
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold mb-2">Descripción</h3>
-              <p className="text-sm text-gray-700">{property.descripcion}</p>
-            </div>
+          <Campus casa={propiedad} />
+          {propiedad.reglas && (
+            <section>
+              <h2>Reglas de la casa</h2>
+              <ul className="room-rules">
+                {propiedad.reglas.split(/[,\n]/).map((regla, i) => regla.trim() && <li key={i}>{regla.trim()}</li>)}
+              </ul>
+            </section>
           )}
-        </div>
-      </div>
 
-      <div>
-        <div className="bg-secondary text-white p-4 rounded-lg">
-          {['Verificado', 'No verificado', 'Rechazado'].includes(estado) && <button
-            onClick={() => navigate(`/IMS/property/editar-propiedad/${property.propiedad_id}`)}
-            className="w-full mb-2 bg-white text-secondary py-2 rounded font-semibold"
-          >
-            Editar
-          </button>}
-          <button className="w-full border border-white py-2 rounded" onClick={() => navigate('/IMS/property')}>
-            Volver a propiedades
-          </button>
+          <section>
+            <h2>Cuartos de esta propiedad</h2>
+            {cuartos.length ? (
+              <ul className="ims-lista-cuartos">
+                {cuartos.map((cuarto) => (
+                  <li key={cuarto.cuarto_id}>
+                    <Link to={rutaCuarto(cuarto)}>
+                      <img src={fotoPublica(cuarto.foto || cuarto.fotos?.[0], cuarto.cuarto_id)} alt="" loading="lazy" />
+                      <span>
+                        <strong>{cuarto.nombre || 'Cuarto ' + cuarto.n_cuarto}</strong>
+                        <small>{simbolo(cuarto.moneda)} {cuarto.precio} / {cuarto.periodo || propiedad.periodo}</small>
+                        <Rating valor={cuarto.valoracion} estrellas />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Esta propiedad todavía no tiene cuartos.</p>
+            )}
+          </section>
+
+          <Ubicacion latitud={propiedad.latitud} longitud={propiedad.longitud} />
         </div>
 
-        <div className="mt-6 bg-white rounded shadow p-4">
-          <h3 className="font-semibold text-gray-700 mb-2">
-            Lista de cuartos ({property.cuartos.length})
-          </h3>
-          <ul className="space-y-4">
-            {property.cuartos.map((cuarto) => (
-              <li
-                key={cuarto.cuarto_id}
-                className="flex items-start gap-2 cursor-pointer"
-                onClick={() => navigate(rutaCuarto(cuarto))}
-              >
-                <img src={ROOM} className="w-20 h-20 object-cover rounded" alt="cuarto" />
-                <div>
-                  <p className="font-semibold text-sm">{cuarto.nombre}</p>
-                  <p className="text-xs text-gray-500">
-                    S/.{cuarto.precio} / {cuarto.periodo}
-                  </p>
-                  <Rating valor={cuarto.valoracion} estrellas className="text-xs" />
-                </div>
-              </li>
-            ))}
-          </ul>
+        <div className="ims-room-side">
+          <aside className="room-host">
+            <p>Propietario</p>
+            <h2>{[propiedad.nombre_partner, propiedad.apellido_partner].filter(Boolean).join(' ') || 'Sin especificar'}</h2>
+            {propiedad.telefono_partner && <a className="room-link" href={'tel:' + propiedad.telefono_partner}>{propiedad.telefono_partner}</a>}
+            {propiedad.correo_partner && <a className="room-link" href={'mailto:' + propiedad.correo_partner}>{propiedad.correo_partner}</a>}
+            <a className="room-link" href="#ubicacion"><FiMapPin />Ver en el mapa</a>
+          </aside>
+
+          {['Verificado', 'No verificado', 'Rechazado'].includes(estado) && (
+            <Link className="room-cta" to={'/IMS/property/editar-propiedad/' + propiedad.propiedad_id}>
+              <FiEdit2 />Editar esta propiedad
+            </Link>
+          )}
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SecurityProfile from '@/presentation/components/profile/SecurityProfile';
 import * as servicio from '@/infrastructure/services/user.service';
@@ -17,7 +17,7 @@ const conPerfil = (extra = {}) =>
   vi.spyOn(servicio, 'fetchProfile').mockResolvedValue({ user: { ...PERFIL, ...extra } });
 
 const abrirFormulario = async () => {
-  await userEvent.click(await screen.findByRole('button', { name: 'Cambiar' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Cambiar contraseña' }));
 };
 
 describe('SecurityProfile', () => {
@@ -36,7 +36,7 @@ describe('SecurityProfile', () => {
     render(<SecurityProfile />);
 
     await screen.findByText('Contraseña');
-    expect(screen.queryByRole('button', { name: 'Cambiar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cambiar contraseña' })).not.toBeInTheDocument();
     expect(screen.getByText('Enlazada')).toBeInTheDocument();
   });
 
@@ -98,5 +98,49 @@ describe('SecurityProfile', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
 
     expect(await screen.findByText('Contraseña actual incorrecta')).toBeInTheDocument();
+  });
+});
+
+describe('el cambio de correo', () => {
+  it('rechaza una direccion mal escrita sin llamar al servidor', async () => {
+    const espia = vi.spyOn(servicio, 'updateEmail');
+    conPerfil();
+    render(<SecurityProfile />);
+    await screen.findByText('diego@ustay.pe');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cambiar correo' }));
+    await userEvent.type(screen.getByLabelText('Nuevo correo electrónico'), 'diego@sinpunto');
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar correo' }));
+
+    expect(await screen.findByText(/correo válido/)).toBeInTheDocument();
+    expect(espia).not.toHaveBeenCalled();
+  });
+
+  it('no deja repetir el correo que ya tiene', async () => {
+    const espia = vi.spyOn(servicio, 'updateEmail');
+    conPerfil();
+    render(<SecurityProfile />);
+    await screen.findByText('diego@ustay.pe');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cambiar correo' }));
+    await userEvent.type(screen.getByLabelText('Nuevo correo electrónico'), 'DIEGO@ustay.pe');
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar correo' }));
+
+    expect(await screen.findByText(/distinta a la actual/)).toBeInTheDocument();
+    expect(espia).not.toHaveBeenCalled();
+  });
+
+  it('con una direccion valida la manda y avisa', async () => {
+    const updateEmail = vi.spyOn(servicio, 'updateEmail').mockResolvedValue({});
+    conPerfil();
+    render(<SecurityProfile />);
+    await screen.findByText('diego@ustay.pe');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cambiar correo' }));
+    await userEvent.type(screen.getByLabelText('Nuevo correo electrónico'), 'diego.nuevo@ustay.pe');
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar correo' }));
+
+    await waitFor(() => expect(updateEmail).toHaveBeenCalledWith('diego.nuevo@ustay.pe'));
+    expect(await screen.findByText(/Correo actualizado/)).toBeInTheDocument();
   });
 });

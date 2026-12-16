@@ -6,14 +6,17 @@ import * as rooms from '@/infrastructure/services/property.service';
 import * as roomService from '@/infrastructure/services/room.service';
 import * as points from '@/infrastructure/services/puntos.service';
 
+vi.mock('@/presentation/contexts/AuthContext', () => ({
+  useAuth: () => ({ isAuthenticated: true, usuarioId: 1 }),
+  useUsuarioId: () => 1,
+}));
+
 afterEach(() => {
   vi.restoreAllMocks();
-  localStorage.removeItem('userId');
 });
 
 const fila = { nombre: 'Suite', cuarto_id: 1, n_cuarto: 101, estado: 'Activa', promocion_id: 4 };
 function cargar() {
-  localStorage.setItem('userId', '1');
   vi.spyOn(rooms, 'getPartnerRoomFilters').mockResolvedValue({ propiedades: ['Lima'], pisos: [1], numeros: [101] });
   vi.spyOn(roomService, 'fetchRecargas').mockResolvedValue({ recargas: [] });
   vi.spyOn(points, 'fetchUserPoints').mockResolvedValue({ puntos: 30 });

@@ -1,3 +1,4 @@
+import { DatosFicha, camposFicha } from '../DatosFicha';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createProperty } from '@/infrastructure/services/property.service';
@@ -41,12 +42,12 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
     try {
       const urls = await subirImagenes(imagenes);
       await createProperty({
-        partner_id: user?.id || user?.usuario_id || localStorage.getItem('userId'),
         nombre: datos.nombre.trim(),
         direccion: datos.direccion.trim(),
         referencia: datos.referencia.trim(),
         n_pisos: datos.pisos ? parseInt(datos.pisos, 10) : 1,
         reglas: datos.reglas,
+        ...camposFicha(datos, true),
         descripcion: '',
         foto: urls[0] || null,
         foto_2: urls[1] || null,
@@ -56,8 +57,7 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
       });
       setPaso(PASOS + 1);
     } catch (err) {
-      console.error(err);
-      setError('Error al registrar la propiedad. Intenta de nuevo.');
+      setError(err.message || 'Error al registrar la propiedad. Intenta de nuevo.');
     } finally {
       setRegistrando(false);
     }
@@ -89,7 +89,7 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
       listo: imagenes.length > 0,
     },
     5: {
-      contenido: <InformacionExtra cantidad={imagenes.length} coords={coords} datos={datos} onCambio={cambiar} />,
+      contenido: <><InformacionExtra cantidad={imagenes.length} coords={coords} datos={datos} onCambio={cambiar} /><DatosFicha grupo="casa" datos={datos} cambiar={cambiar} /></>,
       listo: Boolean(datos.pisos) && !registrando,
       textoSiguiente: registrando ? 'Registrando...' : 'Finalizar registro',
       alEnviar: registrar,

@@ -1,3 +1,4 @@
+import { simbolo } from '@/shared/moneda';
 import { Button } from '@/presentation/components/common/Button';
 import { numeroValido, precioValido } from './validacion';
 import { useState } from 'react';
@@ -13,8 +14,8 @@ const campo = 'mt-2 block w-full min-w-0 rounded-lg border border-gray-300 bg-wh
 const condiciones = [
   ['Autorización', 'Registra solo cuartos de una propiedad verificada que tengas autorización para gestionar. Comprueba la dirección antes de continuar.'],
   ['Información del cuarto', 'Describe el espacio, su capacidad, medidas y estado actual con precisión. Indica si es compartido y qué zonas son de uso común.'],
-  ['Fotografías', 'Usa imágenes actuales que tengas derecho a publicar. Evita rostros, documentos y pertenencias identificables. Autorizas a UStay a alojarlas en Cloudinary mediante enlaces públicos y mostrarlas junto a tu anuncio.'],
-  ['Precio y servicios', 'Indica el alquiler en soles para el periodo elegido. Detalla los cargos adicionales, las condiciones de los servicios y cualquier garantía exigida antes de acordar el alquiler.'],
+  ['Fotografías', 'Usa imágenes actuales que tengas derecho a publicar. Evita rostros, documentos y pertenencias identificables. Autorizas a Viveaca a alojarlas en Cloudinary mediante enlaces públicos y mostrarlas junto a tu anuncio.'],
+  ['Precio y servicios', 'Indica el alquiler para el periodo elegido. Detalla los cargos adicionales, las condiciones de los servicios y cualquier garantía exigida antes de acordar el alquiler.'],
   ['Disponibilidad y convivencia', 'El cuarto se registra como disponible. Actualiza el anuncio cuando cambien el precio, las condiciones o la disponibilidad. Respeta la privacidad de los ocupantes y evita condiciones discriminatorias.'],
   ['Gestión del anuncio', 'Puedes revisar el cuarto en tu panel y corregir su información. Si necesitas asistencia, consulta el Centro de ayuda de tu perfil. Registrar el cuarto no garantiza que se alquile.'],
 ];
@@ -49,7 +50,7 @@ export function Intro({ aceptado, onAceptar, direccion }) {
     <div>
       <Titulo titulo="Registra tu cuarto">Crea un anuncio para que los interesados conozcan el espacio, el precio y lo que incluye el alquiler.</Titulo>
       <ul className="space-y-3 text-[15px] font-medium">
-        {[[FiCamera, 'Fotos recientes y medidas del cuarto'], [FiDollarSign, 'Precio en soles y periodo de pago'], [FiWifi, 'Servicios disponibles y costos adicionales']].map(([Icono, texto]) =>
+        {[[FiCamera, 'Fotos recientes y medidas del cuarto'], [FiDollarSign, 'Precio y periodo de pago'], [FiWifi, 'Servicios disponibles y costos adicionales']].map(([Icono, texto]) =>
           <li key={texto} className="flex items-center gap-3"><span className="rounded-lg bg-orange-50 p-2.5 text-orange-700"><Icono size={18} /></span>{texto}</li>
         )}
       </ul>
@@ -133,21 +134,21 @@ export function Detalles({ datos, onCambio, pisos }) {
   </>;
 }
 
-const monto = valor => precioValido(valor) ? 'S/ ' + Number(valor.replace(',', '.')).toFixed(2) : 'S/ —';
+const monto = ({ precio, moneda }) => simbolo(moneda) + ' ' + (precioValido(precio) ? Number(precio.replace(',', '.')).toFixed(2) : '—');
 
 export function Costo({ datos, onCambio }) {
   return <>
     <Titulo titulo="Precio del alquiler">Escribe el importe total que se paga por el periodo seleccionado.</Titulo>
     <div className="grid gap-6 md:grid-cols-[1.5fr_1fr]">
       <div className="min-w-0 space-y-6">
-        <label className="block text-sm font-bold">Precio en soles
+        <label className="block text-sm font-bold">Precio en {datos.moneda === 'USD' ? 'dólares' : 'soles'}
           <input className={campo} inputMode="decimal" placeholder="450.00" value={datos.precio} onChange={e => onCambio('precio', e.target.value)} />
         </label>
         {datos.precio && !precioValido(datos.precio) && <p role="alert" className="text-sm text-red-700">Indica un importe positivo con hasta 8 enteros y 2 decimales.</p>}
         <Opciones titulo="Periodo de pago" opciones={periodos} valor={datos.periodo} onCambio={v => onCambio('periodo', v)} />
       </div>
       <Consejo titulo="Precio del anuncio">
-        <p className="break-words text-2xl font-bold text-secondary">{monto(datos.precio)}</p>
+        <p className="break-words text-2xl font-bold text-secondary">{monto(datos)}</p>
         <p className="mt-1">{datos.periodo}</p>
         <p className="mt-4">En el último paso podrás aclarar qué servicios se pagan aparte.</p>
       </Consejo>
@@ -185,14 +186,14 @@ export function Servicios({ servicios, onAlternar }) {
 
 export function DetalleServicios({ datos, direccion, imagenes, servicios, detalles, onCambio }) {
   return <>
-    <Titulo titulo="Revisa tu anuncio">Aclara qué servicios están incluidos y cuáles tienen un costo adicional. Puedes volver atrás para editar los datos.</Titulo>
+    <Titulo titulo="Revisa tu anuncio">Puedes añadir detalles opcionales de cada servicio. Puedes volver atrás para editar los datos.</Titulo>
     <div className="grid items-start gap-6 md:grid-cols-[1.4fr_1fr]">
       <div className="min-w-0 space-y-4">
         {servicios.map(id => {
           const { label, Icono } = buscarServicio(id);
           return <label key={id} className="block text-sm font-bold">
             <span className="flex items-center gap-2"><Icono className="text-orange-700" />{label}</span>
-            <input className={campo} maxLength={255} placeholder="Incluido o costo adicional (opcional)" value={detalles[id] || ''} onChange={e => onCambio(id, e.target.value)} />
+            <input className={campo} maxLength={255} placeholder="Ej. Medidor independiente (opcional)" value={detalles[id] || ''} onChange={e => onCambio(id, e.target.value)} />
           </label>;
         })}
       </div>
@@ -202,7 +203,7 @@ export function DetalleServicios({ datos, direccion, imagenes, servicios, detall
         <p>{direccion}</p>
         <p>{tipos[+datos.roomType - 1]} · Piso {datos.floor} · N.º {datos.roomNumber}</p>
         <p>{datos.dimensions} · {imagenes.length} {imagenes.length === 1 ? 'foto' : 'fotos'}</p>
-        <p className="border-t border-orange-200 pt-3 font-bold">{monto(datos.precio)} · {datos.periodo}</p>
+        <p className="border-t border-orange-200 pt-3 font-bold">{monto(datos)} · {datos.periodo}</p>
         <details><summary className="cursor-pointer font-bold">Descripción y condiciones</summary><p className="my-2">{datos.description}</p><p>{datos.extraInfo}</p></details>
       </aside>
     </div>

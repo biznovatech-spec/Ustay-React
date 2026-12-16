@@ -1,3 +1,4 @@
+import { DatosFicha, camposFicha } from '../DatosFicha';
 import Alert from '@/presentation/components/common/Alert';
 import { estadoPropiedad } from './estado';
 import { useState, useEffect } from 'react';
@@ -44,6 +45,7 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
       referencia: propiedad.referencia || '',
       pisos: propiedad.n_pisos || 1,
       reglas: propiedad.reglas || '',
+      ...camposFicha(propiedad, true),
     });
     setImagenes([propiedad.foto, propiedad.foto_2, propiedad.foto_3].filter(Boolean));
     setCoords(propiedad.latitud != null && propiedad.longitud != null
@@ -82,6 +84,7 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
         referencia: datos.referencia,
         n_pisos: parseInt(datos.pisos, 10),
         reglas: datos.reglas,
+        ...camposFicha(datos, true),
         latitud: coords?.lat ?? null,
         longitud: coords?.lng ?? null,
         foto: todas[0] || null,
@@ -154,6 +157,7 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
         onChange={(e) => cambiar('pisos', e.target.value)}
         required
       />
+      <DatosFicha grupo="casa" datos={datos} cambiar={cambiar} />
       <TextArea
         label="Reglas de la casa" aria-label="Reglas de la casa"
         rows={3}

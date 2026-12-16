@@ -1,0 +1,72 @@
+html:has(.acceso[open]) { overflow: hidden; }
+dialog.acceso {
+  margin: auto; padding: 0; width: min(902px,94vw); max-width: none;
+  max-height: 92dvh; border: 0; border-radius: clamp(36px,6vw,88px);
+  color: #282522; background: var(--surface-bg); box-shadow: 0 30px 100px #24150433;
+  font: 400 15px/1.4 var(--font-text,sans-serif);
+}
+.acceso::backdrop { background: #241a1333; backdrop-filter: blur(3px); }
+.acceso-panel { display: grid; grid-template-columns: 45% 55%; min-height: 396px; }
+.acceso-foto {
+  position: relative;
+  overflow: hidden;
+  background: #24232a;
+  display: flex; align-items: end; padding: 44px 54px;
+}
+.acceso-foto :is(.scene-poster, .scene-video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 90% center;
+}
+.acceso-foto .scene-video { opacity: 0; }
+.acceso-foto .scene-video.ready { opacity: 1; }
+.acceso-foto .acceso-logo {
+  position: relative;
+  width: 84px;
+  filter: drop-shadow(0 1px 2px #121b3080) drop-shadow(0 3px 8px #121b3066);
+}
+.acceso-cuerpo { padding: 32px clamp(34px,4vw,62px) 40px; align-self: center; min-width: 0; }
+.acceso header, .acceso button { display: flex; align-items: center; gap: 10px; }
+.acceso header { color: #ac460c; font-weight: 600; }
+.acceso button { min-height: 42px; justify-content: center; font-size: 14px; font-weight: 500; cursor: pointer; }
+.acceso button:disabled { opacity: .6; cursor: default; }
+.acceso header button, .acceso-clave button { width: 42px; border-radius: 50%; color: #282522; background: #f6f4f1; }
+.acceso header button:last-child { margin-left: auto; }
+.acceso button svg { width: 19px; height: 19px; }
+.acceso h2 { font: 600 clamp(26px,2.4vw,34px)/1.12 var(--font-text,sans-serif); letter-spacing: -.04em; margin: 12px 0; }
+.acceso form { display: grid; margin-top: 20px; gap: 8px; }
+.acceso label { display: block; font-size: 14px; font-weight: 500; }
+.acceso input:not([type=checkbox]) { width: 100%; padding: 13px 16px; font-size: 16px; font-weight: 400; border: 1px solid #ddd7d1; border-radius: 16px; margin-top: 5px; }
+.acceso :focus-visible { outline: 2px solid #cf560e; outline-offset: 2px; }
+.acceso button.acceso-accion, .acceso button.acceso-google { width: 100%; min-height: 48px; border-radius: 16px; font-size: 16px; }
+.acceso button.acceso-accion { margin-top: 10px; background: #282522; color: white; }
+.acceso-accion svg { color: #ffad37; transition: transform .2s; }
+.acceso-accion:hover svg { transform: translateX(4px); }
+.acceso button.acceso-google { border: 1px solid #dedbd7; margin-top: 5px; }
+.acceso-separador { display: flex; align-items: center; gap: 12px; color: #77706a; font-size: 13px; margin: 8px 0; }
+.acceso-separador::before, .acceso-separador::after { content: ''; height: 1px; flex: 1; background: #e7e2dd; }
+.acceso button.acceso-google:hover, .acceso header button:hover { background: #fff2e4; }
+.acceso .acceso-email { color: #a54610; overflow-wrap: anywhere; text-align: left; }
+.acceso p,.acceso small { font-size: 14px; color: #615c56; font-weight: 400; }
+.acceso p[role=alert] { color: #ad2c1f; }
+.acceso-apellidos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.acceso-clave { display: block; position: relative; }
+.acceso .acceso-clave input { padding-right: 50px; }
+.acceso-clave button { position: absolute; right: 4px; bottom: 4px; background: transparent; }
+.acceso label.acceso-legal { display: flex; gap: 10px; align-items: start; font-weight: 400; margin-top: 8px; }
+.acceso-legal input { flex: none; width: 18px; height: 18px; accent-color: #282522; }
+.acceso-legal a { color: #a54610; text-decoration: underline; }
+@media(max-width:740px) {
+  dialog.acceso { width: min(440px,93vw); }
+  .acceso-panel { display: block; min-height: 0; }
+  .acceso-foto { display: none; }
+  .acceso-cuerpo { padding: 24px; }
+}
+@media(max-width:400px) { .acceso-apellidos { grid-template-columns: 1fr; } }
+@media(prefers-reduced-motion:no-preference) {
+  .acceso[open],.acceso form { animation: acceso-in .26s ease-out; }
+  @keyframes acceso-in { from { opacity: 0; transform: translateY(8px); } }
+}

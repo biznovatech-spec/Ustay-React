@@ -29,3 +29,37 @@ it('permite reintentar y muestra el panel sin anuncios', async () => {
   await userEvent.click(await screen.findByText('Reintentar'));
   expect(await screen.findByText('Ir a Cuartos')).toHaveAttribute('href', '/IMS/room');
 });
+
+it('el menu lateral solo lleva a las secciones de esta pagina', async () => {
+  fetchDashboard.mockResolvedValueOnce({ propiedades: 1, cuartos: [
+    { cuarto_id: 1, tipo_cuarto_id: 1, tipo: 'Simple', disponibilidad: 1, nombre: 'Vista', precio: 400, resenas: 0, promedio: 0 },
+  ] });
+  render(<MemoryRouter><Dashboard /></MemoryRouter>);
+
+  const menu = await screen.findByRole('navigation', { name: 'Secciones del panel' });
+  const destinos = [...menu.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+  expect(destinos).toEqual(['#contador', '#ranking', '#disponibilidad']);
+});
+
+it('cuenta las vistas y las nombra igual en la tarjeta y en la tabla', async () => {
+  fetchDashboard.mockResolvedValueOnce({ propiedades: 1, cuartos: [
+    { cuarto_id: 1, tipo_cuarto_id: 1, tipo: 'Simple', disponibilidad: 1, nombre: 'Vista', precio: 400, resenas: 0, promedio: 0, vistas: 7 },
+    { cuarto_id: 2, tipo_cuarto_id: 1, tipo: 'Simple', disponibilidad: 1, nombre: 'Jardín', precio: 300, resenas: 0, promedio: 0, vistas: 5 },
+  ] });
+  render(<MemoryRouter><Dashboard /></MemoryRouter>);
+
+  await screen.findByRole('columnheader', { name: 'Vistas' });
+  const contador = [...document.querySelectorAll('.ims-panel-cifra')].find((c) => c.textContent.startsWith('Vistas'));
+  expect(contador.querySelector('strong')).toHaveTextContent('12');
+  expect(screen.queryByText(/Vistas únicas/)).not.toBeInTheDocument();
+});
+
+it('la barra de disponibilidad dice en palabras lo que dibuja', async () => {
+  fetchDashboard.mockResolvedValueOnce({ propiedades: 1, cuartos: [
+    { cuarto_id: 1, tipo_cuarto_id: 1, tipo: 'Simple', disponibilidad: 1, nombre: 'Vista', precio: 400, resenas: 0, promedio: 0 },
+    { cuarto_id: 2, tipo_cuarto_id: 1, tipo: 'Simple', disponibilidad: 0, nombre: 'Jardín', precio: 300, resenas: 0, promedio: 0 },
+  ] });
+  render(<MemoryRouter><Dashboard /></MemoryRouter>);
+
+  expect(await screen.findByRole('img', { name: '1 de 2 cuartos disponibles' })).toBeInTheDocument();
+});

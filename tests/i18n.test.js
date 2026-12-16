@@ -30,6 +30,8 @@ describe('diccionarios', () => {
   it('ningun texto en ingles quedo copiado del español', () => {
     // palabras que se escriben igual en los dos idiomas
     const permitidas = [
+      'portada.numbers.0', // Viveaca
+      'explore.Suite', // Suites
       'roles.2',
       'roles.4',
       'cabecera.home',
@@ -40,6 +42,8 @@ describe('diccionarios', () => {
       'idioma.enDetalle',
       'ayuda.whatsapp',
       'favoritos.partner',
+      // el nombre de la marca no se traduce
+      'portada.numbers.0',
     ];
     const iguales = claves(es).filter((clave) => {
       const valor = (d) => clave.split('.').reduce((o, p) => o[p], d);

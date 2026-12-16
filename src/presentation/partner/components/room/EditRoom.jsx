@@ -1,3 +1,4 @@
+import { DatosFicha, Etiquetas, camposFicha, extrasCuarto } from '../DatosFicha';
 import { SelectorEquipamiento } from '@/presentation/components/common/Equipamiento';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -48,6 +49,9 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
       .then((data) => {
         const cuarto = data.cuarto || {};
         setDatos({
+          ...camposFicha(cuarto),
+          etiquetas: new Map((data.fotos || []).map(f => [f.url_imagen, { ambiente: f.ambiente, descripcion: f.descripcion }])),
+          cobros: Object.fromEntries((data.servicios || []).map(s => [s.servicio, s.modalidad_cobro])),
           nombre: cuarto.nombre || '',
           tipoCuarto: String(cuarto.tipo_cuarto_id || 1),
           precio: cuarto.precio || '',
@@ -84,7 +88,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
         descripcion: datos.descripcion,
         periodo_id: PERIODO_ID[datos.periodo],
         disponibilidad: datos.estado === 'Disponible' ? 1 : 0,
-        fotos: [...imagenes, ...nuevasUrls],
+        ...extrasCuarto(datos, [...imagenes, ...nuevasImagenes], servicios, [...imagenes, ...nuevasUrls]),
         servicios,
         serviceDetails: detallesServicio,
         equipamiento: datos.equipamiento,
@@ -100,8 +104,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
 
       onSuccess?.({ ...cuartoProp, ...actualizado });
     } catch (err) {
-      console.error(err);
-      setError('Error al actualizar el cuarto');
+      setError(err.message || 'Error al actualizar el cuarto');
     } finally {
       setGuardando(false);
     }
@@ -139,7 +142,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
       <div className="grid gap-x-4 sm:grid-cols-3">
         <TextInput
           step="0.01"
-          label="Precio (S/)" aria-label="Precio"
+          label={datos.moneda === 'USD' ? 'Precio (US$)' : 'Precio (S/)'} aria-label="Precio"
           type="number"
           value={datos.precio}
           onChange={(e) => cambiar('precio', e.target.value)}
@@ -160,11 +163,14 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
           onChange={(e) => cambiar('estado', e.target.value)}
         />
       </div>
+        <DatosFicha grupo="espacio" datos={datos} cambiar={cambiar} />
+        <DatosFicha grupo="pago" datos={datos} cambiar={cambiar} />
       <h2 className="mb-4 flex items-center gap-2 border-t border-gray-200 pt-5 text-base font-bold"><FiGrid />Servicios</h2>
       <div className="[&>div]:gap-2 [&_button]:rounded-lg [&_button]:border-gray-300 [&_button]:px-2 [&_button]:py-3 [&_button]:font-medium [&_button]:transition-colors [&_button:hover]:border-secondary [&_button[aria-pressed=true]]:border-orange-400">
         <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => cambiar('equipamiento', valor)} />
       <ServicePicker seleccionados={servicios} onAlternar={alternarServicio} />
       </div>
+      <DatosFicha grupo="internet" datos={datos} cambiar={cambiar} servicios={servicios} />
       {servicios.map((servicio) => (
         <TextInput
           key={servicio}
@@ -184,6 +190,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
         }} />
       {error && <Alert type="error" message={error} onClose={() => setError('')} />}
       {aviso && <Alert message="Cuarto actualizado correctamente" onClose={() => setAviso(false)} type="success" />}
+      <Etiquetas fotos={[...imagenes, ...nuevasImagenes]} datos={datos} cambiar={cambiar} />
     </EditPanel>
   );
 };

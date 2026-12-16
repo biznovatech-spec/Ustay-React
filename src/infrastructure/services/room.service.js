@@ -1,11 +1,10 @@
-import { api, conCache, invalidarCache, consultaDe } from '@/infrastructure/http';
-
-const CLAVE_LISTADO = 'cuartos';
+import { api, conCache, consultaDe } from '@/infrastructure/http';
+import { CLAVE_CUARTOS, escribir } from './escritura';
 
 // el servidor devuelve la pagina pedida y cuantos cuartos hay en total
 export const fetchRooms = (parametros = {}) => {
   const ruta = `/cuarto${consultaDe(parametros)}`;
-  return conCache(`${CLAVE_LISTADO}:${ruta}`, () => api.get(ruta));
+  return conCache(`${CLAVE_CUARTOS}:${ruta}`, () => api.get(ruta));
 };
 
 // tipos, zonas y rango de precios para la barra de filtros
@@ -22,23 +21,11 @@ export const fetchRoomByUuid = (uuid) => api.get(`/cuarto/uuid/${uuid}`);
 export const compareRooms = (ids) =>
   api.get(`/cuarto/compare?ids=${ids.join(',')}`, { auth: true });
 
-export const createRoom = async (datos) => {
-  const creado = await api.post('/cuarto', datos, { auth: true });
-  invalidarCache(CLAVE_LISTADO);
-  return creado;
-};
+export const createRoom = (datos) => escribir(api.post('/cuarto', datos, { auth: true }));
 
-export const updateRoom = async (id, datos) => {
-  const actualizado = await api.put(`/cuarto/${id}`, datos, { auth: true });
-  invalidarCache(CLAVE_LISTADO);
-  return actualizado;
-};
+export const updateRoom = (id, datos) => escribir(api.put(`/cuarto/${id}`, datos, { auth: true }));
 
-export const deleteRoom = async (id) => {
-  const borrado = await api.delete(`/cuarto/${id}`, { auth: true });
-  invalidarCache(CLAVE_LISTADO);
-  return borrado;
-};
+export const deleteRoom = (id) => escribir(api.delete(`/cuarto/${id}`, { auth: true }));
 
 export const fetchRecargas = (usuarioId, parametros = {}) =>
   api.get(`/puntos/recargas/${usuarioId}${consultaDe(parametros)}`, { auth: true });
@@ -46,14 +33,8 @@ export const fetchRecargas = (usuarioId, parametros = {}) =>
 // la resena propia del cuarto, y su guardado; al cambiarla cambia la valoracion
 export const fetchMiResena = (cuartoId) => api.get(`/resena/mia/${cuartoId}`, { auth: true });
 
-export const guardarResena = async (cuartoId, datos) => {
-  const guardada = await api.put(`/resena/cuarto/${cuartoId}`, datos, { auth: true });
-  invalidarCache(CLAVE_LISTADO);
-  return guardada;
-};
+// la resena cambia la valoracion que sale en las tarjetas
+export const guardarResena = (cuartoId, datos) =>
+  escribir(api.put(`/resena/cuarto/${cuartoId}`, datos, { auth: true }));
 
-export const eliminarResena = async (cuartoId) => {
-  const resultado = await api.delete(`/resena/cuarto/${cuartoId}`, { auth: true });
-  invalidarCache(CLAVE_LISTADO);
-  return resultado;
-};
+export const eliminarResena = (cuartoId) => escribir(api.delete(`/resena/cuarto/${cuartoId}`, { auth: true }));

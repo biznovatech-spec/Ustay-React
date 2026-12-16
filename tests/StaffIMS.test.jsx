@@ -3,7 +3,10 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import StaffIMS from '@/presentation/components/StaffIMS';
-import { api } from '@/infrastructure/http';
+import { api } from '@/infrastructure/http';// la barra del panel saca el nombre y la foto de la sesion
+vi.mock('@/presentation/contexts/AuthContext', () => ({ useAuth: () => ({ user: { nombre: 'Ada', apellido_pa: 'Lovelace' } }) }));
+
+
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 

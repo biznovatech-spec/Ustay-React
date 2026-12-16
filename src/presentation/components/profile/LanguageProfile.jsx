@@ -20,26 +20,22 @@ export default function LanguageProfile() {
                 type="button"
                 aria-pressed={elegido}
                 onClick={() => cambiarIdioma(codigo)}
-                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors ${
-                  elegido
-                    ? 'border-primary bg-primary/5'
-                    : 'border-gray-200 hover:border-secondary/30 hover:bg-gray-50'
-                }`}
+                className="profile-option"
               >
                 <span>
-                  <span className="block font-medium text-secondary">{t(`idioma.${codigo}`)}</span>
-                  <span className="block text-sm text-gray-500">
+                  <strong>{t(`idioma.${codigo}`)}</strong>
+                  <small>
                     {t(`idioma.${codigo}Detalle`)}
-                  </span>
+                  </small>
                 </span>
-                {elegido && <MdCheck className="text-xl text-primary" />}
+                {elegido && <MdCheck />}
               </button>
             );
           })}
         </div>
       </SettingCard>
 
-      <p className="text-sm text-gray-500">{t('idioma.guardadoAqui')}</p>
+      <p className="profile-nota">{t('idioma.guardadoAqui')}</p>
     </div>
   );
 }
