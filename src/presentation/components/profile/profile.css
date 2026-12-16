@@ -136,10 +136,10 @@ body:has(.profile-page) .stay-account .ui-button {
 /* al editar, la fila entera se convierte en el bloque que se esta tocando */
 .profile-row-editando {
   background: #faf9f8;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 22px 24px;
-  margin: 10px 0;
+  border-radius: 16px;
+  border-bottom-color: transparent;
+  padding: 14px 18px;
+  margin: 0 -18px;
 }
 .profile-row-editando + .profile-row { border-top: 1px solid var(--line); }
 .profile-row-editando .profile-label { font-size: 15px; font-weight: 500; color: var(--ink); }
@@ -159,7 +159,27 @@ body:has(.profile-page) .stay-account .ui-button {
 }
 .profile-field::placeholder { color: #a8a39d; }
 .profile-field:focus { border-color: #d9551a; outline: none; box-shadow: 0 0 0 3px #d9551a1f; }
+.profile-edit-campos { display: grid; gap: 12px; min-width: 0; }
 .profile-edit-acciones { display: flex; align-items: center; gap: 18px; margin-top: 2px; }
+
+/* con un solo campo, guardar y cancelar caben al costado y nada se mueve hacia abajo */
+.profile-edit-linea { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; max-width: 560px; }
+.profile-edit-linea .profile-edit-acciones { margin-top: 0; gap: 8px; }
+.profile-boton-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  font-size: 20px;
+  transition: filter .15s ease, background .15s ease, color .15s ease;
+}
+.profile-boton-icono-ok { color: white; background: linear-gradient(135deg, #f86b24, #ff9522 58%, #ffbd35); }
+.profile-boton-icono-ok:hover:not(:disabled) { filter: brightness(.93); }
+.profile-boton-icono-ok:disabled { opacity: .6; }
+.profile-boton-icono-no { color: var(--muted); background: white; border: 1px solid #dfdcd9; }
+.profile-boton-icono-no:hover { color: var(--ink); background: #f2f0ed; }
 .profile-guardar {
   border-radius: 999px;
   padding: 10px 22px;
@@ -226,9 +246,18 @@ body:has(.profile-page) .stay-account .ui-button {
 
 @media (width < 900px) {
   .profile-page { grid-template-columns: 1fr; gap: 28px; margin-top: 24px; }
-  .profile-aside { position: static; }
-  .profile-group { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 6px; }
+  .profile-aside { position: static; min-width: 0; }
+  /* sin esto la tira de secciones estira la pagina en vez de desplazarse */
+  .profile-group { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 6px; min-width: 0; }
   .profile-aside a { margin-inline: 0; }
   .profile-aside hr { display: none; }
   .profile-id { flex-direction: column; text-align: center; }
+}
+
+@media (width < 640px) {
+  /* en el movil no caben el campo y sus botones en la misma linea */
+  .profile-edit-linea { grid-template-columns: 1fr; }
+  .profile-edit-linea .profile-edit-acciones { justify-content: flex-end; }
+  /* el avatar, el nombre y cambiar foto se apilan antes de estrujarse */
+  .profile-id-main { flex-direction: column; text-align: center; }
 }
