@@ -142,7 +142,7 @@
       ],
       [
         "Can I list my property?",
-        "Yes. Select “Become a partner”, sign in and complete the owner application."
+        "Yes. Select “Become a partner”, complete the application and sign in or register before submitting it."
       ]
     ]
   },
@@ -198,7 +198,7 @@
   "cabecera": {
     "home": "Home",
     "cuartos": "Explore rooms",
-    "propietarios": "For landlords",
+    "propietarios": "Become a partner",
     "ayuda": "Help",
     "registrate": "Sign up free",
     "iniciarSesion": "Sign in",
@@ -339,6 +339,81 @@
     "esDetalle": "Peru",
     "en": "English",
     "enDetalle": "United States"
+  },
+  "partners": {
+    "first": "Your space,",
+    "second": "their new home.",
+    "intro": "Rent your room or studio to students looking for a home close to campus.",
+    "start": "Start my application",
+    "overview": "See benefits",
+    "status": "View my application",
+    "panel": "Go to my dashboard",
+    "why": "Why ",
+    "accent": "partner with us?",
+    "prev": "Previous benefit",
+    "next": "Next benefit",
+    "benefits": [
+      [
+        "Reach students",
+        "Show your space with photos, rent and amenities. Students can find you by neighborhood and room type."
+      ],
+      [
+        "Direct contact",
+        "Answer questions in the Viveaca chat and arrange a visit with each student."
+      ],
+      [
+        "Stay in control",
+        "Edit the rent, update availability and manage each room separately from your dashboard."
+      ]
+    ],
+    "apply": "Partner application",
+    "steps": [
+      [
+        "Tell us about your space",
+        "Enter the property address and a contact phone number for students."
+      ],
+      [
+        "Confirm your identity",
+        "We need your DNI number and a clear photo of each side to review your application."
+      ],
+      [
+        "Submit your application",
+        "We’ll review your details. Once approved, you can publish listings from your dashboard."
+      ]
+    ],
+    "address": "Property address",
+    "documents": "DNI photos",
+    "front": "Front side",
+    "back": "Back side",
+    "upload": "Choose photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "invalid": "Select a JPG, PNG or WebP photo up to 10 MB.",
+    "missing": "Attach both sides of your DNI to continue.",
+    "hint": "JPG, PNG or WebP · Up to 10 MB per photo",
+    "continue": "Continue",
+    "retry": "Try again",
+    "guest": "You can register or sign in before sending.",
+    "login": "One last step. Register or sign in with your email to review and submit your application. Your form is still here.",
+    "ready": "Signed in. Review your details and confirm submission.",
+    "terms": "Partner terms",
+    "privacy": "Privacy",
+    "faq": "Frequently asked ",
+    "faqAccent": "questions.",
+    "answers": [
+      [
+        "Do I need an account to get started?",
+        "You can fill in the form without an account. Sign in with your email or register at the end. You choose when to submit."
+      ],
+      [
+        "When do I add photos and rent?",
+        "Once approved, go to the partner dashboard, register your property and add your rooms with their photos, prices and amenities."
+      ],
+      [
+        "How can I check my application?",
+        "Sign in and return here to see your status. If declined, you’ll see the reason and can correct the information and apply again."
+      ]
+    ]
   },
   "solicitud": {
     "titulo": "Become a partner",

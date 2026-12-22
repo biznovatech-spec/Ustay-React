@@ -1,18 +1,16 @@
-import { Button } from '@/presentation/components/common/Button'
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { FiArrowRight, FiUpload, FiX } from 'react-icons/fi';
+import { useConsulta } from '@/presentation/hooks/useConsulta';
+import './solicitud.css';
 import { useTranslation } from 'react-i18next';
 import { MdHourglassTop, MdOutlineCancel, MdOutlineVerified } from 'react-icons/md';
 import { crearSolicitudPartner, fetchMiSolicitud } from '@/infrastructure/services/partner.service';
 import { subirImagen } from '@/infrastructure/cloudinary/upload';
-import Alert from '@/presentation/components/common/Alert';
-import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
+import { Skeleton, SkeletonArea } from '@/presentation/components/common/skeleton';
 import { formatearFecha } from '@/shared/fechas';
 import { SettingCard } from './piezas';
 import { estiloDe } from './estadoSolicitud';
 
-const campo = 'profile-field';
-
-const VACIA = { n_dni: '', direccion: '', telefono: '', dni_frontal: '', dni_trasero: '' };
 
 const ICONOS = {
   Pendiente: MdHourglassTop,
@@ -49,185 +47,147 @@ const Estado = ({ solicitud }) => {
   );
 };
 
-const SubirDni = ({ etiqueta, url, subiendo, onSubir, textos }) => (
-  <div>
-    <p className="profile-label mb-2">{etiqueta}</p>
-    <label className="profile-upload">
-      {url ? (
-        <img src={url} alt={etiqueta} className="h-16 w-24 rounded object-cover" />
-      ) : (
-        <span className="flex h-16 w-24 items-center justify-center rounded bg-gray-100 text-xs text-gray-400">
-          {textos.sinFoto}
-        </span>
-      )}
-      <span className="text-sm text-primary">
-        {subiendo ? textos.subiendo : url ? textos.cambiar : textos.elegir}
-      </span>
-      <input
-        type="file"
-        accept="image/*"
-        className="hidden"
-        disabled={subiendo}
-        onChange={(evento) => evento.target.files?.[0] && onSubir(evento.target.files[0])}
-      />
+
+const CARAS = ['dni_frontal', 'dni_trasero'];
+
+function FotoDni({ cara, archivo, cambiar }) {
+  const { t } = useTranslation();
+  const preview = useRef(null);
+  useEffect(() => {
+    if (!archivo || !URL.createObjectURL) return;
+    const url = URL.createObjectURL(archivo);
+    preview.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [archivo]);
+  const titulo = t(cara === 'dni_frontal' ? 'partners.front' : 'partners.back');
+  return <div className="dni-photo">
+    <label>
+      <input className="sr-only" aria-label={titulo} type="file" accept="image/jpeg,image/png,image/webp"
+        onChange={event => {
+          const foto = event.target.files?.[0];
+          if (foto) cambiar(foto);
+          event.target.value = '';
+        }} />
+      {archivo ? <img ref={preview} alt="" /> : <FiUpload aria-hidden="true" />}
+      <strong>{titulo}</strong>
+      <span>{archivo ? t('partners.change') : t('partners.upload')}</span>
+      {archivo && <small>{archivo.name}</small>}
     </label>
-  </div>
-);
+    {archivo && <button type="button" aria-label={t('partners.remove') + ' · ' + titulo}
+      onClick={() => cambiar(null)}><FiX /></button>}
+  </div>;
+}
+
+export function Solicitud({ consulta, invitado = false, abrirAcceso, validando = false, registrado = false }) {
+  const { t } = useTranslation();
+  const { datos, cargando, error, recargar, setDatos } = consulta;
+  const [campos, editar] = useState({ n_dni: '', telefono: '', direccion: '' });
+  const [fotos, adjuntar] = useState({});
+  const [aviso, avisar] = useState('');
+  const [enviando, enviar] = useState(false);
+  const subidas = useRef(new WeakMap());
+  const cambiar = clave => e => editar({ ...campos, [clave]: e.target.value });
+  function elegir(cara, foto) {
+    if (foto && (!['image/jpeg', 'image/png', 'image/webp'].includes(foto.type) || !foto.size || foto.size > 10 * 1024 ** 2)) {
+      avisar(t('partners.invalid'));
+      return;
+    }
+    avisar('');
+    adjuntar({ ...fotos, [cara]: foto });
+  }
+
+  async function confirmar(event) {
+    event.preventDefault();
+    if (enviando) return;
+    if (CARAS.some(cara => !fotos[cara])) return avisar(t('partners.missing'));
+    avisar('');
+    if (invitado) return abrirAcceso();
+    enviar(true);
+    try {
+      // No subir documentos hasta confirmar. Reutilizar cargas correctas al reintentar.
+      const solicitud = { ...campos };
+      for (const cara of CARAS) {
+        const foto = fotos[cara];
+        if (!subidas.current.has(foto)) subidas.current.set(foto, await subirImagen(foto));
+        solicitud[cara] = subidas.current.get(foto);
+      }
+      const respuesta = await crearSolicitudPartner(solicitud);
+      adjuntar({});
+      editar({ n_dni: '', telefono: '', direccion: '' });
+      setDatos({ ya_es_partner: false, solicitud: respuesta.solicitud || { estado: 'Pendiente' } });
+    } catch (fallo) {
+      avisar(fallo.message || t('solicitud.errorEnviar'));
+    } finally {
+      enviar(false);
+    }
+  }
+
+  if (validando || (!invitado && cargando)) return <SkeletonArea label={t('perfil.cargando')}>
+    <div className="grid gap-6 py-4">
+      <div className="partner-pair"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
+      <Skeleton className="h-16" />
+      <div className="partner-pair"><Skeleton className="h-32" /><Skeleton className="h-32" /></div>
+      <Skeleton className="h-14" />
+    </div>
+  </SkeletonArea>;
+  if (!invitado && (error || !datos)) return <div className="partner-error" role="alert">
+    <p>{t('solicitud.errorCargar')}</p><button onClick={recargar}>{t('partners.retry')}</button>
+  </div>;
+  const anterior = invitado ? null : datos.solicitud;
+  if (!invitado && (datos.ya_es_partner || anterior?.estado === 'Aprobada')) return <>
+    <Estado solicitud={{ ...anterior, estado: 'Aprobada' }} />
+    <a className="partner-send" href="/IMS">{t('partners.panel')} <FiArrowRight /></a>
+  </>;
+  if (anterior?.estado === 'Pendiente') return <div role="status"><Estado solicitud={anterior} /></div>;
+
+  return <form className="partner-form" onSubmit={confirmar}>
+    {anterior && <Estado solicitud={anterior} />}
+    <fieldset disabled={enviando}>
+      <div className="partner-pair">
+        <label>{t('perfil.dni')}
+          <input inputMode="numeric" pattern="[0-9]{8}" maxLength={8} required placeholder="12345678"
+            value={campos.n_dni} onChange={cambiar('n_dni')} />
+        </label>
+        <label>{t('solicitudes.telefono')}
+          <input type="tel" autoComplete="tel" required pattern="[+]?[0-9](?: *[0-9]){6,14}" maxLength={24} placeholder="999 888 777"
+            value={campos.telefono} onChange={cambiar('telefono')} />
+        </label>
+      </div>
+      <label>{t('partners.address')}
+        <input required pattern=".*\S.*" placeholder="Av. Siempre Viva 123, Lince"
+          value={campos.direccion} onChange={cambiar('direccion')} />
+      </label>
+      <div>
+        <p>{t('partners.documents')}</p>
+        <small>{t('partners.hint')}</small>
+        <div className="partner-pair">
+          {CARAS.map(cara => <FotoDni key={cara} cara={cara} archivo={fotos[cara]} cambiar={foto => elegir(cara, foto)} />)}
+        </div>
+      </div>
+      {aviso && <p role="alert">{aviso}</p>}
+      {(invitado || registrado) && <small role="status">{t(invitado ? 'partners.guest' : 'partners.ready')}</small>}
+      <button className="partner-send" type="submit">
+        {t(enviando ? 'comun.enviando' : invitado ? 'partners.continue' : 'solicitud.enviar')}
+        <FiArrowRight aria-hidden="true" />
+      </button>
+    </fieldset>
+  </form>;
+}
 
 export default function RequestPartner() {
   const { t } = useTranslation();
-  const [estado, setEstado] = useState(null);
-  const [cargando, setCargando] = useState(true);
-  const [formulario, setFormulario] = useState(VACIA);
-  const [subiendo, setSubiendo] = useState('');
-  const [enviando, setEnviando] = useState(false);
-  const [aviso, setAviso] = useState(null);
-
-  const cargar = () =>
-    fetchMiSolicitud()
-      .then(setEstado)
-      .catch(() => setAviso({ mensaje: t('solicitud.errorCargar'), tipo: 'error' }))
-      .finally(() => setCargando(false));
-
-  useEffect(() => {
-    cargar();
-  }, []);
-
-  const cambiar = (clave) => (evento) =>
-    setFormulario((previo) => ({ ...previo, [clave]: evento.target.value }));
-
-  const subir = async (archivo, clave) => {
-    setSubiendo(clave);
-    try {
-      const url = await subirImagen(archivo);
-      setFormulario((previo) => ({ ...previo, [clave]: url }));
-    } catch (fallo) {
-      setAviso({ mensaje: fallo.message || t('comun.errorImagen'), tipo: 'error' });
-    } finally {
-      setSubiendo('');
-    }
-  };
-
-  const enviar = async (evento) => {
-    evento.preventDefault();
-    setEnviando(true);
-    try {
-      await crearSolicitudPartner(formulario);
-      setFormulario(VACIA);
-      setAviso({ mensaje: t('solicitud.enviada'), tipo: 'success' });
-      await cargar();
-    } catch (fallo) {
-      setAviso({ mensaje: fallo.message || t('solicitud.errorEnviar'), tipo: 'error' });
-    } finally {
-      setEnviando(false);
-    }
-  };
-
-  if (cargando) return <ProfileSkeleton filas={5} />;
-
-  const solicitud = estado?.solicitud;
-  const enRevision = solicitud?.estado === 'Pendiente';
-  const puedeEnviar = !estado?.ya_es_partner && !enRevision;
-  const textosFoto = {
-    sinFoto: t('comun.sinFoto'),
-    subiendo: t('comun.subiendo'),
-    cambiar: t('comun.cambiarFoto'),
-    elegir: t('comun.elegirFoto'),
-  };
-
-  return (
-    <div className="space-y-6">
-{import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/legal/partner-terms" target="_blank" rel="noreferrer">Condiciones para Partners · Borrador</a></div>}
-      {aviso && <Alert message={aviso.mensaje} type={aviso.tipo} onClose={() => setAviso(null)} />}
-
-      <SettingCard titulo={t('solicitud.titulo')} descripcion={t('solicitud.nota')}>
-        {estado?.ya_es_partner ? (
-          <Estado solicitud={{ estado: 'Aprobada', fecha_solicitud: solicitud?.fecha_solicitud }} />
-        ) : (
-          <>
-            {solicitud && <Estado solicitud={solicitud} />}
-
-            {puedeEnviar && (
-              <form onSubmit={enviar} className="mt-4 space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-gray-700">
-                      {t('perfil.dni')}
-                    </span>
-                    <input
-                      className={campo}
-                      value={formulario.n_dni}
-                      onChange={cambiar('n_dni')}
-                      placeholder="12345678"
-                      maxLength={8}
-                      required
-                    />
-                  </label>
-
-                  <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-gray-700">
-                      {t('solicitudes.telefono')}
-                    </span>
-                    <input
-                      className={campo}
-                      value={formulario.telefono}
-                      onChange={cambiar('telefono')}
-                      placeholder="999 888 777"
-                      required
-                    />
-                  </label>
-                </div>
-
-                <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-gray-700">
-                    {t('perfil.direccion')}
-                  </span>
-                  <input
-                    className={campo}
-                    value={formulario.direccion}
-                    onChange={cambiar('direccion')}
-                    placeholder="Av. Siempre Viva 123, Lince"
-                    required
-                  />
-                </label>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <SubirDni
-                    etiqueta={t('perfil.dniFrontal')}
-                    url={formulario.dni_frontal}
-                    textos={textosFoto}
-                    subiendo={subiendo === 'dni_frontal'}
-                    onSubir={(archivo) => subir(archivo, 'dni_frontal')}
-                  />
-                  <SubirDni
-                    etiqueta={t('perfil.dniTrasero')}
-                    url={formulario.dni_trasero}
-                    textos={textosFoto}
-                    subiendo={subiendo === 'dni_trasero'}
-                    onSubir={(archivo) => subir(archivo, 'dni_trasero')}
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={enviando}
-                  className="w-full sm:w-auto"
->
-                  {enviando ? t('comun.enviando') : t('solicitud.enviar')}
-                </Button>
-              </form>
-            )}
-          </>
-        )}
-      </SettingCard>
-
-      <SettingCard titulo={t('solicitud.requisitos')}>
-        <ul className="list-inside list-disc space-y-1 text-sm text-gray-600">
-          <li>{t('solicitud.requisito1')}</li>
-          <li>{t('solicitud.requisito2')}</li>
-          <li>{t('solicitud.requisito3')}</li>
-        </ul>
-      </SettingCard>
-    </div>
-  );
+  const consulta = useConsulta(fetchMiSolicitud);
+  return <div className="space-y-6">
+    <SettingCard titulo={t('solicitud.titulo')} descripcion={t('solicitud.nota')}>
+      <Solicitud consulta={consulta} />
+    </SettingCard>
+    <SettingCard titulo={t('solicitud.requisitos')}>
+      <ul className="list-inside list-disc space-y-1 text-sm text-gray-600">
+        <li>{t('solicitud.requisito1')}</li>
+        <li>{t('solicitud.requisito2')}</li>
+        <li>{t('solicitud.requisito3')}</li>
+      </ul>
+      <a className="underline" href="/legal/partner-terms" target="_blank" rel="noreferrer">{t('partners.terms')}</a>
+    </SettingCard>
+  </div>;
 }

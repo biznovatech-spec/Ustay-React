@@ -181,7 +181,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: clamp(50vw, 100svh, 66vw);
+  height: 100dvh;
   min-height: 680px;
   background: #181b24;
   color: white;
@@ -362,7 +362,7 @@
   .hero-copy { margin-top: 0; }
 }
 @media (max-aspect-ratio: 6/5) {
-  .home-hero { height: 100svh; min-height: 760px; align-items: flex-start; padding: 0 6vw calc(105px + 3svh); }
+  .home-hero { min-height: 760px; align-items: flex-start; padding: 0 6vw calc(105px + 3svh); }
   .home-scene { width: 155%; height: 83%; left: -25%; }
   .scene-word { font-size: 15cqw; left: 19cqw; top: calc(27cqh - 8cqw); }
   .home-hero::after { background: linear-gradient(#0a15277a,transparent 21%,#10172522 31%,#101725a8 46%,#181b24 83%); }

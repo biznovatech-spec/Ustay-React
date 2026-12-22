@@ -142,7 +142,7 @@
       ],
       [
         "¿Puedo publicar mi propiedad?",
-        "Sí. Selecciona «Conviértete en partner», inicia sesión y completa la solicitud para propietarios."
+        "Sí. En «Conviértete en partner», completa la solicitud e inicia sesión o regístrate antes de enviarla."
       ]
     ]
   },
@@ -198,7 +198,7 @@
   "cabecera": {
     "home": "Inicio",
     "cuartos": "Explorar cuartos",
-    "propietarios": "Para propietarios",
+    "propietarios": "Conviértete en partner",
     "ayuda": "Ayuda",
     "registrate": "Regístrate gratis",
     "iniciarSesion": "Iniciar sesión",
@@ -339,6 +339,81 @@
     "esDetalle": "Perú",
     "en": "English",
     "enDetalle": "United States"
+  },
+  "partners": {
+    "first": "Tu espacio,",
+    "second": "su nuevo hogar.",
+    "intro": "Alquila tu habitación o minidepartamento a estudiantes que buscan vivir cerca de su universidad.",
+    "start": "Empezar mi solicitud",
+    "overview": "Ver beneficios",
+    "status": "Ver mi solicitud",
+    "panel": "Ir a mi panel",
+    "why": "Ventajas de ser ",
+    "accent": "partner.",
+    "prev": "Beneficio anterior",
+    "next": "Siguiente beneficio",
+    "benefits": [
+      [
+        "Llega a estudiantes",
+        "Muestra tu espacio con fotos, precio y servicios. Los estudiantes pueden encontrarte por zona y tipo de habitación."
+      ],
+      [
+        "Contacto directo",
+        "Responde preguntas en el chat de Viveaca y acuerda una visita con cada estudiante."
+      ],
+      [
+        "Tú decides",
+        "Desde tu panel puedes cambiar el precio, actualizar la disponibilidad y gestionar cada cuarto por separado."
+      ]
+    ],
+    "apply": "Solicitud de partner",
+    "steps": [
+      [
+        "Cuéntanos sobre tu espacio",
+        "Indica la dirección de la propiedad y un teléfono de contacto para los estudiantes."
+      ],
+      [
+        "Confirma tu identidad",
+        "Necesitamos tu número de DNI y una foto legible de cada lado para revisar tu solicitud."
+      ],
+      [
+        "Envía tu solicitud",
+        "Revisaremos tus datos. Cuando te aprobemos, podrás publicar desde tu panel."
+      ]
+    ],
+    "address": "Dirección de la propiedad",
+    "documents": "Fotos del DNI",
+    "front": "Parte delantera",
+    "back": "Parte trasera",
+    "upload": "Elegir foto",
+    "change": "Cambiar foto",
+    "remove": "Quitar foto",
+    "invalid": "Elige una foto JPG, PNG o WebP de hasta 10 MB.",
+    "missing": "Adjunta ambas caras del DNI para continuar.",
+    "hint": "JPG, PNG o WebP · Hasta 10 MB por foto",
+    "continue": "Continuar",
+    "retry": "Volver a intentar",
+    "guest": "Antes de enviar, podrás crear tu cuenta o iniciar sesión.",
+    "login": "Último paso. Regístrate o inicia sesión con tu correo para revisar y enviar tu solicitud. Tus datos siguen en el formulario.",
+    "ready": "Sesión iniciada. Revisa los datos y confirma el envío.",
+    "terms": "Condiciones para partners",
+    "privacy": "Privacidad",
+    "faq": "Preguntas ",
+    "faqAccent": "frecuentes.",
+    "answers": [
+      [
+        "¿Necesito una cuenta para empezar?",
+        "Puedes completar el formulario sin tener cuenta. Al final, ingresa con tu correo o regístrate. Tú decides cuándo enviar la solicitud."
+      ],
+      [
+        "¿Cuándo agrego las fotos y el precio del cuarto?",
+        "Cuando se apruebe tu solicitud, entra al panel de partner, registra la propiedad y añade cada cuarto con sus fotos, precio y servicios."
+      ],
+      [
+        "¿Cómo sé si aprobaron mi solicitud?",
+        "Vuelve a esta página con tu sesión iniciada para consultar el estado. Si se rechaza, verás el motivo y podrás corregir los datos y volver a enviarla."
+      ]
+    ]
   },
   "solicitud": {
     "titulo": "Solicitar ser partner",

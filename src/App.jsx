@@ -4,6 +4,7 @@ const Modelo = lazy(() => import('./presentation/modelo/Contenido'));
 const rutasModelo = ["/legal/terms", "/legal/privacy", "/legal/cookies", "/faq", "/sitemap", "/complaints", "/safety", "/legal/partner-terms", "/legal/advertising", "/legal/refunds", "/contact", "/legal/community", "/legal/listings", "/legal/reservations", "/legal/payments"];
 import { ROLES } from './shared/roles';
 import PartnerPublico from './presentation/pages/PartnerPublico';
+const BecomePartner = lazy(() => import('./presentation/pages/BecomePartner'));
 import HomePage from './presentation/pages/HomePage';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import RoomPage from './presentation/pages/RoomPage';
@@ -45,7 +46,8 @@ function AppContent() {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return null; // o spinner de carga
+  // Mantener el borrador y los archivos locales mientras se valida la nueva sesión.
+  if (loading && !/^\/ascendPartner\/?$/.test(location.pathname)) return null;
 
   const rolId = user?.rol_id;
   const path = location.pathname;
@@ -84,7 +86,7 @@ function AppContent() {
           <Route path="security" element={<SecurityProfile />} />
           <Route path="notifications" element={<NotificationsProfile />} />
           <Route path="language" element={<LanguageProfile />} />
-          <Route path="request-partner" element={<RequestPartner />} />
+          <Route path="request-partner" element={user ? <RequestPartner /> : <Navigate to="/ascendPartner" replace />} />
           <Route path="help-center" element={<HelpCenter />} />
           {rolId === ROLES.INSPECTOR && <Route path="inspecciones" element={<Navigate to="/IMS/inspector/pendientes" replace />} />}
           {rolId === ROLES.ADMINISTRADOR && <Route path="partner-requests" element={<Navigate to="/IMS/admin/solicitudes" replace />} />}
@@ -92,7 +94,7 @@ function AppContent() {
 
         <Route
           path="/ascendPartner"
-          element={<Navigate to="/profile/request-partner" replace />}
+          element={<BecomePartner />}
         />
 
 

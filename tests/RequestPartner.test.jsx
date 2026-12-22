@@ -1,8 +1,16 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import RequestPartner from '@/presentation/components/profile/RequestPartner';
+import RequestPartner, { Solicitud } from '@/presentation/components/profile/RequestPartner';
 import * as servicio from '@/infrastructure/services/partner.service';
+import * as archivos from '@/infrastructure/cloudinary/upload';
+
+async function adjuntarDni() {
+  const subir = vi.spyOn(archivos, 'subirImagen').mockImplementation(async foto => 'https://example.org/' + foto.name);
+  await userEvent.upload(screen.getByLabelText('Parte delantera'), new File(['a'], 'a.jpg', { type: 'image/jpeg' }));
+  await userEvent.upload(screen.getByLabelText('Parte trasera'), new File(['b'], 'b.jpg', { type: 'image/jpeg' }));
+  return subir;
+}
 
 const conEstado = (estado) =>
   vi.spyOn(servicio, 'fetchMiSolicitud').mockResolvedValue(estado);
@@ -68,6 +76,8 @@ describe('RequestPartner', () => {
       screen.getByPlaceholderText('Av. Siempre Viva 123, Lince'),
       'Jr. Union 100'
     );
+    const subir = await adjuntarDni();
+    expect(subir).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Enviar solicitud' }));
 
     await waitFor(() =>
@@ -75,10 +85,35 @@ describe('RequestPartner', () => {
         n_dni: '47382910',
         telefono: '987654321',
         direccion: 'Jr. Union 100',
-        dni_frontal: '',
-        dni_trasero: '',
+        dni_frontal: 'https://example.org/a.jpg',
+        dni_trasero: 'https://example.org/b.jpg',
       })
     );
+  });
+
+  it('el invitado conserva el borrador durante el acceso y confirma antes de subir las fotos', async () => {
+    const abrir = vi.fn();
+    const crear = vi.spyOn(servicio, 'crearSolicitudPartner').mockResolvedValue({});
+    const consulta = { datos: { ya_es_partner: false, solicitud: null }, setDatos: vi.fn() };
+    const vista = render(<Solicitud consulta={{}} invitado abrirAcceso={abrir} />);
+    await userEvent.type(screen.getByPlaceholderText('12345678'), '47382910');
+    await userEvent.type(screen.getByPlaceholderText('999 888 777'), '987654321');
+    await userEvent.type(screen.getByPlaceholderText('Av. Siempre Viva 123, Lince'), 'Jr. Union 100');
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(abrir).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(/ambas caras/);
+    const subir = await adjuntarDni();
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(abrir).toHaveBeenCalledOnce();
+    vista.rerender(<Solicitud consulta={{}} validando />);
+    vista.rerender(<Solicitud consulta={consulta} registrado />);
+    expect(screen.getByDisplayValue('47382910')).toBeInTheDocument();
+    expect(subir).not.toHaveBeenCalled();
+    expect(crear).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar solicitud' }));
+    await waitFor(() => expect(crear).toHaveBeenCalledOnce());
+    expect(subir).toHaveBeenCalledTimes(2);
+    expect(consulta.setDatos).toHaveBeenCalledWith({ ya_es_partner: false, solicitud: { estado: 'Pendiente' } });
   });
 
   it('el rechazo del servidor se muestra al usuario', async () => {
@@ -94,8 +129,8 @@ describe('RequestPartner', () => {
       screen.getByPlaceholderText('Av. Siempre Viva 123, Lince'),
       'Jr. Union 100'
     );
+    await adjuntarDni();
     await userEvent.click(screen.getByRole('button', { name: 'Enviar solicitud' }));
-
     expect(await screen.findByText('Faltan las fotos del DNI')).toBeInTheDocument();
   });
 });

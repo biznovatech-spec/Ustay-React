@@ -47,11 +47,11 @@ function Clave({ nueva }) {
   </label>;
 }
 
-export default function ModalLogin({ isOpen, onClose }) {
-  return isOpen ? <Acceso cerrar={onClose} /> : null;
+export default function ModalLogin({ isOpen, onClose, soloCorreo = false, mensaje }) {
+  return isOpen ? <Acceso cerrar={onClose} soloCorreo={soloCorreo} mensaje={mensaje} /> : null;
 }
 
-function Acceso({ cerrar }) {
+function Acceso({ cerrar, soloCorreo, mensaje }) {
   const { login, loginWithGoogle, aplicarSesion } = useAuth();
   const dialog = useRef(null);
   const [paso, ir] = useState('correo');
@@ -149,6 +149,7 @@ function Acceso({ cerrar }) {
           <button type="button" aria-label="Cerrar" onClick={cerrar}><FiX /></button>
         </header>
         <h2 id="acceso-titulo">{titulos[paso]}</h2>
+        {paso === 'correo' && mensaje && <p>{mensaje}</p>}
         {paso !== 'correo' && <button className="acceso-email" disabled={ocupado} onClick={() => cambiar('correo')}>{email} · Cambiar</button>}
         {aviso && <p role="status">{aviso}</p>}
         <form key={paso} onSubmit={continuar}>
@@ -181,7 +182,7 @@ function Acceso({ cerrar }) {
           {confirmar && <button type="button" disabled={ocupado || espera > 0} onClick={() => ejecutar(() => enviar(paso === 'recuperar'))}>
             Reenviar código{espera > 0 && ' en ' + espera + ' s'}</button>}
         </form>
-        {paso === 'correo' && <><div className="acceso-separador">o ingresa con</div><button type="button" className="acceso-google" disabled={ocupado} onClick={() => ejecutar(loginWithGoogle)}><FcGoogle />Google</button></>}
+        {paso === 'correo' && !soloCorreo && <><div className="acceso-separador">o ingresa con</div><button type="button" className="acceso-google" disabled={ocupado} onClick={() => ejecutar(loginWithGoogle)}><FcGoogle />Google</button></>}
       </div>
     </div>
   </dialog>;

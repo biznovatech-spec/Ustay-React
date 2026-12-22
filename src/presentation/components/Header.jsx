@@ -15,7 +15,7 @@ import { ROLES } from '@/shared/roles'
 const links = [
   ['home', '/home'],
   ['cuartos', '/room'],
-  ['propietarios', '/home#propietarios'],
+  ['propietarios', '/ascendPartner'],
   ['nosotros', '/home#nosotros'],
   ['ayuda', '/help'],
 ]
@@ -28,6 +28,7 @@ export default function Header() {
   const { user, isAuthenticated, logout } = useAuth()
   const { t } = useTranslation()
   const home = pathname === '/home'
+  const partner = /^\/ascendPartner\/?$/.test(pathname)
   const exploring = /^\/room\/?$/.test(pathname)
   const headerRef = useRef(null)
 
@@ -129,7 +130,7 @@ export default function Header() {
         return
       }
       const { top, height } = header.getBoundingClientRect()
-      const heroBottom = document.querySelector('.home-hero, .explore-banner')?.getBoundingClientRect().bottom ?? 0
+      const heroBottom = document.querySelector('.home-hero, .explore-banner, .partner-hero')?.getBoundingClientRect().bottom ?? 0
       // Retira el tinte antes de que el borde del hero cruce la barra.
       const tint = Math.min(1, Math.max(0, (heroBottom - top - height) / (Math.max(1, height * .75))))
       header.style.setProperty('--header-tint', String(tint))
@@ -205,7 +206,7 @@ export default function Header() {
     <>
       <header
         ref={headerRef}
-        className={`stay-header ${CAPAS.cabecera} ${home ? 'on-home' : exploring ? 'on-explore' : ''}`}
+        className={`stay-header ${CAPAS.cabecera} ${home ? 'on-home' : exploring || partner ? 'on-explore' : ''}`}
         onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); setProfileOpen(false) } }}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setProfileOpen(false) } }}
       >
@@ -272,6 +273,7 @@ export default function Header() {
       </header>
       <ModalLogin
         isOpen={loginModal.isOpen && !isAuthenticated}
+        soloCorreo={partner}
         onClose={loginModal.closeModal}
       />
     </>
