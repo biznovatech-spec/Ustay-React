@@ -35,7 +35,7 @@ export default function PanelRegistro({ titulo, paso, etapas, actual, error, reg
 
   return (
     <section ref={panel} tabIndex={-1} aria-label={titulo}
-      className="mx-auto max-w-5xl scroll-mt-4 rounded-2xl border border-gray-200 bg-white text-secondary shadow-sm outline-none">
+      className="ims-superficie ims-registro mx-auto max-w-5xl rounded-2xl border border-gray-200 bg-white text-secondary shadow-sm outline-none">
       {actual ? <>
         <Progreso paso={paso} etapas={etapas} />
         <div className="px-5 py-6 sm:px-10 sm:py-8">

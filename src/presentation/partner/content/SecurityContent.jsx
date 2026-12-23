@@ -1,3 +1,4 @@
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { useCallback, useState } from 'react';
 import { FiAlertTriangle, FiCheckCircle, FiClock, FiFileText, FiPlus, FiSearch, FiShield, FiTrash2, FiUser, FiX } from 'react-icons/fi';
 import Alert from '@/presentation/components/common/Alert';
@@ -111,8 +112,7 @@ export default function SecurityContent() {
 
       <header className="ims-verifica-cabecera">
         <div>
-          <p><FiShield />Antecedentes del inquilino</p>
-          <h1>Mira con quién vas a firmar</h1>
+          <h1>Antecedentes del inquilino</h1>
           <p className="ims-verifica-bajada">
             Consulta los antecedentes de quien quiere alquilar tu cuarto antes de entregarle la llave.
           </p>
@@ -143,12 +143,12 @@ export default function SecurityContent() {
           <h2>Consultas realizadas</h2>
           <label>
             <span className="sr-only">Filtrar por estado</span>
-            <select value={estado} onChange={(evento) => { setEstado(evento.target.value); irAPagina(1); }}>
+            <SelectUI aria-label="Filtrar por estado" value={estado} onChange={(evento) => { setEstado(evento.target.value); irAPagina(1); }}>
               <option value="">Todos los estados</option>
               <option value="pendiente">En revisión</option>
               <option value="sin_hallazgos">Sin hallazgos</option>
               <option value="con_hallazgos">Con hallazgos</option>
-            </select>
+            </SelectUI>
           </label>
         </div>
 

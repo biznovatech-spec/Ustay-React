@@ -1,3 +1,4 @@
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { simbolo } from '@/shared/moneda';
 import { Button } from '@/presentation/components/common/Button';
 import { numeroValido, precioValido } from './validacion';
@@ -112,19 +113,19 @@ export function Detalles({ datos, onCambio, pisos }) {
     <Titulo titulo="Características del cuarto">Indica el tamaño y cómo identificar el cuarto dentro de la propiedad.</Titulo>
     <div className="grid gap-6 text-sm font-bold md:grid-cols-2">
       <label>Tipo de cuarto
-        <select className={campo} value={datos.roomType} onChange={e => onCambio('roomType', e.target.value)}>
+        <SelectUI aria-label="Tipo de cuarto" value={datos.roomType} onChange={e => onCambio('roomType', e.target.value)}>
           <option value="">Selecciona el tipo</option>
           {tipos.map((t, i) => <option key={t} value={i + 1}>{t}</option>)}
-        </select>
+        </SelectUI>
       </label>
       <label>Dimensiones
         <input className={campo} maxLength={50} placeholder="3 m × 4 m" value={datos.dimensions} onChange={e => onCambio('dimensions', e.target.value)} />
       </label>
       <label>Piso
-        <select className={campo} value={datos.floor} onChange={e => onCambio('floor', e.target.value)}>
+        <SelectUI aria-label="Piso" value={datos.floor} onChange={e => onCambio('floor', e.target.value)}>
           <option value="">Selecciona el piso</option>
           {Array.from({ length: pisos || 5 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-        </select>
+        </SelectUI>
       </label>
       <label>Número de cuarto
         <input className={campo} type="number" min="1" max="2147483647" step="1" placeholder="201" value={datos.roomNumber} onChange={e => onCambio('roomNumber', e.target.value)} />

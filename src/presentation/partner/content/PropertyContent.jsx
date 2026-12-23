@@ -49,11 +49,11 @@ export default function PropertyContent() {
         descripcion="Registra tus propiedades, solicita su verificación y consulta el estado de cada una."
       />
 
-      <div className={mostrarRegistro || (!cargando && !propiedades.length) ? 'mx-auto max-w-7xl px-4 py-6 sm:px-8' : 'mx-auto w-full max-w-[1055px] px-4 pt-8 pb-4 sm:px-5'}>
+      <div className="ims-catalogo">
       {!mostrarRegistro && propiedades.length > 0 && (
         <div className="flex justify-end mb-[18px]">
           <Button variant="outline"
-            className="inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary bg-white text-sm font-semibold text-black transition-colors hover:bg-gray-100"
+            className="ims-alta inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary bg-white text-sm font-semibold text-black transition-colors hover:bg-gray-100"
             onClick={() => setMostrarRegistro(true)}
           >
             Registrar <FiPlus size={16} aria-hidden="true" />
@@ -69,7 +69,7 @@ export default function PropertyContent() {
         <RegisterProperty onClose={recargar} hasProperties={false} />
       ) : (
         <>
-          <div className="grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 min-[1140px]:grid-cols-3">
             {propiedades.map((propiedad, indice) => (
               <PropertyRoomCard
                 key={propiedad.propiedad_id}

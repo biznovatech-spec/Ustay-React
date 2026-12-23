@@ -6,7 +6,7 @@ import { ROLES } from './shared/roles';
 import PartnerPublico from './presentation/pages/PartnerPublico';
 const BecomePartner = lazy(() => import('./presentation/pages/BecomePartner'));
 import HomePage from './presentation/pages/HomePage';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import RoomPage from './presentation/pages/RoomPage';
 import ContactPage from './presentation/pages/ContacPage';
 import FavoritePage from './presentation/pages/FavoritePage';
@@ -67,7 +67,6 @@ function AppContent() {
       {displayHeaderFooter && <Header />}
       {/* el panel y el perfil se bajan al entrar, no en la portada */}
       <Suspense fallback={null}>
-      {rolId === ROLES.PARTNER && path.startsWith('/IMS') && <PartnerHeader />}
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
@@ -107,7 +106,7 @@ function AppContent() {
           <Route path="/IMS/inspector/*" element={<StaffIMS esAdmin={false} />} />
         </>}
         {canAccessIMS ? (
-          <>
+          <Route element={<div className="ims-layout"><PartnerHeader /><Outlet /></div>}>
             <Route path="/IMS" element={<IMSPage />} />
             <Route path="/IMS/dashboard" element={<Dashboard />} />
             <Route path="/IMS/property" element={<Property />} />
@@ -121,7 +120,7 @@ function AppContent() {
             <Route path="/IMS/security" element={<Security />} />
             <Route path="/IMS/support" element={<Support />} />
             <Route path="/IMS/*" element={<Error404PageIMS />} />
-          </>
+          </Route>
         ) : (
           <Route path="/IMS/*" element={<Navigate to="/home" replace />} />
         )}
@@ -132,7 +131,7 @@ function AppContent() {
       </Suspense>
       {displayHeaderFooter && <Footer className="mt-auto" />}
       {displayHeaderFooter && <BackToTop key={path} />}
-      <Suspense fallback={null}><ChatWidget /></Suspense>
+      <Suspense fallback={null}><ChatWidget ocultarBoton={hideHeaderFooterInIMS} /></Suspense>
     </>
   );
 }

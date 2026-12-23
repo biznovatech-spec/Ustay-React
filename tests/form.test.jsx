@@ -10,7 +10,7 @@ describe('campos de formulario', () => {
     expect(screen.getByText('Precio')).toBeInTheDocument();
   });
 
-  test('el select arma sus opciones y un marcador inicial', () => {
+  test('el select arma sus opciones y un marcador inicial', async () => {
     render(
       <Select
         label="Periodo"
@@ -23,6 +23,7 @@ describe('campos de formulario', () => {
       />
     );
 
+    await userEvent.click(screen.getByRole('combobox', { name: 'Periodo' }));
     expect(screen.getByRole('option', { name: 'Seleccionar' })).toBeInTheDocument();
     expect(screen.getAllByRole('option')).toHaveLength(3);
   });

@@ -116,7 +116,8 @@ describe('la consulta de antecedentes del inquilino', () => {
     render(<SecurityContent />);
     await screen.findByText('Marco Quispe Ramos');
 
-    await userEvent.selectOptions(screen.getByLabelText('Filtrar por estado'), 'con_hallazgos');
+    await userEvent.click(screen.getByLabelText('Filtrar por estado'));
+  await userEvent.click(screen.getByRole('option', { name: 'Con hallazgos' }));
 
     await waitFor(() => expect(fetchVerificaciones).toHaveBeenCalledWith(
       expect.objectContaining({ estado: 'con_hallazgos' })

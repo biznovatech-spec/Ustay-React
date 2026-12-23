@@ -40,7 +40,8 @@ it('guarda precio decimal y disponibilidad del cuarto desde el panel de acciones
   const precio = await screen.findByDisplayValue('300');
   await userEvent.clear(precio);
   await userEvent.type(precio, '350.75');
-  await userEvent.selectOptions(screen.getByLabelText('Estado'), 'No disponible');
+  await userEvent.click(screen.getByLabelText('Estado'));
+  await userEvent.click(screen.getByRole('option', { name: 'No disponible' }));
   await userEvent.click(screen.getByText('Actualizar'));
   await waitFor(() => expect(guardar).toHaveBeenCalledWith('7', expect.objectContaining({
     precio: '350.75', disponibilidad: 0, fotos: ['a.jpg'],

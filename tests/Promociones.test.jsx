@@ -32,7 +32,8 @@ it('pide una sola página por cambio y reinicia al aplicar o limpiar filtros', a
   await screen.findByText('Suite 1');
   await userEvent.click(screen.getByRole('button', { name: '2' }));
   await screen.findByText('Suite 2');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Promoción' }), 'Activa');
+  await userEvent.click(screen.getByRole('combobox', { name: 'Promoción' }));
+  await userEvent.click(screen.getByRole('option', { name: 'Activa' }));
   await userEvent.click(screen.getByText('Filtrar'));
   await screen.findByText('Suite 1');
   await userEvent.click(screen.getByLabelText('Limpiar filtros'));

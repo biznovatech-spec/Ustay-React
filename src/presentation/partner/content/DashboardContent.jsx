@@ -1,63 +1,116 @@
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { simbolo } from '@/shared/moneda';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaStar } from 'react-icons/fa6';
-import { FiHome, FiColumns, FiBarChart2, FiEye } from 'react-icons/fi';
-import { PiBuildings, PiDoorOpen } from 'react-icons/pi';
+import { FiArrowUpRight, FiArrowRight, FiStar, FiHome } from 'react-icons/fi';
 import { fetchDashboard } from '@/infrastructure/services/partner.service';
 import { Paginator } from '@/presentation/components/common/Paginator';
-import PropertyHeader from '../components/PropertyHeader';
+import habitacion from '../habitacion.webp';
 import '../ims.css';
+import '../dashboard.css';
 
 const precio = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const POR_PAGINA = 5;
-const SECCIONES = [['contador', 'Contador'], ['ranking', 'Ranking'], ['disponibilidad', 'Disponibilidad']];
 
-function Menu() {
-  const [activo, setActivo] = useState('contador');
-  return (
-    <nav aria-label="Secciones del panel" className="ims-panel-menu">
-      {SECCIONES.map(([id, titulo]) => (
-        <a key={id} href={'#' + id} onClick={() => setActivo(id)}
-          aria-current={activo === id ? 'location' : undefined} className="ims-menu-item">{titulo}</a>
-      ))}
-    </nav>
-  );
+function Anillo({ cantidad, total, descripcion, pequeno = false }) {
+  const valor = total ? cantidad / total * 100 : 0;
+  const angulo = valor * Math.PI / 50;
+  return <div className={'ims-anillo' + (pequeno ? ' ims-mini' : '')} role="img" aria-label={descripcion}>
+    <svg viewBox="0 0 120 120" aria-hidden>
+      <circle cx="60" cy="60" r="52" stroke={total ? '#bac1cf' : '#ebecef'} />
+      {cantidad > 0 && <>
+        <circle cx="60" cy="60" r="52" pathLength="100" stroke="#26252a"
+          strokeDasharray={valor + ' 100'} strokeLinecap="round" />
+        <circle cx={60 + 52 * Math.cos(angulo)} cy={60 + 52 * Math.sin(angulo)} r="2.2" fill="white" />
+      </>}
+    </svg>
+    <strong>{total ? <>{Math.round(valor)}<small>%</small></> : '—'}</strong>
+  </div>;
+}
+
+function Inventario({ cuartos }) {
+  const grupos = new Map();
+  for (const cuarto of cuartos) {
+    const tipo = cuarto.tipo || 'Sin tipo';
+    const grupo = grupos.get(tipo) || { total: 0, libres: 0 };
+    grupo.total++;
+    if (cuarto.disponibilidad === 1) grupo.libres++;
+    grupos.set(tipo, grupo);
+  }
+  return <section className="ims-bloque ims-inventario">
+    <h2>Por tipo de espacio</h2>
+    {!grupos.size && <p>Aquí verás tus espacios cuando registres el primero.</p>}
+    <ul>
+      {[...grupos].sort((a, b) => b[1].total - a[1].total).map(([tipo, { total, libres }]) =>
+        <li key={tipo}>
+          <div>{tipo}<small>{libres} de {total} libres</small></div>
+          <Anillo pequeno cantidad={libres} total={total} descripcion={tipo + ' · ' + libres + ' de ' + total + ' libres'} />
+        </li>
+      )}
+    </ul>
+    <Link to="/IMS/room">Ver cuartos <FiArrowRight /></Link>
+  </section>;
 }
 
 function Contador({ propiedades, cuartos }) {
-  const minis = cuartos.filter((c) => c.tipo_cuarto_id === 4).length;
-  const vistas = cuartos.reduce((total, cuarto) => total + (cuarto.vistas ?? 0), 0);
-  const cifras = [
-    ['Propiedades', propiedades, FiHome, 'property'],
-    ['Minidepartamentos', minis, PiBuildings, 'room'],
-    ['Cuartos', cuartos.length - minis, PiDoorOpen, 'room'],
-    ['Vistas', vistas, FiEye, null],
-  ];
+  const minis = cuartos.filter(c => c.tipo_cuarto_id === 4).length;
+  const resenas = cuartos.reduce((total, c) => total + c.resenas, 0);
+  return <div className="ims-totales">
+    <Link className="ims-total" to="/IMS/property">
+      <span><FiHome />Propiedades<FiArrowUpRight /></span>
+      <strong>{propiedades}</strong>
+      <small>{cuartos.length - minis} {cuartos.length - minis === 1 ? 'cuarto' : 'cuartos'} · {minis} {minis === 1 ? 'minidepartamento' : 'minidepartamentos'}</small>
+    </Link>
+    <a className="ims-total" href="#ranking">
+      <span><FiStar />Reseñas<FiArrowUpRight /></span>
+      <strong>{resenas}</strong>
+      <small>Ver ranking de anuncios</small>
+    </a>
+  </div>;
+}
 
-  return (
-    <section id="contador" className="ims-panel-seccion">
-      <h2><FiColumns />Contador</h2>
-      <p className="ims-panel-pie">Lo que tienes publicado hoy y cuánto se ha mirado.</p>
-      <div className="ims-panel-cifras">
-        {cifras.map(([titulo, valor, Icono, ruta]) => {
-          const contenido = <><span><Icono aria-hidden />{titulo}</span><strong>{valor}</strong></>;
-          return ruta
-            ? <Link key={titulo} to={'/IMS/' + ruta} className="ims-panel-cifra">{contenido}</Link>
-            : <div key={titulo} className="ims-panel-cifra">{contenido}</div>;
-        })}
+function Actividad({ cuartos }) {
+  const [campo, cambiar] = useState('vistas');
+  const [seleccion, elegir] = useState(null);
+  const titulo = campo === 'vistas' ? 'Vistas' : 'Reseñas';
+  const total = cuartos.reduce((suma, c) => suma + (c[campo] ?? 0), 0);
+  const top = cuartos.filter(c => c[campo] > 0).sort((a, b) => b[campo] - a[campo]).slice(0, 6);
+  const actual = top.find(c => c.cuarto_id === seleccion) || top[0];
+
+  return <section className="ims-bloque ims-actividad">
+    <div className="ims-actividad-fila">
+      <h2 className="ims-panel-cifra">Actividad <strong aria-live="polite">{total}</strong></h2>
+      <SelectUI aria-label="Métrica por anuncio" value={campo} onChange={e => { cambiar(e.target.value); elegir(null); }}>
+        <option value="vistas">Vistas</option>
+        <option value="resenas">Reseñas</option>
+      </SelectUI>
+    </div>
+    {actual ? <>
+      <div className="ims-barras" role="group" aria-label={titulo + ' por anuncio, de mayor a menor'}>
+        {top.map(c =>
+          <button type="button" key={c.cuarto_id} aria-pressed={actual === c}
+            aria-label={c.nombre + ', ' + c[campo] + ' ' + titulo.toLowerCase()}
+            onClick={() => elegir(c.cuarto_id)} onFocus={() => elegir(c.cuarto_id)}
+            onMouseEnter={() => elegir(c.cuarto_id)}>
+            {c[campo]}
+            <span style={{ height: (c[campo] / top[0][campo]) * 75 + '%' }} />
+          </button>
+        )}
       </div>
-    </section>
-  );
+      <Link className="ims-anuncio" to={'/IMS/room/' + actual.cuarto_id}>
+        <span>#{top.indexOf(actual) + 1} · {actual.nombre}</span><FiArrowUpRight />
+      </Link>
+    </> : <p>Aún no hay {titulo.toLowerCase()} en tus anuncios.</p>}
+  </section>;
 }
 
 // la parte de las resenas del grupo que se llevo cada anuncio
 function Porcentaje({ cantidad, total }) {
   const valor = total ? (cantidad * 100) / total : 0;
-  const color = valor >= 50 ? '#3d8a5b' : valor >= 20 ? '#c08320' : '#9c2f22';
   return (
     <span title={cantidad + ' de ' + total + ' reseñas'} className="inline-grid size-11 place-items-center rounded-full"
-      style={{ background: 'conic-gradient(' + color + ' ' + valor + '%, #f1efed 0)' }}>
+      style={{ background: 'conic-gradient(#ed7929 ' + valor + '%, #f1efed 0)' }}>
       <span className="grid size-9 place-items-center rounded-full bg-white text-[11px] font-semibold">
         {total ? Math.round(valor) + '%' : '—'}
       </span>
@@ -78,19 +131,19 @@ function Ranking({ cuartos }) {
 
   return (
     <section id="ranking" className="ims-panel-seccion min-w-0">
-      <h2><FaStar size={19} />Ranking</h2>
+      <h2>Ranking de anuncios</h2>
       <p className="ims-panel-pie">Qué anuncios tuyos reciben más reseñas.</p>
 
       <div className="ims-panel-filtros">
-        <select aria-label="Tipo" value={tipo} onChange={(e) => { setTipo(e.target.value); setPagina(1); }}>
+        <SelectUI aria-label="Tipo" value={tipo} onChange={(e) => { setTipo(e.target.value); setPagina(1); }}>
           <option value="">Todos los tipos</option>
           {tipos.map((t) => <option key={t}>{t}</option>)}
-        </select>
-        <select aria-label="Estado" value={estado} onChange={(e) => { setEstado(e.target.value); setPagina(1); }}>
+        </SelectUI>
+        <SelectUI aria-label="Estado" value={estado} onChange={(e) => { setEstado(e.target.value); setPagina(1); }}>
           <option value="">Todos los estados</option>
           <option value="1">Disponible</option>
           <option value="0">No disponible</option>
-        </select>
+        </SelectUI>
       </div>
 
       {filas.length ? (
@@ -162,25 +215,16 @@ function Ranking({ cuartos }) {
 }
 
 function Disponibilidad({ cuartos }) {
-  const libres = cuartos.filter((c) => c.disponibilidad === 1).length;
-  const ocupados = cuartos.length - libres;
-  const porcentaje = cuartos.length ? (100 * libres) / cuartos.length : 0;
-
-  return (
-    <section id="disponibilidad" className="ims-panel-seccion">
-      <h2><FiBarChart2 />Disponibilidad</h2>
-      <p className="ims-panel-pie">Cuántos de tus cuartos están libres ahora mismo.</p>
-      <p className="ims-panel-leyenda">
-        <span className="ims-leyenda-si">{libres} disponibles</span>
-        <span className="ims-leyenda-no">{ocupados} no disponibles</span>
-      </p>
-      <div className="ims-panel-barra" role="img"
-        aria-label={libres + ' de ' + cuartos.length + ' cuartos disponibles'}>
-        <span style={{ width: porcentaje + '%' }} />
-        <span style={{ width: 100 - porcentaje + '%' }} />
-      </div>
-    </section>
-  );
+  const libres = cuartos.filter(c => c.disponibilidad === 1).length;
+  return <section id="disponibilidad" className="ims-bloque ims-disponibilidad">
+    <h2>Disponibilidad</h2>
+    <Anillo cantidad={libres} total={cuartos.length}
+      descripcion={libres + ' de ' + cuartos.length + ' cuartos disponibles'} />
+    <dl>
+      <div><dt>Disponibles</dt><dd>{libres}</dd></div>
+      <div><dt>No disponibles</dt><dd>{cuartos.length - libres}</dd></div>
+    </dl>
+  </section>;
 }
 
 export default function Dashboard() {
@@ -198,19 +242,26 @@ export default function Dashboard() {
 
   return (
     <main className="ims-panel">
-      <PropertyHeader
-        title="Dashboard"
-        descripcion="Mira cuántos anuncios tienes publicados, cuáles reciben más reseñas y cuántos cuartos siguen libres."
-      />
+      <h1 className="sr-only">Dashboard</h1>
       <div className="ims-panel-cuerpo">
         {datos ? (
           <>
-            <Menu />
-            <div className="min-w-0">
+            <div className="ims-resumen" id="contador">
+              <div className="ims-portada">
+                <h2>{datos.propiedades ? 'Gestiona tus espacios' : 'Registra tu primera propiedad'}</h2>
+                <Link to={datos.propiedades ? '/IMS/room' : '/IMS/property'}>
+                  {datos.propiedades ? 'Mis cuartos' : 'Empezar'} <FiArrowRight />
+                </Link>
+                <img src={habitacion} alt="" />
+              </div>
+              <Inventario cuartos={datos.cuartos} />
               <Contador {...datos} />
-              <Ranking cuartos={datos.cuartos} />
-              <Disponibilidad cuartos={datos.cuartos} />
+              <aside className="ims-informes" aria-label="Estadísticas">
+                <Actividad cuartos={datos.cuartos} />
+                <Disponibilidad cuartos={datos.cuartos} />
+              </aside>
             </div>
+            <Ranking cuartos={datos.cuartos} />
           </>
         ) : (
           <div className="ims-verifica-vacio col-span-full" role="status">

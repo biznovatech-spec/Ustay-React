@@ -1,3 +1,4 @@
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '@/infrastructure/http';
@@ -8,7 +9,7 @@ function Campo({ nombre, label, tipo = 'text', opciones, opcional, valor }) {
   const props = { name: nombre, required: !opcional, className: estilo };
   return <label className={'block text-sm font-semibold ' + (tipo === 'area' ? 'sm:col-span-2' : '')}>
     {label}{opcional && ' (opcional)'}
-    {opciones ? <select {...props} defaultValue={valor || ''}><option value="">Selecciona</option>{opciones.map(v => <option key={v}>{v}</option>)}</select>
+    {opciones ? <SelectUI aria-label={label} name={nombre} defaultValue={valor || ''}><option value="">Selecciona</option>{opciones.map(v => <option key={v}>{v}</option>)}</SelectUI>
       : tipo === 'area' ? <textarea {...props} rows={4} maxLength={3000} />
       : <input {...props} type={tipo} maxLength={180} min={tipo === 'number' ? 0 : undefined} step={tipo === 'number' ? '0.01' : undefined} />}
   </label>;
@@ -39,6 +40,13 @@ export default function Formulario({ libro = false }) {
     e.preventDefault();
     if (enviando) return;
     const datos = Object.fromEntries(new FormData(e.currentTarget));
+    const pendiente = [...e.currentTarget.querySelectorAll('.va-select + input')].find(input => !input.value);
+    if (pendiente) {
+      const boton = pendiente.previousElementSibling.querySelector('button');
+      avisar('Selecciona una opción en ' + boton.getAttribute('aria-label') + '.');
+      boton.focus();
+      return;
+    }
     bloquear(true);
     avisar('');
     try {

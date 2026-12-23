@@ -1,5 +1,6 @@
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { Button } from '@/presentation/components/common/Button';
-import { FiChevronDown, FiPlus } from 'react-icons/fi';
+import { FiPlus } from 'react-icons/fi';
 import Alert from '@/presentation/components/common/Alert';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { estadoPropiedad } from '../components/property/estado';
@@ -65,16 +66,15 @@ export default function RoomContent() {
       />
 
       {aviso && <Alert type={aviso.tipo} message={aviso.mensaje} onClose={() => avisar(null)} />}
-      <div className={mostrarRegistro ? '' : 'mx-auto w-full max-w-[1055px] px-4 pt-8 text-secondary sm:px-5'}>
+      <div className="ims-catalogo">
       {!mostrarRegistro && (
         <div className='mb-[18px] flex items-start justify-between gap-3'>
           <div className="relative min-w-0">
-            <select
+            <SelectUI
               name='property'
               id='property'
               aria-label="Propiedad"
               title={seleccion?.direccion || 'Todas las propiedades'}
-              className={'h-9 max-w-full appearance-none truncate rounded border border-secondary bg-transparent pl-4 pr-9 text-sm font-medium focus:outline-primary ' + (seleccion ? 'w-72' : 'w-[142px]')}
               value={propiedadId || ''}
               onChange={(evento) => {
                 const valor = evento.target.value;
@@ -87,15 +87,14 @@ export default function RoomContent() {
                   {propiedad.direccion}
                 </option>
               ))}
-            </select>
-            <FiChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-2.5" />
+            </SelectUI>
             {seleccion && !seleccion.verificada && <p className="mt-2 text-sm text-amber-800">Esta propiedad requiere verificación.</p>}
           </div>
           <div>
             <Button variant="outline"
               aria-label="Registrar cuarto"
               title={seleccion?.verificada ? 'Registrar cuarto' : 'Selecciona una propiedad verificada'}
-              className="inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary text-sm font-semibold transition-colors enabled:hover:bg-secondary enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
+              className="ims-alta inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary text-sm font-semibold transition-colors enabled:hover:bg-secondary enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
               disabled={!seleccion?.verificada}
               onClick={() => {
                 if (!propiedadId) {
@@ -124,7 +123,7 @@ export default function RoomContent() {
         <div className='text-center my-8'>No hay cuartos registrados para esta propiedad.</div>
       ) : (
         <>
-          <div className='grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+          <div className='grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 min-[1140px]:grid-cols-3'>
             {cuartos.map((cuarto) => (
               <RoomCard
                 key={cuarto.cuarto_id}

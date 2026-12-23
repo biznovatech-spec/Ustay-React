@@ -1,3 +1,4 @@
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { useEffect, useState } from 'react';
 import { FiEye, FiRotateCcw } from 'react-icons/fi';
 import { getPartnerRoomFilters } from '@/infrastructure/services/property.service';
@@ -30,10 +31,10 @@ export function PromotionFilters({ aplicar }) {
       }}>
       {campos.map(([nombre, etiqueta, opciones]) => <label key={nombre}>
         {etiqueta}
-        <select name={nombre} aria-label={etiqueta} >
+        <SelectUI name={nombre} aria-label={etiqueta} >
           <option value="">Seleccione</option>
           {opciones?.map(v => <option key={v} value={v}>{v}</option>)}
-        </select>
+        </SelectUI>
       </label>)}
       <div className="ims-filtros-botones">
         <button className="ims-filtrar"><FiEye />Filtrar</button>

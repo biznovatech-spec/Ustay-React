@@ -16,9 +16,11 @@ it('filtra el ranking y recalcula la participación sobre las reseñas filtradas
   render(<MemoryRouter><Dashboard /></MemoryRouter>);
   expect(await screen.findByText('75%')).toBeVisible();
   expect(screen.getByText('Vista')).toHaveAttribute('href', '/IMS/room/1');
-  await user.selectOptions(screen.getByLabelText('Tipo'), 'Simple');
+  await user.click(screen.getByLabelText('Tipo'));
+  await user.click(screen.getByRole('option', { name: 'Simple' }));
   expect(screen.getByText('100%')).toBeVisible();
-  await user.selectOptions(screen.getByLabelText('Estado'), '1');
+  await user.click(screen.getByLabelText('Estado'));
+  await user.click(screen.getByRole('option', { name: 'Disponible' }));
   await user.click(screen.getByText('Limpiar filtros'));
   expect(screen.getByText('25%')).toBeVisible();
 });
@@ -30,18 +32,8 @@ it('permite reintentar y muestra el panel sin anuncios', async () => {
   expect(await screen.findByText('Ir a Cuartos')).toHaveAttribute('href', '/IMS/room');
 });
 
-it('el menu lateral solo lleva a las secciones de esta pagina', async () => {
-  fetchDashboard.mockResolvedValueOnce({ propiedades: 1, cuartos: [
-    { cuarto_id: 1, tipo_cuarto_id: 1, tipo: 'Simple', disponibilidad: 1, nombre: 'Vista', precio: 400, resenas: 0, promedio: 0 },
-  ] });
-  render(<MemoryRouter><Dashboard /></MemoryRouter>);
 
-  const menu = await screen.findByRole('navigation', { name: 'Secciones del panel' });
-  const destinos = [...menu.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-  expect(destinos).toEqual(['#contador', '#ranking', '#disponibilidad']);
-});
-
-it('cuenta las vistas y las nombra igual en la tarjeta y en la tabla', async () => {
+it('suma las vistas y permite elegir la métrica', async () => {
   fetchDashboard.mockResolvedValueOnce({ propiedades: 1, cuartos: [
     { cuarto_id: 1, tipo_cuarto_id: 1, tipo: 'Simple', disponibilidad: 1, nombre: 'Vista', precio: 400, resenas: 0, promedio: 0, vistas: 7 },
     { cuarto_id: 2, tipo_cuarto_id: 1, tipo: 'Simple', disponibilidad: 1, nombre: 'Jardín', precio: 300, resenas: 0, promedio: 0, vistas: 5 },
@@ -49,7 +41,7 @@ it('cuenta las vistas y las nombra igual en la tarjeta y en la tabla', async () 
   render(<MemoryRouter><Dashboard /></MemoryRouter>);
 
   await screen.findByRole('columnheader', { name: 'Vistas' });
-  const contador = [...document.querySelectorAll('.ims-panel-cifra')].find((c) => c.textContent.startsWith('Vistas'));
+  const contador = [...document.querySelectorAll('.ims-panel-cifra')].find((c) => c.textContent.startsWith('Actividad'));
   expect(contador.querySelector('strong')).toHaveTextContent('12');
   expect(screen.queryByText(/Vistas únicas/)).not.toBeInTheDocument();
 });
@@ -61,5 +53,23 @@ it('la barra de disponibilidad dice en palabras lo que dibuja', async () => {
   ] });
   render(<MemoryRouter><Dashboard /></MemoryRouter>);
 
-  expect(await screen.findByRole('img', { name: '1 de 2 cuartos disponibles' })).toBeInTheDocument();
+  expect(await screen.findByRole('img', { name: '1 de 2 cuartos disponibles' })).toHaveTextContent('50%');
+  expect(screen.getByRole('img', { name: 'Simple · 1 de 2 libres' })).toHaveTextContent('50%');
+  expect(screen.queryByRole('navigation', { name: 'Secciones del panel' })).not.toBeInTheDocument();
+});
+
+it('compara anuncios por vistas y reseñas y permite abrir el seleccionado', async () => {
+  fetchDashboard.mockResolvedValueOnce({ propiedades: 1, cuartos: [
+    { cuarto_id: 1, nombre: 'Jardín', vistas: 9, resenas: 4, precio: 300 },
+    { cuarto_id: 2, nombre: 'Patio', vistas: 15, resenas: 2, precio: 400 },
+  ] });
+  render(<MemoryRouter><Dashboard /></MemoryRouter>);
+  const patio = await screen.findByRole('button', { name: 'Patio, 15 vistas' });
+  expect(patio).toHaveAttribute('aria-pressed', 'true');
+  await userEvent.click(screen.getByRole('button', { name: 'Jardín, 9 vistas' }));
+  expect(screen.getByText('#2 · Jardín').closest('a')).toHaveAttribute('href', '/IMS/room/1');
+  await userEvent.click(screen.getByLabelText('Métrica por anuncio'));
+  await userEvent.click(screen.getByRole('option', { name: 'Reseñas' }));
+  expect(screen.getByRole('button', { name: 'Jardín, 4 reseñas' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText('#1 · Jardín')).toBeVisible();
 });

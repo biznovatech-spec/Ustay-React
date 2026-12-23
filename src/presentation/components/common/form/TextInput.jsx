@@ -1,3 +1,4 @@
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { Field } from './Field';
 
 const CLASES = 'w-full border rounded px-3 py-2';
@@ -14,16 +15,16 @@ export const TextArea = ({ label, rows = 5, className = '', ...props }) => (
   </Field>
 );
 
-export const Select = ({ label, opciones = [], placeholder = 'Seleccionar', className = '', ...props }) => (
+export const Select = ({ label, opciones = [], placeholder = 'Seleccionar', ...props }) => (
   <Field label={label}>
-    <select className={`${CLASES} ${className}`} {...props}>
+    <SelectUI aria-label={label} {...props}>
       {placeholder && <option value="">{placeholder}</option>}
       {opciones.map(({ value, label: texto }) => (
         <option key={value} value={value}>
           {texto}
         </option>
       ))}
-    </select>
+    </SelectUI>
   </Field>
 );
 

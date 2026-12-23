@@ -43,8 +43,8 @@ function Resumen() {
   const consultar = useCallback(() => api.get(admin + '/resumen', acceso), []);
   const consulta = usePaginado(consultar);
   if (!consulta.datos || consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
-  return <section aria-label="Métricas de Viveaca" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    {Object.entries(metrica).map(([clave, etiqueta]) => <div key={clave} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+  return <section aria-label="Métricas de Viveaca" className="ims-metricas grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {Object.entries(metrica).map(([clave, etiqueta]) => <div key={clave} className="ims-superficie p-5 shadow-sm">
       <FiActivity className="mb-3 text-primary" aria-hidden="true" />
       <p className="text-sm text-slate-600">{etiqueta}</p>
       <strong className="text-3xl">{numero.format(consulta.datos[clave])}</strong>
@@ -59,9 +59,9 @@ function Tabla({ recurso, version = 0, base = admin }) {
   if (!consulta.datos?.items.length) return <p role="status">No hay registros.</p>;
   const campos = Object.entries(columnas[recurso]);
   return <>
-    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="overflow-x-auto ims-superficie shadow-sm">
       <table className="w-full text-left text-sm">
-        <thead className="bg-secondary text-white"><tr>{campos.map(([clave, etiqueta]) =>
+        <thead><tr>{campos.map(([clave, etiqueta]) =>
           <th key={clave} scope="col" className="px-4 py-3">{etiqueta}</th>)}</tr></thead>
         <tbody>{consulta.datos.items.map(item => <tr key={item[campos[0][0]]} className="border-t border-gray-100">
           {campos.map(([clave]) => <td key={clave} className="px-4 py-3">{item[clave] ?? '—'}</td>)}
@@ -93,7 +93,7 @@ function AjustesPuntos() {
     }
   }
   return <div className="space-y-6">
-    <form onSubmit={guardar} className="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
+    <form onSubmit={guardar} className="space-y-4 ims-superficie p-5">
       <h2 className="flex items-center gap-2 text-lg font-bold"><FiUsers /> Ajustar saldo de un partner</h2>
       <p className="text-sm text-slate-600">Usa el ID de la lista de Partners. Ingresa puntos positivos para abonar o negativos para descontar.</p>
       <div className="grid gap-3 sm:grid-cols-3">
@@ -127,7 +127,7 @@ function Descuento() {
       setEstado({ error: error.message });
     }
   }
-  return <form onSubmit={guardar} className="max-w-xl space-y-4 rounded-xl border border-gray-200 bg-white p-5">
+  return <form onSubmit={guardar} className="max-w-xl space-y-4 ims-superficie p-5">
     <h2 className="flex items-center gap-2 text-lg font-bold"><FiPercent /> Descuento del primer mes</h2>
     <p className="text-sm text-slate-600">Guarda el porcentaje de la campaña. La cifra queda configurada para administración y no modifica los precios ni realiza cobros.</p>
     <label className="grid gap-1 text-sm font-semibold">Porcentaje<input className={campo} value={porcentaje} onChange={e => { setValor(e.target.value); setEstado({}); }} type="number" min="0" max="100" required /></label>
@@ -172,16 +172,16 @@ function Reportes() {
 export default function StaffIMS({ esAdmin }) {
   const base = esAdmin ? '/IMS/admin' : '/IMS/inspector';
   const nav = esAdmin ? navAdmin : navInspector;
-  return <div className="min-h-screen bg-gray-50 text-secondary">
+  return <div className="ims-layout">
     <ImsHeader
       rol={esAdmin ? 'Administración' : 'Inspección'}
       inicio={base + '/' + nav[0][0]}
       enlaces={nav.map(([ruta, titulo]) => [base + '/' + ruta, titulo])}
     />
-    <div className="border-b border-gray-200 bg-secondary text-white"><div className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
+    <div className="ims-titulo">
       <h1 className="flex items-center gap-3 text-2xl font-bold">{esAdmin ? <FiHome /> : <FiClipboard />}{esAdmin ? 'Administración de Viveaca' : 'Panel de inspección'}</h1>
-    </div></div>
-    <main className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
+    </div>
+    <main className="ims-staff">
       <Routes>
         <Route index element={<Navigate to={nav[0][0]} replace />} />
         {esAdmin ? <>

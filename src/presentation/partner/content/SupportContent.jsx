@@ -29,16 +29,16 @@ function Ilustracion() {
 
 function Contacto() {
   return (
-    <aside className="self-start rounded-[22px] border border-[#eae8e5] bg-white p-6 shadow-[0_12px_42px_#36281a0d]">
+    <aside className="self-start ims-superficie p-6 shadow-[0_12px_42px_#36281a0d]">
       <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-[#fff0e6] text-[#b84609]"><FiHeadphones size={24} /></span>
       <h2 className="text-xl font-semibold tracking-tight">¿Necesitas más ayuda?</h2>
       <p className="mb-5 mt-2 text-[15px] leading-6 text-[#676460]">Cuéntanos en qué paso te quedaste y qué mensaje apareció.</p>
       <a href={'mailto:' + canales.correo + '?subject=' + encodeURIComponent('Soporte Viveaca · Panel IMS')}
-        className="flex items-center gap-3 rounded-full bg-gradient-to-br from-[#f86b24] via-[#ff9522] to-[#ffbd35] px-5 py-3.5 text-[15px] font-semibold text-white">
+        className="flex items-center gap-3 rounded-xl bg-[#26252a] px-5 py-3.5 text-[15px] font-semibold text-white">
         <FiMail size={19} /> Escribir por correo <FiArrowUpRight className="ml-auto" />
       </a>
       <a href={canales.whatsapp} target="_blank" rel="noopener noreferrer"
-        className="mt-3 flex items-center gap-3 rounded-full border border-[#dfdcd9] px-5 py-3.5 text-[15px] font-semibold hover:bg-[#f3f1ee]">
+        className="mt-3 flex items-center gap-3 rounded-xl border border-[#dfdcd9] px-5 py-3.5 text-[15px] font-semibold hover:bg-[#f3f1ee]">
         <FaWhatsapp size={20} className="text-emerald-700" /> Abrir WhatsApp <FiArrowUpRight className="ml-auto" />
       </a>
       <p className="mt-4 break-words text-center text-sm text-[#676460]">{canales.correo}</p>
@@ -66,11 +66,10 @@ export default function SupportContent() {
   }
 
   return (
-    <main className="pb-14 text-secondary">
-      <header className="bg-[#211f1c] text-white">
+    <main className="ims-soporte pb-14 text-secondary">
+      <header className="ims-ayuda">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-4 py-7 sm:px-8">
           <div className="w-full max-w-2xl">
-            <p className="mb-2 flex items-center gap-2 text-sm font-medium text-[#ffbd35]"><FiHeadphones /> Soporte IMS</p>
             <h1 className="text-3xl font-semibold tracking-[-.035em] sm:text-4xl">¿Cómo podemos ayudarte?</h1>
 {import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/faq" target="_blank" rel="noreferrer">FAQ</a><a href="/contact" target="_blank" rel="noreferrer">Contacto</a><a href="/complaints" target="_blank" rel="noreferrer">Libro de Reclamaciones</a></div>}
             <div role="search" className="mt-5 flex items-center gap-3 rounded-2xl bg-white px-5 text-[#211f1c] focus-within:ring-2 focus-within:ring-[#d9551a]">
@@ -83,19 +82,19 @@ export default function SupportContent() {
           <Ilustracion />
         </div>
       </header>
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <div className="mx-auto">
         <div role="group" aria-label="Filtrar por tema" className="flex flex-wrap gap-2 py-6 sm:gap-3">
           {temas.map(({ nombre }, i) => {
             const Icono = iconos[i];
             return <button type="button" key={nombre} aria-pressed={tema === i}
               onClick={() => { setTema(i); setAbierta(null); }}
-              className="flex items-center gap-2 rounded-full border border-[#eae8e5] bg-white px-4 py-2.5 text-[15px] font-medium hover:border-[#f3c7a6] aria-pressed:border-[#e8661f] aria-pressed:bg-[#fff7f1] aria-pressed:text-[#b84609] sm:px-5">
+              className="flex items-center gap-2 rounded-xl border border-[#eae8e5] bg-white px-4 py-2.5 text-[15px] font-medium hover:border-[#f3c7a6] aria-pressed:border-[#e8661f] aria-pressed:bg-[#fff7f1] aria-pressed:text-[#b84609] sm:px-5">
               <Icono aria-hidden />{nombre}
             </button>;
           })}
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
-          <section className="min-w-0 rounded-[22px] border border-[#eae8e5] bg-white px-5 shadow-[0_12px_42px_#36281a0d] sm:px-7">
+          <section className="min-w-0 ims-superficie px-5 shadow-[0_12px_42px_#36281a0d] sm:px-7">
             <div className="flex items-center justify-between gap-3 border-b border-[#eae8e5] py-5">
               <h2 className="text-xl font-semibold tracking-tight">{palabras.length ? 'Resultados' : 'Preguntas frecuentes'}</h2>
               <span role="status" className="text-sm text-[#676460]">{resultados.length} {resultados.length === 1 ? 'pregunta' : 'preguntas'}</span>

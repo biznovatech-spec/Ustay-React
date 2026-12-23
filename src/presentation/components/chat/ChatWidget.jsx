@@ -108,7 +108,7 @@ function Hilo({ mensajes, usuarioId, responder }) {
   );
 }
 
-export default function ChatWidget() {
+export default function ChatWidget({ ocultarBoton = false }) {
   const { isAuthenticated, usuarioId } = useAuth();
   const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, reservar, responder, verConversacion, enviar, volver } = useChat();
   const [texto, setTexto] = useState('');
@@ -131,6 +131,7 @@ export default function ChatWidget() {
   };
 
   if (!abierto) {
+    if (ocultarBoton) return null;
     return (
       <button type="button" className="chat-burbuja" onClick={() => setAbierto(true)}>
         <FiMessageCircle size={20} aria-hidden />

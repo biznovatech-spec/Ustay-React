@@ -8,6 +8,8 @@ vi.mock('@/presentation/contexts/AuthContext', () => ({ useAuth: () => ({ user: 
 
 
 
+vi.mock('@/presentation/contexts/ChatContext', () => ({ useChat: () => ({ abierto: false }) }));
+
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 function abrir(ruta, esAdmin) {
