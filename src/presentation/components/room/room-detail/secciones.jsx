@@ -2,7 +2,7 @@ import { simbolo } from '@/shared/moneda';
 import { enlaceWhatsApp } from '@/shared/contacto';
 import { useChat } from '@/presentation/contexts/ChatContext';
 import { useAuth } from '@/presentation/contexts/AuthContext';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiHome, FiMessageCircle, FiMail } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
@@ -86,7 +86,8 @@ export function Precio({ cuarto }) {
   </div>;
 }
 
-export function Propietario({ partner }) {
+export function Propietario({ partner, propiedadId }) {
+  const location = useLocation();
   const { t } = useTranslation();
   const whatsapp = enlaceWhatsApp(partner?.telefono);
   const nombre = [partner?.nombre, partner?.apellido].filter(Boolean).join(' ');
@@ -103,11 +104,13 @@ export function Propietario({ partner }) {
       {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp />WhatsApp</a>}
       {partner?.correo_contacto && <a href={'mailto:' + partner.correo_contacto}><FiMail />{t('detalle.correo')}</a>}
     </div>
+    {propiedadId ? <Link className="room-link" to={'/casa/' + propiedadId}
+      state={{ cuarto: location.pathname + location.search }}><FiHome />{t('cuartos.infoCasa')}</Link> :
     <Link className="room-link" to="#informacion-casa" replace
       onClick={event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         document.getElementById('informacion-casa')?.scrollIntoView({ block: 'start' });
-      }}><FiHome />{t('cuartos.infoCasa')}</Link>
+      }}><FiHome />{t('cuartos.infoCasa')}</Link>}
   </aside>;
 }
 

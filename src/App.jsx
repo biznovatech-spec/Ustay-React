@@ -30,6 +30,7 @@ const Support = lazy(() => import('@/presentation/partner/content/SupportContent
 const EditProperty = lazy(() => import('@/presentation/partner/components/property/EditProperty'));
 const EditRoom = lazy(() => import('./presentation/partner/components/room/EditRoom'));
 const RoomDetail = lazy(() => import('./presentation/partner/components/room/RoomDetail'));
+const CasaPublica = lazy(() => import('./presentation/pages/CasaPublica'));
 const PropertyRoomDetail = lazy(() => import('./presentation/partner/components/property/PropertyRoomDetail'));
 const ProfilePage = lazy(() => import('./presentation/pages/ProfilePage'));
 
@@ -71,6 +72,7 @@ function AppContent() {
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/partner/:uuid" element={<PartnerPublico />} />
+        <Route path="/casa/:id" element={<CasaPublica />} />
         <Route path="/room/*" element={<RoomPage />} />
         <Route path="/help" element={<main className="mx-auto max-w-3xl p-6"><HelpCenter /></main>} />
         <Route path="/nosotros" element={<ContactPage />} />

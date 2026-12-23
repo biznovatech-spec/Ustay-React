@@ -113,7 +113,7 @@ function FichaCuarto({ referencia }) {
           <Campus casa={cuarto} />
           <Ubicacion latitud={cuarto.latitud} longitud={cuarto.longitud} />
         </div>
-        <Propietario partner={cuarto.partner} />
+        <Propietario partner={cuarto.partner} propiedadId={cuarto.propiedad_id} />
       </div>
       <div className="room-opinions" id="resenas">
         {visitante && <Acceso />}
