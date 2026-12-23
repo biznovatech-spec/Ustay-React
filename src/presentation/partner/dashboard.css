@@ -6,7 +6,7 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.ims-panel-cuerpo { width: min(1180px, 100% - 48px); margin: auto; padding: 10px 0 64px; }
+.ims-panel-cuerpo { width: var(--ims-ancho, calc(100% - 48px)); margin: auto; padding: 10px 0 64px; }
 .ims-resumen {
   display: grid;
   gap: var(--hueco);

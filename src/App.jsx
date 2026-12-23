@@ -23,7 +23,7 @@ const Error404PageIMS = lazy(() => import('./presentation/partner/pages/Error404
 const PartnerHeader = lazy(() => import('./presentation/partner/components/Header'));
 const Dashboard = lazy(() => import('@/presentation/partner/content/DashboardContent'));
 const Property = lazy(() => import('@/presentation/partner/content/PropertyContent'));
-const Room = lazy(() => import('@/presentation/partner/content/RoomContent'));
+import Room from '@/presentation/partner/content/RoomContent';
 const Promotion = lazy(() => import('@/presentation/partner/content/PromotionContent'));
 const Security = lazy(() => import('@/presentation/partner/content/SecurityContent'));
 const Support = lazy(() => import('@/presentation/partner/content/SupportContent'));
