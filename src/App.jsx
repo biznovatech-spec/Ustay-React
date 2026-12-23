@@ -67,7 +67,7 @@ function AppContent() {
     <>
       {displayHeaderFooter && <Header />}
       {/* el panel y el perfil se bajan al entrar, no en la portada */}
-      <Suspense fallback={null}>
+      <Suspense fallback={<p role="status" className="p-8 text-center">Cargando página…</p>}>
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
