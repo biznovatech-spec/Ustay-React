@@ -1,8 +1,12 @@
 {
+  "plazo": {
+    "vencida": "Request expired. You can reapply if the room is still available.",
+    "hasta": "Deadline"
+  },
   "recibo": {
     "rechazarSolicitud": "Decline entire request",
     "titulo": "Payment receipt",
-    "ayuda": "Attach only this payment. Hide balances and unrelated details. You can do this later in Messages.",
+    "ayuda": "Attach only this payment. Hide balances and unrelated details. You can do this later in Messages. Send the receipt within 24 hours. If rejected, you have another 24 hours to correct it. The deadline pauses during review.",
     "importe": "Amount paid",
     "operacion": "Transaction number",
     "foto": "JPG, PNG or WebP up to 10 MB",
@@ -47,8 +51,8 @@
     "siguiente": "Next",
     "enviar": "Send request",
     "enviado": "Request sent",
-    "aviso": "The room remains available until the owner verifies payment and approves the receipt.",
-    "visita": "Visit within the next 7 days, no later than move-in day. The room remains available until the owner confirms cash received within that period.",
+    "aviso": "The room remains available until the owner verifies payment and approves the receipt. Send the receipt within 24 hours. If rejected, you have another 24 hours to correct it. The deadline pauses during review.",
+    "visita": "Visit within the next 7 days, no later than move-in day. The room remains available until the owner confirms cash received within that period. Confirm the appointment before the visit. Record payment within 2 hours after the appointment and within 7 days of the request.",
     "recibir": "Confirm cash and reserve",
     "fijo": "If you cancel, rent paid is non-refundable.",
     "normal": "Listed rate",

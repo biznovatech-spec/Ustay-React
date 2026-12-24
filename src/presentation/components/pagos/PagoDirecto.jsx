@@ -13,20 +13,22 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
   const [error, setError] = useState('');
   const [metodo, setMetodo] = useState('');
 
-  const [, actualizarHora] = useState(0);
+  const [ahora, actualizarHora] = useState(Date.now);
   useEffect(() => {
-    if (!pago?.cita_confirmada || pago.estado_reserva !== 'Pendiente') return;
-    const falta = Date.parse(pago.cita_en) - Date.now();
-    if (falta <= 0) return;
+    if (!pago || pago.estado_reserva !== 'Pendiente') return;
+    const limite = [pago.cita_en, pago.vence_en].map(Date.parse).filter(ms => ms > ahora);
+    if (!limite.length) return;
+    const falta = Math.max(0, Math.min(...limite) - Date.now());
     const timer = setTimeout(() => actualizarHora(Date.now()), falta + 100);
     return () => clearTimeout(timer);
-  }, [pago]);
+  }, [pago, ahora]);
 
   async function ejecutar(operacion) {
     setError('');
     setOcupado(true);
     try {
       const { pago: nuevo } = await operacion();
+      actualizarHora(Date.now());
       setPago(nuevo);
       setMetodo(nuevo.metodo || '');
     } catch (e) {
@@ -73,10 +75,11 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
   const aceptada = pago?.estado_reserva === 'Aceptada';
   const activa = aceptada && pago.version;
   const digital = ['yape','transferencia'].includes(pago?.metodo);
-  const pendiente = pago?.estado_reserva === 'Pendiente';
+  const vencida = pago?.vencida_en || pago?.plazo_vencido || Date.parse(pago?.vence_en) <= ahora;
+  const pendiente = pago?.estado_reserva === 'Pendiente' && !vencida;
   const efectivo = pago?.metodo === 'efectivo';
   const puedeRegistrar = activa && pago.metodo && (!efectivo ||
-    (pago.cita_confirmada && Date.parse(pago.cita_en) <= Date.now()));
+    (pago.cita_confirmada && Date.parse(pago.cita_en) <= ahora));
   const deuda = pago && (Number(pago.retorno_alquiler) > 0 || Number(pago.retorno_deposito) > 0);
   const tienePago = pago && (Number(pago.alquiler_recibido) > 0 || Number(pago.deposito_recibido) > 0 || pago.mudanza_en);
   const botones = 'chat-reserva-acciones';
@@ -100,7 +103,9 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
       {pago.metodo && <p>{t('directos.metodo')} {t('directos.' + pago.metodo)}</p>}
       {pago.cita_en && <p>{t(pago.cita_confirmada ? 'directos.citaConfirmada' : 'directos.citaPropuesta')} {fecha(pago.cita_en)}</p>}
       {pago.informado_en && !pago.primer_pago_en && <p>{t('directos.pagoInformado')}</p>}
-      {pago.estado_reserva === 'Pendiente' && efectivo && <p>{t('reservaModal.visita')}</p>}
+      {vencida && <p role="status">{t('plazo.vencida')}</p>}
+      {pendiente && pago.vence_en && <p className="font-semibold">{t('plazo.hasta')} {fecha(pago.vence_en)} (Perú)</p>}
+      {pendiente && efectivo && <p>{t('reservaModal.visita')}</p>}
       {digital && (pago.comprobante?.estado === 'aprobado' || (pendiente && (partner || pago.comprobante))) &&
         <RevisarComprobante key={pago.comprobante?.id} pago={pago} ocupado={ocupado}
           aprobar={id => aceptar(undefined, id)} rechazar={datos => actuar('rechazar_comprobante', datos)} />}
@@ -117,7 +122,7 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
               aceptar(new FormData(e.currentTarget).get('efectivo'));
             }}>
               <label>{t('directos.alquilerRecibido')} <input type="number" name="efectivo" step=".01" min=".01" max={pago.alquiler} required /></label>
-              <button className="chat-reserva-si" disabled={ocupado || Date.parse(pago.cita_en) > Date.now()}>{t('reservaModal.recibir')}</button>
+              <button className="chat-reserva-si" disabled={ocupado || Date.parse(pago.cita_en) > ahora}>{t('reservaModal.recibir')}</button>
             </form>)}
       {aceptada && !pago.version && tienePago && <p>{t('directos.alquilerRecibido')} {dinero(pago.alquiler_recibido)}</p>}
       {activa && !partner && !tienePago && !pago.metodo && (
@@ -157,7 +162,7 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
         {partner && pago.puede_registrar_inasistencia && <button type="button" className="chat-reserva-no" disabled={ocupado}
           onClick={() => cerrar(true)}>{t('directos.noSePresento')}</button>}
       </div>}
-      {pago.estado_reserva === 'Cancelada' && <>
+      {pago.estado_reserva === 'Cancelada' && !vencida && <>
         <p>{t('directos.alquilerRetenido')} {dinero(Number(pago.alquiler_recibido) - Number(pago.retorno_alquiler))}</p>
         {deuda && <>
           <p>{t(pago.devolucion_en ? 'directos.devolucionRegistrada' : 'directos.devolucionPendiente')}{' '}

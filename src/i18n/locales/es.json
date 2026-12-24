@@ -1,8 +1,12 @@
 {
+  "plazo": {
+    "vencida": "Solicitud vencida. Si el cuarto sigue disponible, puedes solicitarlo de nuevo.",
+    "hasta": "Plazo hasta"
+  },
   "recibo": {
     "rechazarSolicitud": "Rechazar solicitud completa",
     "titulo": "Comprobante de pago",
-    "ayuda": "Adjunta solo el abono de esta solicitud. Oculta saldos y datos ajenos al pago. Puedes hacerlo después en Mensajes.",
+    "ayuda": "Adjunta solo el abono de esta solicitud. Oculta saldos y datos ajenos al pago. Puedes hacerlo después en Mensajes. Tienes 24 horas para enviar el comprobante. Si lo rechazan, tendrás otras 24 horas para corregirlo. El plazo se pausa durante la revisión.",
     "importe": "Importe abonado",
     "operacion": "Número de operación",
     "foto": "Captura JPG, PNG o WebP de hasta 10 MB",
@@ -47,8 +51,8 @@
     "siguiente": "Siguiente",
     "enviar": "Enviar solicitud",
     "enviado": "Solicitud enviada",
-    "aviso": "Enviar la solicitud no bloquea el cuarto. Solo queda reservado cuando el propietario verifica el abono y aprueba el comprobante.",
-    "visita": "Programa la visita dentro de los próximos 7 días, como máximo el día de mudanza. El cuarto seguirá disponible hasta que el propietario confirme el efectivo recibido durante ese plazo.",
+    "aviso": "Enviar la solicitud no bloquea el cuarto. Solo queda reservado cuando el propietario verifica el abono y aprueba el comprobante. Tienes 24 horas para enviar el comprobante. Si lo rechazan, tendrás otras 24 horas para corregirlo. El plazo se pausa durante la revisión.",
+    "visita": "Programa la visita dentro de los próximos 7 días, como máximo el día de mudanza. El cuarto seguirá disponible hasta que el propietario confirme el efectivo recibido durante ese plazo. La cita debe confirmarse antes de la visita. Para registrar el pago hay hasta 2 horas después de la cita, sin superar los 7 días desde la solicitud.",
     "recibir": "Confirmar efectivo y reservar",
     "fijo": "Si cancelas, no se devuelve el alquiler pagado.",
     "normal": "Tarifa publicada",

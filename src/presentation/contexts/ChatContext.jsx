@@ -77,6 +77,7 @@ export function ChatProvider({ children }) {
       (m.reserva_id === reserva.reserva_id ? {
         ...m,
         reserva_estado: reserva.estado,
+        vencida_en: reserva.vencida_en ?? m.vencida_en,
         contrato_confirmado: reserva.contrato_confirmado ?? m.contrato_confirmado,
       } : m)));
     recargarLista();

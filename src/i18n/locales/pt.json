@@ -1,8 +1,12 @@
 {
+  "plazo": {
+    "vencida": "Solicitação expirada. Solicite novamente se o quarto ainda estiver disponível.",
+    "hasta": "Prazo até"
+  },
   "recibo": {
     "rechazarSolicitud": "Recusar solicitação inteira",
     "titulo": "Comprovante de pagamento",
-    "ayuda": "Anexe apenas este pagamento. Oculte saldos e dados não relacionados. Você pode fazer isso depois em Mensagens.",
+    "ayuda": "Anexe apenas este pagamento. Oculte saldos e dados não relacionados. Você pode fazer isso depois em Mensagens. Envie o comprovante em 24 horas. Se for rejeitado, terá mais 24 horas para corrigir. O prazo pausa durante a análise.",
     "importe": "Valor pago",
     "operacion": "Número da operação",
     "foto": "JPG, PNG ou WebP de até 10 MB",
@@ -47,8 +51,8 @@
     "siguiente": "Avançar",
     "enviar": "Enviar solicitação",
     "enviado": "Solicitação enviada",
-    "aviso": "O quarto fica disponível até o proprietário verificar o pagamento e aprovar o comprovante.",
-    "visita": "Agende a visita nos próximos 7 dias, até o dia da mudança. O quarto continua disponível até que o proprietário confirme o recebimento em dinheiro nesse prazo.",
+    "aviso": "O quarto fica disponível até o proprietário verificar o pagamento e aprovar o comprovante. Envie o comprovante em 24 horas. Se for rejeitado, terá mais 24 horas para corrigir. O prazo pausa durante a análise.",
+    "visita": "Agende a visita nos próximos 7 dias, até o dia da mudança. O quarto continua disponível até que o proprietário confirme o recebimento em dinheiro nesse prazo. Confirme a visita antes do horário marcado. Registre o pagamento em até 2 horas após a visita, respeitando o limite de 7 dias desde a solicitação.",
     "recibir": "Confirmar dinheiro e reservar",
     "fijo": "Se cancelar, o aluguel pago não será devolvido.",
     "normal": "Tarifa publicada",

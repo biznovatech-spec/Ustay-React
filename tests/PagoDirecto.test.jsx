@@ -67,3 +67,33 @@ describe('reservas con pago directo', () => {
     expect(await screen.findByText('Mudanza confirmada')).toBeVisible();
   });
 });
+
+it('muestra el plazo en hora peruana y oculta el cobro al vencer la visita', async () => {
+  const pago = {
+    rol:'partner', estado_reserva:'Pendiente', metodo:'efectivo', moneda:'PEN', tarifa:'reembolsable',
+    alquiler:'400.00', cita_confirmada:true, cita_en:new Date(Date.now()-60000).toISOString(),
+    vence_en:new Date(Date.now()+3600000).toISOString(),
+  };
+  verPagoDirecto.mockResolvedValueOnce({ pago }).mockResolvedValueOnce({ pago:{
+    ...pago, estado_reserva:'Cancelada', vencida_en:new Date().toISOString(), vence_en:null,
+  } });
+  const usuario = userEvent.setup();
+  render(<PagoDirecto reservaId={91} />);
+  await usuario.click(screen.getByText('Ver tarifa y pago directo'));
+  expect(await screen.findByText(/Plazo hasta.*Perú/)).toBeInTheDocument();
+  expect(screen.getByText('Confirmar efectivo y reservar')).toBeEnabled();
+  await usuario.click(screen.getByRole('button', { name:/Actualizar/ }));
+  expect(await screen.findByText(/Solicitud vencida/)).toBeInTheDocument();
+  expect(screen.queryByText('Confirmar efectivo y reservar')).toBeNull();
+});
+
+it('una solicitud digital fuera de plazo no permite adjuntar otro comprobante', async () => {
+  verPagoDirecto.mockResolvedValueOnce({ pago:{
+    rol:'estudiante', estado_reserva:'Pendiente', metodo:'yape', moneda:'PEN', tarifa:'reembolsable',
+    alquiler:'400.00', plazo_vencido:true,
+  } });
+  render(<PagoDirecto reservaId={92} />);
+  await userEvent.click(screen.getByText('Ver tarifa y pago directo'));
+  expect(await screen.findByText(/Solicitud vencida/)).toBeInTheDocument();
+  expect(screen.queryByText('Enviar comprobante')).toBeNull();
+});

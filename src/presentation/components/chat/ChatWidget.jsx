@@ -71,7 +71,7 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar, cambiarReserva }) 
   return (
     <div className={'chat-reserva chat-reserva-' + estado.toLowerCase()}>
       <p className="chat-reserva-titulo">{t('chat.solicitud')}</p>
-      <p className="chat-reserva-texto">{t(`chat.reserva.${copia}.${esMio ? 'mio' : 'suyo'}`)}</p>
+      <p className="chat-reserva-texto">{mensaje.vencida_en ? t('plazo.vencida') : t(`chat.reserva.${copia}.${esMio ? 'mio' : 'suyo'}`)}</p>
       {decido && (
         <div className="chat-reserva-acciones">
           {!mensaje.reserva_directa && <button type="button" className="chat-reserva-si" onClick={() => responder(mensaje.reserva_id, true)}>
