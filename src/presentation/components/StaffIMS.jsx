@@ -11,6 +11,7 @@ import Inspecciones from './profile/Inspecciones';
 import PartnerRequests from './profile/PartnerRequests';
 import ResumenAdmin from './ResumenAdmin';
 import AdminUniversidades from './geo/AdminUniversidades';
+import ComisionesDirectas from './pagos/ComisionesDirectas';
 import CrecimientoAdmin from './crecimiento/CrecimientoAdmin';
 import EstadoCarga from './supervision/EstadoCarga';
 import Estado from './supervision/Estado';
@@ -43,6 +44,7 @@ const navAdmin = [
   ['universidades', 'Universidades', 'Sedes, accesos y tiempos de traslado.', 'Catálogo'],
   ['testimonios', 'Testimonios', 'Los que salen en la portada. Ocultar uno no lo borra.', 'Catálogo'],
   ['puntos', 'Puntos', 'Ajusta el saldo de un partner y revisa los ajustes anteriores.', 'Pagos'],
+  ['comisiones', 'Comisiones', 'Revisa los pagos mensuales de los partners y su historial.', 'Pagos'],
   ['recargas', 'Recargas', 'Acredita una recarga solo cuando compruebes que el pago llegó. Los puntos se suman en ese momento.', 'Pagos'],
   ['reportes', 'Reportes', 'Comentarios que otras personas reportaron.', 'Revisión'],
   ['reclamaciones', 'Reclamaciones', 'El libro de reclamaciones y lo que se hizo en cada caso.', 'Revisión'],
@@ -306,6 +308,7 @@ export default function StaffIMS({ esAdmin }) {
           <Route path="anuncios" element={<Tabla key="anuncios" recurso="anuncios" />} />
           <Route path="puntos" element={<AjustesPuntos />} />
           <Route path="reportes" element={<Reportes />} />
+          <Route path="comisiones" element={<ComisionesDirectas admin />} />
           <Route path="recargas" element={<Recargas />} />
           <Route path="reclamaciones" element={<Reclamaciones />} />
           <Route path="auditoria" element={<Tabla key="auditoria" recurso="auditoria" />} />

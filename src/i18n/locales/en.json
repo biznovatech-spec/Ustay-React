@@ -1,4 +1,21 @@
 {
+  "mensual": {
+    "curso": "Current month",
+    "revision": "In review",
+    "pendiente": "Pending",
+    "vencida": "Overdue",
+    "pagada": "Paid",
+    "deuda": "Amount due",
+    "vence": "Due date",
+    "ayuda": "Attach the receipt for the full monthly fee paid to VIVeACA. Hide balances and unrelated transactions.",
+    "sinDestino": "Payment instructions for this currency are missing. Contact administration before paying.",
+    "revisado": "Reviewed on",
+    "verifique": "I verified receipt of {{importe}} in the VIVeACA account and the transaction number.",
+    "aprobar": "Mark paid",
+    "buscar": "Find partner by name or ID",
+    "todos": "All statuses",
+    "actualizar": "Refresh"
+  },
   "plazo": {
     "vencida": "Request expired. You can reapply if the room is still available.",
     "hasta": "Deadline"

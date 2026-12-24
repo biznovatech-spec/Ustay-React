@@ -16,3 +16,9 @@ export const comisionesDirectas = () => api.get(base + '/comisiones', { auth: tr
 export const leerCobro = () => api.get(base + '/cobro', { auth: true });
 export const guardarCobro = datos => api.put(base + '/cobro', datos, { auth: true });
 export const destinoPago = (id, metodo) => api.get(base + '/cuartos/' + id + '/cobro/' + metodo, { auth: true });
+
+const liquidaciones = admin => base + (admin ? '/admin' : '') + '/liquidaciones';
+export const listarLiquidaciones = admin => api.get(liquidaciones(admin), { auth: true });
+export const comprobanteMensual = (admin, id) => api.get(liquidaciones(admin) + '/' + id, { auth: true });
+export const pagarComisiones = datos => api.post(liquidaciones(false), datos, { auth: true });
+export const resolverLiquidacion = (id, datos) => api.post(liquidaciones(true) + '/' + id, datos, { auth: true });

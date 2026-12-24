@@ -25,7 +25,7 @@ async function prepararFoto(archivo) {
   }
 }
 
-export function AdjuntarComprobante({ reservaId, alquiler, moneda, alEnviar }) {
+export function AdjuntarComprobante({ reservaId, alquiler, moneda, alEnviar, liquidar }) {
   const { t } = useTranslation();
   const [imagen, mostrar] = useState('');
   const [error, avisar] = useState('');
@@ -51,19 +51,21 @@ export function AdjuntarComprobante({ reservaId, alquiler, moneda, alEnviar }) {
     esperar(true);
     avisar('');
     try {
-      const { pago } = await cambiarPagoDirecto(reservaId, {
-        accion: 'comprobante', operacion: datos.get('operacion'), importe: datos.get('importe'), imagen,
-      });
+      const recibo = { operacion: datos.get('operacion'), importe: datos.get('importe'), imagen };
+      if (liquidar) await liquidar(recibo);
+      else {
+        const { pago } = await cambiarPagoDirecto(reservaId, { accion:'comprobante', ...recibo });
+        alEnviar?.(pago);
+      }
       confirmar(true);
-      alEnviar?.(pago);
     } catch (err) { avisar(err.message); } finally { esperar(false); }
   }
   if (enviado) return <p role="status">{t('recibo.pendiente')}</p>;
   return <form className="grid min-w-0 gap-3 rounded-xl border border-stone-300 p-3 text-sm" onSubmit={enviar}>
     <strong>{t('recibo.titulo')}</strong>
-    <p>{t('recibo.ayuda')}</p>
+    <p>{t(liquidar ? 'mensual.ayuda' : 'recibo.ayuda')}</p>
     <label className="grid gap-1">{t('recibo.importe')} ({moneda})
-      <input className="min-w-0 rounded-lg border p-2" type="number" name="importe" min="0.01" max={alquiler} step=".01" required />
+      <input className="min-w-0 rounded-lg border p-2" type="number" name="importe" readOnly={!!liquidar} defaultValue={liquidar ? alquiler : undefined} min="0.01" max={alquiler} step=".01" required />
     </label>
     <label className="grid gap-1">{t('recibo.operacion')}
       <input className="min-w-0 rounded-lg border p-2" name="operacion" autoComplete="off" maxLength={48} required />

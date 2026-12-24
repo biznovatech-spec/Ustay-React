@@ -1,4 +1,21 @@
 {
+  "mensual": {
+    "curso": "Mes en curso",
+    "revision": "En revisión",
+    "pendiente": "Pendiente",
+    "vencida": "Vencida",
+    "pagada": "Pagada",
+    "deuda": "Por pagar",
+    "vence": "Vence el",
+    "ayuda": "Adjunta el comprobante del total mensual pagado a VIVeACA. Oculta los saldos y otros movimientos.",
+    "sinDestino": "No hay instrucciones de cobro configuradas para esta moneda. Consulta con administración antes de pagar.",
+    "revisado": "Revisado el",
+    "verifique": "Verifiqué el ingreso de {{importe}} en la cuenta de VIVeACA y el número de operación.",
+    "aprobar": "Marcar como pagada",
+    "buscar": "Buscar partner por nombre o ID",
+    "todos": "Todos los estados",
+    "actualizar": "Actualizar"
+  },
   "plazo": {
     "vencida": "Solicitud vencida. Si el cuarto sigue disponible, puedes solicitarlo de nuevo.",
     "hasta": "Plazo hasta"
