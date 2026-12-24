@@ -45,6 +45,7 @@ describe('diccionarios', () => {
     const permitidas = [
       'portada.numbers.0', // Viveaca
       'explore.Suite', // Suites
+      'encuentra.tipo.Suite',
       'roles.2',
       'roles.4',
       'cabecera.home',

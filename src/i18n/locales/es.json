@@ -326,6 +326,7 @@
     "descarga": "Descarga la app",
     "derechos": "© {{year}} Viveaca. Todos los derechos reservados.",
     "inicio": "Inicio",
+    "encuentra": "Encuentra por mí",
     "cuartos": "Habitaciones",
     "nosotros": "Nosotros",
     "partner": "Conviértete en Partner",
@@ -1014,7 +1015,13 @@
     "documentoRepetir": "Vuelve a subir las fotos del DNI",
     "cuartoCambio": "Este cuarto ya no se puede pedir. Actualiza la página.",
     "noAceptar": "No se puede aceptar: el cuarto ya está reservado o su propiedad no está verificada",
-    "legalVigente": "El documento no está vigente"
+    "legalVigente": "El documento no está vigente",
+    "busquedaNo": "Solicitud no encontrada",
+    "busquedaSede": "Elige una sede activa",
+    "busquedaRelacion": "La sede no pertenece a esa universidad",
+    "busquedaFecha": "La fecha de mudanza no puede ser anterior a hoy",
+    "busquedaNota": "Quita del texto de la nota los teléfonos, correos, documentos o claves",
+    "busquedaRol": "Solo los estudiantes publican lo que buscan"
   },
   "resenas": {
     "titulo": "Reseñas del cuarto",
@@ -1041,5 +1048,90 @@
     "version": "versión {{version}}",
     "aceptar": "Aceptar los términos",
     "luego": "Ver más tarde"
+  },
+  "encuentra": {
+    "titulo": "Encuentra por mí",
+    "intro": "Publica qué cuarto buscas y cerca de qué sede. Los propietarios que tengan uno así te envían su oferta.",
+    "noReserva": "Recibir una oferta o abrir el chat no reserva el cuarto. Si te interesa, pide la reserva desde la conversación.",
+    "entra": "Inicia sesión como estudiante para publicar lo que buscas y ver tus ofertas.",
+    "soloEstudiantes": "Solo las cuentas de estudiante publican solicitudes.",
+    "eresPartner": "Tu cuenta es de partner. Las solicitudes que encajan con tus cuartos están en tu panel.",
+    "irAlPanel": "Ver solicitudes compatibles",
+    "nueva": "Publicar otra solicitud",
+    "mias": "Tus solicitudes",
+    "volver": "Tus solicitudes",
+    "cargando": "Cargando tus solicitudes",
+    "reintentar": "Volver a intentar",
+    "errorCargar": "No se pudieron cargar tus solicitudes.",
+    "errorSolicitud": "No se pudo cargar la solicitud.",
+    "errorOfertas": "No se pudieron cargar las ofertas.",
+    "noExiste": "No encontramos esta solicitud en tu cuenta.",
+    "tipo": {
+      "Simple": "Cuarto simple",
+      "Compartido": "Cuarto compartido",
+      "Suite": "Suite",
+      "Minidepartamento": "Minidepartamento"
+    },
+    "busco": "{{tipo}} cerca de {{sede}} ({{sigla}})",
+    "resumen": "Hasta {{presupuesto}} · a {{radio}} como máximo · mudanza el {{fecha}}",
+    "estado": {
+      "Abierta": "Recibe ofertas",
+      "Cerrada": "Cerrada"
+    },
+    "ofertas_one": "{{count}} oferta",
+    "ofertas_other": "{{count}} ofertas",
+    "dato": {
+      "presupuesto": "Presupuesto máximo",
+      "radio": "Distancia máxima a la sede",
+      "fecha": "Mudanza estimada",
+      "universidad": "Universidad",
+      "nota": "Tu nota"
+    },
+    "publicada": "Tu solicitud ya está publicada. Vuelve a esta página para revisar si llegaron ofertas.",
+    "recibidas": "Ofertas recibidas",
+    "cargandoOfertas": "Cargando las ofertas",
+    "sinOfertas": "Todavía no hay ofertas. Cuando un propietario te ofrezca un cuarto, lo verás aquí.",
+    "sinOfertasCerrada": "Cerraste esta solicitud sin haber recibido ofertas.",
+    "cerrar": {
+      "accion": "Cerrar solicitud",
+      "aviso": "Dejarás de recibir ofertas y no podrás volver a abrirla. Las que ya tienes se conservan.",
+      "confirmar": "Sí, cerrarla",
+      "seguir": "Seguir recibiendo ofertas"
+    },
+    "oferta": {
+      "precioHoy": "Ahora se publica a {{precio}}",
+      "distancia": "a {{distancia}} de {{sede}} en línea recta",
+      "conversar": "Conversar sobre este cuarto",
+      "verConversacion": "Ver la conversación",
+      "ficha": "Ver el cuarto"
+    },
+    "motivo": {
+      "reservado_por_ti": "Tienes una reserva aceptada en este cuarto. Sigue los detalles en la conversación.",
+      "reservado": "Ya no está disponible: el cuarto está reservado.",
+      "desactivado": "Ya no está disponible: el propietario dejó de publicarlo.",
+      "sin_verificar": "Ya no está disponible: su propiedad no está verificada en este momento.",
+      "eliminado": "Ya no está disponible: el propietario eliminó el cuarto."
+    },
+    "form": {
+      "titulo": "¿Qué cuarto buscas?",
+      "elige": "Elige una opción",
+      "tipo": "Tipo de cuarto",
+      "radio": "Distancia máxima a la sede",
+      "radioAyuda": "Se mide en línea recta.",
+      "presupuesto": "Presupuesto máximo",
+      "presupuestoAyuda": "Se compara con el precio publicado, sea mensual, semestral o anual.",
+      "moneda": "Moneda",
+      "fecha": "Fecha estimada de mudanza",
+      "fechaAyuda": "Es una referencia para el propietario.",
+      "nota": "Nota para los propietarios (opcional)",
+      "notaAyuda": "Hasta 500 caracteres. No escribas teléfonos, correos ni documentos.",
+      "publicar": "Publicar solicitud",
+      "publicando": "Publicando…",
+      "sinTipos": "No se pudieron cargar los tipos de cuarto.",
+      "faltaSede": "Elige la universidad y su sede.",
+      "faltaTipo": "Elige el tipo de cuarto.",
+      "faltaPresupuesto": "Escribe un importe mayor que cero, solo con números y punto para los decimales. Por ejemplo: 850.50",
+      "faltaFecha": "Elige una fecha entre hoy y los próximos dos años."
+    }
   }
 }

@@ -326,6 +326,7 @@
     "descarga": "Get the app",
     "derechos": "© {{year}} Viveaca. All rights reserved.",
     "inicio": "Home",
+    "encuentra": "Find it for me",
     "cuartos": "Rooms",
     "nosotros": "About us",
     "partner": "Become a Partner",
@@ -1014,7 +1015,13 @@
     "documentoRepetir": "Upload your ID photos again",
     "cuartoCambio": "This room can no longer be requested. Refresh the page.",
     "noAceptar": "It can’t be accepted: the room is already booked or its property isn’t verified",
-    "legalVigente": "The document is no longer in force"
+    "legalVigente": "The document is no longer in force",
+    "busquedaNo": "Request not found",
+    "busquedaSede": "Choose an active campus",
+    "busquedaRelacion": "That campus does not belong to that university",
+    "busquedaFecha": "The move-in date can’t be earlier than today",
+    "busquedaNota": "Remove phone numbers, emails, ID numbers or passwords from the note",
+    "busquedaRol": "Only students can post what they need"
   },
   "resenas": {
     "titulo": "Room reviews",
@@ -1041,5 +1048,90 @@
     "version": "version {{version}}",
     "aceptar": "Accept the terms",
     "luego": "Review later"
+  },
+  "encuentra": {
+    "titulo": "Find it for me",
+    "intro": "Post the room you need and the campus it should be near. Owners with a room like that send you their offer.",
+    "noReserva": "Getting an offer or opening the chat does not book the room. If you like it, request the booking from the conversation.",
+    "entra": "Sign in as a student to post what you need and see your offers.",
+    "soloEstudiantes": "Only student accounts can post requests.",
+    "eresPartner": "Yours is a partner account. Requests that match your rooms are in your panel.",
+    "irAlPanel": "See matching requests",
+    "nueva": "Post another request",
+    "mias": "Your requests",
+    "volver": "Your requests",
+    "cargando": "Loading your requests",
+    "reintentar": "Try again",
+    "errorCargar": "We couldn’t load your requests.",
+    "errorSolicitud": "We couldn’t load the request.",
+    "errorOfertas": "We couldn’t load the offers.",
+    "noExiste": "We couldn’t find this request in your account.",
+    "tipo": {
+      "Simple": "Single room",
+      "Compartido": "Shared room",
+      "Suite": "Suite",
+      "Minidepartamento": "Studio apartment"
+    },
+    "busco": "{{tipo}} near {{sede}} ({{sigla}})",
+    "resumen": "Up to {{presupuesto}} · within {{radio}} · moving in on {{fecha}}",
+    "estado": {
+      "Abierta": "Receiving offers",
+      "Cerrada": "Closed"
+    },
+    "ofertas_one": "{{count}} offer",
+    "ofertas_other": "{{count}} offers",
+    "dato": {
+      "presupuesto": "Maximum budget",
+      "radio": "Maximum distance to campus",
+      "fecha": "Estimated move-in",
+      "universidad": "University",
+      "nota": "Your note"
+    },
+    "publicada": "Your request is now live. Come back to this page to check for offers.",
+    "recibidas": "Offers received",
+    "cargandoOfertas": "Loading the offers",
+    "sinOfertas": "No offers yet. When an owner offers you a room, you will see it here.",
+    "sinOfertasCerrada": "You closed this request before receiving any offers.",
+    "cerrar": {
+      "accion": "Close request",
+      "aviso": "You will stop receiving offers and won’t be able to reopen it. The ones you already have are kept.",
+      "confirmar": "Yes, close it",
+      "seguir": "Keep receiving offers"
+    },
+    "oferta": {
+      "precioHoy": "Now listed at {{precio}}",
+      "distancia": "{{distancia}} from {{sede}} in a straight line",
+      "conversar": "Chat about this room",
+      "verConversacion": "See the conversation",
+      "ficha": "See the room"
+    },
+    "motivo": {
+      "reservado_por_ti": "You have an accepted booking for this room. Follow the details in the conversation.",
+      "reservado": "No longer available: the room is booked.",
+      "desactivado": "No longer available: the owner stopped listing it.",
+      "sin_verificar": "No longer available: its property is not verified at the moment.",
+      "eliminado": "No longer available: the owner deleted the room."
+    },
+    "form": {
+      "titulo": "What room are you looking for?",
+      "elige": "Choose an option",
+      "tipo": "Room type",
+      "radio": "Maximum distance to campus",
+      "radioAyuda": "Measured in a straight line.",
+      "presupuesto": "Maximum budget",
+      "presupuestoAyuda": "Compared with the listed price, whether monthly, per semester or yearly.",
+      "moneda": "Currency",
+      "fecha": "Estimated move-in date",
+      "fechaAyuda": "It is a reference for the owner.",
+      "nota": "Note for owners (optional)",
+      "notaAyuda": "Up to 500 characters. Don’t include phone numbers, emails or ID numbers.",
+      "publicar": "Post request",
+      "publicando": "Posting…",
+      "sinTipos": "We couldn’t load the room types.",
+      "faltaSede": "Choose the university and its campus.",
+      "faltaTipo": "Choose the room type.",
+      "faltaPresupuesto": "Enter an amount above zero, using only numbers and a point for decimals. For example: 850.50",
+      "faltaFecha": "Choose a date between today and the next two years."
+    }
   }
 }

@@ -3,7 +3,7 @@ import ModalLogin from './ModalLogin'
 import './hero.css'
 import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { FiCheck, FiChevronDown, FiGlobe, FiHeart, FiMenu, FiX } from 'react-icons/fi'
+import { FiCheck, FiChevronDown, FiGlobe, FiHeart, FiMenu, FiSearch, FiX } from 'react-icons/fi'
 import { IconLogo } from '@/presentation/assets/icons/icon-logo'
 import { useModal } from '@/presentation/hooks/useModal'
 import { useAuth } from '@/presentation/contexts/AuthContext'
@@ -276,6 +276,7 @@ export default function Header() {
                       <div className="stay-dropdown">
                         <Link to="/profile" onClick={() => { setMenu(null); setOpen(false) }}>{t('cabecera.miPerfil')}</Link>
                         <Link to="/favorite" onClick={() => { setMenu(null); setOpen(false) }}><FiHeart aria-hidden="true" />{t('cabecera.favoritos')}</Link>
+                        {user.rol_id === ROLES.USUARIO && <Link to="/encuentra-por-mi" onClick={() => { setMenu(null); setOpen(false) }}><FiSearch aria-hidden="true" />{t('encuentra.titulo')}</Link>}
                         {[ROLES.PARTNER, ROLES.ADMINISTRADOR, ROLES.INSPECTOR].includes(user.rol_id) && <Link to="/IMS">IMS</Link>}
                         <button onClick={logout}>{t('cabecera.cerrarSesion')}</button>
                       </div>

@@ -34,6 +34,10 @@ const RoomDetail = lazy(() => import('./presentation/partner/components/room/Roo
 const CasaPublica = lazy(() => import('./presentation/pages/CasaPublica'));
 const PropertyRoomDetail = lazy(() => import('./presentation/partner/components/property/PropertyRoomDetail'));
 const ProfilePage = lazy(() => import('./presentation/pages/ProfilePage'));
+const EncuentraPage = lazy(() => import('./presentation/pages/EncuentraPage'));
+const SolicitudPage = lazy(() => import('./presentation/pages/SolicitudPage'));
+const Compatibles = lazy(() => import('@/presentation/partner/content/EncuentraContent'));
+const OfrecerCuarto = lazy(() => import('@/presentation/partner/components/encuentra/OfrecerCuarto'));
 
 const InformationProfile = lazy(() => import('./presentation/components/profile/InformationProfile'));
 const SecurityProfile = lazy(() => import('./presentation/components/profile/SecurityProfile'));
@@ -82,6 +86,8 @@ function AppContent() {
           <Suspense fallback={<p role="status">Cargando…</p>}><Modelo key={ruta} ruta={ruta} /></Suspense>
         } />)}
         <Route path="/favorite" element={<FavoritePage />} />
+        <Route path="/encuentra-por-mi" element={<EncuentraPage />} />
+        <Route path="/encuentra-por-mi/:id" element={<SolicitudPage />} />
 
         <Route path="/profile" element={<ProfilePage />}>
           <Route index element={<Navigate to="information" replace />} />
@@ -120,6 +126,8 @@ function AppContent() {
             <Route path='/IMS/property/:id' element={<PropertyRoomDetail />} ></Route>
             <Route path='/IMS/property/uuid/:uuid' element={<PropertyRoomDetail />} />
             <Route path="/IMS/room" element={<Room />} />
+            <Route path="/IMS/encuentra" element={<Compatibles />} />
+            <Route path="/IMS/encuentra/:id" element={<OfrecerCuarto />} />
             <Route path="/IMS/promotion" element={<Promotion />} />
             <Route path="/IMS/security" element={<Security />} />
             <Route path="/IMS/support" element={<Support />} />

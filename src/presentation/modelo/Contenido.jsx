@@ -7,7 +7,7 @@ import paginas from './paginas.json';
 
 const enlaces = {
   Descubre: { Inicio: '/home', Nosotros: '/nosotros', Habitaciones: '/room' },
-  Estudiantes: { Favoritos: '/favorite', 'Mi perfil': '/profile/information', Seguridad: '/profile/security' },
+  Estudiantes: { 'Encuentra por mí': '/encuentra-por-mi', Favoritos: '/favorite', 'Mi perfil': '/profile/information', Seguridad: '/profile/security' },
   Partners: { 'Conviértete en Partner': '/ascendPartner', 'Condiciones para Partners': '/legal/partner-terms', Publicaciones: '/legal/listings', Publicidad: '/legal/advertising' },
   Ayuda: { 'Preguntas frecuentes': '/faq', 'Centro de seguridad': '/safety', Contacto: '/contact', 'Libro de Reclamaciones': '/complaints' },
   Legal: { Términos: '/legal/terms', Privacidad: '/legal/privacy', Cookies: '/legal/cookies', Comunidad: '/legal/community', Reservas: '/legal/reservations', Pagos: '/legal/payments', Reembolsos: '/legal/refunds' },

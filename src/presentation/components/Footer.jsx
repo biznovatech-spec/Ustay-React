@@ -7,7 +7,7 @@ import { IconLogo } from '@/presentation/assets/icons/icon-logo';
 import './footer.css';
 
 const acceso = [
-  ['inicio', '/home'], ['cuartos', '/room'], ['nosotros', '/nosotros'],
+  ['inicio', '/home'], ['cuartos', '/room'], ['encuentra', '/encuentra-por-mi'], ['nosotros', '/nosotros'],
   ['partner', '/ascendPartner'], ['contacto', '/contact'],
 ];
 const ayuda = [
