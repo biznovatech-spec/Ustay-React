@@ -1,4 +1,24 @@
 {
+  "recibo": {
+    "rechazarSolicitud": "Rechazar solicitud completa",
+    "titulo": "Comprobante de pago",
+    "ayuda": "Adjunta solo el abono de esta solicitud. Oculta saldos y datos ajenos al pago. Puedes hacerlo después en Mensajes.",
+    "importe": "Importe abonado",
+    "operacion": "Número de operación",
+    "foto": "Captura JPG, PNG o WebP de hasta 10 MB",
+    "invalido": "No se pudo leer la captura. Prueba con una imagen más pequeña.",
+    "enviar": "Enviar comprobante",
+    "pendiente": "Comprobante en revisión",
+    "aprobado": "Comprobante aprobado",
+    "rechazado": "Comprobante rechazado. Puedes corregirlo y volver a enviarlo.",
+    "motivo": "Motivo del rechazo",
+    "ver": "Ver captura",
+    "ocultar": "Ocultar captura",
+    "verificado": "Verifiqué el ingreso de {{importe}} en mi cuenta y el número de operación.",
+    "aprobar": "Aprobar y reservar",
+    "rechazar": "Rechazar comprobante",
+    "falta": "El estudiante aún no ha enviado el comprobante."
+  },
   "cobro": {
     "titulo": "Mis datos de cobro",
     "demo": "Demostración · No realices pagos",
@@ -16,8 +36,8 @@
     "quitarBanco": "Quitar cuenta",
     "imagen": "Sube una imagen PNG, JPG o WebP de hasta 10 MB. Si pesa demasiado, recorta el QR.",
     "visible": "Los estudiantes con sesión iniciada podrán ver estos datos al elegir cómo pagar en tus cuartos con tarifas configuradas.",
-    "esperar": "Espera la aceptación y la confirmación del acuerdo antes de pagar.",
-    "sinDatos": "El propietario todavía no ha registrado estos datos. Coordina el pago por Mensajes después de confirmar el acuerdo."
+    "esperar": "Confirma con el propietario en Mensajes la disponibilidad, el importe y el destinatario antes de pagar.",
+    "sinDatos": "El propietario aún no registró sus datos. Coordina por Mensajes antes de pagar."
   },
   "reservaModal": {
     "abrir": "Reservar",
@@ -27,7 +47,7 @@
     "siguiente": "Siguiente",
     "enviar": "Enviar solicitud",
     "enviado": "Solicitud enviada",
-    "aviso": "No se cobra nada ahora. Paga directamente al propietario tras la aceptación y la confirmación del acuerdo.",
+    "aviso": "Enviar la solicitud no bloquea el cuarto. Solo queda reservado cuando el propietario verifica el abono y aprueba el comprobante.",
     "visita": "Programa la visita dentro de los próximos 7 días, como máximo el día de mudanza. El cuarto seguirá disponible hasta que el propietario confirme el efectivo recibido durante ese plazo.",
     "recibir": "Confirmar efectivo y reservar",
     "fijo": "Si cancelas, no se devuelve el alquiler pagado.",

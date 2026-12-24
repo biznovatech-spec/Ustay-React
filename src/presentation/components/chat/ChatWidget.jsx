@@ -78,7 +78,7 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar, cambiarReserva }) 
             {t('chat.aceptar')}
           </button>}
           <button type="button" className="chat-reserva-no" onClick={() => responder(mensaje.reserva_id, false)}>
-            {t('chat.rechazar')}
+            {t(mensaje.reserva_directa ? 'recibo.rechazarSolicitud' : 'chat.rechazar')}
           </button>
         </div>
       )}

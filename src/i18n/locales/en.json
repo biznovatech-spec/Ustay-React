@@ -1,4 +1,24 @@
 {
+  "recibo": {
+    "rechazarSolicitud": "Decline entire request",
+    "titulo": "Payment receipt",
+    "ayuda": "Attach only this payment. Hide balances and unrelated details. You can do this later in Messages.",
+    "importe": "Amount paid",
+    "operacion": "Transaction number",
+    "foto": "JPG, PNG or WebP up to 10 MB",
+    "invalido": "Cannot read the screenshot. Try a smaller image.",
+    "enviar": "Send receipt",
+    "pendiente": "Receipt under review",
+    "aprobado": "Receipt approved",
+    "rechazado": "Receipt rejected. You can correct and resend it.",
+    "motivo": "Reason for rejection",
+    "ver": "View screenshot",
+    "ocultar": "Hide screenshot",
+    "verificado": "I verified receipt of {{importe}} in my account and the transaction number.",
+    "aprobar": "Approve and reserve",
+    "rechazar": "Reject receipt",
+    "falta": "The student has not sent a receipt yet."
+  },
   "cobro": {
     "titulo": "My payment details",
     "demo": "Demo · Do not pay",
@@ -16,8 +36,8 @@
     "quitarBanco": "Remove account",
     "imagen": "Upload a PNG, JPG or WebP up to 10 MB. Crop the QR if too large.",
     "visible": "Signed-in students can view these details when choosing how to pay for rooms with configured rates.",
-    "esperar": "Wait until acceptance and agreement confirmation before paying.",
-    "sinDatos": "The owner has not added these details yet. Arrange payment in Messages after confirming the agreement."
+    "esperar": "Confirm availability, amount and recipient with the owner in Messages before paying.",
+    "sinDatos": "The owner has not added payment details yet. Coordinate via Messages before paying."
   },
   "reservaModal": {
     "abrir": "Reserve",
@@ -27,7 +47,7 @@
     "siguiente": "Next",
     "enviar": "Send request",
     "enviado": "Request sent",
-    "aviso": "No charge now. Pay the owner directly after acceptance and confirmation of the agreement.",
+    "aviso": "The room remains available until the owner verifies payment and approves the receipt.",
     "visita": "Visit within the next 7 days, no later than move-in day. The room remains available until the owner confirms cash received within that period.",
     "recibir": "Confirm cash and reserve",
     "fijo": "If you cancel, rent paid is non-refundable.",

@@ -1,3 +1,4 @@
+import { AdjuntarComprobante, RevisarComprobante } from './Comprobante';
 import { FichaCobro } from './DestinoPago';
 import { responderReserva } from '@/infrastructure/services/chat.service';
 import { useEffect, useState } from 'react';
@@ -35,9 +36,11 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
     }
   }
 
-  function aceptar(importe) {
+  function aceptar(importe, comprobanteId) {
     ejecutar(async () => {
-      const { reserva } = await responderReserva(reservaId, true, importe);
+      const { reserva } = comprobanteId
+        ? await responderReserva(reservaId, true, undefined, comprobanteId)
+        : await responderReserva(reservaId, true, importe);
       alCerrar(reserva);
       return { pago };
     });
@@ -69,6 +72,8 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
   const partner = pago?.rol === 'partner';
   const aceptada = pago?.estado_reserva === 'Aceptada';
   const activa = aceptada && pago.version;
+  const digital = ['yape','transferencia'].includes(pago?.metodo);
+  const pendiente = pago?.estado_reserva === 'Pendiente';
   const efectivo = pago?.metodo === 'efectivo';
   const puedeRegistrar = activa && pago.metodo && (!efectivo ||
     (pago.cita_confirmada && Date.parse(pago.cita_en) <= Date.now()));
@@ -96,7 +101,14 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
       {pago.cita_en && <p>{t(pago.cita_confirmada ? 'directos.citaConfirmada' : 'directos.citaPropuesta')} {fecha(pago.cita_en)}</p>}
       {pago.informado_en && !pago.primer_pago_en && <p>{t('directos.pagoInformado')}</p>}
       {pago.estado_reserva === 'Pendiente' && efectivo && <p>{t('reservaModal.visita')}</p>}
-      {pago.estado_reserva === 'Pendiente' && partner && (!efectivo
+      {digital && (pago.comprobante?.estado === 'aprobado' || (pendiente && (partner || pago.comprobante))) &&
+        <RevisarComprobante key={pago.comprobante?.id} pago={pago} ocupado={ocupado}
+          aprobar={id => aceptar(undefined, id)} rechazar={datos => actuar('rechazar_comprobante', datos)} />}
+      {digital && pendiente && !partner && pago.comprobante?.estado !== 'pendiente' && <>
+        <FichaCobro datos={pago.destino} metodo={pago.metodo} />
+        <AdjuntarComprobante reservaId={reservaId} moneda={pago.moneda} alquiler={pago.alquiler} alEnviar={setPago} />
+      </>}
+      {pendiente && partner && !digital && (!efectivo
         ? <button type="button" className="chat-reserva-si" disabled={ocupado} onClick={() => aceptar()}>{t('chat.aceptar')}</button>
         : !pago.cita_confirmada
           ? <button type="button" className="chat-reserva-si" disabled={ocupado} onClick={() => actuar('cita')}>{t('directos.confirmarCita')}</button>

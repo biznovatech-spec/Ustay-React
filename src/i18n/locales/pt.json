@@ -1,4 +1,24 @@
 {
+  "recibo": {
+    "rechazarSolicitud": "Recusar solicitação inteira",
+    "titulo": "Comprovante de pagamento",
+    "ayuda": "Anexe apenas este pagamento. Oculte saldos e dados não relacionados. Você pode fazer isso depois em Mensagens.",
+    "importe": "Valor pago",
+    "operacion": "Número da operação",
+    "foto": "JPG, PNG ou WebP de até 10 MB",
+    "invalido": "Não foi possível ler a imagem. Tente uma menor.",
+    "enviar": "Enviar comprovante",
+    "pendiente": "Comprovante em análise",
+    "aprobado": "Comprovante aprovado",
+    "rechazado": "Comprovante rejeitado. Corrija e envie novamente.",
+    "motivo": "Motivo da rejeição",
+    "ver": "Ver imagem",
+    "ocultar": "Ocultar imagem",
+    "verificado": "Verifiquei o recebimento de {{importe}} na minha conta e o número da operação.",
+    "aprobar": "Aprovar e reservar",
+    "rechazar": "Rejeitar comprovante",
+    "falta": "O estudante ainda não enviou o comprovante."
+  },
   "cobro": {
     "titulo": "Meus dados de recebimento",
     "demo": "Demonstração · Não pague",
@@ -16,8 +36,8 @@
     "quitarBanco": "Remover conta",
     "imagen": "Envie PNG, JPG ou WebP de até 10 MB. Recorte o QR se necessário.",
     "visible": "Estudantes conectados podem ver esses dados ao escolher como pagar nos quartos com tarifas configuradas.",
-    "esperar": "Aguarde o aceite e a confirmação do acordo antes de pagar.",
-    "sinDatos": "O proprietário ainda não cadastrou esses dados. Combine o pagamento em Mensagens após confirmar o acordo."
+    "esperar": "Confirme disponibilidade, valor e destinatário com o proprietário em Mensagens antes de pagar.",
+    "sinDatos": "O proprietário ainda não cadastrou os dados. Combine em Mensagens antes de pagar."
   },
   "reservaModal": {
     "abrir": "Reservar",
@@ -27,7 +47,7 @@
     "siguiente": "Avançar",
     "enviar": "Enviar solicitação",
     "enviado": "Solicitação enviada",
-    "aviso": "Nada será cobrado agora. Pague diretamente ao proprietário após a aceitação e confirmação do acordo.",
+    "aviso": "O quarto fica disponível até o proprietário verificar o pagamento e aprovar o comprovante.",
     "visita": "Agende a visita nos próximos 7 dias, até o dia da mudança. O quarto continua disponível até que o proprietário confirme o recebimento em dinheiro nesse prazo.",
     "recibir": "Confirmar dinheiro e reservar",
     "fijo": "Se cancelar, o aluguel pago não será devolvido.",

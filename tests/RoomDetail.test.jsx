@@ -198,7 +198,7 @@ describe('RoomDetail', () => {
 
     const boton = await screen.findByRole('button', { name: /^reservar$/i });
     api.get.mockResolvedValue({ cobro: { tipo: 'ahorros', banco: 'Banco Demo', cuenta: '0000000000' }, tarifas: { reembolsable: '230.00', no_reembolsable: '207.00', moneda: 'PEN', dias_reembolso: 1 } });
-    api.post.mockClear().mockResolvedValue({ conversacion: { conversacion_id: 9 } });
+    api.post.mockClear().mockResolvedValue({ conversacion: { conversacion_id: 9 }, reserva: { reserva_id: 12 } });
     expect(boton).toBeEnabled();
     await userEvent.click(boton);
     expect(escribir).not.toHaveBeenCalled();
@@ -216,6 +216,7 @@ describe('RoomDetail', () => {
     await userEvent.click(screen.getByText('Siguiente'));
     await userEvent.click(screen.getByText('Enviar solicitud'));
     expect(await screen.findByText('Solicitud enviada')).toBeInTheDocument();
+    expect(screen.getByText('Enviar comprobante')).toBeDisabled();
     expect(api.post).toHaveBeenLastCalledWith('/chat/conversaciones/9/reserva', {
       pago_directo: { metodo: 'transferencia', tarifa: 'no_reembolsable', mudanza: '2032-06-01', precio: '207.00', moneda: 'PEN', dias_reembolso: 1 }
     }, { auth: true });

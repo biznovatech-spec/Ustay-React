@@ -113,7 +113,8 @@ describe('Encuentra por mí: publicar', () => {
 
   it('el catálogo de sedes es el completo, no el de sedes con cuartos', async () => {
     pintar();
-    await screen.findByLabelText('Universidad');
+    // El selector se monta antes de terminar la consulta de sedes.
+    await screen.findByRole('option', { name: 'Universidad de Prueba' });
     const pedidas = api.get.mock.calls.map(([ruta]) => ruta).filter((r) => r.startsWith('/geo/universidades'));
     expect(new Set(pedidas)).toEqual(new Set(['/geo/universidades']));
   });

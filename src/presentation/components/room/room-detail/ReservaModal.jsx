@@ -1,3 +1,4 @@
+import { AdjuntarComprobante } from '@/presentation/components/pagos/Comprobante';
 import DestinoPago from '@/presentation/components/pagos/DestinoPago';
 import MetodoReserva from '@/presentation/components/pagos/MetodoReserva';
 import { useEffect, useRef, useState } from 'react';
@@ -19,6 +20,7 @@ export default function ReservaModal({ cuarto, cerrar }) {
   const [mudanza, fechar] = useState('');
   const [metodo, setMetodo] = useState('');
   const [cita, setCita] = useState('');
+  const [reservaId, guardarId] = useState(null);
   const [paso, avanzar] = useState(0);
   const [error, avisar] = useState('');
   const [enviando, esperar] = useState(false);
@@ -59,9 +61,10 @@ export default function ReservaModal({ cuarto, cerrar }) {
     avisar('');
     try {
       const { conversacion } = await abrirConversacion(cuarto.cuarto_id);
-      await pedirReserva(conversacion.conversacion_id, tarifas ? {
+      const resultado = await pedirReserva(conversacion.conversacion_id, tarifas ? {
         tarifa, metodo, ...(metodo === 'efectivo' ? { cita } : {}), precio: importe, mudanza, moneda: tarifas.moneda, dias_reembolso: tarifas.dias_reembolso,
       } : undefined);
+      guardarId(resultado.reserva?.reserva_id);
       avanzar(pasos.length);
     } catch (e) {
       avisar(e.message);
@@ -86,6 +89,8 @@ export default function ReservaModal({ cuarto, cerrar }) {
             listo ? <div role="status" className="space-y-4">
               <FiCheckCircle className="text-emerald-700" size={32} />
               <p>{texto('espera')}</p>
+              {reservaId && tarifas && metodo !== 'efectivo' &&
+                <AdjuntarComprobante reservaId={reservaId} alquiler={importe} moneda={tarifas.moneda} />}
               <button className={boton} onClick={cerrar}>{texto('cerrar')}</button>
             </div> :
             pasos.map((titulo, i) => <section key={i} className={'rounded-2xl border border-stone-200 p-4 ' + (paso === i ? 'shadow-md' : '')}>
@@ -116,7 +121,7 @@ export default function ReservaModal({ cuarto, cerrar }) {
           </div>
           {tarifas && <>
             <div><strong>{t('directos.' + tarifa)}</strong><p className="text-sm text-stone-600">{politica(tarifa)}</p></div>
-            {metodo && metodo !== 'efectivo' && !listo && paso >= 2 &&
+            {metodo && metodo !== 'efectivo' && paso >= 2 &&
               <DestinoPago key={metodo} cuartoId={cuarto.cuarto_id} metodo={metodo} />}
             {metodo && <p>{t('directos.metodo')} · {t('directos.' + metodo)}</p>}
             {metodo === 'efectivo' && cita && <p>{t('directos.citaPropuesta')} · {cita.replace('T', ' ')} (Perú)</p>}

@@ -20,8 +20,10 @@ export const pedirReserva = (conversacionId, pagoDirecto) =>
   api.post('/chat/conversaciones/' + conversacionId + '/reserva',
     pagoDirecto ? { pago_directo: pagoDirecto } : {}, { auth: true });
 
-export const responderReserva = (reservaId, acepta, efectivo) =>
-  api.post('/chat/reservas/' + reservaId + '/respuesta', { acepta, ...(efectivo !== undefined ? { efectivo } : {}) }, { auth: true });
+export const responderReserva = (reservaId, acepta, efectivo, comprobanteId) =>
+  api.post('/chat/reservas/' + reservaId + '/respuesta', {
+    acepta, ...(comprobanteId !== undefined ? { comprobante_id: comprobanteId } : {}),
+    ...(efectivo !== undefined ? { efectivo } : {}) }, { auth: true });
 
 export const retirarSolicitud = (reservaId) =>
   api.post('/chat/reservas/' + reservaId + '/retirar', {}, { auth: true });
