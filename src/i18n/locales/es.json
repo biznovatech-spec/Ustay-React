@@ -1,5 +1,17 @@
 {
   "contrato": {
+    "acuerdo": "Condiciones confirmadas",
+    "verAcuerdo": "Consultar versión confirmada",
+    "ocultarAcuerdo": "Ocultar versión confirmada",
+    "descargarAcuerdo": "Descargar constancia (.txt)",
+    "cargandoAcuerdo": "Cargando constancia…",
+    "errorAcuerdo": "No se pudo obtener la constancia. Intenta de nuevo.",
+    "acuerdoHistorico": "Consulta histórica de una reserva cancelada.",
+    "fechaPropuesta": "Fecha de propuesta",
+    "autorPropuesta": "Propuesto por",
+    "fechaConfirmacion": "Fecha de confirmación",
+    "autorConfirmacion": "Confirmado por",
+    "sinRegistro": "Sin registro",
     "actualizar": "Actualizar condiciones",
     "version": "Versión {{version}}",
     "inicio": "Inicio",

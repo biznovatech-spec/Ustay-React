@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { regionActiva } from '@/i18n';
 import { proponerCondiciones, responderCondiciones } from '@/infrastructure/services/chat.service';
 
+import AcuerdoConfirmado from './AcuerdoConfirmado';
+
 const campo = 'grid gap-1';
 const entrada = 'w-full rounded border border-gray-300 p-2';
 const boton = 'chat-reserva-no';
@@ -115,6 +117,7 @@ export default function CondicionesContrato({ borrador, actualizar, recargar, ca
           </div>
         </form>
       )}
+      {propuesta?.estado === 'confirmada' && <AcuerdoConfirmado reservaId={borrador.reserva_id} />}
       <p>{t('contrato.sinFirma')}</p>
     </div>
   );

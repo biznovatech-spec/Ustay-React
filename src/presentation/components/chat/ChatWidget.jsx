@@ -8,6 +8,7 @@ import { regionActiva } from '@/i18n';
 import { traducirError } from '@/shared/errores';
 import { fotoPublica } from '@/shared/fotos';
 import BorradorContrato from './BorradorContrato';
+import AcuerdoConfirmado from './AcuerdoConfirmado';
 import './chat.css';
 
 const hora = (valor) =>
@@ -87,6 +88,7 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar }) {
         </div>
       )}
       {estado === 'Aceptada' && <BorradorContrato reservaId={mensaje.reserva_id} />}
+      {estado === 'Cancelada' && mensaje.contrato_confirmado && <AcuerdoConfirmado reservaId={mensaje.reserva_id} />}
       <time dateTime={mensaje.fecha_envio}>{hora(mensaje.fecha_envio)}</time>
     </div>
   );

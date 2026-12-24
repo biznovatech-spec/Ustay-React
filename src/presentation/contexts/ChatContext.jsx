@@ -74,7 +74,11 @@ export function ChatProvider({ children }) {
   // la tarjeta de la reserva se queda en el hilo y cambia de estado donde esta
   const cambiarReserva = useCallback((reserva) => {
     setMensajes((previos) => previos.map((m) =>
-      (m.reserva_id === reserva.reserva_id ? { ...m, reserva_estado: reserva.estado } : m)));
+      (m.reserva_id === reserva.reserva_id ? {
+        ...m,
+        reserva_estado: reserva.estado,
+        contrato_confirmado: reserva.contrato_confirmado ?? m.contrato_confirmado,
+      } : m)));
     recargarLista();
   }, [recargarLista]);
 

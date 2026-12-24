@@ -1,5 +1,17 @@
 {
   "contrato": {
+    "acuerdo": "Confirmed terms",
+    "verAcuerdo": "View confirmed version",
+    "ocultarAcuerdo": "Hide confirmed version",
+    "descargarAcuerdo": "Download record (.txt)",
+    "cargandoAcuerdo": "Loading record…",
+    "errorAcuerdo": "Could not retrieve the record. Try again.",
+    "acuerdoHistorico": "Historical record of a cancelled booking.",
+    "fechaPropuesta": "Proposed on",
+    "autorPropuesta": "Proposed by",
+    "fechaConfirmacion": "Confirmed on",
+    "autorConfirmacion": "Confirmed by",
+    "sinRegistro": "No record",
     "actualizar": "Refresh terms",
     "version": "Version {{version}}",
     "inicio": "Start date",

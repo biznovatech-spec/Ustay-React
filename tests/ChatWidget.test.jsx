@@ -377,6 +377,46 @@ describe('reservar el cuarto desde el chat', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: boton })).not.toBeInTheDocument());
   });
 
+  it('permite consultar y descargar un acuerdo confirmado después de liberar el cuarto', async () => {
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [
+      ...MENSAJES, { ...TARJETA, reserva_estado: 'Cancelada', contrato_confirmado: true },
+    ] });
+    chat.consultarAcuerdo.mockResolvedValue({ acuerdo: {
+      reserva_id: 8, version: 2, estado_reserva: 'Cancelada',
+      datos: { partner: 'Lucía Prueba', estudiante: 'Diego Prueba', moneda: 'PEN' },
+      propuesta_en: '2026-12-23T10:00:00Z', confirmada_en: '2026-12-24T10:00:00Z',
+      deposito: '100.00', inicio: '2027-02-01', fin: '2027-08-01', condiciones: 'Incluye internet.',
+    } });
+    chat.descargarAcuerdo.mockResolvedValue(new Blob(['Constancia'], { type: 'text/plain' }));
+    const crearURL = vi.fn(() => 'blob:acuerdo-prueba');
+    const revocarURL = vi.fn();
+    const urlOriginal = URL;
+    class URLPrueba extends urlOriginal {}
+    URLPrueba.createObjectURL = crearURL;
+    URLPrueba.revokeObjectURL = revocarURL;
+    vi.stubGlobal('URL', URLPrueba);
+    const abrirArchivo = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function abrir() {
+      expect(this.download).toBe('viveaca-reserva-8-v2.txt');
+    });
+    try {
+      const usuario = userEvent.setup();
+      pintar();
+      await abrirHilo(usuario);
+      await usuario.click(screen.getByRole('button', { name: 'Consultar versión confirmada' }));
+      expect(await screen.findByText('Lucía Prueba')).toBeVisible();
+      expect(screen.getByText('Diego Prueba')).toBeVisible();
+      expect(screen.getByText('Fecha de confirmación')).toBeVisible();
+      expect(screen.getByText('Consulta histórica de una reserva cancelada.')).toBeVisible();
+      await usuario.click(screen.getByRole('button', { name: 'Descargar constancia (.txt)' }));
+      expect(chat.descargarAcuerdo).toHaveBeenCalledWith(8);
+      await waitFor(() => expect(abrirArchivo).toHaveBeenCalledOnce());
+      await waitFor(() => expect(revocarURL).toHaveBeenCalledWith('blob:acuerdo-prueba'), { timeout: 2000 });
+    } finally {
+      abrirArchivo.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('la respuesta del dueno llega sin recargar', async () => {
     chat.fetchMensajes.mockResolvedValue({ mensajes: [TARJETA] });
     const usuario = userEvent.setup();

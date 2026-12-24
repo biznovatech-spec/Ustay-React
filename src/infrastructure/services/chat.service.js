@@ -93,3 +93,11 @@ export const proponerCondiciones = (reservaId, propuesta) =>
 
 export const responderCondiciones = (reservaId, respuesta) =>
   api.post('/chat/reservas/' + reservaId + '/contrato/respuesta', respuesta, { auth: true });
+
+const rutaAcuerdo = (reservaId) => '/chat/reservas/' + reservaId + '/contrato/confirmado';
+
+export const consultarAcuerdo = (reservaId) =>
+  api.get(rutaAcuerdo(reservaId), { auth: true });
+
+export const descargarAcuerdo = (reservaId) =>
+  api.get(rutaAcuerdo(reservaId) + '/descarga', { auth: true, como: 'blob' });

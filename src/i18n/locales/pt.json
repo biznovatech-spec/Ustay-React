@@ -1,5 +1,17 @@
 {
   "contrato": {
+    "acuerdo": "Condições confirmadas",
+    "verAcuerdo": "Consultar versão confirmada",
+    "ocultarAcuerdo": "Ocultar versão confirmada",
+    "descargarAcuerdo": "Baixar comprovante (.txt)",
+    "cargandoAcuerdo": "Carregando comprovante…",
+    "errorAcuerdo": "Não foi possível obter o comprovante. Tente novamente.",
+    "acuerdoHistorico": "Registro histórico de uma reserva cancelada.",
+    "fechaPropuesta": "Data da proposta",
+    "autorPropuesta": "Proposto por parceiro",
+    "fechaConfirmacion": "Data da confirmação",
+    "autorConfirmacion": "Confirmado pelo estudante",
+    "sinRegistro": "Sem registro",
     "actualizar": "Atualizar condições",
     "version": "Versão {{version}}",
     "inicio": "Data de início",
