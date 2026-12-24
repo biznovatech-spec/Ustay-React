@@ -1129,6 +1129,7 @@
       "publicando": "Publicando…",
       "sinTipos": "Não foi possível carregar os tipos de quarto.",
       "faltaSede": "Escolha a universidade e o campus.",
+      "faltaSoloSede": "Escolha o campus.",
       "faltaTipo": "Escolha o tipo de quarto.",
       "faltaPresupuesto": "Escreva um valor maior que zero, só com números e ponto para os decimais. Por exemplo: 850.50",
       "faltaFecha": "Escolha uma data entre hoje e os próximos dois anos."

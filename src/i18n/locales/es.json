@@ -1129,6 +1129,7 @@
       "publicando": "Publicando…",
       "sinTipos": "No se pudieron cargar los tipos de cuarto.",
       "faltaSede": "Elige la universidad y su sede.",
+      "faltaSoloSede": "Elige la sede.",
       "faltaTipo": "Elige el tipo de cuarto.",
       "faltaPresupuesto": "Escribe un importe mayor que cero, solo con números y punto para los decimales. Por ejemplo: 850.50",
       "faltaFecha": "Elige una fecha entre hoy y los próximos dos años."

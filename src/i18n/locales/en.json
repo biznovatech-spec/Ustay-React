@@ -1129,6 +1129,7 @@
       "publicando": "Posting…",
       "sinTipos": "We couldn’t load the room types.",
       "faltaSede": "Choose the university and its campus.",
+      "faltaSoloSede": "Choose the campus.",
       "faltaTipo": "Choose the room type.",
       "faltaPresupuesto": "Enter an amount above zero, using only numbers and a point for decimals. For example: 850.50",
       "faltaFecha": "Choose a date between today and the next two years."

@@ -149,6 +149,29 @@ describe('Encuentra por mí: publicar', () => {
     expect(screen.getByRole('button', { name: 'Publicar solicitud' })).toBeEnabled();
   });
 
+  it('con una sola sede, elegir la universidad ya la deja elegida', async () => {
+    pintar();
+    await screen.findByRole('option', { name: 'Universidad de Prueba' });
+    await userEvent.selectOptions(screen.getByLabelText('Universidad'), '2');
+    expect(screen.getByLabelText('Sede')).toHaveValue('3');
+  });
+
+  it('si solo falta la sede, el aviso y el foco van a la sede y no a la universidad', async () => {
+    respuestas['/geo/'].universidades[0].sedes.push({ sede_id: 4, nombre: 'Sede Norte' });
+    const post = vi.spyOn(api, 'post');
+    pintar();
+    await screen.findByRole('option', { name: 'Universidad de Prueba' });
+    await userEvent.selectOptions(screen.getByLabelText('Universidad'), '2');
+    expect(screen.getByLabelText('Sede')).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
+    expect(screen.getByText('Elige la sede.')).toBeInTheDocument();
+    expect(screen.queryByText('Elige la universidad y su sede.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Sede')).toHaveFocus();
+    expect(post).not.toHaveBeenCalled();
+    await userEvent.selectOptions(screen.getByLabelText('Sede'), '4');
+    expect(screen.queryByText('Elige la sede.')).not.toBeInTheDocument();
+  });
+
   it('la universidad guardada en la cuenta sale elegida', async () => {
     respuestas['/geo/preferencia'] = { preferencia: { sede_id: 3 } };
     pintar();

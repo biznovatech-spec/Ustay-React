@@ -19,7 +19,7 @@ const VACIO = {
 const revisar = (datos, { desde, hasta }) => {
   const errores = {};
   const presupuesto = datos.presupuesto.trim();
-  if (!datos.sedeId) errores.sede = 'faltaSede';
+  if (!datos.sedeId) errores.sede = datos.universidadId ? 'faltaSoloSede' : 'faltaSede';
   if (!datos.tipo) errores.tipo = 'faltaTipo';
   if (!/^\d{1,8}(\.\d{1,2})?$/.test(presupuesto) || Number(presupuesto) <= 0) errores.presupuesto = 'faltaPresupuesto';
   if (!datos.fecha || datos.fecha < desde || datos.fecha > hasta) errores.fecha = 'faltaFecha';
@@ -82,7 +82,8 @@ export default function FormularioBusqueda({ alPublicar, alCancelar }) {
     setErrores(encontrados);
     const [primero] = Object.keys(encontrados);
     if (primero) {
-      formulario.current.querySelector(`[data-campo="${primero}"] :is(select, input)`)?.focus();
+      const controles = formulario.current.querySelectorAll(`[data-campo="${primero}"] :is(select, input)`);
+      controles[encontrados.sede === 'faltaSoloSede' ? controles.length - 1 : 0]?.focus();
       return;
     }
 
@@ -109,8 +110,8 @@ export default function FormularioBusqueda({ alPublicar, alCancelar }) {
     <form ref={formulario} className="encuentra-form" onSubmit={enviar} noValidate aria-labelledby="encuentra-form-titulo">
       <h2 id="encuentra-form-titulo" ref={titulo} tabIndex={-1}>{t('encuentra.form.titulo')}</h2>
 
-      <div className="encuentra-campo encuentra-ancho" data-campo="sede">
-        <SelectorUniversidad universidadId={datos.universidadId} sedeId={datos.sedeId} vacio={t('encuentra.form.elige')}
+      <div className="encuentra-campo encuentra-ancho" data-campo="sede" data-falta={errores.sede}>
+        <SelectorUniversidad elegirUnica universidadId={datos.universidadId} sedeId={datos.sedeId} vacio={t('encuentra.form.elige')}
           onChange={(universidadId, sedeId) => cambiar({ universidadId: String(universidadId), sedeId: String(sedeId) }, 'sede')} />
         {errores.sede && <p className="encuentra-error">{errorDe('sede')}</p>}
       </div>
