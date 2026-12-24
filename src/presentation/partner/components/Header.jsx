@@ -2,7 +2,7 @@ import Avisos from '@/presentation/components/pagos/Avisos';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  FiArrowUpRight, FiAward, FiClipboard, FiClock, FiCreditCard, FiFileText, FiFlag, FiHeadphones, FiList, FiLogOut,
+  FiArrowUpRight, FiAward, FiClipboard, FiClock, FiCreditCard, FiFileText, FiFlag, FiHeadphones, FiHome, FiList, FiLogOut,
   FiMail, FiMenu, FiMessageSquare, FiPercent, FiPieChart, FiSearch, FiStar, FiTrendingUp, FiUser, FiUsers, FiX, FiZap,
 } from 'react-icons/fi';
 import {
@@ -16,8 +16,8 @@ import cohete from '../cohete.webp';
 import '../ims.css';
 
 const DEL_PARTNER = [
-  ['/IMS/dashboard', 'Dashboard'],
-  ['/IMS/property', 'Propiedad'],
+  ['/IMS/dashboard', 'Inicio'],
+  ['/IMS/property', 'Propiedades'],
   ['/IMS/room', 'Cuartos'],
   ['/IMS/encuentra', 'Solicitudes'],
   ['/IMS/promotion', 'Promociones'],
@@ -26,7 +26,7 @@ const DEL_PARTNER = [
 
 
 const iconos = {
-  dashboard: FiPieChart, property: IconoCasa, room: IconoCuarto, encuentra: IconoEncuentra, promotion: FiZap,
+  dashboard: FiHome, property: IconoCasa, room: IconoCuarto, encuentra: IconoEncuentra, promotion: FiZap,
   support: FiHeadphones, resumen: FiPieChart, partners: FiUsers, solicitudes: FiClipboard, propiedades: IconoMinidepa,
   anuncios: FiZap, puntos: FiAward, reportes: FiFlag, pendientes: FiClipboard, historial: FiClock,
   recargas: FiCreditCard, comisiones: FiPercent, reclamaciones: FiMessageSquare, auditoria: FiList,
@@ -78,14 +78,14 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
   return (
     <header className="ims-barra" ref={barra} onKeyDown={escapar}>
       <Link to={inicio} className="ims-barra-marca" onClick={cerrar}>
-        <IconLogo className="ims-barra-logo" color="var(--tinta)" /> IMS
+        <IconLogo className="ims-barra-logo" color="var(--tinta)" /> Viveaca
       </Link>
       <button type="button" ref={lateral} className="ims-hamburguesa" aria-expanded={menu === 'lateral'}
         aria-label={menu === 'lateral' ? 'Cerrar menú' : 'Abrir menú'}
         onClick={() => abrir(menu === 'lateral' ? null : 'lateral')}>
         {menu === 'lateral' ? <FiX /> : <FiMenu />}
       </button>
-      <nav className={'ims-lateral' + (menu === 'lateral' ? ' ims-abierto' : '')} aria-label="Navegación del IMS">
+      <nav className={'ims-lateral' + (menu === 'lateral' ? ' ims-abierto' : '')} aria-label="Secciones del panel">
         {enlaces.map(([ruta, titulo, grupo], i) => {
           const Icono = iconos[ruta.split('/').pop()] || IconoTodos;
           return <Fragment key={ruta}>
@@ -103,7 +103,7 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
         </Link>}
       </nav>
       <div className="ims-saludo">
-        <strong>{user?.nombre ? 'Hola, ' + user.nombre.trim().split(/\s+/)[0] : 'Hola'}</strong>
+        <strong>{user?.nombre?.trim().split(/\s+/)[0] ?? 'Tu cuenta'}</strong>
         <span>{rol}</span>
       </div>
       <form className="ims-buscar" role="search" onSubmit={evento => {
@@ -135,7 +135,7 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
         </button>
         {menu === 'perfil' && <div className="ims-desplegable">
           <Link to="/profile/information" onClick={cerrar}><FiUser />Mi perfil</Link>
-          <Link to="/home" onClick={cerrar}><FiArrowUpRight />Salir del IMS</Link>
+          <Link to="/home" onClick={cerrar}><FiArrowUpRight />Volver a la web</Link>
           <button type="button" onClick={logout}><FiLogOut />Cerrar sesión</button>
         </div>}
       </div>

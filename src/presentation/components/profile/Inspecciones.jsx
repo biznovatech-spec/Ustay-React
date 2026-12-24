@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { FiCheck, FiChevronLeft, FiChevronRight, FiLayers, FiMapPin, FiMaximize2, FiRefreshCw, FiSearch, FiX } from 'react-icons/fi';
 import { pendientes, resolver } from '@/infrastructure/services/property.service';
+import { fotoPublica } from '@/shared/fotos';
+import { fecha, nombrePropiedad } from '@/presentation/components/supervision/comun';
 
 const normalizar = texto => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -57,12 +59,12 @@ function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver
       return;
     }
     const accion = resultado === 'Aprobado' ? 'Aprobar' : 'Rechazar';
-    if (!window.confirm('¿' + accion + ' la propiedad #' + p.propiedad_id + ' en ' + p.direccion + '?')) return;
+    if (!window.confirm('¿' + accion + ' la propiedad ' + (p.nombre ? p.nombre + ', en ' : 'de ') + p.direccion + '?')) return;
     setOcupado(true);
     setError('');
     try {
       await resolver(p.propiedad_id, resultado, nota.trim());
-      alResolver(p.propiedad_id, resultado);
+      alResolver(p, resultado);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -74,7 +76,7 @@ function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver
     <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
       <div className="space-y-4 p-5 sm:p-6">
         <div className="flex items-center justify-between text-sm font-semibold">
-          <span className="text-gray-500">Propiedad #{p.propiedad_id}{p.asignada && ' · Asignada a ti'}</span>
+          <span className="text-gray-500">{[p.asignada ? 'Asignada a ti' : 'Abierta a cualquier inspector', p.fecha_programada && 'Visita: ' + fecha(p.fecha_programada)].filter(Boolean).join(' · ')}</span>
           <span className="flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-orange-800"><span className="size-2 rounded-full bg-primary" />Pendiente</span>
         </div>
         <div>
@@ -90,7 +92,7 @@ function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver
         {p.referencia && <p className="text-sm text-gray-600"><strong>Referencia</strong> · {p.referencia}</p>}
         {p.descripcion && <p className="text-sm leading-relaxed">{p.descripcion}</p>}
         {fotos.length ? <div className={'grid gap-2 sm:gap-3 ' + ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3'][fotos.length]}>
-          {fotos.map((src, i) => <Foto key={src + i} src={src} numero={i + 1} />)}
+          {fotos.map((src, i) => <Foto key={src + i} src={fotoPublica(src, p.propiedad_id, i)} numero={i + 1} />)}
         </div> : <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-600">Sin fotografías adjuntas.</p>}
       </div>
       <div className="border-t border-gray-100 p-5 sm:p-6">
@@ -136,11 +138,12 @@ export default function Inspecciones() {
   const actual = resultados[indice];
   const cargando = lista === null && !error;
 
-  function completar(id, resultado) {
+  function completar(propiedad, resultado) {
+    const id = propiedad.propiedad_id;
     setLista(prev => prev.filter(p => p.propiedad_id !== id));
     setNotas(prev => ({ ...prev, [id]: '' }));
     ir(Math.max(0, Math.min(indice, resultados.length - 2)));
-    setAviso('Propiedad #' + id + (resultado === 'Aprobado' ? ' aprobada.' : ' rechazada.'));
+    setAviso(nombrePropiedad(propiedad) + (resultado === 'Aprobado' ? ' quedó aprobada.' : ' quedó rechazada.'));
   }
 
   return (

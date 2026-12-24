@@ -24,7 +24,7 @@ describe('la barra del panel', () => {
   it('marca la seccion abierta, tambien dentro de un detalle', () => {
     pintar({}, '/IMS/room/26');
     expect(screen.getByRole('link', { name: 'Cuartos' })).toHaveClass('ims-activo');
-    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass('ims-activo');
+    expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveClass('ims-activo');
   });
 
   it('el inspector ve sus dos secciones y ninguna del partner', () => {
@@ -38,14 +38,14 @@ describe('la barra del panel', () => {
     expect(screen.queryByRole('link', { name: 'Promociones' })).not.toBeInTheDocument();
   });
 
-  it('separa la salida del IMS del cierre de sesión', async () => {
+  it('separa volver a la web del cierre de sesión', async () => {
     const { default: userEvent } = await import('@testing-library/user-event');
     pintar();
-    expect(screen.queryByText('Salir del IMS')).not.toBeInTheDocument();
+    expect(screen.queryByText('Volver a la web')).not.toBeInTheDocument();
     await userEvent.click(screen.getByText('LR'));
     expect(screen.getByText('Mi perfil')).toHaveAttribute('href', '/profile/information');
-    expect(screen.getByText('Salir del IMS')).toHaveAttribute('href', '/home');
-    await userEvent.click(screen.getByText('Salir del IMS'));
+    expect(screen.getByText('Volver a la web')).toHaveAttribute('href', '/home');
+    await userEvent.click(screen.getByText('Volver a la web'));
     expect(sesion.logout).not.toHaveBeenCalled();
     await userEvent.click(screen.getByText('LR'));
     await userEvent.click(screen.getByText('Cerrar sesión'));
@@ -61,7 +61,7 @@ describe('la barra del panel', () => {
     expect(chat.setAbierto).toHaveBeenCalledWith(true);
     await userEvent.click(screen.getByText('LR'));
     await userEvent.keyboard('{Escape}');
-    expect(screen.queryByText('Salir del IMS')).not.toBeInTheDocument();
+    expect(screen.queryByText('Volver a la web')).not.toBeInTheDocument();
   });
 
   it('en pantalla estrecha el menu se abre y se cierra', async () => {
@@ -80,7 +80,7 @@ describe('la barra del panel', () => {
     const barra = screen.getByRole('banner');
     const salida = screen.getByRole('button', { name: 'Menú de perfil' });
 
-    for (const name of ['Dashboard', 'Cuartos', 'Promociones', 'Soporte', 'Propiedad']) {
+    for (const name of ['Inicio', 'Cuartos', 'Promociones', 'Soporte', 'Propiedades']) {
       const enlace = screen.getByRole('link', { name });
       await userEvent.click(enlace);
       expect(enlace).toHaveAttribute('aria-current', 'page');

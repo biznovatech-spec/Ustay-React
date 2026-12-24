@@ -5,9 +5,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { fetchRoomById, updateRoom } from '@/infrastructure/services/room.service';
 import { subirImagenes } from '@/infrastructure/cloudinary/upload';
 import Alert from '@/presentation/components/common/Alert';
-import { TextInput, TextArea, Select, ServicePicker } from '@/presentation/components/common/form';
+import { TextInput, TextArea, Select } from '@/presentation/components/common/form';
 import { EditPanel, FotosEditor } from '../EditPanel';
-import { FiTag, FiGrid, FiHome } from 'react-icons/fi';
+import ServiciosCuarto from './ServiciosCuarto';
+import { FiCheckSquare, FiTag, FiGrid, FiHome } from 'react-icons/fi';
 
 const TIPOS = [
   { value: '1', label: 'Simple' },
@@ -17,6 +18,7 @@ const TIPOS = [
 ];
 const PERIODOS = ['Mensual', 'Semestral', 'Anual'].map((p) => ({ value: p, label: p }));
 const ESTADOS = ['Disponible', 'No disponible'].map((e) => ({ value: e, label: e }));
+const PARTES = [['datos', 'Datos'], ['precio', 'Precio'], ['servicios', 'Servicios'], ['equipamiento', 'Qué incluye'], ['fotos', 'Fotos']];
 const PERIODO_ID = { Mensual: 1, Semestral: 2, Anual: 3 };
 
 const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
@@ -113,9 +115,9 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
   return (
     <EditPanel datos={datos} fotos={[...imagenes, ...nuevasImagenes]}
       tipo={TIPOS.find(t => t.value === datos.tipoCuarto)?.label} servicios={servicios.length}
-      estado={datos.estado} guardar={guardar} guardando={guardando || aviso}
+      partes={PARTES} estado={datos.estado} guardar={guardar} guardando={guardando || aviso}
       cancelar={() => onClose ? onClose() : navegar('/IMS/room')}>
-      <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><FiHome />Datos del cuarto</h2>
+      <h2 id="datos" className="mb-4"><FiHome />Datos del cuarto</h2>
       <div className="grid gap-x-4 sm:grid-cols-[3fr_2fr]">
         <TextInput
           label="Nombre" aria-label="Nombre"
@@ -138,7 +140,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
         value={datos.descripcion}
         onChange={(e) => cambiar('descripcion', e.target.value)}
       />
-      <h2 className="mb-4 flex items-center gap-2 border-t border-gray-200 pt-5 text-base font-bold"><FiTag />Precio y disponibilidad</h2>
+      <h2 id="precio" className="mb-4 border-t border-linea pt-5"><FiTag />Precio y disponibilidad</h2>
       <div className="grid gap-x-4 sm:grid-cols-3">
         <TextInput
           step="0.01"
@@ -165,23 +167,13 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
       </div>
         <DatosFicha grupo="espacio" datos={datos} cambiar={cambiar} />
         <DatosFicha grupo="pago" datos={datos} cambiar={cambiar} />
-      <h2 className="mb-4 flex items-center gap-2 border-t border-gray-200 pt-5 text-base font-bold"><FiGrid />Servicios</h2>
-      <div className="[&>div]:gap-2 [&_button]:rounded-lg [&_button]:border-gray-300 [&_button]:px-2 [&_button]:py-3 [&_button]:font-medium [&_button]:transition-colors [&_button:hover]:border-secondary [&_button[aria-pressed=true]]:border-orange-400">
-        <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => cambiar('equipamiento', valor)} />
-      <ServicePicker seleccionados={servicios} onAlternar={alternarServicio} />
-      </div>
-      <DatosFicha grupo="internet" datos={datos} cambiar={cambiar} servicios={servicios} />
-      {servicios.map((servicio) => (
-        <TextInput
-          key={servicio}
-          label={`${servicio.charAt(0).toUpperCase()}${servicio.slice(1)}:`}
-          placeholder={`Descripción de ${servicio}`}
-          value={detallesServicio[servicio] || ''}
-          onChange={(e) =>
-            setDetallesServicio((prev) => ({ ...prev, [servicio]: e.target.value }))
-          }
-        />
-      ))}
+      <h2 id="servicios" className="mb-4 border-t border-linea pt-5"><FiGrid />Servicios</h2>
+      <ServiciosCuarto elegidos={servicios} alternar={alternarServicio}
+        cobros={datos.cobros} cobrar={(id, valor) => cambiar('cobros', { ...datos.cobros, [id]: valor })}
+        detalles={detallesServicio} detallar={(id, valor) => setDetallesServicio((prev) => ({ ...prev, [id]: valor }))} />
+      <DatosFicha grupo="internet" datos={datos} cambiar={cambiar} servicios={servicios} sinCobros />
+      <h2 id="equipamiento" className="mb-4 border-t border-linea pt-5"><FiCheckSquare />Qué incluye el cuarto</h2>
+      <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => cambiar('equipamiento', valor)} />
 
       <FotosEditor imagenes={imagenes} nuevas={nuevasImagenes} agregar={setNuevasImagenes}
         quitar={i => {

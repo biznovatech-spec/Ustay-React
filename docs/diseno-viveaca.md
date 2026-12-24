@@ -27,6 +27,14 @@ Los valores viven en `src/presentation/assets/marca.css`. Las clases de Tailwind
 - La fotografía tiene que aportar contexto. Revisa el encuadre real en horizontal, casi cuadrado y móvil. En partners, las dos personas y la llave son el centro de la escena.
 - Usa movimiento para mostrar un cambio de estado o continuidad entre vistas. Respeta la preferencia de movimiento reducido.
 
+## Los paneles
+
+- **Primero lo pendiente.** El inicio de cada rol abre con lo que esa persona tiene que atender y un botón para hacerlo. Después van las cifras, sin caja, y al final el detalle.
+- **Nombres, no números.** Personas, cuartos y propiedades se muestran con su nombre, su dirección o su foto. El número interno no se enseña ni se pide.
+- **Listados.** Usa `supervision/Registros.jsx`: tabla en computadora y fichas en el celular, sin desplazar de lado. La primera columna reconoce la fila con `Ficha`.
+- **Estados.** `supervision/Estado.jsx`, con su punto de color y su palabra.
+- **Palabras.** «Puntos» para el saldo del partner, «recarga» para comprarlos e «Inicio» para la portada del panel. Se tutea.
+
 ## Revisión antes de entregar
 
 Lee primero solo los títulos y las acciones. Comprueba que explican el recorrido. Revisa después el contraste, el foco de teclado y el encuadre a distintos anchos y alturas.

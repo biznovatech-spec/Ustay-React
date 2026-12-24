@@ -68,13 +68,13 @@ it('una recarga por confirmar no cambia el saldo ni se anuncia como depósito', 
     .mockResolvedValue({ message: 'Solicitud registrada.', estado: 'Pendiente', fecha_recarga: '2026-12-20T10:00:00Z' });
   render(<ListPromotion />);
   await screen.findByText('Suite 1');
-  await userEvent.click(screen.getByRole('button', { name: /Deposite aquí/ }));
+  await userEvent.click(screen.getByRole('button', { name: /Recargar puntos/ }));
   await userEvent.type(screen.getByLabelText('Monto en soles'), '15');
   await userEvent.click(screen.getByText('Solicitar 30 puntos'));
   await screen.findByText('sin red');
   await userEvent.click(screen.getByText('Solicitar 30 puntos'));
   expect(await screen.findByText('Solicitud registrada.')).toBeInTheDocument();
-  expect(screen.getByText(/Último depósito · —/)).toBeInTheDocument();
+  expect(screen.getByText(/Última recarga · —/)).toBeInTheDocument();
   // el reintento lleva la misma clave: el servidor no la registra dos veces
   expect(recargar.mock.calls[0][0]).toMatchObject({ monto_soles: 15, clave: expect.any(String) });
   expect(recargar.mock.calls[1][0].clave).toBe(recargar.mock.calls[0][0].clave);

@@ -33,10 +33,16 @@
 .crecimiento-tabla .crecimiento-texto { min-width: 230px; color: var(--suave); }
 .crecimiento-falta { color: var(--teja-oscura); font-size: var(--t-nota); }
 
-/* la cifra va escrita; la barra solo ayuda a comparar */
-.crecimiento-parte { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
-.crecimiento-barra { flex: none; width: clamp(60px, 18vw, 220px); height: 10px; border-radius: 0 var(--r1) var(--r1) 0; background: var(--arena); overflow: hidden; }
-.crecimiento-barra > span { display: block; height: 100%; border-radius: 0 var(--r1) var(--r1) 0; background: var(--teja); }
+/* el embudo: la cifra va escrita y la barra deja ver donde se angosta */
+.crecimiento-salto { padding: 2px 24px 6px; font-size: var(--t-lectura); letter-spacing: -.01em; }
+.ims-layout .crecimiento-tabla :is(h3, .crecimiento-nota) { padding-inline: 24px; }
+.crecimiento .crecimiento-embudo tbody :is(th, td) { padding-block: 14px; vertical-align: bottom; }
+.crecimiento .crecimiento-embudo tbody th { width: 72%; }
+.crecimiento-embudo tbody td { font-weight: 600; }
+.crecimiento-embudo tbody td:last-child { color: var(--suave); font-weight: 400; }
+.crecimiento-barra { display: block; height: 14px; margin-top: 10px; border-radius: 0 4px 4px 0; background: var(--arena); overflow: hidden; }
+.crecimiento-barra > span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--naranja); transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+.crecimiento-embudo [data-salto] th { color: var(--teja); font-weight: 600; }
 
 .crecimiento-general { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); padding: 16px 0; border-block: 1px solid rgb(29 26 23 / 0.08); }
 .crecimiento-general dt { color: var(--suave); font-size: var(--t-texto); }
@@ -44,12 +50,13 @@
 .crecimiento-general small { color: var(--suave); font-size: var(--t-nota); }
 .crecimiento-orden { display: grid; gap: 4px; width: min(100%, 320px); font-size: var(--t-texto); font-weight: 500; }
 
-.crecimiento-parte > span:first-child { white-space: nowrap; }
 .crecimiento-tabla .ims-estado::before { flex: none; }
 @media (max-width: 640px) {
-  .crecimiento-barra { display: none; }
+  .crecimiento .crecimiento-embudo tbody th { position: static; width: 56%; }
+  .crecimiento-salto, .ims-layout .crecimiento-tabla :is(h3, .crecimiento-nota) { padding-inline: 18px; }
   .crecimiento .crecimiento-tabla :is(th, td) { padding: 10px 8px; }
   .crecimiento-tabla tbody th { min-width: 112px; }
   /* el nombre se queda a la vista mientras se recorren las columnas */
   .crecimiento-tabla tbody th { position: sticky; left: 0; z-index: 1; background: white; }
 }
+@media (prefers-reduced-motion: reduce) { .crecimiento-barra > span { transition: none; } }

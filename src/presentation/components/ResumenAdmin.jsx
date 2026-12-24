@@ -84,20 +84,22 @@ export default function ResumenAdmin() {
   if (!datos) return <p role="status">Cargando…</p>;
   const { cuartos = 0, cuartos_disponibles: libres = 0 } = datos;
   return <div className="ims-tablero ims-tablero-admin">
-    <section className="ims-bloque ims-principal">
-      <h2>Cuartos disponibles</h2>
-      <p className="ims-cifra ims-cifra-mayor"><strong>{cifra(libres)}</strong> <span>de {cifra(cuartos)}</span></p>
-      <Medidor ancho cantidad={libres} total={cuartos} descripcion={libres + ' de ' + cuartos + ' cuartos disponibles'} />
-      <p>{cifra(cuartos - libres)} no están disponibles ahora.</p>
-      <Evolucion dias={historial?.dias} actual={libres} />
-    </section>
+    <div className="ims-columna">
+      <section className="ims-bloque ims-principal">
+        <h2>Cuartos disponibles</h2>
+        <p className="ims-cifra ims-cifra-mayor"><strong>{cifra(libres)}</strong> <span>de {cifra(cuartos)}</span></p>
+        <Medidor ancho cantidad={libres} total={cuartos} descripcion={libres + ' de ' + cuartos + ' cuartos disponibles'} />
+        <p>{cifra(cuartos - libres)} no están disponibles ahora.</p>
+        <Evolucion dias={historial?.dias} actual={libres} />
+      </section>
+      <Parte titulo="Propiedades" ruta="propiedades" logrado="verificadas" resto="sin verificar"
+        cantidad={datos.propiedades_verificadas} total={datos.propiedades} />
+      <Parte titulo="Anuncios" ruta="anuncios" logrado="activos" resto="sin actividad ahora"
+        cantidad={datos.anuncios_activos} total={datos.anuncios} />
+    </div>
     <Pendientes />
     <RecorridoBreve />
     <FaltaOferta />
     <Comunidad datos={datos} antes={historial?.dias?.[0]} />
-    <Parte titulo="Propiedades" ruta="propiedades" logrado="verificadas" resto="sin verificar"
-      cantidad={datos.propiedades_verificadas} total={datos.propiedades} />
-    <Parte titulo="Anuncios" ruta="anuncios" logrado="activos" resto="sin actividad ahora"
-      cantidad={datos.anuncios_activos} total={datos.anuncios} />
   </div>;
 }

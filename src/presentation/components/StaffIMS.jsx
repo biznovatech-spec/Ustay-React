@@ -5,7 +5,6 @@ import PropertyHeader from '@/presentation/partner/components/PropertyHeader';
 import { api, consultaDe } from '@/infrastructure/http';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Paginator } from '@/presentation/components/common/Paginator';
-import { useClaveOperacion } from '@/presentation/hooks/useClaveOperacion';
 import { Button } from '@/presentation/components/common/Button';
 import Inspecciones from './profile/Inspecciones';
 import PartnerRequests from './profile/PartnerRequests';
@@ -17,20 +16,15 @@ import EstadoCarga from './supervision/EstadoCarga';
 import Estado from './supervision/Estado';
 import Propiedades from './supervision/Propiedades';
 import Usuarios from './supervision/Usuarios';
+import Puntos from './supervision/Puntos';
+import Recargas from './supervision/Recargas';
+import { Anuncios, Auditoria, Historial, Partners } from './supervision/listados';
 import Reservas from './supervision/Reservas';
 import TextosLegales from './supervision/TextosLegales';
 import Testimonios from './supervision/Testimonios';
 import { acceso, campo, momento } from './supervision/comun';
 
 const admin = '/ims/admin';
-const inspector = '/ims/inspector';
-const columnas = {
-  partners: { partner_id: 'ID', nombre: 'Partner', propiedades: 'Propiedades', puntos: 'Saldo de puntos' },
-  anuncios: { promocion_id: 'ID', cuarto: 'Cuarto', nombre_plan: 'Plan', fecha_inicio: 'Inicio', fecha_fin: 'Fin', estado: 'Estado' },
-  puntos: { ajuste_id: 'ID', partner_id: 'Partner', administrador_id: 'Administrador', puntos: 'Ajuste', motivo: 'Motivo' },
-  auditoria: { auditoria_id: 'ID', fecha: 'Fecha', actor: 'Quién', accion: 'Acción', recurso: 'Recurso', recurso_id: 'ID del recurso', detalle: 'Detalle' },
-  historial: { informe_id: 'Informe', propiedad_id: 'ID de propiedad', nombre: 'Propiedad', resultado: 'Resultado', observaciones: 'Observaciones' },
-};
 // ruta, titulo, para que sirve y grupo del menu
 const navAdmin = [
   ['resumen', 'Resumen', 'Lo que falta atender y cómo está Viveaca hoy.'],
@@ -55,81 +49,6 @@ const navInspector = [
   ['pendientes', 'Propiedades pendientes', 'Revisa cada propiedad y registra tu decisión.'],
   ['historial', 'Mi historial', 'Los informes que has registrado.'],
 ];
-// las cifras se alinean a la derecha y los textos largos bajan de linea
-const cifras = ['propiedades', 'puntos'];
-const largos = ['motivo', 'detalle', 'observaciones'];
-const claseDe = clave => cifras.includes(clave) ? 'ims-tabla-cifra' : largos.includes(clave) ? 'ims-tabla-texto'
-  : clave.endsWith('_id') ? 'ims-tabla-id' : undefined;
-const conEstado = valor => valor && <Estado valor={valor} />;
-const numero = new Intl.NumberFormat('es-PE');
-const cifra = valor => valor == null ? undefined : numero.format(valor);
-const formatos = {
-  propiedades: cifra, puntos: cifra,
-  estado: conEstado, resultado: conEstado,
-  fecha: momento,
-  detalle: valor => Object.entries(valor ?? {}).map(([clave, dato]) => clave + ': ' + dato).join(' · ') || '—',
-};
-
-function Tabla({ recurso, version = 0, base = admin }) {
-  const consultar = useCallback(parametros => api.get(base + '/' + recurso + consultaDe(parametros), acceso), [base, recurso]);
-  const consulta = usePaginado(consultar, { parametros: { version } });
-  if (consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
-  if (!consulta.datos?.items.length) return <p role="status">No hay registros.</p>;
-  const campos = Object.entries(columnas[recurso]);
-  return <>
-    <div className="ims-tabla ims-tabla-media">
-      <div className="overflow-x-auto" role="region" aria-label="Registros" tabIndex={0}>
-        <table>
-          <thead><tr>{campos.map(([clave, etiqueta]) =>
-            <th key={clave} scope="col" className={claseDe(clave)}>{etiqueta}</th>)}</tr></thead>
-          <tbody>{consulta.datos.items.map(item => <tr key={item[campos[0][0]]}>
-            {campos.map(([clave]) => <td key={clave} className={claseDe(clave)}>{formatos[clave]?.(item[clave]) ?? item[clave] ?? '—'}</td>)}
-          </tr>)}</tbody>
-        </table>
-      </div>
-    </div>
-    <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
-  </>;
-}
-
-function AjustesPuntos() {
-  const conClave = useClaveOperacion();
-  const [version, refrescar] = useState(0);
-  const [estado, setEstado] = useState({});
-  async function guardar(e) {
-    e.preventDefault();
-    if (estado.guardando) return;
-    const formulario = e.currentTarget;
-    const d = new FormData(formulario);
-    setEstado({ guardando: true });
-    try {
-      await api.post(admin + '/puntos', conClave({
-        partner_id: Number(d.get('partner_id')), puntos: Number(d.get('puntos')), motivo: d.get('motivo'),
-      }, version), acceso);
-      formulario.reset();
-      refrescar(v => v + 1);
-      setEstado({ aviso: 'Ajuste registrado.' });
-    } catch (error) {
-      setEstado({ error: error.message });
-    }
-  }
-  return <div className="space-y-6">
-    <form onSubmit={guardar} className="space-y-4 ims-superficie p-5">
-      <h2 className="text-lg font-semibold">Ajustar saldo de un partner</h2>
-      <p className="text-sm text-slate-600">Usa el ID de la lista de Partners. Ingresa puntos positivos para abonar o negativos para descontar.</p>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="grid gap-1 text-sm font-semibold">ID del partner<input className={campo} name="partner_id" type="number" min="1" required /></label>
-        <label className="grid gap-1 text-sm font-semibold">Puntos<input className={campo} name="puntos" type="number" min="-100000" max="100000" required /></label>
-        <label className="grid gap-1 text-sm font-semibold">Motivo<input className={campo} name="motivo" maxLength={250} required /></label>
-      </div>
-      <Button type="submit" disabled={estado.guardando}>Registrar ajuste</Button>
-      {estado.aviso && <p role="status">{estado.aviso}</p>}
-      {estado.error && <p role="alert" className="text-red-700">{estado.error}</p>}
-    </form>
-    <Tabla recurso="puntos" version={version} />
-  </div>;
-}
-
 function Reportes() {
   const consultar = useCallback(pag => api.get('/participacion/reportes' + consultaDe(pag), acceso), []);
   const consulta = usePaginado(consultar);
@@ -148,52 +67,14 @@ function Reportes() {
     {estado.aviso && <p role="status">{estado.aviso}</p>}
     {estado.error && <p role="alert">{estado.error}</p>}
     {!consulta.datos?.items.length && <p>No hay reportes pendientes.</p>}
-    {consulta.datos?.items.map(item => <article key={item.reporte_id} className="space-y-2 rounded-xl border bg-white p-5">
-      <h3 className="font-bold">Propiedad #{item.propiedad_id}</h3>
+    {consulta.datos?.items.map(item => <article key={item.reporte_id} className="space-y-2 p-6">
+      <h3 className="font-semibold">{item.propiedad || 'Propiedad ' + item.propiedad_id}</h3>
       <p className="break-words"><strong>Comentario</strong> · {item.comentario}</p>
       <p className="break-words"><strong>Motivo</strong> · {item.motivo}</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" disabled={estado.ocupado} onClick={() => resolver(item.reporte_id, false)}>Conservar</Button>
         <Button disabled={estado.ocupado} onClick={() => resolver(item.reporte_id, true)}>Retirar comentario</Button>
       </div>
-    </article>)}
-    <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
-  </section>;
-}
-
-function Recargas() {
-  const consultar = useCallback(pag => api.get(admin + '/recargas' + consultaDe(pag), acceso), []);
-  const consulta = usePaginado(consultar);
-  const [estado, setEstado] = useState({});
-  async function resolver(e, id) {
-    e.preventDefault();
-    if (estado.ocupado) return;
-    const decision = e.nativeEvent.submitter.value;
-    const referencia = new FormData(e.currentTarget).get('referencia').trim();
-    if (decision === 'Acreditada' && !referencia) return setEstado({ error: 'Escribe la referencia del pago para acreditar.' });
-    setEstado({ ocupado: true });
-    try {
-      await api.put(admin + '/recargas/' + id, { estado: decision, referencia: referencia || undefined }, acceso);
-      await consulta.recargar();
-      setEstado({ aviso: decision === 'Acreditada' ? 'Recarga acreditada.' : 'Recarga rechazada.' });
-    } catch (error) { setEstado({ error: error.message }); }
-  }
-  if (consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
-  return <section className="space-y-4">
-    {estado.aviso && <p role="status">{estado.aviso}</p>}
-    {estado.error && <p role="alert" className="text-red-700">{estado.error}</p>}
-    {!consulta.datos?.items.length && <p>No hay recargas.</p>}
-    {consulta.datos?.items.map(item => <article key={item.recarga_id} className="space-y-3 p-5">
-      <h3 className="font-bold">{item.nombre} · S/ {item.monto_soles} · {item.puntos_obtenidos} puntos</h3>
-      <p className="text-sm text-slate-600">
-        Recarga {item.recarga_id} · Partner {item.partner_id} · {momento(item.fecha_recarga)} · {item.estado === 'Pendiente' ? 'Por confirmar' : item.estado}
-        {item.origen === 'Prueba' && ' · De prueba'}{item.referencia_pago && ' · Referencia ' + item.referencia_pago}
-      </p>
-      {item.estado === 'Pendiente' && <form className="flex flex-wrap items-end gap-2" onSubmit={e => resolver(e, item.recarga_id)}>
-        <label className="grid gap-1 text-sm font-semibold">Referencia del pago<input className={campo} name="referencia" maxLength={80} /></label>
-        <Button type="submit" value="Acreditada" disabled={estado.ocupado}>Acreditar</Button>
-        <Button type="submit" value="Rechazada" variant="outline" disabled={estado.ocupado}>Rechazar</Button>
-      </form>}
     </article>)}
     <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
   </section>;
@@ -273,11 +154,12 @@ function Reclamaciones() {
     <EstadoCarga consulta={consulta} />
     {!consulta.cargando && !consulta.error && <>
       {!consulta.datos?.items.length && <p role="status">No hay reclamaciones con esos filtros.</p>}
-      {consulta.datos?.items.map(item => <article key={item.solicitud} className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <div className="min-w-0">
-          <h3 className="break-words font-bold">{item.asunto}</h3>
-          <p className="break-words text-sm text-slate-600">{item.categoria} · {item.nombre} · {momento(item.fecha)} · {item.estado}</p>
+      {consulta.datos?.items.map(item => <article key={item.solicitud} className="flex flex-wrap items-center gap-4 p-6">
+        <div className="min-w-0 flex-1 basis-60">
+          <h3 className="break-words font-semibold">{item.asunto}</h3>
+          <p className="break-words text-sm text-slate-600">{item.categoria} · {item.nombre} · {momento(item.fecha)}</p>
         </div>
+        <Estado valor={item.estado} />
         <Button variant="outline" aria-label={'Abrir ' + item.numero} onClick={() => abrir(item.solicitud)}>Abrir</Button>
       </article>)}
       <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
@@ -302,16 +184,16 @@ export default function StaffIMS({ esAdmin }) {
         <Route index element={<Navigate to={nav[0][0]} replace />} />
         {esAdmin ? <>
           <Route path="resumen" element={<ResumenAdmin />} />
-          <Route path="partners" element={<Tabla key="partners" recurso="partners" />} />
+          <Route path="partners" element={<Partners />} />
           <Route path="solicitudes" element={<PartnerRequests />} />
           <Route path="propiedades" element={<Propiedades />} />
-          <Route path="anuncios" element={<Tabla key="anuncios" recurso="anuncios" />} />
-          <Route path="puntos" element={<AjustesPuntos />} />
+          <Route path="anuncios" element={<Anuncios />} />
+          <Route path="puntos" element={<Puntos />} />
           <Route path="reportes" element={<Reportes />} />
           <Route path="comisiones" element={<ComisionesDirectas admin />} />
           <Route path="recargas" element={<Recargas />} />
           <Route path="reclamaciones" element={<Reclamaciones />} />
-          <Route path="auditoria" element={<Tabla key="auditoria" recurso="auditoria" />} />
+          <Route path="auditoria" element={<Auditoria />} />
           <Route path="universidades" element={<AdminUniversidades />} />
           <Route path="crecimiento" element={<CrecimientoAdmin />} />
           <Route path="usuarios" element={<Usuarios />} />
@@ -320,7 +202,7 @@ export default function StaffIMS({ esAdmin }) {
           <Route path="testimonios" element={<Testimonios />} />
         </> : <>
           <Route path="pendientes" element={<Inspecciones />} />
-          <Route path="historial" element={<Tabla base={inspector} recurso="historial" />} />
+          <Route path="historial" element={<Historial />} />
         </>}
         <Route path="*" element={<Navigate to={base} replace />} />
       </Routes>

@@ -461,6 +461,7 @@
     "favoritos": "Favoritos",
     "menuUsuario": "Menú de usuario",
     "miPerfil": "Mi Perfil",
+    "miPanel": "Mi panel",
     "cerrarSesion": "Cerrar Sesión",
     "abrirMenu": "Abrir menú",
     "cerrarMenu": "Cerrar menú"
@@ -681,7 +682,7 @@
     "pendienteTitulo": "Tu solicitud está en revisión",
     "pendienteTexto": "Un administrador revisará tus datos. Verás la respuesta en esta página.",
     "aprobadaTitulo": "Ya eres partner",
-    "aprobadaTexto": "Entra al panel IMS para registrar tus propiedades y cuartos.",
+    "aprobadaTexto": "Entra a tu panel para registrar tus propiedades y cuartos.",
     "rechazadaTitulo": "Tu solicitud fue rechazada",
     "rechazadaTexto": "Revisa el motivo, corrige lo que haga falta y vuelve a enviarla.",
     "enviadaEl": "Enviada el {{fecha}}",
@@ -1368,6 +1369,8 @@
       "cohorteNota": "Sigue a quienes vieron la ficha por primera vez en el periodo y cuenta lo que hicieron con ese cuarto en los {{dias}} días siguientes. Se puede reservar sin escribir antes, así que un paso puede superar al anterior.",
       "incompleta": "Todavía hay visitas con menos de {{dias}} días: estas cifras pueden subir.",
       "sinCohorte": "El avance no se puede calcular: en este periodo aún no se registraba la fecha de las visitas.",
+      "cohorteVacia": "En este periodo ningún estudiante vio una ficha por primera vez, así que todavía no hay un avance que medir.",
+      "salto": "Donde más se quedan: de {{total}} en «{{desde}}», {{menos}} no llegaron a «{{hasta}}».",
       "parcial": "La fecha de las visitas se registra desde el {{fecha}}. De los días anteriores no hay datos."
     },
     "sedes": {

@@ -48,6 +48,25 @@ it('guarda precio decimal y disponibilidad del cuarto desde el panel de acciones
   })));
 });
 
+it('cada servicio se marca, se cobra y se detalla en su línea sin perder los que ya tenía', async () => {
+  vi.spyOn(cuartos, 'fetchRoomById').mockResolvedValue({
+    cuarto: { nombre: 'Suite', precio: 300, disponibilidad: 1 }, fotos: [],
+    servicios: [{ servicio: 'luz', modalidad_cobro: 'consumo', descripcion: 'Medidor propio' }, { servicio: 'lavanderia', modalidad_cobro: null, descripcion: 'Los sábados' }],
+  });
+  const guardar = vi.spyOn(cuartos, 'updateRoom').mockResolvedValue({});
+  abrir(<EditRoom />);
+  expect(await screen.findByLabelText('Detalle: Luz')).toHaveValue('Medidor propio');
+  expect(screen.getByLabelText('Cómo se cobra: Luz')).toHaveValue('consumo');
+  expect(screen.queryByLabelText('Detalle: Agua')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Agua' }));
+  await userEvent.selectOptions(screen.getByLabelText('Cómo se cobra: Agua'), 'Incluido en el precio');
+  await userEvent.click(screen.getByText('Actualizar'));
+  await waitFor(() => expect(guardar).toHaveBeenCalledWith('7', expect.objectContaining({
+    servicios: ['luz', 'lavanderia', 'agua'], cobros: { luz: 'consumo', lavanderia: null, agua: 'incluido' },
+    serviceDetails: { luz: 'Medidor propio', lavanderia: 'Los sábados' },
+  })));
+});
+
 it('avisa si la API acepta el guardado pero todavía devuelve el nombre anterior', async () => {
   vi.spyOn(propiedades, 'getPropertyById').mockResolvedValue({
     propiedad: { propiedad_id: 7, nombre: 'Casa anterior', direccion: 'Calle A', n_pisos: 2 },

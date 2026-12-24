@@ -35,7 +35,7 @@ function Contacto() {
       <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-melocoton text-teja"><FiHeadphones size={24} /></span>
       <h2 className="text-xl font-semibold tracking-tight">¿Necesitas más ayuda?</h2>
       <p className="mb-5 mt-2 text-sm leading-6 text-suave">Cuéntanos en qué paso te quedaste y qué mensaje apareció.</p>
-      <a href={enlaceCorreo('Soporte Viveaca · Panel IMS')}
+      <a href={enlaceCorreo('Soporte Viveaca · Panel del partner')}
         className="ui-button w-full">
         <FiMail size={19} /> Escribir por correo <FiArrowUpRight className="ml-auto" />
       </a>

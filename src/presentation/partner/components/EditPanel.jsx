@@ -5,7 +5,7 @@ import { fotoPublica } from '@/shared/fotos';
 import '../ims.css';
 import { FiArrowLeft, FiCheckCircle, FiEdit2, FiEye, FiLayers, FiMapPin, FiGrid, FiImage, FiMaximize2, FiSave, FiUpload, FiX } from 'react-icons/fi';
 
-export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, guardar, guardando, cancelar, feedback, children }) {
+export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, partes, guardar, guardando, cancelar, feedback, children }) {
   // la vista previa ensena lo que vera el visitante, no la url guardada
   const portadaCruda = useImagen(fotos[0]);
   const portada = typeof portadaCruda === 'string' ? fotoPublica(portadaCruda, datos.id) : portadaCruda;
@@ -23,6 +23,9 @@ export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, gu
             <h1>{propiedad ? 'Editar propiedad' : 'Editar cuarto'}</h1>
           </div>
         </header>
+        {partes && <nav className="ims-editor-partes" aria-label="Partes del formulario">
+          {partes.map(([ancla, nombre]) => <a key={ancla} href={'#' + ancla}>{nombre}</a>)}
+        </nav>}
         <form id={id} noValidate={propiedad} onSubmit={guardar} className="p-5 text-sm sm:p-7 [&_h2>svg]:size-5 [&_h2]:tracking-tight [&_input]:transition-colors [&_select]:transition-colors [&_textarea]:transition-colors [&_input:focus]:bg-gray-50 [&_textarea:focus]:bg-gray-50 [&_label]:font-semibold [&_label.block]:mb-2 [&_input]:rounded-lg [&_select]:rounded-lg [&_textarea]:rounded-lg [&_input]:border-gray-300 [&_textarea]:border-gray-300 [&_select]:border-gray-300 [&_input]:py-2.5 [&_select]:py-2.5 [&_input:focus]:outline-secondary [&_textarea:focus]:outline-secondary [&_select:focus]:outline-secondary">
           {children}
         </form>
@@ -104,7 +107,7 @@ export function FotosEditor({ imagenes, nuevas, agregar, quitar, limite }) {
     agregar(prev => [...prev, ...archivos]);
   }
   return <section className="my-6 border-t border-linea pt-6">
-    <h2 className="mb-4"><FiImage />Fotografías {limite && <span className="text-sm font-normal text-suave">{fotos.length}/{limite}</span>}</h2>
+    <h2 id="fotos" className="mb-4"><FiImage />Fotografías {limite && <span className="text-sm font-normal text-suave">{fotos.length}/{limite}</span>}</h2>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {fotos.map((archivo, i) => <Foto key={(archivo.name || archivo) + i} archivo={archivo} numero={i+1} quitar={() => { quitar(i); avisar(''); }} />)}
       {(!limite || fotos.length < limite) && <label className="ims-foto-subir">

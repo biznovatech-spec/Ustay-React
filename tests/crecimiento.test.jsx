@@ -93,6 +93,7 @@ describe('pantalla Crecimiento', () => {
     abrir();
     const cohorte = await screen.findByRole('table', { name: 'Avance de quienes vieron una ficha' });
     expect(fila(cohorte, 'Pidió la reserva')).toEqual(['3', '37.5 %']);
+    expect(screen.getByText('Donde más se quedan: de 8 en «Vio la ficha», 4 no llegaron a «Escribió por primera vez».')).toBeInTheDocument();
     expect(screen.getByText(/Todavía hay visitas con menos de 30 días/)).toBeInTheDocument();
     cleanup();
     respuestas.recorrido = { ...recorrido, cohorte: null, actividad: [etapa('vista', null, null, { registrado_desde: '2026-12-25' }), ...recorrido.actividad.slice(1)] };

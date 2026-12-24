@@ -461,6 +461,7 @@
     "favoritos": "Favoritos",
     "menuUsuario": "Menu do usuário",
     "miPerfil": "Meu perfil",
+    "miPanel": "Meu painel",
     "cerrarSesion": "Sair",
     "abrirMenu": "Abrir menu",
     "cerrarMenu": "Fechar menu"
@@ -681,7 +682,7 @@
     "pendienteTitulo": "Sua solicitação está em análise",
     "pendienteTexto": "Um administrador vai revisar seus dados. Você verá a resposta nesta página.",
     "aprobadaTitulo": "Você já é parceiro",
-    "aprobadaTexto": "Acesse o painel IMS para cadastrar seus imóveis e quartos.",
+    "aprobadaTexto": "Acesse seu painel para cadastrar seus imóveis e quartos.",
     "rechazadaTitulo": "Sua solicitação foi recusada",
     "rechazadaTexto": "Veja o motivo, corrija o que for necessário e envie de novo.",
     "enviadaEl": "Enviada em {{fecha}}",
@@ -1368,6 +1369,8 @@
       "cohorteNota": "Acompanha quem viu o anúncio pela primeira vez no período e conta o que fez com esse quarto nos {{dias}} dias seguintes. É possível reservar sem escrever antes, então uma etapa pode superar a anterior.",
       "incompleta": "Ainda há visitas com menos de {{dias}} dias: estes números podem subir.",
       "sinCohorte": "Não é possível calcular o avanço: neste período a data das visitas ainda não era registrada.",
+      "cohorteVacia": "Neste período nenhum estudante viu um anúncio pela primeira vez, então ainda não há avanço para medir.",
+      "salto": "Onde mais param: de {{total}} em «{{desde}}», {{menos}} não chegaram a «{{hasta}}».",
       "parcial": "A data das visitas é registrada desde {{fecha}}. Não há dados dos dias anteriores."
     },
     "sedes": {

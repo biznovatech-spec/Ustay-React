@@ -25,7 +25,8 @@ export default function PropertyRoomCard({ propiedad, numero, onCambio }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [sinFoto, setSinFoto] = useState(false);
-  const titulo = propiedad.nombre || 'Propiedad ' + numero;
+  const calle = direccion || direccion_completa;
+  const titulo = propiedad.nombre || calle || 'Propiedad ' + numero;
   const icono = 'ims-icono';
 
   async function ejecutar(borrar) {
@@ -60,9 +61,9 @@ export default function PropertyRoomCard({ propiedad, numero, onCambio }) {
       </Link>
       <div className="ims-cuerpo">
         <h2><Link to={'/IMS/property/' + id}>{titulo}</Link></h2>
-        <p className="ims-direccion">{direccion || direccion_completa || 'Sin dirección'}</p>
+        <p className="ims-direccion">{propiedad.nombre ? calle || 'Sin dirección' : propiedad.referencia || propiedad.zona}</p>
         <p className="ims-meta">
-          <span>{(n_pisos ?? '—') + ' pisos'}</span>
+          <span>{(n_pisos ?? '—') + (Number(n_pisos) === 1 ? ' piso' : ' pisos')}</span>
           <span>{'Cuartos: ' + (propiedad.total_cuartos ?? '—')}</span>
         </p>
         <p><span className={'ims-estado ' + colores[estado]}>{estado}</span></p>

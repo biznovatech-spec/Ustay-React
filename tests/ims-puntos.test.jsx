@@ -64,7 +64,7 @@ describe('la cabecera de puntos', () => {
     render(<PointsHeader saldo={saldo} abrir={abrir} />);
 
     expect(screen.getByText('1130')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Deposite aquí/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Recargar puntos/ }));
     expect(abrir).toHaveBeenCalledWith('recargar');
 
     await userEvent.click(screen.getByRole('button', { name: /Ver historial/ }));
@@ -73,6 +73,6 @@ describe('la cabecera de puntos', () => {
 
   it('sin depositos todavia no inventa una fecha', () => {
     render(<PointsHeader saldo={{ ...saldo, ultimaRecarga: null }} abrir={vi.fn()} />);
-    expect(screen.getByText(/Último depósito · —/)).toBeInTheDocument();
+    expect(screen.getByText(/Última recarga · —/)).toBeInTheDocument();
   });
 });

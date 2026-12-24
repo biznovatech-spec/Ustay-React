@@ -461,6 +461,7 @@
     "favoritos": "Favorites",
     "menuUsuario": "User menu",
     "miPerfil": "My profile",
+    "miPanel": "My panel",
     "cerrarSesion": "Sign out",
     "abrirMenu": "Open menu",
     "cerrarMenu": "Close menu"
@@ -681,7 +682,7 @@
     "pendienteTitulo": "Your request is under review",
     "pendienteTexto": "An administrator will review your information. You’ll see the answer on this page.",
     "aprobadaTitulo": "You are a partner",
-    "aprobadaTexto": "Go to the IMS panel to register your properties and rooms.",
+    "aprobadaTexto": "Go to your panel to register your properties and rooms.",
     "rechazadaTitulo": "Your request was rejected",
     "rechazadaTexto": "Read the reason, fix what is needed and send it again.",
     "enviadaEl": "Sent on {{fecha}}",
@@ -1368,6 +1369,8 @@
       "cohorteNota": "Follows those who viewed a listing for the first time in the period and counts what they did with that room in the next {{dias}} days. A booking can be requested without writing first, so a step can exceed the previous one.",
       "incompleta": "Some views are less than {{dias}} days old: these figures may still rise.",
       "sinCohorte": "Progress cannot be calculated: view dates were not yet recorded in this period.",
+      "cohorteVacia": "No student viewed a listing for the first time in this period, so there is no progress to measure yet.",
+      "salto": "Biggest drop: of {{total}} in “{{desde}}”, {{menos}} did not reach “{{hasta}}”.",
       "parcial": "View dates are recorded since {{fecha}}. There is no data for earlier days."
     },
     "sedes": {

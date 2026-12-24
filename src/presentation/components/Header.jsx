@@ -127,7 +127,7 @@ export default function Header() {
                     <Link to="/profile" onClick={() => { setMenu(null); setOpen(false) }}><FiUser aria-hidden="true" />{t('cabecera.miPerfil')}</Link>
                     <Link to="/favorite" onClick={() => { setMenu(null); setOpen(false) }}><FiHeart aria-hidden="true" />{t('cabecera.favoritos')}</Link>
                     {user.rol_id === ROLES.USUARIO && <Link to="/encuentra-por-mi" onClick={() => { setMenu(null); setOpen(false) }}><IconoEncuentra />{t('encuentra.titulo')}</Link>}
-                    {[ROLES.PARTNER, ROLES.ADMINISTRADOR, ROLES.INSPECTOR].includes(user.rol_id) && <Link to="/IMS"><FiGrid aria-hidden="true" />IMS</Link>}
+                    {[ROLES.PARTNER, ROLES.ADMINISTRADOR, ROLES.INSPECTOR].includes(user.rol_id) && <Link to="/IMS"><FiGrid aria-hidden="true" />{t('cabecera.miPanel')}</Link>}
                     <button onClick={logout}><FiLogOut aria-hidden="true" />{t('cabecera.cerrarSesion')}</button>
                   </div>
                 )}

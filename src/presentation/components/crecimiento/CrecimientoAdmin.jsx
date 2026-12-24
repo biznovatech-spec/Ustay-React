@@ -24,11 +24,12 @@ function Cifra({ valor, falta = 'crecimiento.sinDatos' }) {
   return valor === null ? <span className="crecimiento-falta">{t(falta)}</span> : cifra(valor);
 }
 
-function Tabla({ titulo, nota, cargando, children }) {
+function Tabla({ titulo, nota, aviso, clase = '', cargando, children }) {
   const id = useId();
   return (
-    <div className="ims-tabla crecimiento-tabla" aria-busy={cargando || undefined}>
+    <div className={'ims-tabla crecimiento-tabla ' + clase} aria-busy={cargando || undefined}>
       <h3 id={id}>{titulo}</h3>
+      {aviso && <p className="crecimiento-salto">{aviso}</p>}
       {nota && <p className="crecimiento-nota">{nota}</p>}
       {/* en el celular la tabla se desplaza: con el foco dentro, tambien con las flechas */}
       <div className="overflow-x-auto" role="region" aria-labelledby={id} tabIndex={0}>
@@ -58,6 +59,35 @@ function Bloque({ titulo, intro, consulta, children }) {
   );
 }
 
+// una barra por paso, del mismo tono; el salto donde se quedan mas personas se dice con palabras
+function Embudo({ cohorte: { etapas, ventana_dias: dias, completa }, cargando }) {
+  const { t } = useTranslation();
+  const saltos = etapas.slice(1).map((e, i) => ({ desde: etapas[i], hasta: e, menos: etapas[i].unicos - e.unicos }));
+  const mayor = saltos.reduce((peor, s) => (s.menos > peor.menos ? s : peor), saltos[0]);
+  return (
+    <Tabla titulo={t('crecimiento.recorrido.cohorte')} cargando={cargando} clase="crecimiento-embudo"
+      nota={[t('crecimiento.recorrido.cohorteNota', { dias }), !completa && t('crecimiento.recorrido.incompleta', { dias })].filter(Boolean).join(' ')}
+      aviso={mayor?.menos > 0 && t('crecimiento.recorrido.salto', {
+        menos: cifra(mayor.menos), total: cifra(mayor.desde.unicos),
+        desde: t(`crecimiento.etapa.${mayor.desde.etapa}`), hasta: t(`crecimiento.etapa.${mayor.hasta.etapa}`),
+      })}>
+      <thead><tr>
+        {['etapa', 'unicos', 'porcentaje'].map((c) => <th key={c} scope="col">{t(`crecimiento.columna.${c}`)}</th>)}
+      </tr></thead>
+      <tbody>{etapas.map(({ etapa, unicos, porcentaje }) => (
+        <tr key={etapa} data-salto={mayor?.menos > 0 && etapa === mayor.hasta.etapa ? '' : undefined}>
+          <th scope="row">
+            {t(`crecimiento.etapa.${etapa}`)}
+            <span className="crecimiento-barra" aria-hidden="true"><span style={{ width: Math.min(100, porcentaje ?? 0) + '%' }} /></span>
+          </th>
+          <td>{cifra(unicos)}</td>
+          <td>{porcentaje === null ? '—' : cifra(porcentaje) + ' %'}</td>
+        </tr>
+      ))}</tbody>
+    </Tabla>
+  );
+}
+
 function Recorrido({ filtros }) {
   const { t } = useTranslation();
   const consulta = useConsulta(useCallback(() => obtenerRecorrido(filtros), [filtros]));
@@ -72,6 +102,11 @@ function Recorrido({ filtros }) {
             {parcial && <p className="crecimiento-aviso">{t('crecimiento.recorrido.parcial', { fecha: fechaLarga(vista.registrado_desde) })}</p>}
             {atribucion === 'proximidad' && <p className="crecimiento-aviso">{t('crecimiento.proximidad')}</p>}
             {sinActividad && <p role="status" className="crecimiento-aviso">{t('crecimiento.sinActividad')}</p>}
+            {cohorte
+              ? cohorte.etapas[0].unicos > 0
+                ? <Embudo cohorte={cohorte} cargando={consulta.cargando} />
+                : !sinActividad && <p className="crecimiento-nota">{t('crecimiento.recorrido.cohorteVacia')}</p>
+              : <p className="crecimiento-aviso">{t('crecimiento.recorrido.sinCohorte')}</p>}
             <Tabla titulo={t('crecimiento.recorrido.actividad')} nota={t('crecimiento.recorrido.actividadNota')} cargando={consulta.cargando}>
               <thead><tr>
                 {['etapa', 'unicos', 'eventos', 'sinFecha'].map((c) => <th key={c} scope="col">{t(`crecimiento.columna.${c}`)}</th>)}
@@ -85,29 +120,6 @@ function Recorrido({ filtros }) {
                 </tr>
               ))}</tbody>
             </Tabla>
-            {cohorte
-              ? <Tabla titulo={t('crecimiento.recorrido.cohorte')} cargando={consulta.cargando}
-                  nota={[
-                    t('crecimiento.recorrido.cohorteNota', { dias: cohorte.ventana_dias }),
-                    !cohorte.completa && t('crecimiento.recorrido.incompleta', { dias: cohorte.ventana_dias }),
-                  ].filter(Boolean).join(' ')}>
-                  <thead><tr>
-                    {['etapa', 'unicos', 'porcentaje'].map((c) => <th key={c} scope="col">{t(`crecimiento.columna.${c}`)}</th>)}
-                  </tr></thead>
-                  <tbody>{cohorte.etapas.map(({ etapa, unicos, porcentaje }) => (
-                    <tr key={etapa}>
-                      <th scope="row">{t(`crecimiento.etapa.${etapa}`)}</th>
-                      <td>{cifra(unicos)}</td>
-                      <td>
-                        <span className="crecimiento-parte">
-                          <span>{porcentaje === null ? '—' : cifra(porcentaje) + ' %'}</span>
-                          <span className="crecimiento-barra" aria-hidden="true"><span style={{ width: (porcentaje ?? 0) + '%' }} /></span>
-                        </span>
-                      </td>
-                    </tr>
-                  ))}</tbody>
-                </Tabla>
-              : <p className="crecimiento-aviso">{t('crecimiento.recorrido.sinCohorte')}</p>}
           </>
         );
       }}

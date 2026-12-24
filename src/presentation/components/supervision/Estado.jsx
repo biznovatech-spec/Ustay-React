@@ -1,7 +1,8 @@
 const TONOS = {
-  Verificado: 'si', Activa: 'si', Aprobado: 'si', Pendiente: 'espera', Rechazado: 'no', 'No verificado': 'no',
+  Verificado: 'si', Activa: 'si', Aprobado: 'si', Acreditada: 'si', Pendiente: 'espera',
+  Rechazado: 'no', Rechazada: 'no', 'No verificado': 'no',
 };
 
-export default function Estado({ valor }) {
-  return valor ? <span className={'ims-estado ims-estado-' + (TONOS[valor] ?? 'neutro')}>{valor}</span> : '—';
+export default function Estado({ valor, children }) {
+  return valor ? <span className={'ims-estado ims-estado-' + (TONOS[valor] ?? 'neutro')}>{children ?? valor}</span> : '—';
 }

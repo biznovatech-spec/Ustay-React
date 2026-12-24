@@ -42,7 +42,7 @@ function Opciones({ titulo, lista, valor, cambiar, fijo }) {
   </fieldset>;
 }
 
-export function DatosFicha({ grupo, datos, cambiar, servicios = [] }) {
+export function DatosFicha({ grupo, datos, cambiar, servicios = [], sinCobros }) {
   return <div className="datos-ficha">
     {grupos[grupo].map(([id, titulo, tipo]) => {
       if (id === 'wifi_tipo' && !servicios.includes('wifi')) return null;
@@ -56,7 +56,7 @@ export function DatosFicha({ grupo, datos, cambiar, servicios = [] }) {
           step={dinero ? '0.01' : undefined} placeholder={dinero ? '0 si no se pide' : 'Sin especificar'} />
       </label>;
     })}
-    {grupo === 'internet' && servicios.map(id => <Opciones key={id} titulo={buscarServicio(id)?.label || id}
+    {grupo === 'internet' && !sinCobros && servicios.map(id => <Opciones key={id} titulo={buscarServicio(id)?.label || id}
       lista={[[ 'incluido', 'Incluido'], ['aparte', 'Aparte'], ['consumo', 'Por consumo']]}
       valor={datos.cobros?.[id]} cambiar={v => cambiar('cobros', { ...datos.cobros, [id]: v })} />)}
   </div>;

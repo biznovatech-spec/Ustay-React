@@ -17,7 +17,7 @@ export default function PointsHeader({ saldo, abrir }) {
       const datos = await fetchPlanesPromocion();
       guardar(
         datos.planes
-          .map((p) => p.nombre + ' · ' + p.duracion_dias + ' días por ' + p.costo_puntos + ' pts')
+          .map((p) => p.nombre + ' · ' + p.duracion_dias + ' días por ' + p.costo_puntos + ' puntos')
           .join('   /   ') || 'Sin planes disponibles.'
       );
     } catch {
@@ -32,7 +32,7 @@ export default function PointsHeader({ saldo, abrir }) {
           {saldo.error ? (
             <button data-variant="outline" className="ui-button" onClick={saldo.recargar}>Reintentar saldo</button>
           ) : (
-            <p>Tus puntos<strong>{saldo.cargando ? '…' : saldo.puntos}<small>ptos.</small></strong></p>
+            <p>Tu saldo<strong>{saldo.cargando ? '…' : saldo.puntos}<small>puntos</small></strong></p>
           )}
           <button data-variant="outline" className="ui-button" onClick={() => abrir('recargas')}>
             <FiList size={16} />Ver historial
@@ -41,15 +41,15 @@ export default function PointsHeader({ saldo, abrir }) {
 
         <div className="ims-puntos-datos">
           <div>
-            <h3>Costo de créditos</h3>
+            <h3>Cuánto cuestan</h3>
             <div className="ims-puntos-tarifa">
-              <span>S/ 15.00 = <strong>30 ptos.</strong></span>
-              <span>S/ 5.00 = <strong>10 ptos.</strong></span>
+              <span>S/ 15.00 = <strong>30 puntos</strong></span>
+              <span>S/ 5.00 = <strong>10 puntos</strong></span>
             </div>
           </div>
           <div className="ims-puntos-ayuda">
             <button aria-expanded={ayuda === 'uso'} onClick={() => mostrar(ayuda === 'uso' ? '' : 'uso')}>
-              <FiHelpCircle />¿Para qué sirven los créditos?
+              <FiHelpCircle />¿Para qué sirven los puntos?
             </button>
             <button aria-expanded={ayuda === 'planes'} onClick={consultarPlanes}>
               <FiHelpCircle />¿Qué planes hay?
@@ -59,9 +59,9 @@ export default function PointsHeader({ saldo, abrir }) {
 
         <div className="ims-puntos-depositar">
           <button className="ui-button" onClick={() => abrir('recargar')}>
-            <FiCreditCard size={16} />Deposite aquí
+            <FiCreditCard size={16} />Recargar puntos
           </button>
-          <small>Último depósito · {fecha(saldo.ultimaRecarga)}</small>
+          <small>Última recarga · {fecha(saldo.ultimaRecarga)}</small>
         </div>
       </div>
 

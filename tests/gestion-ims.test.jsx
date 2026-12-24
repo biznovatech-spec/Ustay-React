@@ -73,3 +73,17 @@ it('no publica un texto legal con datos pendientes y firma el que sí está comp
   expect(post).toHaveBeenCalledWith('/legal/documentos', expect.objectContaining({ tipo: 'privacidad', version: '1.0', huella: await huellaDe(paginas['/legal/privacy']) }), auth);
   expect(put).toHaveBeenCalledWith('/legal/documentos/5/publicar', {}, auth);
 });
+
+it('las propiedades se buscan y se filtran, con su foto y su partner', async () => {
+  const get = vi.spyOn(api, 'get').mockImplementation(async (ruta) => (ruta.includes('/inspectores') ? { inspectores: [] }
+    : { items: [{ propiedad_id: 2, nombre: null, direccion: 'Jr. Huascar 111', zona: 'Jesús María', partner: 'Lucia Ramos', foto: 'https://fotos.test/casa.jpg', cuartos: 3, estado_verificacion: 'Verificado' }] }));
+  pintar(<Propiedades />);
+  expect(await screen.findByText('Jr. Huascar 111')).toBeInTheDocument();
+  expect(screen.getByText('Lucia Ramos')).toBeInTheDocument();
+  expect(document.querySelector('img[src="https://fotos.test/casa.jpg"]')).toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText('Buscar'), 'huascar');
+  await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+  await waitFor(() => expect(get).toHaveBeenCalledWith(expect.stringMatching(/buscar=huascar/), auth));
+  await userEvent.click(screen.getByLabelText('Por verificar'));
+  await waitFor(() => expect(get).toHaveBeenCalledWith(expect.stringMatching(/buscar=huascar.*estado=pendientes/), auth));
+});

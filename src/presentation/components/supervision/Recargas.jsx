@@ -1,0 +1,54 @@
+import { useCallback, useState } from 'react';
+import { api, consultaDe } from '@/infrastructure/http';
+import { Button } from '@/presentation/components/common/Button';
+import { Paginator } from '@/presentation/components/common/Paginator';
+import { usePaginado } from '@/presentation/hooks/usePaginado';
+import EstadoCarga from './EstadoCarga';
+import Estado from './Estado';
+import { acceso, campo, cifra, momento } from './comun';
+
+const ESTADOS = { Pendiente: 'Por confirmar', Acreditada: 'Acreditada', Rechazada: 'Rechazada' };
+const soles = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2 });
+
+export default function Recargas() {
+  const [filtro, filtrar] = useState('');
+  const consulta = usePaginado(useCallback(p => api.get('/ims/admin/recargas' + consultaDe(p), acceso), []), { parametros: { estado: filtro } });
+  const [estado, setEstado] = useState({});
+  async function resolver(e, id) {
+    e.preventDefault();
+    if (estado.ocupado) return;
+    const decision = e.nativeEvent.submitter.value;
+    const referencia = new FormData(e.currentTarget).get('referencia').trim();
+    if (decision === 'Acreditada' && !referencia) return setEstado({ id, error: 'Escribe la referencia del pago para acreditar.' });
+    setEstado({ ocupado: true });
+    try {
+      await api.put('/ims/admin/recargas/' + id, { estado: decision, referencia: referencia || undefined }, acceso);
+      await consulta.recargar();
+      setEstado({ aviso: decision === 'Acreditada' ? 'Recarga acreditada.' : 'Recarga rechazada.' });
+    } catch (error) { setEstado({ id, error: error.message }); }
+  }
+  const items = consulta.datos?.items;
+  return <section className="space-y-5">
+    <label className="grid w-fit gap-1 text-sm font-semibold">Estado<select className={campo} value={filtro} onChange={e => { setEstado({}); filtrar(e.target.value); }}>
+      <option value="">Todas</option>{Object.entries(ESTADOS).map(([clave, nombre]) => <option key={clave} value={clave}>{nombre}</option>)}
+    </select></label>
+    {estado.aviso && <p role="status">{estado.aviso}</p>}
+    {consulta.error || !items ? <EstadoCarga consulta={consulta} /> : items.length ? <>
+      <ul className="ims-superficie ims-recargas" aria-busy={consulta.cargando || undefined}>{items.map(r => <li key={r.recarga_id}>
+        <div>
+          <h3>{r.nombre}</h3>
+          <p>{momento(r.fecha_recarga)}{r.origen === 'Prueba' && ' · De prueba'}{r.referencia_pago && ' · Referencia ' + r.referencia_pago}</p>
+        </div>
+        <p className="ims-recargas-monto"><strong>S/ {soles.format(r.monto_soles)}</strong>{cifra(r.puntos_obtenidos)} puntos</p>
+        <Estado valor={r.estado}>{ESTADOS[r.estado]}</Estado>
+        {r.estado === 'Pendiente' && <form onSubmit={e => resolver(e, r.recarga_id)}>
+          <label className="grid gap-1 text-sm font-semibold">Referencia del pago<input className={campo} name="referencia" maxLength={80} placeholder="Número de operación" /></label>
+          <Button type="submit" value="Acreditada" variant="outline" disabled={estado.ocupado}>Acreditar</Button>
+          <Button type="submit" value="Rechazada" variant="ghost" disabled={estado.ocupado}>Rechazar</Button>
+          {estado.error && estado.id === r.recarga_id && <p role="alert" className="text-red-700">{estado.error}</p>}
+        </form>}
+      </li>)}</ul>
+      <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
+    </> : <p role="status">No hay recargas{filtro && ' con ese estado'}.</p>}
+  </section>;
+}

@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react';
 import { api, consultaDe } from '@/infrastructure/http';
 import { Button } from '@/presentation/components/common/Button';
-import { Paginator } from '@/presentation/components/common/Paginator';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
-import EstadoCarga from './EstadoCarga';
+import Registros, { Ficha } from './Registros';
 import SuspenderCuenta from './SuspenderCuenta';
-import { ROLES, acceso, campo, dia } from './comun';
+import { ROLES, acceso, campo, cifra, dia } from './comun';
 
 const roles = Object.entries(ROLES);
 const PERMISOS = {
@@ -52,7 +51,6 @@ export default function Usuarios() {
   const [abierta, elegir] = useState(null);
   const [aviso, avisar] = useState('');
   const consulta = usePaginado(useCallback(p => api.get('/ims/admin/usuarios' + consultaDe(p), acceso), []), { parametros: filtros });
-  const items = consulta.datos?.items ?? [];
   const Panel = abierta?.accion === 'rol' ? CambioRol : SuspenderCuenta;
   function abrir(accion, cuenta) { avisar(''); elegir({ accion, cuenta }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   return <section className="space-y-5">
@@ -69,34 +67,19 @@ export default function Usuarios() {
     {aviso && <p role="status">{aviso}</p>}
     {abierta && <Panel key={abierta.accion + abierta.cuenta.usuario_id} cuenta={abierta.cuenta} cerrar={() => elegir(null)}
       alGuardar={mensaje => { elegir(null); avisar(mensaje); consulta.recargar(); }} />}
-    <EstadoCarga consulta={consulta} />
-    {!consulta.cargando && !consulta.error && (items.length ? <>
-      <div className="ims-tabla ims-tabla-media"><div className="overflow-x-auto" role="region" aria-label="Cuentas" tabIndex={0}>
-        <table>
-          <thead><tr>
-            <th scope="col">ID</th><th scope="col">Cuenta</th><th scope="col">Rol</th><th scope="col">Registro</th>
-            <th scope="col" className="ims-tabla-cifra">Propiedades</th><th scope="col" className="ims-tabla-cifra">Reservas pedidas</th>
-            <th scope="col"><span className="sr-only">Acciones</span></th>
-          </tr></thead>
-          <tbody>{items.map(item => <tr key={item.usuario_id}>
-            <td className="ims-tabla-id">{item.usuario_id}</td>
-            <td><span className="font-medium">{item.nombre}</span>
-              <small className="block text-suave">{item.correo}{!item.correo_verificado && ' · sin verificar'}</small></td>
-            <td>{ROLES[item.rol_id] ?? '—'}{item.suspendida_desde
-              && <span className="ims-estado ims-estado-no ml-2" title={item.suspension_motivo}>Suspendida</span>}</td>
-            <td>{dia(item.fecha_registro)}</td>
-            <td className="ims-tabla-cifra">{item.propiedades}</td>
-            <td className="ims-tabla-cifra">{item.reservas}</td>
-            <td><div className="flex gap-2">
-              <Button size="sm" variant="outline" aria-label={'Cambiar el rol de ' + item.nombre} onClick={() => abrir('rol', item)}>Cambiar rol</Button>
-              {(item.rol_id !== 3 || item.suspendida_desde) && <Button size="sm" variant="outline"
-                aria-label={(item.suspendida_desde ? 'Reactivar a ' : 'Suspender a ') + item.nombre}
-                onClick={() => abrir('suspension', item)}>{item.suspendida_desde ? 'Reactivar' : 'Suspender'}</Button>}
-            </div></td>
-          </tr>)}</tbody>
-        </table>
-      </div></div>
-      <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
-    </> : <p role="status">No hay cuentas con esos filtros.</p>)}
+    <Registros consulta={consulta} titulo="Cuentas" clave="usuario_id" vacio="No hay cuentas con esos filtros." columnas={[
+      ['Cuenta', u => <Ficha titulo={u.nombre}>{u.correo}{!u.correo_verificado && ' · sin verificar'}</Ficha>],
+      ['Rol', u => <span className="ims-avance">{ROLES[u.rol_id]}{u.suspendida_desde
+        && <span className="ims-estado ims-estado-no" title={u.suspension_motivo}>Suspendida</span>}</span>],
+      ['Registro', u => dia(u.fecha_registro)],
+      ['Propiedades', u => cifra(u.propiedades), 'ims-tabla-cifra'],
+      ['Reservas pedidas', u => cifra(u.reservas), 'ims-tabla-cifra'],
+      ['Acciones', u => <span className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" aria-label={'Cambiar el rol de ' + u.nombre} onClick={() => abrir('rol', u)}>Cambiar rol</Button>
+        {(u.rol_id !== 3 || u.suspendida_desde) && <Button size="sm" variant="outline"
+          aria-label={(u.suspendida_desde ? 'Reactivar a ' : 'Suspender a ') + u.nombre}
+          onClick={() => abrir('suspension', u)}>{u.suspendida_desde ? 'Reactivar' : 'Suspender'}</Button>}
+      </span>],
+    ]} />
   </section>;
 }
