@@ -54,13 +54,13 @@ export function ChatProvider({ children }) {
   }, [cambiarActiva]);
 
   // el enlace del cuarto: abre el hilo que ya existe o crea el nuevo
-  const escribirSobreCuarto = useCallback(async (cuartoId) => {
+  const escribirSobreCuarto = useCallback(async (cuartoId, ofertaId) => {
     setAbierto(true);
     setError('');
     // mientras se abre, el panel ya se comporta como un hilo: si no, se veria la lista de cuartos
     setPreparando(true);
     try {
-      const { conversacion } = await abrirConversacion(cuartoId);
+      const { conversacion } = await abrirConversacion(cuartoId, ofertaId);
       // la lista primero: de ella sale el nombre y el cuarto que lleva la cabecera
       await recargarLista();
       await verConversacion(conversacion.conversacion_id);

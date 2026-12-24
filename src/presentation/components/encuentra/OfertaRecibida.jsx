@@ -35,13 +35,13 @@ export default function OfertaRecibida({ oferta, sede, onConversar, ocupado }) {
         {!oferta.disponible && <p id={idMotivo} className="encuentra-motivo">{t(`encuentra.motivo.${oferta.motivo}`)}</p>}
         <div className="encuentra-acciones">
           {oferta.disponible || !oferta.conversacion_id ? (
-            <Button size="sm" onClick={() => onConversar(oferta.cuarto_id)} busy={ocupado} disabled={!oferta.disponible}
+            <Button size="sm" onClick={() => onConversar(oferta.cuarto_id, oferta.oferta_id)} busy={ocupado} disabled={!oferta.disponible}
               aria-describedby={oferta.disponible ? undefined : idMotivo}>
               {t('encuentra.oferta.conversar')}
             </Button>
           ) : (
             // el hilo se conserva aunque el cuarto ya no se pueda reservar
-            <Button size="sm" variant="outline" onClick={() => onConversar(oferta.cuarto_id)} busy={ocupado}>
+            <Button size="sm" variant="outline" onClick={() => onConversar(oferta.cuarto_id, oferta.oferta_id)} busy={ocupado}>
               {t('encuentra.oferta.verConversacion')}
             </Button>
           )}

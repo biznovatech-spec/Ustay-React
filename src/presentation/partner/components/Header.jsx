@@ -8,7 +8,7 @@ import {
   PiShieldCheckDuotone, PiHeadsetDuotone, PiUsersThreeDuotone, PiClipboardTextDuotone,
   PiBuildingsDuotone, PiMegaphoneDuotone, PiCoinsDuotone, PiPercentDuotone,
   PiReceiptDuotone, PiChatCircleTextDuotone, PiListChecksDuotone,
-  PiFlagDuotone, PiClockCounterClockwiseDuotone, PiChartPieSliceDuotone, PiBinocularsDuotone,
+  PiFlagDuotone, PiClockCounterClockwiseDuotone, PiChartPieSliceDuotone, PiBinocularsDuotone, PiChartLineUpDuotone,
 } from 'react-icons/pi';
 import { useChat } from '@/presentation/contexts/ChatContext';
 import { IconLogo } from '@/presentation/assets/icons/icon-logo';
@@ -35,7 +35,7 @@ const iconos = {
   propiedades: PiBuildingsDuotone, anuncios: PiMegaphoneDuotone, puntos: PiCoinsDuotone,
   descuento: PiPercentDuotone, reportes: PiFlagDuotone, pendientes: PiClipboardTextDuotone,
   historial: PiClockCounterClockwiseDuotone, recargas: PiReceiptDuotone,
-  reclamaciones: PiChatCircleTextDuotone, auditoria: PiListChecksDuotone,
+  reclamaciones: PiChatCircleTextDuotone, auditoria: PiListChecksDuotone, crecimiento: PiChartLineUpDuotone,
 };
 
 const normalizar = texto => texto.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

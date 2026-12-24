@@ -86,7 +86,7 @@ export function Precio({ cuarto }) {
   </div>;
 }
 
-export function Propietario({ partner, propiedadId }) {
+export function Propietario({ partner, propiedadId, onContacto }) {
   const location = useLocation();
   const { t } = useTranslation();
   const whatsapp = enlaceWhatsApp(partner?.telefono);
@@ -101,8 +101,8 @@ export function Propietario({ partner, propiedadId }) {
       {partner?.facebook && <a href={partner.facebook} target="_blank" rel="noreferrer">Facebook</a>}
     </div>
     <div className="room-host-contacto">
-      {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp />WhatsApp</a>}
-      {partner?.correo_contacto && <a href={'mailto:' + partner.correo_contacto}><FiMail />{t('detalle.correo')}</a>}
+      {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" onClick={() => onContacto?.('whatsapp')}><FaWhatsapp />WhatsApp</a>}
+      {partner?.correo_contacto && <a href={'mailto:' + partner.correo_contacto} onClick={() => onContacto?.('correo')}><FiMail />{t('detalle.correo')}</a>}
     </div>
     {propiedadId ? <Link className="room-link" to={'/casa/' + propiedadId}
       state={{ cuarto: location.pathname + location.search }}><FiHome />{t('cuartos.infoCasa')}</Link> :

@@ -1,8 +1,9 @@
 import { api, obtenerToken } from '@/infrastructure/http';
 import { API_URL } from '@/infrastructure/config/api.config';
 
-export const abrirConversacion = (cuartoId) =>
-  api.post('/chat/conversaciones', { cuarto_id: cuartoId }, { auth: true });
+// la oferta, si la hay, solo dice de donde viene el contacto
+export const abrirConversacion = (cuartoId, ofertaId) =>
+  api.post('/chat/conversaciones', { cuarto_id: cuartoId, oferta_id: ofertaId }, { auth: true });
 
 export const fetchConversaciones = () => api.get('/chat/conversaciones', { auth: true });
 

@@ -220,7 +220,7 @@ describe('Encuentra por mí: consultar', () => {
     expect(within(tarjeta).getByRole('link', { name: 'Ver el cuarto' })).toHaveAttribute('href', expect.stringContaining('uuid-40'));
     expect(screen.getByText(/abrir el chat no reserva el cuarto/)).toBeInTheDocument();
     await userEvent.click(within(tarjeta).getByRole('button', { name: 'Conversar sobre este cuarto' }));
-    expect(chat.escribirSobreCuarto).toHaveBeenCalledWith(40);
+    expect(chat.escribirSobreCuarto).toHaveBeenCalledWith(40, 11);
   });
 
   it('si el precio cambió, muestra el ofrecido y el de hoy', async () => {
@@ -254,7 +254,7 @@ describe('Encuentra por mí: consultar', () => {
     };
     pintar('/encuentra-por-mi/7');
     await userEvent.click(await screen.findByRole('button', { name: 'Ver la conversación' }));
-    expect(chat.escribirSobreCuarto).toHaveBeenCalledWith(40);
+    expect(chat.escribirSobreCuarto).toHaveBeenCalledWith(40, 11);
   });
 
   it('cerrar pide confirmación, conserva las ofertas y quita la acción', async () => {

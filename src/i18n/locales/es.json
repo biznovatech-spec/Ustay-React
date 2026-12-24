@@ -1134,5 +1134,108 @@
       "faltaPresupuesto": "Escribe un importe mayor que cero, solo con números y punto para los decimales. Por ejemplo: 850.50",
       "faltaFecha": "Elige una fecha entre hoy y los próximos dos años."
     }
+  },
+  "crecimiento": {
+    "rango": "Del {{desde}} al {{hasta}}, en hora de Perú.",
+    "cargando": "Cargando…",
+    "error": "No se pudieron cargar estos datos.",
+    "reintentar": "Volver a intentar",
+    "sinDatos": "Sin datos",
+    "noSeGuarda": "No se guarda",
+    "sinActividad": "No hubo actividad en este periodo.",
+    "proximidad": "Con este filtro se cuentan los cuartos que hoy están a 3 km o menos. El estudiante pudo buscarlos por otro motivo.",
+    "filtro": {
+      "desde": "Desde",
+      "hasta": "Hasta",
+      "todas": "Todas",
+      "aplicar": "Aplicar filtros",
+      "orden": "La fecha inicial no puede ser posterior a la final.",
+      "maximo": "Elige un periodo de {{dias}} días como máximo."
+    },
+    "etapa": {
+      "vista": "Vio la ficha",
+      "mensaje": "Escribió por primera vez",
+      "solicitud": "Pidió la reserva",
+      "aceptada": "El partner aceptó la reserva",
+      "confirmada": "Confirmó las condiciones"
+    },
+    "columna": {
+      "etapa": "Paso",
+      "unicos": "Estudiante y cuarto",
+      "eventos": "Veces en total",
+      "sinFecha": "Sin fecha conocida",
+      "porcentaje": "De quienes vieron la ficha",
+      "sede": "Sede",
+      "cuartos": "Cuartos disponibles hoy",
+      "demanda": "Encuentra por mí, en el periodo",
+      "cercania": "Reservas de cuartos cercanos, en el periodo",
+      "creadas": "Creadas",
+      "abiertas": "Siguen abiertas",
+      "con_oferta": "Con oferta",
+      "sin_oferta": "Sin oferta",
+      "ofertas": "Ofertas enviadas",
+      "solicitudes": "Pedidas",
+      "aceptadas": "Aceptadas",
+      "confirmadas": "Condiciones confirmadas",
+      "origen": "Origen",
+      "cantidad": "Cantidad",
+      "estudiantes": "Estudiantes",
+      "cuenta": "Qué se cuenta"
+    },
+    "orden": {
+      "sin_oferta": "Más solicitudes sin oferta",
+      "disponibles": "Menos cuartos disponibles",
+      "creadas": "Más solicitudes creadas"
+    },
+    "recorrido": {
+      "titulo": "Recorrido hacia la reserva",
+      "intro": "En qué paso se quedan los estudiantes. Que el partner acepte la reserva no cierra el trato: falta que el estudiante confirme las condiciones.",
+      "actividad": "Actividad por paso",
+      "actividadNota": "Cada estudiante cuenta una vez por cuarto y paso, en la fecha de su primera vez. Son acciones del periodo, no una tasa de conversión.",
+      "cohorte": "Avance de quienes vieron una ficha",
+      "cohorteNota": "Sigue a quienes vieron la ficha por primera vez en el periodo y cuenta lo que hicieron con ese cuarto en los {{dias}} días siguientes. Se puede reservar sin escribir antes, así que un paso puede superar al anterior.",
+      "incompleta": "Todavía hay visitas con menos de {{dias}} días: estas cifras pueden subir.",
+      "sinCohorte": "El avance no se puede calcular: en este periodo aún no se registraba la fecha de las visitas.",
+      "parcial": "La fecha de las visitas se registra desde el {{fecha}}. De los días anteriores no hay datos."
+    },
+    "sedes": {
+      "titulo": "Demanda e inventario por sede",
+      "intro": "Dónde hace falta sumar partners o publicar más cuartos.",
+      "ordenar": "Ordenar por",
+      "tabla": "Comparación de sedes",
+      "falta": "Hay demanda y ningún cuarto",
+      "nota": "Cuartos disponibles al {{momento}}, a 3 km o menos en línea recta. Un cuarto cercano a varias sedes sale en cada una, así que las filas no se suman."
+    },
+    "general": {
+      "cuartos": "Cuartos disponibles hoy",
+      "cuartosDetalle": "{{cifra}} sin una sede cerca",
+      "creadas": "Solicitudes creadas",
+      "creadasDetalle": "{{cifra}} siguen abiertas",
+      "sinOferta": "Solicitudes sin oferta",
+      "sinOfertaDetalle": "{{cifra}} ofertas enviadas en total",
+      "reservas": "Reservas pedidas",
+      "reservasDetalle": "{{cifra}} sin una sede cerca",
+      "aceptadas": "Reservas aceptadas",
+      "confirmadas": "Condiciones confirmadas"
+    },
+    "contactos": {
+      "titulo": "Origen del contacto",
+      "intro": "Cómo empiezan a hablar los estudiantes con los partners.",
+      "tabla": "Contactos por origen",
+      "nota": "Un clic en WhatsApp o correo es un intento: no indica que hubo conversación ni alquiler. Solo se registran los de estudiantes con sesión iniciada.",
+      "parcial": "Los clics y los contactos desde una oferta se registran desde el {{fecha}}. De los días anteriores no hay datos.",
+      "proximidad": "Los mensajes y los clics se filtran por cuartos a 3 km o menos. Los contactos desde una oferta, por la sede que pidió el estudiante."
+    },
+    "origen": {
+      "mensaje": "Primer mensaje en el chat",
+      "oferta": "De ellos, desde una oferta",
+      "whatsapp": "Clic en WhatsApp",
+      "correo": "Clic en correo"
+    },
+    "cuenta": {
+      "mensaje": "Estudiante y cuarto, la primera vez que escribe",
+      "oferta": "Abrió el chat desde «Encuentra por mí» y después escribió por primera vez",
+      "clic": "Un intento al día por estudiante y cuarto"
+    }
   }
 }

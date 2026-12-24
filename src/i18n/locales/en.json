@@ -1134,5 +1134,108 @@
       "faltaPresupuesto": "Enter an amount above zero, using only numbers and a point for decimals. For example: 850.50",
       "faltaFecha": "Choose a date between today and the next two years."
     }
+  },
+  "crecimiento": {
+    "rango": "From {{desde}} to {{hasta}}, Peru time.",
+    "cargando": "Loading…",
+    "error": "This data could not be loaded.",
+    "reintentar": "Try again",
+    "sinDatos": "No data",
+    "noSeGuarda": "Not recorded",
+    "sinActividad": "There was no activity in this period.",
+    "proximidad": "With this filter, rooms currently within 3 km are counted. The student may have looked at them for another reason.",
+    "filtro": {
+      "desde": "From",
+      "hasta": "To",
+      "todas": "All",
+      "aplicar": "Apply filters",
+      "orden": "The start date cannot be later than the end date.",
+      "maximo": "Choose a period of {{dias}} days at most."
+    },
+    "etapa": {
+      "vista": "Viewed the listing",
+      "mensaje": "Wrote for the first time",
+      "solicitud": "Requested the booking",
+      "aceptada": "Partner accepted the booking",
+      "confirmada": "Confirmed the terms"
+    },
+    "columna": {
+      "etapa": "Step",
+      "unicos": "Student and room",
+      "eventos": "Total times",
+      "sinFecha": "Date unknown",
+      "porcentaje": "Of those who viewed the listing",
+      "sede": "Campus",
+      "cuartos": "Rooms available today",
+      "demanda": "Find it for me, in the period",
+      "cercania": "Bookings of nearby rooms, in the period",
+      "creadas": "Created",
+      "abiertas": "Still open",
+      "con_oferta": "With an offer",
+      "sin_oferta": "Without an offer",
+      "ofertas": "Offers sent",
+      "solicitudes": "Requested",
+      "aceptadas": "Accepted",
+      "confirmadas": "Terms confirmed",
+      "origen": "Source",
+      "cantidad": "Count",
+      "estudiantes": "Students",
+      "cuenta": "What is counted"
+    },
+    "orden": {
+      "sin_oferta": "Most requests without an offer",
+      "disponibles": "Fewest rooms available",
+      "creadas": "Most requests created"
+    },
+    "recorrido": {
+      "titulo": "Path to a booking",
+      "intro": "Where students stop. A booking accepted by the partner does not close the deal: the student still has to confirm the terms.",
+      "actividad": "Activity by step",
+      "actividadNota": "Each student counts once per room and step, on the date of their first time. These are actions in the period, not a conversion rate.",
+      "cohorte": "Progress of those who viewed a listing",
+      "cohorteNota": "Follows those who viewed a listing for the first time in the period and counts what they did with that room in the next {{dias}} days. A booking can be requested without writing first, so a step can exceed the previous one.",
+      "incompleta": "Some views are less than {{dias}} days old: these figures may still rise.",
+      "sinCohorte": "Progress cannot be calculated: view dates were not yet recorded in this period.",
+      "parcial": "View dates are recorded since {{fecha}}. There is no data for earlier days."
+    },
+    "sedes": {
+      "titulo": "Demand and inventory by campus",
+      "intro": "Where more partners or more rooms are needed.",
+      "ordenar": "Sort by",
+      "tabla": "Campus comparison",
+      "falta": "Demand but no rooms",
+      "nota": "Rooms available as of {{momento}}, within 3 km in a straight line. A room near several campuses appears in each one, so rows do not add up."
+    },
+    "general": {
+      "cuartos": "Rooms available today",
+      "cuartosDetalle": "{{cifra}} with no campus nearby",
+      "creadas": "Requests created",
+      "creadasDetalle": "{{cifra}} still open",
+      "sinOferta": "Requests without an offer",
+      "sinOfertaDetalle": "{{cifra}} offers sent overall",
+      "reservas": "Bookings requested",
+      "reservasDetalle": "{{cifra}} with no campus nearby",
+      "aceptadas": "Bookings accepted",
+      "confirmadas": "Terms confirmed"
+    },
+    "contactos": {
+      "titulo": "Contact source",
+      "intro": "How students start talking to partners.",
+      "tabla": "Contacts by source",
+      "nota": "A click on WhatsApp or email is an attempt: it does not mean there was a conversation or a rental. Only signed-in students are recorded.",
+      "parcial": "Clicks and contacts from an offer are recorded since {{fecha}}. There is no data for earlier days.",
+      "proximidad": "Messages and clicks are filtered by rooms within 3 km. Contacts from an offer, by the campus the student asked for."
+    },
+    "origen": {
+      "mensaje": "First chat message",
+      "oferta": "Of those, from an offer",
+      "whatsapp": "WhatsApp click",
+      "correo": "Email click"
+    },
+    "cuenta": {
+      "mensaje": "Student and room, the first time they write",
+      "oferta": "Opened the chat from Find it for me and then wrote for the first time",
+      "clic": "One attempt per day for each student and room"
+    }
   }
 }

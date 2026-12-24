@@ -64,8 +64,8 @@ function Ofertas({ solicitud }) {
   const ofertas = datos?.ofertas || [];
 
   // el chat abre el hilo que ya exista; despues se releen las ofertas por si el cuarto cambio
-  async function conversar(cuartoId) {
-    await escribirSobreCuarto(cuartoId);
+  async function conversar(cuartoId, ofertaId) {
+    await escribirSobreCuarto(cuartoId, ofertaId);
     recargar();
   }
 

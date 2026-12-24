@@ -17,6 +17,7 @@ import ResenasCuarto from './room-detail/ResenasCuarto';
 import ComentariosPropiedad from './room-detail/ComentariosPropiedad';
 import { RoomCard } from './RoomCard';
 import { useDetalleCuarto } from './room-detail/useDetalleCuarto';
+import { anotarContacto } from '@/infrastructure/services/crecimiento.service';
 import {
   Encabezado,
   Specs,
@@ -113,7 +114,8 @@ function FichaCuarto({ referencia }) {
           <Campus casa={cuarto} />
           <Ubicacion latitud={cuarto.latitud} longitud={cuarto.longitud} />
         </div>
-        <Propietario partner={cuarto.partner} propiedadId={cuarto.propiedad_id} />
+        <Propietario partner={cuarto.partner} propiedadId={cuarto.propiedad_id}
+          onContacto={puedeResenar ? (canal) => anotarContacto(cuarto.cuarto_id, canal) : undefined} />
       </div>
       <div className="room-opinions" id="resenas">
         {visitante && <Acceso />}

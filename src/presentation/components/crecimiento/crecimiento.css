@@ -1,0 +1,55 @@
+/* usa las tablas y superficies del panel; aqui solo va lo propio de esta pantalla */
+.crecimiento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; color: #26252a; }
+.crecimiento-filtros { display: grid; align-items: end; gap: 16px; padding: 20px; font-size: 14px; font-weight: 500; }
+.crecimiento-filtros > div { grid-auto-columns: minmax(0, 1fr); }
+.crecimiento :is(input, select) { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #b9b4ae; border-radius: 10px; background: white; font-size: 15px; font-weight: 400; }
+.crecimiento-fallo { grid-column: 1 / -1; color: #9c2f22; }
+@media (min-width: 700px) {
+  .crecimiento-filtros { grid-template-columns: 170px 170px minmax(0, 1fr) auto; }
+  .crecimiento-filtros > div { grid-auto-flow: column; }
+}
+@media (min-width: 700px) and (max-width: 1250px) {
+  .crecimiento-filtros { grid-template-columns: 1fr 1fr auto; }
+  .crecimiento-filtros > div { grid-row: 2; grid-column: 1 / -1; }
+}
+.crecimiento-rango { font-weight: 600; }
+
+.crecimiento-bloque { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 20px; }
+.crecimiento-bloque h2 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.crecimiento-intro { max-width: 75ch; margin-top: -8px; color: #5c5953; }
+.crecimiento-nota { max-width: 90ch; color: #5c5953; font-size: 14px; }
+.crecimiento-aviso { display: grid; justify-items: start; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #fff4e6; color: #6f420e; font-size: 14px; }
+
+.crecimiento-tabla h3 { padding: 18px 20px 4px; font-size: 17px; font-weight: 600; }
+.crecimiento-tabla .crecimiento-nota { padding: 0 20px 14px; }
+.crecimiento-tabla[aria-busy] table { opacity: .5; }
+.crecimiento-tabla table { min-width: 0; white-space: normal; font-variant-numeric: tabular-nums; }
+.crecimiento .crecimiento-tabla :is(th, td) { padding: 11px 12px; text-align: right; vertical-align: middle; }
+.crecimiento .crecimiento-tabla :is(th:first-child, .crecimiento-texto) { text-align: left; }
+.crecimiento .crecimiento-tabla thead tr + tr th:first-child { text-align: right; }
+.crecimiento .crecimiento-tabla thead th[colspan] { text-align: center; border-left: 1px solid #21202814; }
+.crecimiento-tabla tbody th { min-width: 150px; font-weight: 500; }
+.crecimiento-tabla tbody th .ims-estado { display: flex; width: fit-content; margin-top: 6px; }
+.crecimiento-tabla .crecimiento-texto { min-width: 230px; color: #5c5953; }
+.crecimiento-falta { color: #6f420e; font-size: 13px; }
+
+/* la cifra va escrita; la barra solo ayuda a comparar */
+.crecimiento-parte { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.crecimiento-barra { flex: none; width: clamp(60px, 18vw, 220px); height: 10px; border-radius: 0 4px 4px 0; background: #eceaf0; overflow: hidden; }
+.crecimiento-barra > span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #d9551a; }
+
+.crecimiento-general { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); padding: 16px 0; border-block: 1px solid #21202814; }
+.crecimiento-general dt { color: #5c5953; font-size: 14px; }
+.crecimiento-general strong { display: block; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.crecimiento-general small { color: #5c5953; font-size: 13px; }
+.crecimiento-orden { display: grid; gap: 4px; width: min(100%, 320px); font-size: 14px; font-weight: 500; }
+
+.crecimiento-parte > span:first-child { white-space: nowrap; }
+.crecimiento-tabla .ims-estado::before { flex: none; }
+@media (max-width: 640px) {
+  .crecimiento-barra { display: none; }
+  .crecimiento .crecimiento-tabla :is(th, td) { padding: 10px 8px; }
+  .crecimiento-tabla tbody th { min-width: 112px; }
+  /* el nombre se queda a la vista mientras se recorren las columnas */
+  .crecimiento-tabla tbody th { position: sticky; left: 0; z-index: 1; background: white; }
+}
