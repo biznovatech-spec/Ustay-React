@@ -87,3 +87,9 @@ export const escucharChat = (alLlegar, alCambiarEstado) => {
 
 export const abrirBorradorContrato = (reservaId) =>
   api.post('/chat/reservas/' + reservaId + '/contrato', {}, { auth: true });
+
+export const proponerCondiciones = (reservaId, propuesta) =>
+  api.post('/chat/reservas/' + reservaId + '/contrato/propuestas', propuesta, { auth: true });
+
+export const responderCondiciones = (reservaId, respuesta) =>
+  api.post('/chat/reservas/' + reservaId + '/contrato/respuesta', respuesta, { auth: true });

@@ -1,5 +1,24 @@
 {
   "contrato": {
+    "actualizar": "Refresh terms",
+    "version": "Version {{version}}",
+    "inicio": "Start date",
+    "fin": "End date",
+    "deposito": "Deposit",
+    "cambios": "Changes requested:",
+    "sinPropuesta": "The property partner has not sent the terms yet.",
+    "errorPropuesta": "Could not save. Check your input or refresh the terms.",
+    "condiciones": "Rental terms",
+    "enviarPropuesta": "Send proposal",
+    "comentario": "What needs to change?",
+    "pedirCambios": "Request changes",
+    "confirmar": "Confirm this version",
+    "sinFirma": "Unsigned draft.",
+    "estado": {
+      "pendiente": "Awaiting response",
+      "cambios_solicitados": "Changes requested",
+      "confirmada": "Confirmed"
+    },
     "titulo": "Draft agreement",
     "abrir": "View draft agreement",
     "cerrar": "Hide draft",

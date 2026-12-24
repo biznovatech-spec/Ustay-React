@@ -1,5 +1,24 @@
 {
   "contrato": {
+    "actualizar": "Actualizar condiciones",
+    "version": "Versión {{version}}",
+    "inicio": "Inicio",
+    "fin": "Fin",
+    "deposito": "Depósito",
+    "cambios": "Cambios solicitados:",
+    "sinPropuesta": "El partner aún no ha enviado las condiciones.",
+    "errorPropuesta": "No se pudo guardar. Revisa los datos o actualiza las condiciones.",
+    "condiciones": "Condiciones del alquiler",
+    "enviarPropuesta": "Enviar propuesta",
+    "comentario": "¿Qué debe cambiar?",
+    "pedirCambios": "Pedir cambios",
+    "confirmar": "Confirmar esta versión",
+    "sinFirma": "Borrador sin firma.",
+    "estado": {
+      "pendiente": "Pendiente de respuesta",
+      "cambios_solicitados": "Cambios solicitados",
+      "confirmada": "Confirmada"
+    },
     "titulo": "Borrador de contrato",
     "abrir": "Ver borrador de contrato",
     "cerrar": "Ocultar borrador",

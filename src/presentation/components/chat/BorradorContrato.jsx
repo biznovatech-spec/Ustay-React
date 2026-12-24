@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { abrirBorradorContrato } from '@/infrastructure/services/chat.service';
 import { regionActiva } from '@/i18n';
+import CondicionesContrato from './CondicionesContrato';
 
 export default function BorradorContrato({ reservaId }) {
   const { t } = useTranslation();
@@ -16,6 +17,10 @@ export default function BorradorContrato({ reservaId }) {
       setAbierto(false);
       return;
     }
+    await cargar();
+  }
+
+  async function cargar() {
     setCargando(true);
     setError(false);
     try {
@@ -72,7 +77,15 @@ export default function BorradorContrato({ reservaId }) {
             ))}
           </dl>
         )}
-        <p>{t('contrato.pendientes')}</p>
+        {borrador?.rol ? (
+          <CondicionesContrato
+            key={borrador.propuesta?.version + ':' + borrador.propuesta?.estado}
+            borrador={borrador}
+            recargar={cargar}
+            cargando={cargando}
+            actualizar={(propuesta) => setBorrador((actual) => ({ ...actual, propuesta }))}
+          />
+        ) : <p>{t('contrato.pendientes')}</p>}
       </section>
     </>
   );

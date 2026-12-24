@@ -329,6 +329,54 @@ describe('reservar el cuarto desde el chat', () => {
     expect(screen.getByText('Diego Prueba')).not.toBeVisible();
   });
 
+  const PROPUESTA = {
+    version: 1, inicio: '2027-02-01', fin: '2027-08-01',
+    deposito: '500.00', condiciones: 'Incluye agua e internet.', estado: 'pendiente', comentario: null,
+  };
+
+  async function abrirCondiciones(usuario, rol, propuesta) {
+    sesion = { isAuthenticated: true, usuarioId: rol === 'partner' ? 2 : 5 };
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, { ...TARJETA, reserva_estado: 'Aceptada' }] });
+    chat.abrirBorradorContrato.mockResolvedValue({
+      borrador: { reserva_id: 8, rol, propuesta, datos: { moneda: 'PEN' } },
+    });
+    pintar();
+    await abrirHilo(usuario);
+    await usuario.click(screen.getByRole('button', { name: 'Ver borrador de contrato' }));
+  }
+
+  it('envía fechas, depósito y condiciones como partner', async () => {
+    const usuario = userEvent.setup();
+    chat.proponerCondiciones.mockResolvedValue({ propuesta: PROPUESTA });
+    await abrirCondiciones(usuario, 'partner', null);
+    await usuario.type(await screen.findByLabelText('Inicio'), PROPUESTA.inicio);
+    await usuario.type(screen.getByLabelText('Fin'), PROPUESTA.fin);
+    const deposito = screen.getByLabelText(/Depósito/);
+    await usuario.clear(deposito);
+    await usuario.type(deposito, '500');
+    await usuario.type(screen.getByLabelText('Condiciones del alquiler'), PROPUESTA.condiciones);
+    await usuario.click(screen.getByRole('button', { name: 'Enviar propuesta' }));
+    expect(chat.proponerCondiciones).toHaveBeenCalledWith(8, {
+      version: 0, inicio: PROPUESTA.inicio, fin: PROPUESTA.fin,
+      deposito: '500', condiciones: PROPUESTA.condiciones,
+    });
+    expect(await screen.findByText(/Versión 1/)).toBeVisible();
+  });
+
+  it.each([
+    ['Pedir cambios', 'pedir_cambios', 'Cambiar la fecha de inicio.', 'cambios_solicitados'],
+    ['Confirmar esta versión', 'confirmar', '', 'confirmada'],
+  ])('permite al estudiante %s sobre la versión visible', async (boton, accion, comentario, estado) => {
+    const usuario = userEvent.setup();
+    chat.responderCondiciones.mockResolvedValue({ propuesta: { ...PROPUESTA, estado, comentario } });
+    await abrirCondiciones(usuario, 'estudiante', PROPUESTA);
+    await screen.findByText(PROPUESTA.condiciones);
+    if (comentario) await usuario.type(screen.getByLabelText('¿Qué debe cambiar?'), comentario);
+    await usuario.click(screen.getByRole('button', { name: boton }));
+    expect(chat.responderCondiciones).toHaveBeenCalledWith(8, { version: 1, accion, comentario });
+    await waitFor(() => expect(screen.queryByRole('button', { name: boton })).not.toBeInTheDocument());
+  });
+
   it('la respuesta del dueno llega sin recargar', async () => {
     chat.fetchMensajes.mockResolvedValue({ mensajes: [TARJETA] });
     const usuario = userEvent.setup();

@@ -1,5 +1,24 @@
 {
   "contrato": {
+    "actualizar": "Atualizar condições",
+    "version": "Versão {{version}}",
+    "inicio": "Data de início",
+    "fin": "Data final",
+    "deposito": "Depósito",
+    "cambios": "Alterações solicitadas:",
+    "sinPropuesta": "O parceiro ainda não enviou as condições.",
+    "errorPropuesta": "Não foi possível salvar. Revise os dados ou atualize as condições.",
+    "condiciones": "Condições do aluguel",
+    "enviarPropuesta": "Enviar proposta",
+    "comentario": "O que precisa mudar?",
+    "pedirCambios": "Pedir alterações",
+    "confirmar": "Confirmar esta versão",
+    "sinFirma": "Minuta sem assinatura.",
+    "estado": {
+      "pendiente": "Aguardando resposta",
+      "cambios_solicitados": "Alterações solicitadas",
+      "confirmada": "Confirmada pelas partes"
+    },
     "titulo": "Minuta do contrato",
     "abrir": "Ver minuta do contrato",
     "cerrar": "Ocultar minuta",
