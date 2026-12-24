@@ -15,6 +15,7 @@ import { fotoPublica } from '@/shared/fotos';
 import '@/presentation/components/room/explore.css';
 import '@/presentation/components/room/room-detail/detail.css';
 import '../../ims.css';
+import { tp } from '@/i18n/panel';
 
 // cada estado tiene su punto de color, no solo el texto
 const TONO = {
@@ -36,25 +37,25 @@ const PropertyRoomDetail = () => {
   const { datos, cargando, error } = useConsulta(consultar);
   const propiedad = datos?.propiedad ?? null;
 
-  if (cargando) return <PropertyDetailSkeleton />;
+  if (cargando) return <PropertyDetailSkeleton label={tp('Cargando propiedad')} />;
   if (error || !propiedad) {
-    return <p role="alert" className="p-6">{error?.message || 'No se pudo cargar la propiedad'}</p>;
+    return <p role="alert" className="p-6">{error?.message || tp('No se pudo cargar la propiedad')}</p>;
   }
 
   const estado = estadoPropiedad(propiedad.estado_verificacion);
   const cuartos = propiedad.cuartos || [];
   const titulo = propiedad.nombre
-    || 'Propiedad de ' + [propiedad.nombre_partner, propiedad.apellido_partner].filter(Boolean).join(' ');
+    || tp('Propiedad de {{nombre}}', { nombre: [propiedad.nombre_partner, propiedad.apellido_partner].filter(Boolean).join(' ') });
   const fotos = [propiedad.foto, propiedad.foto_2, propiedad.foto_3].filter(Boolean);
   const galeria = { cuarto_id: propiedad.propiedad_id, nombre: titulo, fotos };
 
   return (
     <div className="room-page">
-      <Link to="/IMS/property" className="room-back"><FiArrowLeft />Propiedades</Link>
+      <Link to="/IMS/property" className="room-back"><FiArrowLeft />{tp('Propiedades')}</Link>
 
       <ImageGallery cuarto={galeria}>
         <div className="room-tools">
-          <span className={'ims-estado ' + (TONO[estado] || '')}>{estado}</span>
+          <span className={'ims-estado ' + (TONO[estado] || '')}>{tp(estado)}</span>
         </div>
         <div className="room-caption">
           <h1>{titulo}</h1>
@@ -65,22 +66,22 @@ const PropertyRoomDetail = () => {
       <div className="room-body">
         <div className="room-details">
           <section>
-            <h2>Sobre esta propiedad</h2>
+            <h2>{tp('Sobre esta propiedad')}</h2>
             <dl className="room-specs">
-              <div><dt><FiLayers />Pisos</dt><dd>{propiedad.n_pisos ?? '—'}</dd></div>
-              <div><dt><FiHash />Cuartos</dt><dd>{cuartos.length}</dd></div>
-              <div><dt><FiMapPin />Zona</dt><dd>{propiedad.zona || '—'}</dd></div>
-              <div><dt><FiHome />Verificación</dt><dd>{estado}</dd></div>
+              <div><dt><FiLayers />{tp('Pisos')}</dt><dd>{propiedad.n_pisos ?? '—'}</dd></div>
+              <div><dt><FiHash />{tp('Cuartos')}</dt><dd>{cuartos.length}</dd></div>
+              <div><dt><FiMapPin />{tp('Zona')}</dt><dd>{propiedad.zona || '—'}</dd></div>
+              <div><dt><FiHome />{tp('Verificación')}</dt><dd>{tp(estado)}</dd></div>
             </dl>
             <Casa casa={propiedad} />
             {propiedad.descripcion && <p className="whitespace-pre-wrap">{propiedad.descripcion}</p>}
-            {propiedad.referencia && <p className="mt-2">Referencia: {propiedad.referencia}</p>}
+            {propiedad.referencia && <p className="mt-2">{tp('Referencia: {{referencia}}', { referencia: propiedad.referencia })}</p>}
           </section>
 
           <Campus casa={propiedad} />
           {propiedad.reglas && (
             <section>
-              <h2>Reglas de la casa</h2>
+              <h2>{tp('Reglas de la casa')}</h2>
               <ul className="room-rules">
                 {propiedad.reglas.split(/[,\n]/).map((regla, i) => regla.trim() && <li key={i}>{regla.trim()}</li>)}
               </ul>
@@ -88,7 +89,7 @@ const PropertyRoomDetail = () => {
           )}
 
           <section>
-            <h2>Cuartos de esta propiedad</h2>
+            <h2>{tp('Cuartos de esta propiedad')}</h2>
             {cuartos.length ? (
               <ul className="ims-lista-cuartos">
                 {cuartos.map((cuarto) => (
@@ -96,8 +97,8 @@ const PropertyRoomDetail = () => {
                     <Link to={rutaCuarto(cuarto)}>
                       <img src={fotoPublica(cuarto.foto || cuarto.fotos?.[0], cuarto.cuarto_id)} alt="" loading="lazy" />
                       <span>
-                        <strong>{cuarto.nombre || 'Cuarto ' + cuarto.n_cuarto}</strong>
-                        <small>{simbolo(cuarto.moneda)} {cuarto.precio} / {cuarto.periodo || propiedad.periodo}</small>
+                        <strong>{cuarto.nombre || tp('Cuarto {{n}}', { n: cuarto.n_cuarto })}</strong>
+                        <small>{simbolo(cuarto.moneda)} {cuarto.precio} / {tp(cuarto.periodo || propiedad.periodo)}</small>
                         <Rating valor={cuarto.valoracion} estrellas />
                       </span>
                     </Link>
@@ -105,7 +106,7 @@ const PropertyRoomDetail = () => {
                 ))}
               </ul>
             ) : (
-              <p>Esta propiedad todavía no tiene cuartos.</p>
+              <p>{tp('Esta propiedad todavía no tiene cuartos.')}</p>
             )}
           </section>
 
@@ -114,16 +115,16 @@ const PropertyRoomDetail = () => {
 
         <div className="ims-room-side">
           <aside className="room-host">
-            <p>Propietario</p>
-            <h2>{[propiedad.nombre_partner, propiedad.apellido_partner].filter(Boolean).join(' ') || 'Sin especificar'}</h2>
+            <p>{tp('Propietario')}</p>
+            <h2>{[propiedad.nombre_partner, propiedad.apellido_partner].filter(Boolean).join(' ') || tp('Sin especificar')}</h2>
             {propiedad.telefono_partner && <a className="room-link" href={'tel:' + propiedad.telefono_partner}>{propiedad.telefono_partner}</a>}
             {propiedad.correo_partner && <a className="room-link" href={'mailto:' + propiedad.correo_partner}>{propiedad.correo_partner}</a>}
-            <a className="room-link" href="#ubicacion"><FiMapPin />Ver en el mapa</a>
+            <a className="room-link" href="#ubicacion"><FiMapPin />{tp('Ver en el mapa')}</a>
           </aside>
 
           {['Verificado', 'No verificado', 'Rechazado'].includes(estado) && (
             <Link className="ui-button w-full" to={'/IMS/property/editar-propiedad/' + propiedad.propiedad_id}>
-              <FiEdit2 />Editar esta propiedad
+              <FiEdit2 />{tp('Editar esta propiedad')}
             </Link>
           )}
         </div>

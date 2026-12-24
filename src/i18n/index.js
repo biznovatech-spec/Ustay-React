@@ -16,11 +16,13 @@ i18next.on('languageChanged', () => {
   document.documentElement.lang = i18next.resolvedLanguage;
 });
 
+// en español la frase del panel es su propia clave: no hay nada que bajar
+const delPanel = (codigo) => (codigo === 'es' ? Promise.resolve({ default: {} }) : import(`./locales/panel/${codigo}.json`));
+
 // cada idioma es un archivo aparte: baja el que se usa y el español, que es el respaldo
 const diccionarios = {
   type: 'backend',
-  read: (codigo, _espacio, listo) =>
-    import(`./locales/${codigo}.json`).then((modulo) => listo(null, modulo.default), (error) => listo(error, null)),
+  read: (codigo, espacio, listo) => (espacio === 'panel' ? delPanel(codigo) : import(`./locales/${codigo}.json`)).then((modulo) => listo(null, modulo.default), (error) => listo(error, null)),
 };
 
 // se resuelve cuando ya hay textos que mostrar

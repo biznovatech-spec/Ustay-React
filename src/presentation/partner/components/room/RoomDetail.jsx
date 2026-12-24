@@ -28,6 +28,7 @@ import { copiarEnlaceCuarto } from '@/shared/rutasCuarto';
 import { enlaceWhatsApp } from '@/shared/contacto';
 import '@/presentation/components/room/explore.css';
 import '@/presentation/components/room/room-detail/detail.css';
+import { tp } from '@/i18n/panel';
 
 const RoomDetail = () => {
   const { id } = useParams();
@@ -60,30 +61,30 @@ const RoomDetail = () => {
 
   const marcarFavorito = async () => {
     if (!usuarioId) return;
-    if (guardado) return avisar({ tipo: 'warning', mensaje: 'Este cuarto ya está en tus favoritos.' });
+    if (guardado) return avisar({ tipo: 'warning', mensaje: tp('Este cuarto ya está en tus favoritos.') });
 
     try {
       await addFavorite(usuarioId, id);
       setEsFavorito(true);
-      avisar({ tipo: 'success', mensaje: 'Añadido a favoritos' });
+      avisar({ tipo: 'success', mensaje: tp('Añadido a favoritos') });
     } catch (error) {
-      avisar({ tipo: 'error', mensaje: error.message || 'No se pudo guardar en favoritos' });
+      avisar({ tipo: 'error', mensaje: error.message || tp('No se pudo guardar en favoritos') });
     }
   };
 
   const compartir = async () => {
     const { enlace, copiado } = await copiarEnlaceCuarto(cuarto);
-    avisar({ tipo: copiado ? 'success' : 'warning', mensaje: copiado ? 'Enlace copiado' : enlace });
+    avisar({ tipo: copiado ? 'success' : 'warning', mensaje: copiado ? tp('Enlace copiado') : enlace });
   };
 
   if (cargando) return <RoomDetailSkeleton />;
-  if (!cuarto) return <p role="alert" className="py-10 text-center">No se pudo cargar el cuarto.</p>;
+  if (!cuarto) return <p role="alert" className="py-10 text-center">{tp('No se pudo cargar el cuarto.')}</p>;
 
   return (
     <div className="room-page">
       {aviso && <Alert message={aviso.mensaje} type={aviso.tipo} onClose={() => avisar(null)} />}
 
-      <Link to="/IMS/room" className="room-back"><FiArrowLeft />Cuartos</Link>
+      <Link to="/IMS/room" className="room-back"><FiArrowLeft />{tp('Cuartos')}</Link>
       <ImageGallery cuarto={cuarto} precio={<Precio cuarto={cuarto} />}>
         <Encabezado cuarto={cuarto} esFavorito={guardado} onFavorito={marcarFavorito} onCompartir={compartir} />
       </ImageGallery>
@@ -110,7 +111,7 @@ const RoomDetail = () => {
             {cuarto.descripcion_propiedad && <p className="mt-2 whitespace-pre-wrap">{cuarto.descripcion_propiedad}</p>}
             {cuarto.propiedad_id && (
               <Link className="room-link mt-3" to={'/IMS/property/' + cuarto.propiedad_id}>
-                <FiHome />Ver la propiedad en el panel
+                <FiHome />{tp('Ver la propiedad en el panel')}
               </Link>
             )}
           </section>
@@ -124,17 +125,17 @@ const RoomDetail = () => {
           {/* la ficha publica solo ofrece WhatsApp; el dueno necesita los tres */}
           <div className="ims-contacto">
             {cuarto.partner?.telefono && (
-              <a href={'tel:' + cuarto.partner.telefono} aria-label="Llamar al partner" title="Llamar">
+              <a href={'tel:' + cuarto.partner.telefono} aria-label={tp('Llamar al partner')} title={tp('Llamar')}>
                 <FiPhone />
               </a>
             )}
             {enlaceWhatsApp(cuarto.partner?.telefono) && (
-              <a href={enlaceWhatsApp(cuarto.partner.telefono)} target="_blank" rel="noreferrer" aria-label="Escribir por WhatsApp" title="WhatsApp">
+              <a href={enlaceWhatsApp(cuarto.partner.telefono)} target="_blank" rel="noreferrer" aria-label={tp('Escribir por WhatsApp')} title={tp('WhatsApp')}>
                 <FaWhatsapp />
               </a>
             )}
             {cuarto.partner?.correo && (
-              <a href={'mailto:' + cuarto.partner.correo} aria-label="Escribir al correo del partner" title="Correo">
+              <a href={'mailto:' + cuarto.partner.correo} aria-label={tp('Escribir al correo del partner')} title={tp('Correo')}>
                 <FiMail />
               </a>
             )}
@@ -142,7 +143,7 @@ const RoomDetail = () => {
 
           {/* el dueno no resena su cuarto: desde aqui lo que hace es editarlo */}
           <Link className="ui-button w-full" to={'/IMS/room/editar-cuarto/' + cuarto.cuarto_id}>
-            <FiEdit2 />Editar este cuarto
+            <FiEdit2 />{tp('Editar este cuarto')}
           </Link>
         </div>
       </div>

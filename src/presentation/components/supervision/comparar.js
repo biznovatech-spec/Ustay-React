@@ -1,4 +1,5 @@
 import { diaDePeru } from '@/shared/fechas';
+import { cuantos } from '@/i18n/panel';
 
 const cifra = new Intl.NumberFormat('es-PE');
 
@@ -7,6 +8,9 @@ export function comparar(actual, antes, clave) {
   const dias = antes ? Math.round((Date.parse(diaDePeru(new Date())) - Date.parse(antes.dia)) / 86400000) : 0;
   if (dias < 1) return null;
   const cambio = actual - antes[clave];
-  const cuando = dias === 1 ? 'ayer' : 'hace ' + dias + ' días';
-  return (cambio ? cifra.format(Math.abs(cambio)) + (cambio > 0 ? ' más que ' : ' menos que ') : 'Igual que ') + cuando;
+  if (!cambio) return cuantos(dias, 'Igual que ayer', 'Igual que hace {{n}} días');
+  const datos = { cambio: cifra.format(Math.abs(cambio)) };
+  return cambio > 0
+    ? cuantos(dias, '{{cambio}} más que ayer', '{{cambio}} más que hace {{n}} días', datos)
+    : cuantos(dias, '{{cambio}} menos que ayer', '{{cambio}} menos que hace {{n}} días', datos);
 }

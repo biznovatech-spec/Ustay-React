@@ -6,6 +6,7 @@ import { Paginator } from '@/presentation/components/common/Paginator';
 import { simbolo } from '@/shared/moneda';
 import { fotoPublica } from '@/shared/fotos';
 import { diaDePeru } from '@/shared/fechas';
+import { cuantos, tp } from '@/i18n/panel';
 
 const POR_PAGINA = 6;
 const precio = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 2 });
@@ -19,8 +20,8 @@ const ORDENES = {
 
 function queda(hasta) {
   const dias = Math.round((Date.parse(hasta) - Date.parse(diaDePeru(new Date()))) / 86400000);
-  if (dias < 1) return 'Destacado · termina hoy';
-  return 'Destacado · ' + (dias === 1 ? 'queda 1 día' : 'quedan ' + dias + ' días');
+  if (dias < 1) return tp('Destacado · termina hoy');
+  return cuantos(dias, 'Destacado · queda {{n}} día', 'Destacado · quedan {{n}} días');
 }
 
 function Dato({ Icono, texto, children }) {
@@ -36,19 +37,19 @@ function Cuarto({ cuarto: c }) {
     </div>
     <div className="ims-cuerpo">
       <h2><Link to={'/IMS/room/' + c.cuarto_id}>{c.nombre}</Link></h2>
-      <p className="ims-meta"><span>{c.tipo || 'Cuarto'}</span>{c.propiedad && <span>{c.propiedad}</span>}</p>
-      <p className="ims-precio">{simbolo(c.moneda)} {precio.format(c.precio)}{c.periodo && <small>{' ' + c.periodo.toLowerCase()}</small>}</p>
+      <p className="ims-meta"><span>{tp(c.tipo || 'Cuarto')}</span>{c.propiedad && <span>{c.propiedad}</span>}</p>
+      <p className="ims-precio">{simbolo(c.moneda)} {precio.format(c.precio)}{c.periodo && <small>{' ' + tp(c.periodo).toLowerCase()}</small>}</p>
       <ul className="inicio-datos">
-        <Dato Icono={FiEye} texto={vistas + (vistas === 1 ? ' vista' : ' vistas') + (c.vistas_semana ? ', ' + c.vistas_semana + ' esta semana' : '')}>
-          {vistas}{c.vistas_semana > 0 && <small> +{c.vistas_semana} esta semana</small>}
+        <Dato Icono={FiEye} texto={[cuantos(vistas, '{{n}} vista', '{{n}} vistas'), c.vistas_semana && tp('{{n}} esta semana', { n: c.vistas_semana })].filter(Boolean).join(', ')}>
+          {vistas}{c.vistas_semana > 0 && <small> {tp('{{n}} esta semana', { n: '+' + c.vistas_semana })}</small>}
         </Dato>
-        {c.guardados != null && <Dato Icono={FiHeart} texto={c.guardados === 1 ? '1 persona lo guardó' : c.guardados + ' personas lo guardaron'}>{c.guardados}</Dato>}
-        <Dato Icono={FiStar} texto={c.resenas ? c.promedio + ' de 5 en ' + c.resenas + (c.resenas === 1 ? ' reseña' : ' reseñas') : 'Sin reseñas'}>
+        {c.guardados != null && <Dato Icono={FiHeart} texto={cuantos(c.guardados, '{{n}} persona lo guardó', '{{n}} personas lo guardaron')}>{c.guardados}</Dato>}
+        <Dato Icono={FiStar} texto={c.resenas ? cuantos(c.resenas, '{{nota}} de 5 en {{n}} reseña', '{{nota}} de 5 en {{n}} reseñas', { nota: c.promedio }) : tp('Sin reseñas')}>
           {c.resenas ? <>{c.promedio} <small>({c.resenas})</small></> : '—'}
         </Dato>
       </ul>
       <p><span className={'ims-estado ' + (c.disponibilidad === 1 ? 'ims-estado-si' : 'ims-estado-no')}>
-        {c.disponibilidad === 1 ? 'Disponible' : 'No disponible'}
+        {c.disponibilidad === 1 ? tp('Disponible') : tp('No disponible')}
       </span></p>
     </div>
   </article>;
@@ -67,19 +68,19 @@ export default function TusCuartos({ cuartos }) {
 
   return <section id="cuartos" className="inicio-seccion">
     <div className="inicio-cabecera">
-      <h2>Tus cuartos</h2>
+      <h2>{tp('Tus cuartos')}</h2>
       <div className="ims-panel-filtros">
-        <SelectUI aria-label="Ordenar" value={orden} onChange={elegir('orden')}>
-          {Object.entries(ORDENES).map(([clave, [nombre]]) => <option key={clave} value={clave}>{nombre}</option>)}
+        <SelectUI aria-label={tp('Ordenar')} value={orden} onChange={elegir('orden')}>
+          {Object.entries(ORDENES).map(([clave, [nombre]]) => <option key={clave} value={clave}>{tp(nombre)}</option>)}
         </SelectUI>
-        {tipos.length > 1 && <SelectUI aria-label="Tipo" value={tipo} onChange={elegir('tipo')}>
-          <option value="">Todos los tipos</option>
-          {tipos.map(t => <option key={t}>{t}</option>)}
+        {tipos.length > 1 && <SelectUI aria-label={tp('Tipo')} value={tipo} onChange={elegir('tipo')}>
+          <option value="">{tp('Todos los tipos')}</option>
+          {tipos.map(t => <option key={t} value={t}>{tp(t)}</option>)}
         </SelectUI>}
-        <SelectUI aria-label="Estado" value={estado} onChange={elegir('estado')}>
-          <option value="">Todos los estados</option>
-          <option value="1">Disponible</option>
-          <option value="0">No disponible</option>
+        <SelectUI aria-label={tp('Estado')} value={estado} onChange={elegir('estado')}>
+          <option value="">{tp('Todos los estados')}</option>
+          <option value="1">{tp('Disponible')}</option>
+          <option value="0">{tp('No disponible')}</option>
         </SelectUI>
       </div>
     </div>
@@ -92,9 +93,9 @@ export default function TusCuartos({ cuartos }) {
         onPageChange={destino => setFiltros(antes => ({ ...antes, pagina: destino }))}
       />
     </> : <div className="ims-verifica-vacio">
-      <p>No hay cuartos con estos filtros.</p>
+      <p>{tp('No hay cuartos con estos filtros.')}</p>
       <button type="button" className="font-medium text-teja underline underline-offset-4"
-        onClick={() => setFiltros({ tipo: '', estado: '', orden, pagina: 1 })}>Limpiar filtros</button>
+        onClick={() => setFiltros({ tipo: '', estado: '', orden, pagina: 1 })}>{tp('Limpiar filtros')}</button>
     </div>}
   </section>;
 }

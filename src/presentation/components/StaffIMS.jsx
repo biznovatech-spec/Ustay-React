@@ -23,6 +23,7 @@ import Reservas from './supervision/Reservas';
 import TextosLegales from './supervision/TextosLegales';
 import Testimonios from './supervision/Testimonios';
 import { acceso, campo, momento } from './supervision/comun';
+import { tp } from '@/i18n/panel';
 
 const admin = '/ims/admin';
 // ruta, titulo, para que sirve y grupo del menu
@@ -45,6 +46,7 @@ const navAdmin = [
   ['legales', 'Textos legales', 'Qué versión está vigente y cuántas personas la aceptaron.', 'Revisión'],
   ['auditoria', 'Auditoría', 'Quién hizo cada cambio y cuándo.', 'Revisión'],
 ];
+const ADMINISTRACION = 'Administración', INSPECCION = 'Inspección';
 const navInspector = [
   ['pendientes', 'Propiedades pendientes', 'Revisa cada propiedad y registra tu decisión.'],
   ['historial', 'Mi historial', 'Los informes que has registrado.'],
@@ -59,21 +61,21 @@ function Reportes() {
     try {
       await api.put('/participacion/reportes/' + id, { retirar }, acceso);
       await consulta.recargar();
-      setEstado({ aviso: retirar ? 'Comentario retirado.' : 'Comentario conservado.' });
+      setEstado({ aviso: retirar ? tp('Comentario retirado.') : tp('Comentario conservado.') });
     } catch (e) { setEstado({ error: e.message }); }
   }
   if (consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
   return <section className="space-y-4">
     {estado.aviso && <p role="status">{estado.aviso}</p>}
     {estado.error && <p role="alert">{estado.error}</p>}
-    {!consulta.datos?.items.length && <p>No hay reportes pendientes.</p>}
+    {!consulta.datos?.items.length && <p>{tp('No hay reportes pendientes.')}</p>}
     {consulta.datos?.items.map(item => <article key={item.reporte_id} className="space-y-2 p-6">
-      <h3 className="font-semibold">{item.propiedad || 'Propiedad ' + item.propiedad_id}</h3>
-      <p className="break-words"><strong>Comentario</strong> · {item.comentario}</p>
-      <p className="break-words"><strong>Motivo</strong> · {item.motivo}</p>
+      <h3 className="font-semibold">{item.propiedad || tp('Propiedad {{n}}', { n: item.propiedad_id })}</h3>
+      <p className="break-words"><strong>{tp('Comentario')}</strong> · {item.comentario}</p>
+      <p className="break-words"><strong>{tp('Motivo')}</strong> · {item.motivo}</p>
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" disabled={estado.ocupado} onClick={() => resolver(item.reporte_id, false)}>Conservar</Button>
-        <Button disabled={estado.ocupado} onClick={() => resolver(item.reporte_id, true)}>Retirar comentario</Button>
+        <Button variant="outline" disabled={estado.ocupado} onClick={() => resolver(item.reporte_id, false)}>{tp('Conservar')}</Button>
+        <Button disabled={estado.ocupado} onClick={() => resolver(item.reporte_id, true)}>{tp('Retirar comentario')}</Button>
       </div>
     </article>)}
     <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
@@ -99,37 +101,37 @@ function Reclamacion({ solicitud, volver }) {
     try {
       await api.post(admin + '/reclamaciones/' + solicitud + '/actuaciones', { estado: d.get('estado'), nota: d.get('nota') }, acceso);
       await consulta.recargar();
-      setEstado({ aviso: 'Actuación registrada.' });
+      setEstado({ aviso: tp('Actuación registrada.') });
     } catch (error) { setEstado({ error: error.message }); }
   }
   if (!consulta.datos || consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
   const { reclamacion, actuaciones } = consulta.datos;
   return <section className="space-y-5">
-    <button type="button" className="underline" onClick={volver}>Volver a la lista</button>
+    <button type="button" className="underline" onClick={volver}>{tp('Volver a la lista')}</button>
     <h2 className="break-all text-xl font-bold">{reclamacion.numero}</h2>
-    <p className="text-sm text-slate-600">{momento(reclamacion.fecha)} · {reclamacion.estado}</p>
+    <p className="text-sm text-slate-600">{momento(reclamacion.fecha)} · {tp(reclamacion.estado)}</p>
     <dl className="ims-superficie grid gap-4 p-5 sm:grid-cols-2">
       {Object.entries(datosReclamacion).filter(([clave]) => reclamacion.datos[clave]).map(([clave, etiqueta]) =>
         <div key={clave} className={['mensaje', 'pedido'].includes(clave) ? 'sm:col-span-2' : undefined}>
-          <dt className="text-sm text-slate-600">{etiqueta}</dt>
-          <dd className="whitespace-pre-wrap break-words">{String(reclamacion.datos[clave])}</dd>
+          <dt className="text-sm text-slate-600">{tp(etiqueta)}</dt>
+          <dd className="whitespace-pre-wrap break-words">{clave === 'categoria' ? tp(reclamacion.datos[clave]) : String(reclamacion.datos[clave])}</dd>
         </div>)}
     </dl>
-    <h3 className="text-lg font-bold">Historial de actuaciones</h3>
-    {!actuaciones.length && <p>Todavía no hay actuaciones.</p>}
+    <h3 className="text-lg font-bold">{tp('Historial de actuaciones')}</h3>
+    {!actuaciones.length && <p>{tp('Todavía no hay actuaciones.')}</p>}
     <ol className="space-y-3">{actuaciones.map(a => <li key={a.actuacion_id} className="ims-superficie p-4">
-      <p className="text-sm text-slate-600">{momento(a.fecha)} · {a.administrador || 'Cuenta eliminada'} · {a.estado_anterior === a.estado_nuevo ? a.estado_nuevo : a.estado_anterior + ' → ' + a.estado_nuevo}</p>
+      <p className="text-sm text-slate-600">{momento(a.fecha)} · {a.administrador || tp('Cuenta eliminada')} · {a.estado_anterior === a.estado_nuevo ? tp(a.estado_nuevo) : tp(a.estado_anterior) + ' → ' + tp(a.estado_nuevo)}</p>
       <p className="mt-1 whitespace-pre-wrap break-words">{a.nota}</p>
     </li>)}</ol>
     {estado.aviso && <p role="status">{estado.aviso}</p>}
     {reclamacion.estado !== 'Cerrada' && <form onSubmit={actuar} className="ims-superficie grid gap-3 p-5">
-      <label className="grid gap-1 text-sm font-semibold">Estado<select className={campo} name="estado" defaultValue={reclamacion.estado}>
-        {estadosReclamacion.slice(estadosReclamacion.indexOf(reclamacion.estado)).map(e => <option key={e}>{e}</option>)}
+      <label className="grid gap-1 text-sm font-semibold">{tp('Estado')}<select className={campo} name="estado" defaultValue={reclamacion.estado}>
+        {estadosReclamacion.slice(estadosReclamacion.indexOf(reclamacion.estado)).map(e => <option key={e} value={e}>{tp(e)}</option>)}
       </select></label>
-      <label className="grid gap-1 text-sm font-semibold">Qué se hizo<textarea className={campo} name="nota" rows={3} maxLength={2000} required /></label>
-      <p className="text-sm text-slate-600">Queda en el historial con tu nombre. La respuesta a la persona se envía aparte.</p>
+      <label className="grid gap-1 text-sm font-semibold">{tp('Qué se hizo')}<textarea className={campo} name="nota" rows={3} maxLength={2000} required /></label>
+      <p className="text-sm text-slate-600">{tp('Queda en el historial con tu nombre. La respuesta a la persona se envía aparte.')}</p>
       {estado.error && <p role="alert" className="text-red-700">{estado.error}</p>}
-      <Button type="submit" className="justify-self-start" disabled={estado.ocupado}>Registrar actuación</Button>
+      <Button type="submit" className="justify-self-start" disabled={estado.ocupado}>{tp('Registrar actuación')}</Button>
     </form>}
   </section>;
 }
@@ -142,25 +144,25 @@ function Reclamaciones() {
   if (abierta) return <Reclamacion solicitud={abierta} volver={() => abrir(null)} />;
   return <section className="space-y-4">
     <form className="flex flex-wrap items-end gap-3" onSubmit={e => { e.preventDefault(); filtrar(Object.fromEntries(new FormData(e.currentTarget))); }}>
-      <label className="grid gap-1 text-sm font-semibold">Buscar<input className={campo} name="buscar" type="search" maxLength={120} placeholder="Constancia, nombre o correo" defaultValue={filtros.buscar} /></label>
-      <label className="grid gap-1 text-sm font-semibold">Estado<select className={campo} name="estado" defaultValue={filtros.estado}>
-        <option value="">Todos</option>{estadosReclamacion.map(e => <option key={e}>{e}</option>)}
+      <label className="grid gap-1 text-sm font-semibold">{tp('Buscar')}<input className={campo} name="buscar" type="search" maxLength={120} placeholder={tp('Constancia, nombre o correo')} defaultValue={filtros.buscar} /></label>
+      <label className="grid gap-1 text-sm font-semibold">{tp('Estado')}<select className={campo} name="estado" defaultValue={filtros.estado}>
+        <option value="">{tp('Todos')}</option>{estadosReclamacion.map(e => <option key={e} value={e}>{tp(e)}</option>)}
       </select></label>
-      <label className="grid gap-1 text-sm font-semibold">Tipo<select className={campo} name="categoria" defaultValue={filtros.categoria}>
-        <option value="">Todos</option><option>Reclamo</option><option>Queja</option>
+      <label className="grid gap-1 text-sm font-semibold">{tp('Tipo')}<select className={campo} name="categoria" defaultValue={filtros.categoria}>
+        <option value="">{tp('Todos')}</option><option value="Reclamo">{tp('Reclamo')}</option><option value="Queja">{tp('Queja')}</option>
       </select></label>
-      <Button type="submit">Filtrar</Button>
+      <Button type="submit">{tp('Filtrar')}</Button>
     </form>
     <EstadoCarga consulta={consulta} />
     {!consulta.cargando && !consulta.error && <>
-      {!consulta.datos?.items.length && <p role="status">No hay reclamaciones con esos filtros.</p>}
+      {!consulta.datos?.items.length && <p role="status">{tp('No hay reclamaciones con esos filtros.')}</p>}
       {consulta.datos?.items.map(item => <article key={item.solicitud} className="flex flex-wrap items-center gap-4 p-6">
         <div className="min-w-0 flex-1 basis-60">
           <h3 className="break-words font-semibold">{item.asunto}</h3>
-          <p className="break-words text-sm text-slate-600">{item.categoria} · {item.nombre} · {momento(item.fecha)}</p>
+          <p className="break-words text-sm text-slate-600">{tp(item.categoria)} · {item.nombre} · {momento(item.fecha)}</p>
         </div>
         <Estado valor={item.estado} />
-        <Button variant="outline" aria-label={'Abrir ' + item.numero} onClick={() => abrir(item.solicitud)}>Abrir</Button>
+        <Button variant="outline" aria-label={tp('Abrir {{numero}}', { numero: item.numero })} onClick={() => abrir(item.solicitud)}>{tp('Abrir')}</Button>
       </article>)}
       <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
     </>}
@@ -174,11 +176,11 @@ export default function StaffIMS({ esAdmin }) {
   const [, titulo, descripcion] = nav.find(([ruta]) => ruta === seccion) ?? nav[0];
   return <div className="ims-layout">
     <ImsHeader
-      rol={esAdmin ? 'Administración' : 'Inspección'}
+      rol={esAdmin ? ADMINISTRACION : INSPECCION}
       inicio={base + '/' + nav[0][0]}
       enlaces={nav.map(([ruta, titulo, , grupo]) => [base + '/' + ruta, titulo, grupo])}
     />
-    <PropertyHeader title={titulo} descripcion={descripcion} />
+    <PropertyHeader title={tp(titulo)} descripcion={tp(descripcion)} />
     <main className="ims-staff">
       <Routes>
         <Route index element={<Navigate to={nav[0][0]} replace />} />

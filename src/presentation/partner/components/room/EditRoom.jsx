@@ -9,6 +9,7 @@ import { TextInput, TextArea, Select } from '@/presentation/components/common/fo
 import { EditPanel, FotosEditor } from '../EditPanel';
 import ServiciosCuarto from './ServiciosCuarto';
 import { FiCheckSquare, FiTag, FiGrid, FiHome } from 'react-icons/fi';
+import { tp } from '@/i18n/panel';
 
 const TIPOS = [
   { value: '1', label: 'Simple' },
@@ -19,6 +20,7 @@ const TIPOS = [
 const PERIODOS = ['Mensual', 'Semestral', 'Anual'].map((p) => ({ value: p, label: p }));
 const ESTADOS = ['Disponible', 'No disponible'].map((e) => ({ value: e, label: e }));
 const PARTES = [['datos', 'Datos'], ['precio', 'Precio'], ['servicios', 'Servicios'], ['equipamiento', 'Qué incluye'], ['fotos', 'Fotos']];
+const traducidas = (opciones) => opciones.map((o) => ({ ...o, label: tp(o.label) }));
 const PERIODO_ID = { Mensual: 1, Semestral: 2, Anual: 3 };
 
 const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
@@ -68,7 +70,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
           Object.fromEntries((data.servicios || []).map((s) => [s.servicio, s.descripcion || '']))
         );
       })
-      .catch(() => setError('Error cargando datos del cuarto'));
+      .catch(() => setError(tp('Error cargando datos del cuarto')));
   }, [id]);
 
   const alternarServicio = (servicio) =>
@@ -106,7 +108,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
 
       onSuccess?.({ ...cuartoProp, ...actualizado });
     } catch (err) {
-      setError(err.message || 'Error al actualizar el cuarto');
+      setError(err.message || tp('Error al actualizar el cuarto'));
     } finally {
       setGuardando(false);
     }
@@ -117,49 +119,49 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
       tipo={TIPOS.find(t => t.value === datos.tipoCuarto)?.label} servicios={servicios.length}
       partes={PARTES} estado={datos.estado} guardar={guardar} guardando={guardando} hecho={aviso}
       cancelar={() => onClose ? onClose() : navegar('/IMS/room')}>
-      <h2 id="datos" className="mb-4"><FiHome />Datos del cuarto</h2>
+      <h2 id="datos" className="mb-4"><FiHome />{tp('Datos del cuarto')}</h2>
       <div className="grid gap-x-4 sm:grid-cols-[3fr_2fr]">
         <TextInput
-          label="Nombre" aria-label="Nombre"
+          label={tp('Nombre')} aria-label={tp('Nombre')}
           value={datos.nombre}
           onChange={(e) => cambiar('nombre', e.target.value)}
           required
         />
         <Select
-          label="Tipo" aria-label="Tipo"
-          opciones={TIPOS}
+          label={tp('Tipo')} aria-label={tp('Tipo')}
+          opciones={traducidas(TIPOS)}
           placeholder=""
           value={datos.tipoCuarto}
           onChange={(e) => cambiar('tipoCuarto', e.target.value)}
         />
       </div>
       <TextArea
-        label="Descripción" aria-label="Descripción"
+        label={tp('Descripción')} aria-label={tp('Descripción')}
         rows={4}
-        placeholder="Escribe una descripción detallada del inmueble"
+        placeholder={tp('Escribe una descripción detallada del inmueble')}
         value={datos.descripcion}
         onChange={(e) => cambiar('descripcion', e.target.value)}
       />
-      <h2 id="precio" className="mb-4 border-t border-linea pt-5"><FiTag />Precio y disponibilidad</h2>
+      <h2 id="precio" className="mb-4 border-t border-linea pt-5"><FiTag />{tp('Precio y disponibilidad')}</h2>
       <div className="grid gap-x-4 sm:grid-cols-3">
         <TextInput
           step="0.01"
-          label={datos.moneda === 'USD' ? 'Precio (US$)' : 'Precio (S/)'} aria-label="Precio"
+          label={datos.moneda === 'USD' ? tp('Precio (US$)') : tp('Precio (S/)')} aria-label={tp('Precio')}
           type="number"
           value={datos.precio}
           onChange={(e) => cambiar('precio', e.target.value)}
           required
         />
         <Select
-          label="Periodo" aria-label="Periodo"
-          opciones={PERIODOS}
+          label={tp('Periodo')} aria-label={tp('Periodo')}
+          opciones={traducidas(PERIODOS)}
           placeholder=""
           value={datos.periodo}
           onChange={(e) => cambiar('periodo', e.target.value)}
         />
         <Select
-          label="Estado" aria-label="Estado"
-          opciones={ESTADOS}
+          label={tp('Estado')} aria-label={tp('Estado')}
+          opciones={traducidas(ESTADOS)}
           placeholder=""
           value={datos.estado}
           onChange={(e) => cambiar('estado', e.target.value)}
@@ -167,12 +169,12 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
       </div>
         <DatosFicha grupo="espacio" datos={datos} cambiar={cambiar} />
         <DatosFicha grupo="pago" datos={datos} cambiar={cambiar} />
-      <h2 id="servicios" className="mb-4 border-t border-linea pt-5"><FiGrid />Servicios</h2>
+      <h2 id="servicios" className="mb-4 border-t border-linea pt-5"><FiGrid />{tp('Servicios')}</h2>
       <ServiciosCuarto elegidos={servicios} alternar={alternarServicio}
         cobros={datos.cobros} cobrar={(id, valor) => cambiar('cobros', { ...datos.cobros, [id]: valor })}
         detalles={detallesServicio} detallar={(id, valor) => setDetallesServicio((prev) => ({ ...prev, [id]: valor }))} />
       <DatosFicha grupo="internet" datos={datos} cambiar={cambiar} servicios={servicios} sinCobros />
-      <h2 id="equipamiento" className="mb-4 border-t border-linea pt-5"><FiCheckSquare />Qué incluye el cuarto</h2>
+      <h2 id="equipamiento" className="mb-4 border-t border-linea pt-5"><FiCheckSquare />{tp('Qué incluye el cuarto')}</h2>
       <SelectorEquipamiento valores={datos.equipamiento} onChange={valor => cambiar('equipamiento', valor)} />
 
       <FotosEditor imagenes={imagenes} nuevas={nuevasImagenes} agregar={setNuevasImagenes}
@@ -181,7 +183,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
           else setNuevasImagenes(prev => prev.filter((_, j) => j !== i - imagenes.length));
         }} />
       {error && <Alert type="error" message={error} onClose={() => setError('')} />}
-      {aviso && <Alert message="Cuarto actualizado correctamente" onClose={() => setAviso(false)} type="success" />}
+      {aviso && <Alert message={tp('Cuarto actualizado correctamente')} onClose={() => setAviso(false)} type="success" />}
       <Etiquetas fotos={[...imagenes, ...nuevasImagenes]} datos={datos} cambiar={cambiar} />
     </EditPanel>
   );

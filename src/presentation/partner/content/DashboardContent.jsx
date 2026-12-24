@@ -12,12 +12,13 @@ import { useAvisos } from '../components/inicio/useAvisos';
 import habitacion from '../habitacion.webp';
 import '../ims.css';
 import '../dashboard.css';
+import { tp } from '@/i18n/panel';
 
 function Empezar({ propiedades }) {
   return <section className="ims-bloque ims-empezar">
-    <h2>{propiedades ? 'Registra tu primer cuarto' : 'Registra tu primera propiedad'}</h2>
-    <p>{propiedades ? 'Aquí verás su disponibilidad, visitas y reseñas.' : 'Cuando esté verificada, podrás publicar tus cuartos.'}</p>
-    <Link className="ui-button" to={propiedades ? '/IMS/room' : '/IMS/property'}>Empezar <FiArrowRight /></Link>
+    <h2>{propiedades ? tp('Registra tu primer cuarto') : tp('Registra tu primera propiedad')}</h2>
+    <p>{propiedades ? tp('Aquí verás su disponibilidad, visitas y reseñas.') : tp('Cuando esté verificada, podrás publicar tus cuartos.')}</p>
+    <Link className="ui-button" to={propiedades ? '/IMS/room' : '/IMS/property'}>{tp('Empezar')} <FiArrowRight /></Link>
     <img src={habitacion} alt="" />
   </section>;
 }
@@ -30,16 +31,16 @@ export default function Dashboard() {
 
   return (
     <main className="ims-panel ims-panel-cuerpo">
-      <Bienvenida avisos={avisos} cargando={revisando} texto={vacio && !avisos.length ? 'Te damos la bienvenida a tu panel.' : undefined} />
+      <Bienvenida avisos={avisos} cargando={revisando} texto={vacio && !avisos.length ? tp('Te damos la bienvenida a tu panel.') : undefined} />
       {vacio ? <Empezar propiedades={datos.propiedades} /> : datos ? <>
         <Cifras cuartos={datos.cuartos} />
         <Consejos cuartos={datos.cuartos} chats={mios} />
         <TusCuartos cuartos={datos.cuartos} />
-      </> : cargando || !error ? <SkeletonArea label="Cargando tus cuartos">
+      </> : cargando || !error ? <SkeletonArea label={tp('Cargando tus cuartos')}>
         <div className="grid gap-5 sm:grid-cols-3">{[1, 2, 3].map(n => <Skeleton key={n} className="h-24" />)}</div>
         <Skeleton className="mt-8 h-64 !rounded-3xl" />
       </SkeletonArea> : <div className="ims-verifica-vacio" role="status">
-        No se pudieron cargar tus cuartos. <button type="button" className="font-medium text-teja underline underline-offset-4" onClick={recargar}>Reintentar</button>
+        {tp('No se pudieron cargar tus cuartos.')} <button type="button" className="font-medium text-teja underline underline-offset-4" onClick={recargar}>{tp('Reintentar')}</button>
       </div>}
     </main>
   );

@@ -22,7 +22,7 @@ export const Rating = ({ valor = 0, total, estrellas = false, className = '' }) 
   }
 
   return (
-    <span className={`flex items-center text-yellow-400 ${className}`} aria-label={`${puntaje} de 5`}>
+    <span className={`flex items-center text-yellow-400 ${className}`} aria-label={t('comun.deCinco', { puntaje })}>
       {Array.from({ length: 5 }).map((_, i) =>
         i < puntaje ? <FiStar fill="currentColor" key={i} /> : <FiStar key={i} />
       )}

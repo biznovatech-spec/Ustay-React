@@ -8,6 +8,8 @@ import { haceCuanto } from '@/shared/fechas';
 import { fotoPublica } from '@/shared/fotos';
 import PropertyHeader from '../components/PropertyHeader';
 import '../components/encuentra/encuentra.css';
+import { regionActiva } from '@/i18n';
+import { cuantos, tp } from '@/i18n/panel';
 
 const POR_PAGINA = 10;
 
@@ -18,8 +20,6 @@ const MOTIVOS = {
   eliminado: 'Cuarto eliminado',
 };
 
-const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-
 // carga, fallo y lista vacia se dicen igual en las dos vistas
 function Lista({ consulta, clave, cargando, fallo, vacio, children }) {
   const { datos, error, paginacion, irAPagina, recargar } = consulta;
@@ -29,7 +29,7 @@ function Lista({ consulta, clave, cargando, fallo, vacio, children }) {
     return (
       <div role="alert" className="ims-verifica-vacio">
         <p>{fallo}</p>
-        <button type="button" className="underline" onClick={recargar}>Volver a intentar</button>
+        <button type="button" className="underline" onClick={recargar}>{tp('Volver a intentar')}</button>
       </div>
     );
   }
@@ -51,13 +51,13 @@ function Compatibles() {
     <Lista
       consulta={consulta}
       clave="solicitudes"
-      cargando="Cargando solicitudes"
-      fallo="No se pudieron cargar las solicitudes."
+      cargando={tp('Cargando solicitudes')}
+      fallo={tp('No se pudieron cargar las solicitudes.')}
       vacio={(
         <>
-          <p>Ninguna solicitud abierta encaja con tus cuartos por ahora.</p>
-          <p>Aquí salen las que coinciden en tipo, precio, moneda y distancia con un cuarto tuyo publicado y disponible.</p>
-          <Link className="underline" to="/IMS/room">Revisar mis cuartos</Link>
+          <p>{tp('Ninguna solicitud abierta encaja con tus cuartos por ahora.')}</p>
+          <p>{tp('Aquí salen las que coinciden en tipo, precio, moneda y distancia con un cuarto tuyo publicado y disponible.')}</p>
+          <Link className="underline" to="/IMS/room">{tp('Revisar mis cuartos')}</Link>
         </>
       )}
     >
@@ -65,16 +65,18 @@ function Compatibles() {
         <li key={s.solicitud_id}>
           <Link to={`/IMS/encuentra/${s.solicitud_id}`}>
             <span className="ims-busqueda-texto">
-              <strong>{nombreDeTipo(s.tipo_cuarto)} cerca de {s.sede} ({s.sigla})</strong>
+              <strong>{tp('{{tipo}} cerca de {{sede}}', { tipo: tp(nombreDeTipo(s.tipo_cuarto)), sede: `${s.sede} (${s.sigla})` })}</strong>
               <span>
-                Hasta {importe(s.presupuesto, s.moneda)} · a {distancia(s.radio_metros)} como máximo · mudanza el {diaCompleto(s.fecha_mudanza, 'es-PE')}
+                {tp('Hasta {{precio}} · a {{distancia}} como máximo · mudanza el {{fecha}}', {
+                  precio: importe(s.presupuesto, s.moneda), distancia: distancia(s.radio_metros), fecha: diaCompleto(s.fecha_mudanza, regionActiva()),
+                })}
               </span>
             </span>
             <span className="ims-busqueda-estado">
-              <span>{cuantos(s.cuartos, 'cuarto tuyo encaja', 'cuartos tuyos encajan')}</span>
-              {s.fecha_creacion && <time dateTime={s.fecha_creacion}>Publicada {haceCuanto(s.fecha_creacion)}</time>}
+              <span>{cuantos(s.cuartos, '{{n}} cuarto tuyo encaja', '{{n}} cuartos tuyos encajan')}</span>
+              {s.fecha_creacion && <time dateTime={s.fecha_creacion}>{tp('Publicada {{cuando}}', { cuando: haceCuanto(s.fecha_creacion, regionActiva()) })}</time>}
               {s.ofrecidos > 0 && (
-                <span className="ims-estado ims-estado-si">{cuantos(s.ofrecidos, 'oferta enviada', 'ofertas enviadas')}</span>
+                <span className="ims-estado ims-estado-si">{cuantos(s.ofrecidos, '{{n}} oferta enviada', '{{n}} ofertas enviadas')}</span>
               )}
             </span>
           </Link>
@@ -90,9 +92,9 @@ function Enviadas() {
     <Lista
       consulta={consulta}
       clave="ofertas"
-      cargando="Cargando ofertas"
-      fallo="No se pudieron cargar tus ofertas."
-      vacio={<p>Todavía no has ofrecido ningún cuarto.</p>}
+      cargando={tp('Cargando ofertas')}
+      fallo={tp('No se pudieron cargar tus ofertas.')}
+      vacio={<p>{tp('Todavía no has ofrecido ningún cuarto.')}</p>}
     >
       {(o) => (
         <li key={o.oferta_id} className="ims-busqueda-oferta">
@@ -100,17 +102,19 @@ function Enviadas() {
           <span className="ims-busqueda-texto">
             <strong>{o.cuarto_nombre}</strong>
             <span>
-              Ofrecido a {importe(o.precio, o.moneda)} / {o.periodo} · a {distancia(o.metros)} de {o.sede} ({o.sigla})
+              {tp('Ofrecido a {{precio}} / {{periodo}} · a {{distancia}} de {{sede}}', {
+                precio: importe(o.precio, o.moneda), periodo: tp(o.periodo), distancia: distancia(o.metros), sede: `${o.sede} (${o.sigla})`,
+              })}
             </span>
-            {o.precio_cambio && <span>Ahora lo publicas a {importe(o.publicado.precio, o.publicado.moneda)} / {o.publicado.periodo}</span>}
+            {o.precio_cambio && <span>{tp('Ahora lo publicas a {{precio}} / {{periodo}}', { precio: importe(o.publicado.precio, o.publicado.moneda), periodo: tp(o.publicado.periodo) })}</span>}
             {o.mensaje && <q>{o.mensaje}</q>}
           </span>
           <span className="ims-busqueda-estado">
             <span className={`ims-estado ${o.disponible ? 'ims-estado-si' : 'ims-estado-no'}`}>
-              {o.disponible ? 'Cuarto disponible' : MOTIVOS[o.motivo] || 'No disponible'}
+              {tp(o.disponible ? 'Cuarto disponible' : MOTIVOS[o.motivo] || 'No disponible')}
             </span>
-            <span>{o.solicitud_estado === 'Abierta' ? 'Solicitud abierta' : 'Solicitud cerrada'}</span>
-            {o.fecha_oferta && <time dateTime={o.fecha_oferta}>Enviada {haceCuanto(o.fecha_oferta)}</time>}
+            <span>{o.solicitud_estado === 'Abierta' ? tp('Solicitud abierta') : tp('Solicitud cerrada')}</span>
+            {o.fecha_oferta && <time dateTime={o.fecha_oferta}>{tp('Enviada {{cuando}}', { cuando: haceCuanto(o.fecha_oferta, regionActiva()) })}</time>}
           </span>
         </li>
       )}
@@ -127,19 +131,19 @@ export default function EncuentraContent() {
   return (
     <main>
       <PropertyHeader
-        title="Solicitudes compatibles"
-        descripcion="Estudiantes que buscan un cuarto como los tuyos. Ofrecer uno no lo reserva ni cambia su precio."
+        title={tp('Solicitudes compatibles')}
+        descripcion={tp('Estudiantes que buscan un cuarto como los tuyos. Ofrecer uno no lo reserva ni cambia su precio.')}
       />
       <div className="ims-catalogo">
-        <div className="ims-busqueda-vistas" role="group" aria-label="Qué ver">
+        <div className="ims-busqueda-vistas" role="group" aria-label={tp('Qué ver')}>
           {VISTAS.map(([valor, texto]) => (
             <button key={texto} type="button" aria-pressed={vista === valor}
               onClick={() => cambiar(valor ? { ver: valor } : {}, { replace: true })}>
-              {texto}
+              {tp(texto)}
             </button>
           ))}
         </div>
-        <section className="ims-superficie" aria-label={VISTAS.find(([valor]) => valor === vista)[1]}>
+        <section className="ims-superficie" aria-label={tp(VISTAS.find(([valor]) => valor === vista)[1])}>
           {vista ? <Enviadas /> : <Compatibles />}
         </section>
       </div>

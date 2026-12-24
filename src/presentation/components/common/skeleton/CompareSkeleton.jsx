@@ -4,7 +4,7 @@ import { Skeleton, SkeletonArea } from './Skeleton';
 const FILAS = 10;
 
 export const CompareSkeleton = ({ columnas = 2 }) => (
-  <SkeletonArea label="Cargando comparación">
+  <SkeletonArea>
     <div className="mx-auto max-w-6xl">
       <Skeleton className="mb-6 h-8 w-56" />
       <div className="overflow-hidden rounded-lg border border-gray-200">

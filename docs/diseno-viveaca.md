@@ -64,6 +64,15 @@ La meta es que lo principal se vea antes de tres segundos en un celular modesto 
 - **Estados.** `supervision/Estado.jsx`, con su punto de color y su palabra.
 - **Palabras.** «Puntos» para el saldo del partner, «recarga» para comprarlos e «Inicio» para la portada del panel. Se tutea.
 
+### Textos de los paneles en tres idiomas
+
+- El texto se escribe en español dentro del código y pasa por `tp`: `tp('Guardar cambios')`. La frase es su propia clave, así que en español no se baja ningún diccionario.
+- Las traducciones van en `src/i18n/locales/panel/en.json` y `pt.json`. `tests/panel-idiomas.test.jsx` avisa si a una frase le falta alguna.
+- Una frase con datos se escribe entera, sin sumar trozos: `tp('{{nombre}} ya puede entrar.', { nombre })`. Si cambia con la cantidad, `cuantos(n, '{{n}} foto', '{{n}} fotos')`.
+- Las listas fijas (menús, columnas, estados) quedan en español y se traducen al pintarlas. En un `<option>` el `value` conserva el valor que espera la API.
+- La web pública y los componentes que comparte con el panel usan `t()` y los diccionarios `es`, `en` y `pt`.
+- Las condiciones legales se quedan en español hasta que se apruebe su traducción.
+
 ## Revisión antes de entregar
 
 Lee primero solo los títulos y las acciones. Comprueba que explican el recorrido. Revisa después el contraste, el foco de teclado y el encuadre a distintos anchos y alturas.

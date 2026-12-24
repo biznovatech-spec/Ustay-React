@@ -6,6 +6,7 @@ import { obtenerRecorrido, obtenerSedes } from '@/infrastructure/services/crecim
 import { SkeletonFilas } from '@/presentation/components/common/skeleton';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
 import { diaDePeru, haceDias } from '@/shared/fechas';
+import { cuantos, tp } from '@/i18n/panel';
 
 const RUTA = '/IMS/admin/crecimiento';
 const DIAS = 30;
@@ -15,8 +16,8 @@ const periodo = () => ({ desde: haceDias(DIAS - 1), hasta: diaDePeru(new Date())
 
 function Estado({ consulta }) {
   return consulta.error
-    ? <p role="alert">No se pudo cargar. <button type="button" className="underline" onClick={consulta.recargar}>Reintentar</button></p>
-    : <SkeletonFilas label="Cargando" filas={4} alto="h-6" />;
+    ? <p role="alert">{tp('No se pudo cargar.')} <button type="button" className="underline" onClick={consulta.recargar}>{tp('Reintentar')}</button></p>
+    : <SkeletonFilas label={tp('Cargando')} filas={4} alto="h-6" />;
 }
 
 const Titulo = ({ children }) => <h2><Link to={RUTA}>{children}<FiChevronRight aria-hidden="true" /></Link></h2>;
@@ -28,16 +29,16 @@ export function RecorridoBreve() {
   const etapas = consulta.datos?.cohorte?.etapas;
   const vieron = etapas?.find(e => e.etapa === 'vista')?.unicos ?? 0;
   return <section className="ims-bloque ims-recorrido">
-    <Titulo>De la visita a la reserva</Titulo>
+    <Titulo>{tp('De la visita a la reserva')}</Titulo>
     {consulta.error || !consulta.datos ? <Estado consulta={consulta} /> : vieron ? <>
-      <p>Qué hizo cada estudiante con cada cuarto que vio en los últimos {DIAS} días. Las visitas recientes aún pueden avanzar.</p>
+      <p>{tp('Qué hizo cada estudiante con cada cuarto que vio en los últimos {{dias}} días. Las visitas recientes aún pueden avanzar.', { dias: DIAS })}</p>
       <ol>{etapas.map(({ etapa, unicos, porcentaje }) => <li key={etapa}>
         <span>{t(`crecimiento.etapa.${etapa}`)}</span>
         <span className="ims-medidor-pista" aria-hidden="true"><span style={{ width: (porcentaje ?? 0) + '%' }} /></span>
         <strong>{cifra(unicos)}</strong>
         <small>{cifra(porcentaje)} %</small>
       </li>)}</ol>
-    </> : <p>Todavía no hay visitas registradas en los últimos {DIAS} días.</p>}
+    </> : <p>{tp('Todavía no hay visitas registradas en los últimos {{dias}} días.', { dias: DIAS })}</p>}
   </section>;
 }
 
@@ -46,16 +47,16 @@ export function FaltaOferta() {
   const consulta = useConsulta(useCallback(() => obtenerSedes({ ...periodo(), orden: 'sin_oferta', pagina: 1, porPagina: SEDES }), []));
   const sedes = consulta.datos?.sedes?.filter(s => s.demanda.sin_oferta > 0);
   return <section className="ims-bloque ims-falta">
-    <Titulo>Dónde falta oferta</Titulo>
+    <Titulo>{tp('Dónde falta oferta')}</Titulo>
     {consulta.error || !sedes ? <Estado consulta={consulta} /> : sedes.length ? <>
-      <p>Búsquedas de los últimos {DIAS} días que siguen sin una oferta.</p>
+      <p>{tp('Búsquedas de los últimos {{dias}} días que siguen sin una oferta.', { dias: DIAS })}</p>
       <ul>{sedes.map(s => <li key={s.sede_id}>
         <span>{s.sigla} · {s.sede}
           <small>{s.cuartos_disponibles
-            ? cifra(s.cuartos_disponibles) + (s.cuartos_disponibles === 1 ? ' cuarto disponible cerca' : ' cuartos disponibles cerca')
-            : 'Ningún cuarto disponible cerca'}</small></span>
+            ? cuantos(s.cuartos_disponibles, '{{n}} cuarto disponible cerca', '{{n}} cuartos disponibles cerca')
+            : tp('Ningún cuarto disponible cerca')}</small></span>
         <strong className={s.cuartos_disponibles ? undefined : 'ims-pendiente-si'}>{cifra(s.demanda.sin_oferta)}</strong>
       </li>)}</ul>
-    </> : <p>Ninguna búsqueda de los últimos {DIAS} días quedó sin oferta.</p>}
+    </> : <p>{tp('Ninguna búsqueda de los últimos {{dias}} días quedó sin oferta.', { dias: DIAS })}</p>}
   </section>;
 }

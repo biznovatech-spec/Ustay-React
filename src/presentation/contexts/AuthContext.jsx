@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -64,7 +65,7 @@ export function AuthProvider({ children }) {
       .then((respuesta) => {
         const datos = respuesta?.user ?? respuesta?.usuario ?? null;
         if (!vigente) return;
-        if (!datos) throw new ApiError('Respuesta no válida del servidor', 0);
+        if (!datos) throw new ApiError(i18n.t('acceso.respuestaInvalida'), 0);
 
         setUser(datos);
         guardarSesion({ token, usuario: datos });
@@ -119,7 +120,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(
     async (credenciales) => {
       const respuesta = await AuthService.login(credenciales);
-      if (!respuesta?.token || !respuesta?.usuario) throw new Error('Respuesta inválida del servidor');
+      if (!respuesta?.token || !respuesta?.usuario) throw new Error(i18n.t('acceso.respuestaInvalida'));
 
       aplicarSesion(respuesta);
       return respuesta;
@@ -128,7 +129,7 @@ export function AuthProvider({ children }) {
   );
 
   const register = useCallback(async (datos) => {
-    if (!datos?.email || !datos?.password) throw new Error('Datos de registro incompletos');
+    if (!datos?.email || !datos?.password) throw new Error(i18n.t('acceso.datosIncompletos'));
     return AuthService.register(datos);
   }, []);
 

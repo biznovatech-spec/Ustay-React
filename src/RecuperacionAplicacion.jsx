@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { Component } from 'react';
 
 const CLAVE = 'viveaca:recarga-version';
@@ -28,10 +29,10 @@ export default class RecuperacionAplicacion extends Component {
     if (!this.state.fallo) return this.props.children;
     return (
       <main className="mx-auto grid min-h-screen max-w-xl content-center gap-4 px-6 text-center">
-        <h1 className="text-3xl font-semibold">No pudimos cargar esta página</h1>
+        <h1 className="text-3xl font-semibold">{i18n.t('comun.paginaFallo', 'No pudimos cargar esta página')}</h1>
         <button type="button" className="ui-button mx-auto"
           onClick={() => window.location.reload()}>
-          Recargar página
+          {i18n.t('comun.recargar', 'Recargar página')}
         </button>
       </main>
     );

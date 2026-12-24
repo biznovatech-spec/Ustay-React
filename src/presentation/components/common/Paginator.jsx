@@ -33,7 +33,7 @@ export const Paginator = ({ paginacion, onPageChange, mostrarTotal = true }) => 
   const { desde, hasta } = rangoVisible(paginacion);
 
   return (
-    <nav className="flex flex-wrap items-center justify-center gap-3 mt-8" aria-label="Paginación">
+    <nav className="flex flex-wrap items-center justify-center gap-3 mt-8" aria-label={t('comun.paginacion')}>
       {mostrarTotal && (
         <span className="text-sm text-gray-500">
           {t('comun.rango', { desde, hasta, total })}

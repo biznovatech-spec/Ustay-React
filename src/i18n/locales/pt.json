@@ -442,7 +442,15 @@
     "paginaAnterior": "Página anterior",
     "paginaSiguiente": "Próxima página",
     "rango": "{{desde}} - {{hasta}} de {{total}}",
-    "cerrarAviso": "Fechar aviso"
+    "cerrarAviso": "Fechar aviso",
+    "usuario": "usuário",
+    "fotoDe": "Foto de {{quien}}",
+    "inicialesDe": "Iniciais de {{quien}}",
+    "seleccionar": "Selecionar",
+    "paginacion": "Paginação",
+    "deCinco": "{{puntaje}} em 5",
+    "paginaFallo": "Não foi possível carregar esta página",
+    "recargar": "Recarregar página"
   },
   "roles": {
     "1": "Usuário",
@@ -539,7 +547,12 @@
     "direccionActualizada": "Endereço atualizado",
     "dniFrontal": "Foto da frente do DNI",
     "dniTrasero": "Foto do verso do DNI",
-    "documento": "Documento"
+    "documento": "Documento",
+    "contactoPublico": "E-mail de contato público",
+    "contactoActualizado": "E-mail de contato atualizado",
+    "instagramPublico": "Instagram público",
+    "facebookPublico": "Facebook público",
+    "enlaceActualizado": "Link atualizado"
   },
   "seguridad": {
     "titulo": "Formas de acesso",
@@ -1027,7 +1040,9 @@
     "sesionVencida": "Sua sessão terminou. Entre novamente para continuar.",
     "googleFallo": "Não foi possível entrar com o Google. Tente novamente.",
     "googleNoEnlazable": "Esse e-mail já tem uma conta. Entre com a sua senha.",
-    "googleDeshabilitado": "O acesso com o Google não está disponível. Use seu e-mail."
+    "googleDeshabilitado": "O acesso com o Google não está disponível. Use seu e-mail.",
+    "respuestaInvalida": "Resposta inválida do servidor",
+    "datosIncompletos": "Dados de cadastro incompletos"
   },
   "chat": {
     "mensajes": "Mensagens",
@@ -1476,5 +1491,53 @@
     "reparto": "{{estrellas}} de 5: {{cantidad}}",
     "cerca": "a {{distancia}} da {{sigla}}",
     "enviada": "Enviada para você {{cuando}}"
+  },
+  "enlace": {
+    "bloqueado": "O navegador bloqueou a cópia automática. Selecione o link para copiá-lo.",
+    "nombre": "Link público do quarto",
+    "cerrar": "Fechar link"
+  },
+  "equipo": {
+    "titulo": "Mobília",
+    "nombres": {
+      "camas": "Camas",
+      "camarotes": "Beliches",
+      "sillas": "Cadeiras",
+      "mesas": "Mesas",
+      "escritorios": "Escrivaninhas",
+      "lavadoras": "Máquinas de lavar",
+      "armarios": "Armários"
+    },
+    "camas_one": "{{count}} cama",
+    "camas_other": "{{count}} camas",
+    "camarotes_one": "{{count}} beliche",
+    "camarotes_other": "{{count}} beliches",
+    "sillas_one": "{{count}} cadeira",
+    "sillas_other": "{{count}} cadeiras",
+    "mesas_one": "{{count}} mesa",
+    "mesas_other": "{{count}} mesas",
+    "escritorios_one": "{{count}} escrivaninha",
+    "escritorios_other": "{{count}} escrivaninhas",
+    "lavadoras_one": "{{count}} máquina de lavar",
+    "lavadoras_other": "{{count}} máquinas de lavar",
+    "armarios_one": "{{count}} armário",
+    "armarios_other": "{{count}} armários"
+  },
+  "publico": {
+    "propiedad": "Imóvel {{n}}",
+    "ocultarResenas": "Ocultar avaliações",
+    "verResenas": "Ver avaliações",
+    "ocultarComentarios": "Ocultar comentários",
+    "verComentarios": "Ver comentários do imóvel",
+    "fallo": "Não foi possível abrir o perfil. Tentar de novo",
+    "cargando": "Carregando perfil",
+    "vacio": "Este proprietário ainda não tem imóveis publicados.",
+    "referenciales": "Imagens meramente ilustrativas"
+  },
+  "foto": {
+    "formato": "Escolha uma foto JPG, PNG ou WebP.",
+    "peso": "A foto tem mais de 10 MB. Escolha uma mais leve.",
+    "conexion": "Não foi possível enviar a foto. Verifique sua conexão e tente novamente.",
+    "fallo": "Não foi possível enviar a foto. Tente novamente."
   }
 }

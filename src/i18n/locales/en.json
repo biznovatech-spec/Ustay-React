@@ -442,7 +442,15 @@
     "paginaAnterior": "Previous page",
     "paginaSiguiente": "Next page",
     "rango": "{{desde}} - {{hasta}} of {{total}}",
-    "cerrarAviso": "Dismiss notice"
+    "cerrarAviso": "Dismiss notice",
+    "usuario": "user",
+    "fotoDe": "Photo of {{quien}}",
+    "inicialesDe": "Initials of {{quien}}",
+    "seleccionar": "Select",
+    "paginacion": "Pagination",
+    "deCinco": "{{puntaje}} out of 5",
+    "paginaFallo": "We couldn’t load this page",
+    "recargar": "Reload page"
   },
   "roles": {
     "1": "User",
@@ -539,7 +547,12 @@
     "direccionActualizada": "Address updated",
     "dniFrontal": "Front of your ID",
     "dniTrasero": "Back of your ID",
-    "documento": "Document"
+    "documento": "Document",
+    "contactoPublico": "Public contact email",
+    "contactoActualizado": "Contact email updated",
+    "instagramPublico": "Public Instagram",
+    "facebookPublico": "Public Facebook",
+    "enlaceActualizado": "Link updated"
   },
   "seguridad": {
     "titulo": "Ways to sign in",
@@ -1027,7 +1040,9 @@
     "sesionVencida": "Your session ended. Sign in again to continue.",
     "googleFallo": "Google sign-in failed. Try again.",
     "googleNoEnlazable": "That email already has an account. Sign in with your password.",
-    "googleDeshabilitado": "Google sign-in is unavailable. Use your email."
+    "googleDeshabilitado": "Google sign-in is unavailable. Use your email.",
+    "respuestaInvalida": "Invalid response from the server",
+    "datosIncompletos": "Incomplete sign-up details"
   },
   "chat": {
     "mensajes": "Messages",
@@ -1476,5 +1491,53 @@
     "reparto": "{{estrellas}} out of 5: {{cantidad}}",
     "cerca": "{{distancia}} from {{sigla}}",
     "enviada": "Sent to you {{cuando}}"
+  },
+  "enlace": {
+    "bloqueado": "Your browser blocked automatic copying. Select the link to copy it.",
+    "nombre": "Public link to the room",
+    "cerrar": "Close link"
+  },
+  "equipo": {
+    "titulo": "Furnishings",
+    "nombres": {
+      "camas": "Beds",
+      "camarotes": "Bunk beds",
+      "sillas": "Chairs",
+      "mesas": "Tables",
+      "escritorios": "Desks",
+      "lavadoras": "Washing machines",
+      "armarios": "Wardrobes"
+    },
+    "camas_one": "{{count}} bed",
+    "camas_other": "{{count}} beds",
+    "camarotes_one": "{{count}} bunk bed",
+    "camarotes_other": "{{count}} bunk beds",
+    "sillas_one": "{{count}} chair",
+    "sillas_other": "{{count}} chairs",
+    "mesas_one": "{{count}} table",
+    "mesas_other": "{{count}} tables",
+    "escritorios_one": "{{count}} desk",
+    "escritorios_other": "{{count}} desks",
+    "lavadoras_one": "{{count}} washing machine",
+    "lavadoras_other": "{{count}} washing machines",
+    "armarios_one": "{{count}} wardrobe",
+    "armarios_other": "{{count}} wardrobes"
+  },
+  "publico": {
+    "propiedad": "Property {{n}}",
+    "ocultarResenas": "Hide reviews",
+    "verResenas": "View reviews",
+    "ocultarComentarios": "Hide comments",
+    "verComentarios": "View comments on the property",
+    "fallo": "Could not open the profile. Retry",
+    "cargando": "Loading profile",
+    "vacio": "This owner has no published properties yet.",
+    "referenciales": "Images for reference only"
+  },
+  "foto": {
+    "formato": "Choose a JPG, PNG or WebP photo.",
+    "peso": "The photo is over 10 MB. Choose a smaller one.",
+    "conexion": "Could not upload the photo. Check your connection and try again.",
+    "fallo": "Could not upload the photo. Try again."
   }
 }

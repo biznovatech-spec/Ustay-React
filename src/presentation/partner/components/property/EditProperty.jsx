@@ -11,6 +11,7 @@ import MapSelector from '../MapSelector';
 import Cercanas from '@/presentation/components/geo/Cercanas';
 import { EditPanel, FotosEditor } from '../EditPanel';
 import { FiMapPin, FiLayers, FiInfo } from 'react-icons/fi';
+import { tp } from '@/i18n/panel';
 
 const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
   const { id } = useParams();
@@ -35,7 +36,7 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
     if (propiedadProp || !id) return;
     getPropertyById(id)
       .then((data) => setPropiedad(data.propiedad))
-      .catch(() => setError('Error cargando la propiedad'));
+      .catch(() => setError(tp('Error cargando la propiedad')));
   }, [id, propiedadProp]);
 
   // el formulario se llena una sola vez, cuando llegan los datos
@@ -68,11 +69,11 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
     setAviso(false);
     setError('');
     if (!datos.direccion.trim()) {
-      setError('Escribe la dirección de la propiedad.');
+      setError(tp('Escribe la dirección de la propiedad.'));
       return;
     }
     if (!Number.isInteger(Number(datos.pisos)) || Number(datos.pisos) < 1) {
-      setError('Ingresa un número entero de pisos mayor que cero.');
+      setError(tp('Ingresa un número entero de pisos mayor que cero.'));
       return;
     }
     setGuardando(true);
@@ -97,14 +98,14 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
       const propiedadId = id || propiedad.propiedad_id;
       await updateProperty(propiedadId, actualizada);
       const { propiedad: guardada } = await getPropertyById(propiedadId);
-      if (!guardada) throw new Error('No se pudo volver a cargar la propiedad después de guardar.');
+      if (!guardada) throw new Error(tp('No se pudo volver a cargar la propiedad después de guardar.'));
       const etiquetas = { nombre: 'nombre', direccion: 'dirección', referencia: 'referencia', n_pisos: 'número de pisos', reglas: 'reglas' };
       const normalizar = valor => String(valor ?? '').trim();
       const sinConfirmar = Object.entries(etiquetas)
         .filter(([campo]) => normalizar(guardada[campo]) !== normalizar(actualizada[campo]))
-        .map(([, etiqueta]) => etiqueta);
+        .map(([, etiqueta]) => tp(etiqueta));
       if (sinConfirmar.length) {
-        throw new Error('La API no confirmó todos los cambios. Revisa estos campos: ' + sinConfirmar.join(', ') + '.');
+        throw new Error(tp('La API no confirmó todos los cambios. Revisa estos campos: {{campos}}.', { campos: sinConfirmar.join(', ') }));
       }
 
       setPropiedad(guardada);
@@ -112,16 +113,16 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
       setAviso(true);
       onSuccess?.(guardada);
     } catch (err) {
-      setError(err.message || 'Error al actualizar la propiedad');
+      setError(err.message || tp('Error al actualizar la propiedad'));
     } finally {
       setGuardando(false);
     }
   };
 
   const estado = estadoPropiedad(propiedad?.estado_verificacion);
-  if (!propiedad) return error ? <p role="alert" className="p-6">{error}</p> : <SkeletonFilas label="Cargando propiedad" filas={5} className="p-6" />;
+  if (!propiedad) return error ? <p role="alert" className="p-6">{error}</p> : <SkeletonFilas label={tp('Cargando propiedad')} filas={5} className="p-6" />;
   if (['Pendiente', 'En consulta'].includes(estado)) {
-    return <div className="p-6">Edición bloqueada durante la revisión. <button className="underline" onClick={() => navegar('/IMS/property')}>Volver</button></div>;
+    return <div className="p-6">{tp('Edición bloqueada durante la revisión.')} <button className="underline" onClick={() => navegar('/IMS/property')}>{tp('Volver')}</button></div>;
   }
   return (
     <EditPanel datos={datos} fotos={[...imagenes, ...nuevasImagenes]}
@@ -129,30 +130,30 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
       feedback={error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
       cancelar={() => onClose ? onClose() : navegar('/IMS/property')}>
       {aviso && <Alert onClose={() => setAviso(false)} message={<>
-        <span className="block font-semibold">Cambios guardados.</span>
+        <span className="block font-semibold">{tp('Cambios guardados.')}</span>
         <button type="button" className="mt-1 underline" onClick={() => navegar('/IMS/property/' + propiedad.propiedad_id)}>
-          Ver propiedad
+          {tp('Ver propiedad')}
         </button>
       </>} />}
-      <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><FiMapPin />Dirección y referencia</h2>
-      <TextInput label="Nombre de la propiedad" maxLength={120} value={datos.nombre}
+      <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><FiMapPin />{tp('Dirección y referencia')}</h2>
+      <TextInput label={tp('Nombre de la propiedad')} maxLength={120} value={datos.nombre}
         onChange={(e) => cambiar('nombre', e.target.value)} />
       <TextInput
-        label="Dirección" aria-label="Dirección"
+        label={tp('Dirección')} aria-label={tp('Dirección')}
         value={datos.direccion}
         onChange={(e) => cambiar('direccion', e.target.value)}
         required
       />
       <TextInput
-        label="Referencia" aria-label="Referencia"
+        label={tp('Referencia')} aria-label={tp('Referencia')}
         value={datos.referencia}
         onChange={(e) => cambiar('referencia', e.target.value)}
       />
 
       <FotosEditor imagenes={imagenes} nuevas={nuevasImagenes} agregar={setNuevasImagenes} quitar={quitarImagen} limite={3} />
-      <h2 className="mb-4 flex items-center gap-2 border-t border-gray-200 pt-5 text-base font-bold"><FiLayers />Detalles de la propiedad</h2>
+      <h2 className="mb-4 flex items-center gap-2 border-t border-gray-200 pt-5 text-base font-bold"><FiLayers />{tp('Detalles de la propiedad')}</h2>
       <TextInput
-        label="N° de Pisos" aria-label="N° de Pisos"
+        label={tp('N° de Pisos')} aria-label={tp('N° de Pisos')}
         type="number"
         min="1"
         value={datos.pisos}
@@ -161,19 +162,19 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
       />
       <DatosFicha grupo="casa" datos={datos} cambiar={cambiar} />
       <TextArea
-        label="Reglas de la casa" aria-label="Reglas de la casa"
+        label={tp('Reglas de la casa')} aria-label={tp('Reglas de la casa')}
         rows={3}
         value={datos.reglas}
         onChange={(e) => cambiar('reglas', e.target.value)}
       />
-      <p className="mb-5 flex gap-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-600"><FiInfo className="mt-1 shrink-0" />Si cambias el nombre, la dirección, la ubicación o el número de pisos de una propiedad verificada, deberás solicitar otra verificación.</p>
+      <p className="mb-5 flex gap-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-600"><FiInfo className="mt-1 shrink-0" />{tp('Si cambias el nombre, la dirección, la ubicación o el número de pisos de una propiedad verificada, deberás solicitar otra verificación.')}</p>
       <div className="isolate overflow-hidden rounded-lg">
-      <Field label={<span className="flex items-center gap-2"><FiMapPin />Ubicación en el mapa</span>}>
+      <Field label={<span className="flex items-center gap-2"><FiMapPin />{tp('Ubicación en el mapa')}</span>}>
         <MapSelector selectedCoords={coords} onSelect={setCoords} />
         <Cercanas coords={coords} />
         {coords && (
           <div className="text-sm mt-1 text-gray-700">
-            Coordenadas: lat {coords.lat.toFixed(6)}, lng {coords.lng.toFixed(6)}
+            {tp('Coordenadas: lat {{lat}}, lng {{lng}}', { lat: coords.lat.toFixed(6), lng: coords.lng.toFixed(6) })}
           </div>
         )}
       </Field>

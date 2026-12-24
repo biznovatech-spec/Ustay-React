@@ -17,6 +17,7 @@ import { Paginator } from '@/presentation/components/common/Paginator';
 import { PartnerRoomGridSkeleton } from '@/presentation/components/common/skeleton';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { useUsuarioId } from '@/presentation/contexts/AuthContext';
+import { tp } from '@/i18n/panel';
 
 const POR_PAGINA = 6;
 
@@ -38,11 +39,11 @@ export default function RoomContent() {
             id: p.propiedad_id,
             pisos: p.n_pisos,
             verificada: estadoPropiedad(p.estado_verificacion) === 'Verificado',
-            direccion: p.direccion || p.direccion_completa || `Propiedad ${p.propiedad_id}`,
+            direccion: p.direccion || p.direccion_completa || tp('Propiedad {{n}}', { n: p.propiedad_id }),
           }))
         )
       )
-      .catch((error) => avisar({ tipo: 'error', mensaje: error.message || 'No se pudieron cargar tus propiedades.' }));
+      .catch((error) => avisar({ tipo: 'error', mensaje: error.message || tp('No se pudieron cargar tus propiedades.') }));
   }, [partnerId]);
 
   const consultar = useCallback(
@@ -67,8 +68,8 @@ export default function RoomContent() {
   return (
     <div className='mb-4'>
       <PropertyHeader
-        title='Cuartos'
-        descripcion='Selecciona una propiedad verificada para registrar nuevos cuartos.'
+        title={tp('Cuartos')}
+        descripcion={tp('Selecciona una propiedad verificada para registrar nuevos cuartos.')}
       />
 
       <div className="ims-cobros">
@@ -83,47 +84,47 @@ export default function RoomContent() {
             <SelectUI
               name='property'
               id='property'
-              aria-label="Propiedad"
-              title={seleccion?.direccion || 'Todas las propiedades'}
+              aria-label={tp('Propiedad')}
+              title={seleccion?.direccion || tp('Todas las propiedades')}
               value={propiedadId || ''}
               onChange={(evento) => {
                 const valor = evento.target.value;
                 setPropiedadId(valor === '' ? null : Number(valor));
               }}
             >
-              <option value=''>Propiedad</option>
+              <option value=''>{tp('Propiedad')}</option>
               {propiedades.map((propiedad) => (
                 <option key={propiedad.id} value={propiedad.id}>
                   {propiedad.direccion}
                 </option>
               ))}
             </SelectUI>
-            {seleccion && !seleccion.verificada && <p className="mt-2 text-sm text-amber-800">Esta propiedad requiere verificación.</p>}
+            {seleccion && !seleccion.verificada && <p className="mt-2 text-sm text-amber-800">{tp('Esta propiedad requiere verificación.')}</p>}
           </div>
           <SelectUI
             name="publicacion"
-            aria-label="Estado de publicación"
+            aria-label={tp('Estado de publicación')}
             value={publicacion}
             onChange={(evento) => setPublicacion(evento.target.value)}
           >
-            <option value="">Todos los estados</option>
-            <option value="publicado">Publicados</option>
-            <option value="no_publicado">No publicados</option>
+            <option value="">{tp('Todos los estados')}</option>
+            <option value="publicado">{tp('Publicados')}</option>
+            <option value="no_publicado">{tp('No publicados')}</option>
           </SelectUI>
           <div className="ml-auto">
             <Button
-              aria-label="Registrar cuarto"
-              title={seleccion?.verificada ? 'Registrar cuarto' : 'Selecciona una propiedad verificada'}
+              aria-label={tp('Registrar cuarto')}
+              title={seleccion?.verificada ? tp('Registrar cuarto') : tp('Selecciona una propiedad verificada')}
               disabled={!seleccion?.verificada}
               onClick={() => {
                 if (!propiedadId) {
-                  alert('Selecciona una propiedad antes de registrar un cuarto');
+                  alert(tp('Selecciona una propiedad antes de registrar un cuarto'));
                   return;
                 }
                 setMostrarRegistro(true);
               }}
             >
-              Registrar <FiPlus size={16} aria-hidden="true" />
+              {tp('Registrar')} <FiPlus size={16} aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -140,7 +141,7 @@ export default function RoomContent() {
         <PartnerRoomGridSkeleton cards={POR_PAGINA} />
       ) : cuartos.length === 0 ? (
         <div className='text-center my-8'>
-          {publicacion ? 'No hay cuartos con este estado de publicación.' : 'No hay cuartos registrados para esta propiedad.'}
+          {publicacion ? tp('No hay cuartos con este estado de publicación.') : tp('No hay cuartos registrados para esta propiedad.')}
         </div>
       ) : (
         <>

@@ -1,5 +1,6 @@
 import { Paginator } from '@/presentation/components/common/Paginator';
 import EstadoCarga from './EstadoCarga';
+import { tp } from '@/i18n/panel';
 
 // una cosa con nombre: su foto, si tiene, y debajo lo que ayuda a reconocerla
 export function Ficha({ foto, titulo, children }) {
@@ -11,7 +12,7 @@ export function Ficha({ foto, titulo, children }) {
 
 // los listados del panel. Cada columna es [titulo, que pinta, clase] y la primera nombra la fila.
 // en el celular cada fila se lee como una ficha; los roles se escriben porque el CSS se los quita a la tabla
-export default function Registros({ consulta, titulo, columnas, clave, vacio = 'No hay registros.' }) {
+export default function Registros({ consulta, titulo, columnas, clave, vacio = tp('No hay registros.') }) {
   const items = consulta.datos?.items;
   if (consulta.error || !items) return <EstadoCarga consulta={consulta} />;
   if (!items.length) return <p role="status">{vacio}</p>;

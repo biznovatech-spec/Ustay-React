@@ -3,7 +3,7 @@ import { Skeleton, SkeletonArea } from './Skeleton';
 export function RoomDetailSkeleton() {
   return (
     <div className="room-page">
-      <SkeletonArea label="Cargando el cuarto">
+      <SkeletonArea>
         <div className="room-back"><Skeleton className="h-5 w-36" /></div>
         <div className="room-gallery room-gallery-loading" data-count="4" aria-hidden="true">
           <div className="room-cover">

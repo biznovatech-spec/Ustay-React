@@ -20,7 +20,7 @@ export const TestimonialCardSkeleton = () => (
 );
 
 export const TestimonialsSkeleton = ({ cards = 3 }) => (
-  <SkeletonArea label='Cargando testimonios'>
+  <SkeletonArea>
     <div className='flex gap-8 justify-center overflow-hidden'>
       {Array.from({ length: cards }).map((_, i) => (
         <TestimonialCardSkeleton key={i} />

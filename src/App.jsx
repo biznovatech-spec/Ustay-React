@@ -7,6 +7,7 @@ import { ROLES } from './shared/roles';
 import { tituloDe } from './shared/titulos';
 import { useTitulo } from '@/presentation/hooks/useTitulo';
 import { useTranslation } from 'react-i18next';
+import { panelListo } from '@/i18n/panel';
 // las paginas que mas se abren despues de la primera: se adelantan cuando el navegador descansa
 const traerPortada = () => import('./presentation/pages/HomePage');
 const traerCuartos = () => import('./presentation/pages/RoomPage');
@@ -25,31 +26,33 @@ import { FavoritesProvider } from '@/presentation/contexts/FavoritesContext';
 import { ChatProvider } from '@/presentation/contexts/ChatContext';
 const ChatWidget = lazy(() => import('./presentation/components/chat/ChatWidget'));
 const Asistente = lazy(() => import('./presentation/components/asistente/Asistente'));
-const IMSPage = lazy(() => import('./presentation/partner/pages/IMSPage'));
-const Error404PageIMS = lazy(() => import('./presentation/partner/pages/Error404PageIMS'));
-const PartnerHeader = lazy(() => import('./presentation/partner/components/Header'));
-const Dashboard = lazy(() => import('@/presentation/partner/content/DashboardContent'));
-const Property = lazy(() => import('@/presentation/partner/content/PropertyContent'));
-const Room = lazy(() => import('@/presentation/partner/content/RoomContent'));
-const Promotion = lazy(() => import('@/presentation/partner/content/PromotionContent'));
-const Support = lazy(() => import('@/presentation/partner/content/SupportContent'));
-const EditProperty = lazy(() => import('@/presentation/partner/components/property/EditProperty'));
-const EditRoom = lazy(() => import('./presentation/partner/components/room/EditRoom'));
-const RoomDetail = lazy(() => import('./presentation/partner/components/room/RoomDetail'));
+// un panel se pinta cuando ya tiene su codigo y su idioma
+const delPanel = (traer) => lazy(() => Promise.all([traer(), panelListo()]).then(([modulo]) => modulo));
+const IMSPage = delPanel(() => import('./presentation/partner/pages/IMSPage'));
+const Error404PageIMS = delPanel(() => import('./presentation/partner/pages/Error404PageIMS'));
+const PartnerHeader = delPanel(() => import('./presentation/partner/components/Header'));
+const Dashboard = delPanel(() => import('@/presentation/partner/content/DashboardContent'));
+const Property = delPanel(() => import('@/presentation/partner/content/PropertyContent'));
+const Room = delPanel(() => import('@/presentation/partner/content/RoomContent'));
+const Promotion = delPanel(() => import('@/presentation/partner/content/PromotionContent'));
+const Support = delPanel(() => import('@/presentation/partner/content/SupportContent'));
+const EditProperty = delPanel(() => import('@/presentation/partner/components/property/EditProperty'));
+const EditRoom = delPanel(() => import('./presentation/partner/components/room/EditRoom'));
+const RoomDetail = delPanel(() => import('./presentation/partner/components/room/RoomDetail'));
 const CasaPublica = lazy(() => import('./presentation/pages/CasaPublica'));
-const PropertyRoomDetail = lazy(() => import('./presentation/partner/components/property/PropertyRoomDetail'));
+const PropertyRoomDetail = delPanel(() => import('./presentation/partner/components/property/PropertyRoomDetail'));
 const ProfilePage = lazy(() => import('./presentation/pages/ProfilePage'));
 const EncuentraPage = lazy(() => import('./presentation/pages/EncuentraPage'));
 const SolicitudPage = lazy(() => import('./presentation/pages/SolicitudPage'));
-const Compatibles = lazy(() => import('@/presentation/partner/content/EncuentraContent'));
-const OfrecerCuarto = lazy(() => import('@/presentation/partner/components/encuentra/OfrecerCuarto'));
+const Compatibles = delPanel(() => import('@/presentation/partner/content/EncuentraContent'));
+const OfrecerCuarto = delPanel(() => import('@/presentation/partner/components/encuentra/OfrecerCuarto'));
 
 const InformationProfile = lazy(() => import('./presentation/components/profile/InformationProfile'));
 const SecurityProfile = lazy(() => import('./presentation/components/profile/SecurityProfile'));
 const NotificationsProfile = lazy(() => import('./presentation/components/profile/NotificationsProfile'));
 const LanguageProfile = lazy(() => import('./presentation/components/profile/LanguageProfile'));
 const RequestPartner = lazy(() => import('./presentation/components/profile/RequestPartner'));
-const StaffIMS = lazy(() => import('./presentation/components/StaffIMS'));
+const StaffIMS = delPanel(() => import('./presentation/components/StaffIMS'));
 const AvisoTerminos = lazy(() => import('./presentation/components/AvisoTerminos'));
 const Nosotros = lazy(() => import('./presentation/pages/Nosotros'));
 const HelpCenter = lazy(() => import('./presentation/components/profile/HelpCenter'));
@@ -58,7 +61,7 @@ const HelpCenter = lazy(() => import('./presentation/components/profile/HelpCent
 function AppContent() {
   const { user, loading } = useAuth();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const titulo = tituloDe(location.pathname);
   useTitulo(titulo && t(titulo));
 
@@ -125,14 +128,14 @@ function AppContent() {
 
         {rolId === ROLES.ADMINISTRADOR && <>
           <Route path="/IMS" element={<Navigate to="/IMS/admin" replace />} />
-          <Route path="/IMS/admin/*" element={<StaffIMS esAdmin />} />
+          <Route path="/IMS/admin/*" element={<StaffIMS key={i18n.resolvedLanguage} esAdmin />} />
         </>}
         {rolId === ROLES.INSPECTOR && <>
           <Route path="/IMS" element={<Navigate to="/IMS/inspector" replace />} />
-          <Route path="/IMS/inspector/*" element={<StaffIMS esAdmin={false} />} />
+          <Route path="/IMS/inspector/*" element={<StaffIMS key={i18n.resolvedLanguage} esAdmin={false} />} />
         </>}
         {canAccessIMS ? (
-          <Route element={<div className="ims-layout"><PartnerHeader /><Outlet /></div>}>
+          <Route element={<div className="ims-layout" key={i18n.resolvedLanguage}><PartnerHeader /><Outlet /></div>}>
             <Route path="/IMS" element={<IMSPage />} />
             <Route path="/IMS/dashboard" element={<Dashboard />} />
             <Route path="/IMS/property" element={<Property />} />

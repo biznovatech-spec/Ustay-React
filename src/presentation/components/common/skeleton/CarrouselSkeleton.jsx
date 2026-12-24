@@ -2,7 +2,7 @@ import { Skeleton, SkeletonArea } from './Skeleton';
 
 // calca la fila de tarjetas del carrusel de la portada
 export const CarrouselSkeleton = ({ cards = 4 }) => (
-  <SkeletonArea label='Cargando cuartos destacados'>
+  <SkeletonArea>
     <div className='relative max-w-7xl py-8'>
       <div className='flex gap-4 overflow-hidden'>
         {Array.from({ length: cards }).map((_, i) => (

@@ -14,6 +14,7 @@ import { Avatar } from '@/presentation/components/common/Avatar';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import cohete from '../cohete.webp';
 import '../ims.css';
+import { tp } from '@/i18n/panel';
 
 const DEL_PARTNER = [
   ['/IMS/dashboard', 'Inicio'],
@@ -36,7 +37,9 @@ const iconos = {
 
 const normalizar = texto => texto.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', enlaces = DEL_PARTNER }) {
+const PARTNER = 'Partner';
+
+export default function ImsHeader({ rol = PARTNER, inicio = '/IMS/dashboard', enlaces = DEL_PARTNER }) {
   const { user, logout } = useAuth();
   const { abierto, setAbierto, sinLeer } = useChat();
   const { pathname } = useLocation();
@@ -47,7 +50,7 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
   const perfil = useRef(null);
   const lateral = useRef(null);
   const buscar = useRef(null);
-  const resultados = enlaces.filter(([, titulo]) => normalizar(titulo).includes(normalizar(texto)));
+  const resultados = enlaces.filter(([, titulo]) => normalizar(tp(titulo)).includes(normalizar(texto)));
 
   useEffect(() => {
     if (!menu) return;
@@ -78,33 +81,33 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
   return (
     <header className="ims-barra" ref={barra} onKeyDown={escapar}>
       <Link to={inicio} className="ims-barra-marca" onClick={cerrar}>
-        <IconLogo className="ims-barra-logo" color="var(--tinta)" /> Viveaca
+        <IconLogo className="ims-barra-logo" color="var(--tinta)" /> {tp('Viveaca')}
       </Link>
       <button type="button" ref={lateral} className="ims-hamburguesa" aria-expanded={menu === 'lateral'}
-        aria-label={menu === 'lateral' ? 'Cerrar menú' : 'Abrir menú'}
+        aria-label={menu === 'lateral' ? tp('Cerrar menú') : tp('Abrir menú')}
         onClick={() => abrir(menu === 'lateral' ? null : 'lateral')}>
         {menu === 'lateral' ? <FiX /> : <FiMenu />}
       </button>
-      <nav className={'ims-lateral' + (menu === 'lateral' ? ' ims-abierto' : '')} aria-label="Secciones del panel">
+      <nav className={'ims-lateral' + (menu === 'lateral' ? ' ims-abierto' : '')} aria-label={tp('Secciones del panel')}>
         {enlaces.map(([ruta, titulo, grupo], i) => {
           const Icono = iconos[ruta.split('/').pop()] || IconoTodos;
           return <Fragment key={ruta}>
-          {grupo && grupo !== enlaces[i - 1]?.[2] && <p>{grupo}</p>}
+          {grupo && grupo !== enlaces[i - 1]?.[2] && <p>{tp(grupo)}</p>}
           <NavLink to={ruta} onClick={cerrar}
             className={({ isActive }) => isActive || (pathname === '/IMS' && ruta === inicio) ? 'ims-activo' : undefined}>
-            <Icono aria-hidden />{titulo}
+            <Icono aria-hidden />{tp(titulo)}
           </NavLink>
           </Fragment>;
         })}
         {enlaces === DEL_PARTNER && <Link to="/IMS/promotion" className="ims-impulso" onClick={cerrar}>
-          <strong>Destaca tu anuncio</strong>
+          <strong>{tp('Destaca tu anuncio')}</strong>
           <img src={cohete} alt="" />
-          <span>Ver planes <FiArrowUpRight /></span>
+          <span>{tp('Ver planes')} <FiArrowUpRight /></span>
         </Link>}
       </nav>
       <div className="ims-saludo">
-        <strong>{user?.nombre?.trim().split(/\s+/)[0] ?? 'Tu cuenta'}</strong>
-        <span>{rol}</span>
+        <strong>{user?.nombre?.trim().split(/\s+/)[0] ?? tp('Tu cuenta')}</strong>
+        <span>{tp(rol)}</span>
       </div>
       <form className="ims-buscar" role="search" onSubmit={evento => {
         evento.preventDefault();
@@ -114,29 +117,29 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
         }
       }}>
         <FiSearch aria-hidden />
-        <input type="search" aria-label="Buscar sección" placeholder="Buscar sección" ref={buscar}
+        <input type="search" aria-label={tp('Buscar sección')} placeholder={tp('Buscar sección')} ref={buscar}
           value={texto} onFocus={() => abrir('buscar')} onClick={() => abrir('buscar')}
           onChange={evento => { escribir(evento.target.value); abrir('buscar'); }} />
         {menu === 'buscar' && texto.trim() && <div className="ims-desplegable">
-          {resultados.map(([ruta, titulo]) => <Link key={ruta} to={ruta} onClick={cerrar}>{titulo}</Link>)}
-          {!resultados.length && <p role="status">Sin resultados</p>}
+          {resultados.map(([ruta, titulo]) => <Link key={ruta} to={ruta} onClick={cerrar}>{tp(titulo)}</Link>)}
+          {!resultados.length && <p role="status">{tp('Sin resultados')}</p>}
         </div>}
       </form>
       {(user?.usuario_id || user?.id) && [1,2,3].includes(user.rol_id) && <Avisos key={user.usuario_id || user.id} />}
-      <button type="button" className="ims-correo" data-abre-mensajes aria-label="Mensajes" aria-expanded={abierto}
+      <button type="button" className="ims-correo" data-abre-mensajes aria-label={tp('Mensajes')} aria-expanded={abierto}
         onClick={() => { cerrar(); setAbierto(!abierto); }}>
         <FiMail aria-hidden />
         {sinLeer > 0 && <span>{sinLeer}</span>}
       </button>
       <div className="ims-cuenta">
-        <button type="button" ref={perfil} aria-label="Menú de perfil" aria-expanded={menu === 'perfil'}
+        <button type="button" ref={perfil} aria-label={tp('Menú de perfil')} aria-expanded={menu === 'perfil'}
           onClick={() => abrir(menu === 'perfil' ? null : 'perfil')}>
           <Avatar nombre={user?.nombre || ''} apellido={user?.apellido_pa || ''} foto={user?.foto || user?.google_foto} />
         </button>
         {menu === 'perfil' && <div className="ims-desplegable">
-          <Link to="/profile/information" onClick={cerrar}><FiUser />Mi perfil</Link>
-          <Link to="/home" onClick={cerrar}><FiArrowUpRight />Volver a la web</Link>
-          <button type="button" onClick={logout}><FiLogOut />Cerrar sesión</button>
+          <Link to="/profile/information" onClick={cerrar}><FiUser />{tp('Mi perfil')}</Link>
+          <Link to="/home" onClick={cerrar}><FiArrowUpRight />{tp('Volver a la web')}</Link>
+          <button type="button" onClick={logout}><FiLogOut />{tp('Cerrar sesión')}</button>
         </div>}
       </div>
     </header>

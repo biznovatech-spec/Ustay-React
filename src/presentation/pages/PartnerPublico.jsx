@@ -22,7 +22,7 @@ function Propiedad({ item }) {
   const [abierta, abrir] = useState(false);
   const [resenas, seleccionar] = useState(null);
   return <article className="host-property">
-    <h3>{item.nombre || item.zona || 'Propiedad ' + item.propiedad_id}</h3>
+    <h3>{item.nombre || item.zona || t('publico.propiedad', { n: item.propiedad_id })}</h3>
     {item.nombre && item.zona && <p className="flex items-center gap-1"><FiMapPin />{item.zona}</p>}
     <ul>{item.cuartos.map(c => <li key={c.cuarto_id}>
       <div className="host-unit">
@@ -33,14 +33,14 @@ function Propiedad({ item }) {
             {c.disponibilidad != null && t(c.disponibilidad ? 'cuartos.disponible' : 'cuartos.noDisponible')}</p>
           <button className="room-link" aria-expanded={resenas === c.cuarto_id}
             onClick={() => seleccionar(resenas === c.cuarto_id ? null : c.cuarto_id)}>
-            {resenas === c.cuarto_id ? 'Ocultar reseñas' : 'Ver reseñas'}
+            {resenas === c.cuarto_id ? t('publico.ocultarResenas') : t('publico.verResenas')}
           </button>
         </div>
       </div>
       {resenas === c.cuarto_id && <ResenasCuarto id={resenas} />}
     </li>)}</ul>
     <button className="room-link" aria-expanded={abierta} onClick={() => abrir(!abierta)}>
-      {abierta ? 'Ocultar comentarios' : 'Ver comentarios de la propiedad'}
+      {abierta ? t('publico.ocultarComentarios') : t('publico.verComentarios')}
     </button>
     {abierta && <ComentariosPropiedad id={item.propiedad_id} />}
   </article>;
@@ -65,9 +65,9 @@ function PerfilPublico({ uuid }) {
   }, [ruta]);
   const { datos, paginacion, irAPagina, cargando, error, recargar } = usePaginado(consultar);
   useTitulo(datos && [datos.partner.nombre, datos.partner.apellido_pa].filter(Boolean).join(' '));
-  if (error) return <main className="p-8"><button onClick={recargar}>No se pudo abrir el perfil. Reintentar</button></main>;
+  if (error) return <main className="p-8"><button onClick={recargar}>{t('publico.fallo')}</button></main>;
   if (!datos) return <main className="host-page">
-    <SkeletonArea label="Cargando perfil">
+    <SkeletonArea label={t('publico.cargando')}>
       <div className="room-back"><Skeleton className="h-5 w-36" /></div>
       <div className="host-body" aria-hidden="true">
         <div className="room-host">
@@ -108,9 +108,9 @@ function PerfilPublico({ uuid }) {
       </aside>
       <div aria-busy={cargando}>
         <h2>{t('detalle.publicaciones')}{paginacion && ' · ' + paginacion.total}</h2>
-        {!items.length && <p>Este propietario todavía no tiene propiedades publicadas.</p>}
+        {!items.length && <p>{t('publico.vacio')}</p>}
         {items.some(p => p.cuartos.some(c => esMuestra(c.portada))) &&
-          <p className="mb-5 text-sm text-neutral-500">Imágenes referenciales</p>}
+          <p className="mb-5 text-sm text-neutral-500">{t('publico.referenciales')}</p>}
         {items.map(item => <Propiedad key={item.propiedad_id} item={item} />)}
         <Paginator paginacion={paginacion} onPageChange={irAPagina} />
       </div>

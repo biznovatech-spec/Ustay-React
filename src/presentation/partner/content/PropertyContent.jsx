@@ -9,6 +9,7 @@ import { Paginator } from '@/presentation/components/common/Paginator';
 import { PropertyGridSkeleton } from '@/presentation/components/common/skeleton';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { useUsuarioId } from '@/presentation/contexts/AuthContext';
+import { tp } from '@/i18n/panel';
 
 const POR_PAGINA = 6;
 
@@ -45,8 +46,8 @@ export default function PropertyContent() {
   return (
     <div>
       <PropertyHeader
-        title="Propiedades"
-        descripcion="Registra tus propiedades, solicita su verificación y consulta el estado de cada una."
+        title={tp('Propiedades')}
+        descripcion={tp('Registra tus propiedades, solicita su verificación y consulta el estado de cada una.')}
       />
 
       <div className="ims-catalogo">
@@ -55,12 +56,12 @@ export default function PropertyContent() {
           <Button
             onClick={() => setMostrarRegistro(true)}
           >
-            Registrar <FiPlus size={16} aria-hidden="true" />
+            {tp('Registrar')} <FiPlus size={16} aria-hidden="true" />
           </Button>
         </div>
       )}
 
-      {error ? <button onClick={recargar}>No se pudieron cargar las propiedades. Reintentar</button> : mostrarRegistro ? (
+      {error ? <button onClick={recargar}>{tp('No se pudieron cargar las propiedades. Reintentar')}</button> : mostrarRegistro ? (
         <RegisterProperty onClose={() => { setMostrarRegistro(false); recargar(); }} hasProperties={propiedades.length > 0} />
       ) : cargando ? (
         <PropertyGridSkeleton cards={POR_PAGINA} />

@@ -2,8 +2,9 @@ import { Button } from '@/presentation/components/common/Button'
 // components/ConfirmModal.jsx
 import { FiShield } from 'react-icons/fi';
 import { CAPAS } from '@/shared/capas';
+import { tp } from '@/i18n/panel';
 
-const ConfirmModal = ({ visible, onClose, onConfirm, title, message, confirmLabel = 'Confirmar' }) => {
+const ConfirmModal = ({ visible, onClose, onConfirm, title, message, confirmLabel = tp('Confirmar') }) => {
   if (!visible) return null
 
   return (
@@ -23,7 +24,7 @@ const ConfirmModal = ({ visible, onClose, onConfirm, title, message, confirmLabe
           <Button variant="outline"
             onClick={onClose}
 >
-            Cancelar
+            {tp('Cancelar')}
           </Button>
           <Button
             onClick={onConfirm}

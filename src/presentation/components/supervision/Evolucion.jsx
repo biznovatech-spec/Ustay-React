@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { diaDePeru } from '@/shared/fechas';
 import { comparar } from './comparar';
+import { regionActiva } from '@/i18n';
+import { tp } from '@/i18n/panel';
 
-const fecha = dia => new Date(dia + 'T12:00:00Z').toLocaleDateString('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fecha = dia => new Date(dia + 'T12:00:00Z').toLocaleDateString(regionActiva(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 // los cuartos disponibles dia a dia; el de hoy es la cifra que ya se ve arriba
 export default function Evolucion({ dias, actual }) {
@@ -10,7 +12,7 @@ export default function Evolucion({ dias, actual }) {
   if (!dias) return null;
   const hoy = diaDePeru(new Date());
   const puntos = [...dias.filter(d => d.dia < hoy).map(d => [d.dia, d.cuartos_disponibles]), [hoy, actual]];
-  if (puntos.length < 2) return <p>El historial empezó hoy. Desde mañana verás cómo cambia.</p>;
+  if (puntos.length < 2) return <p>{tp('El historial empezó hoy. Desde mañana verás cómo cambia.')}</p>;
 
   const valores = puntos.map(([, v]) => v);
   const aire = Math.max(1, Math.max(...valores) * .05);
@@ -37,7 +39,7 @@ export default function Evolucion({ dias, actual }) {
       {cerca !== null && <i style={{ left: x + '%' }} />}
       <b style={{ left: x + '%', top: y + '%' }} />
     </div>
-    <table className="sr-only"><caption>Cuartos disponibles por día</caption>
+    <table className="sr-only"><caption>{tp('Cuartos disponibles por día')}</caption>
       <tbody>{puntos.map(([dia, valor]) => <tr key={dia}><th scope="row">{fecha(dia)}</th><td>{valor}</td></tr>)}</tbody>
     </table>
   </div>;

@@ -2,6 +2,7 @@ import { fetchConversaciones } from '@/infrastructure/services/chat.service';
 import { solicitudesCompatibles } from '@/infrastructure/services/encuentra.service';
 import { useChat } from '@/presentation/contexts/ChatContext';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
+import { cuantos, tp } from '@/i18n/panel';
 
 const TOPE = 100;
 
@@ -12,9 +13,11 @@ const pedirSolicitudes = () => solicitudesCompatibles({ pagina: 1, porPagina: TO
 });
 
 function textoReservas([primera, ...otras]) {
-  if (otras.length) return otras.length + 1 + ' personas esperan que respondas su reserva.';
-  return (primera.otro_nombre || 'Una persona') + ' espera que respondas su reserva'
-    + (primera.cuarto_nombre ? ' de ' + primera.cuarto_nombre : '') + '.';
+  if (otras.length) return tp('{{n}} personas esperan que respondas su reserva.', { n: otras.length + 1 });
+  const nombre = primera.otro_nombre || tp('Una persona');
+  return primera.cuarto_nombre
+    ? tp('{{nombre}} espera que respondas su reserva de {{cuarto}}.', { nombre, cuarto: primera.cuarto_nombre })
+    : tp('{{nombre}} espera que respondas su reserva.', { nombre });
 }
 
 // lo que espera una respuesta del partner, de lo mas urgente a lo que puede esperar.
@@ -32,16 +35,16 @@ export function useAvisos() {
 
   const abrir = id => { if (id) verConversacion(id); else volver(); setAbierto(true); };
   const avisos = [
-    reservas.length && { id: 'reservas', texto: textoReservas(reservas), accion: 'Responder', hacer: () => abrir(reservas[0].conversacion_id) },
-    sinLeer && { id: 'mensajes', texto: sinLeer === 1 ? 'Tienes un mensaje sin leer.' : 'Tienes ' + sinLeer + ' mensajes sin leer.',
-      accion: 'Leer mensajes', hacer: () => abrir() },
-    buscan?.cantidad && { id: 'solicitudes', ruta: '/IMS/encuentra', accion: 'Ver solicitudes',
-      texto: buscan.cantidad === 1 && !buscan.hayMas ? 'Un estudiante busca un cuarto como el tuyo.'
-        : buscan.cantidad + (buscan.hayMas ? ' o más' : '') + ' estudiantes buscan un cuarto como el tuyo.' },
-    !conversaciones && !chats.cargando && { id: 'fallo-chat', fallo: true, texto: 'No pudimos revisar tus reservas y mensajes.',
-      accion: 'Reintentar', hacer: chats.recargar },
-    !buscan && !solicitudes.cargando && { id: 'fallo-solicitudes', fallo: true, texto: 'No pudimos revisar quién busca un cuarto como el tuyo.',
-      accion: 'Reintentar', hacer: solicitudes.recargar },
+    reservas.length && { id: 'reservas', texto: textoReservas(reservas), accion: tp('Responder'), hacer: () => abrir(reservas[0].conversacion_id) },
+    sinLeer && { id: 'mensajes', texto: cuantos(sinLeer, 'Tienes un mensaje sin leer.', 'Tienes {{n}} mensajes sin leer.'),
+      accion: tp('Leer mensajes'), hacer: () => abrir() },
+    buscan?.cantidad && { id: 'solicitudes', ruta: '/IMS/encuentra', accion: tp('Ver solicitudes'),
+      texto: buscan.hayMas ? tp('{{n}} o más estudiantes buscan un cuarto como el tuyo.', { n: buscan.cantidad })
+        : cuantos(buscan.cantidad, 'Un estudiante busca un cuarto como el tuyo.', '{{n}} estudiantes buscan un cuarto como el tuyo.') },
+    !conversaciones && !chats.cargando && { id: 'fallo-chat', fallo: true, texto: tp('No pudimos revisar tus reservas y mensajes.'),
+      accion: tp('Reintentar'), hacer: chats.recargar },
+    !buscan && !solicitudes.cargando && { id: 'fallo-solicitudes', fallo: true, texto: tp('No pudimos revisar quién busca un cuarto como el tuyo.'),
+      accion: tp('Reintentar'), hacer: solicitudes.recargar },
   ].filter(Boolean);
 
   return { avisos, mios, cargando: (!conversaciones && chats.cargando) || (!avisos.length && solicitudes.cargando) };

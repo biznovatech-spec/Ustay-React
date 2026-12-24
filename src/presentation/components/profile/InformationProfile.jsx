@@ -342,20 +342,20 @@ export default function InformationProfile() {
             )}
           </SettingRow>
 
-          <SettingRow etiqueta="Correo de contacto público" valor={perfil.correo_contacto}
+          <SettingRow etiqueta={t('perfil.contactoPublico')} valor={perfil.correo_contacto}
             onEditar={() => abrir('correo_contacto', { correo_contacto: perfil.correo_contacto || '' })}>
             {editando === 'correo_contacto' && <EditForm guardando={guardando} onCancelar={cerrar}
-              onGuardar={() => guardar(() => updatePartnerData({ correo_contacto: borrador.correo_contacto }), 'Correo de contacto actualizado')}>
+              onGuardar={() => guardar(() => updatePartnerData({ correo_contacto: borrador.correo_contacto }), t('perfil.contactoActualizado'))}>
               <input className={campo} type="email" maxLength={150} value={borrador.correo_contacto}
                 onChange={cambiar('correo_contacto')} placeholder="contacto@ejemplo.com" autoFocus />
             </EditForm>}
           </SettingRow>
 
           {['instagram', 'facebook'].map(red => (
-            <SettingRow key={red} etiqueta={red === 'instagram' ? 'Instagram público' : 'Facebook público'}
+            <SettingRow key={red} etiqueta={red === 'instagram' ? t('perfil.instagramPublico') : t('perfil.facebookPublico')}
               valor={perfil[red]} onEditar={() => abrir(red, { [red]: perfil[red] || '' })}>
               {editando === red && <EditForm guardando={guardando} onCancelar={cerrar}
-                onGuardar={() => guardar(() => updatePartnerData({ [red]: borrador[red] }), 'Enlace actualizado')}>
+                onGuardar={() => guardar(() => updatePartnerData({ [red]: borrador[red] }), t('perfil.enlaceActualizado'))}>
                 <input className={campo} type="url" maxLength={250} value={borrador[red]}
                   onChange={cambiar(red)} placeholder={'https://www.' + red + '.com/tu-perfil'} autoFocus />
               </EditForm>}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { buscarServicio } from '@/shared/servicios';
 import './datos-ficha.css';
+import { tp } from '@/i18n/panel';
 
 const siNo = [[true, 'Sí'], [false, 'No']];
 const grupos = {
@@ -30,15 +31,17 @@ const grupos = {
   ],
 };
 
+const COBROS = [['incluido', 'Incluido'], ['aparte', 'Aparte'], ['consumo', 'Por consumo']];
+
 export function camposFicha(datos, casa = false) {
   const campos = casa ? grupos.casa : [...grupos.pago, ...grupos.espacio, ...grupos.internet];
   return Object.fromEntries(campos.filter(([k]) => datos[k] !== undefined).map(([k]) => [k, datos[k]]));
 }
 
 function Opciones({ titulo, lista, valor, cambiar, fijo }) {
-  return <fieldset><legend>{titulo}</legend>
+  return <fieldset><legend>{tp(titulo)}</legend>
     <div>{lista.map(([id, nombre]) => <button type="button" aria-pressed={valor === id} key={nombre}
-      onClick={() => cambiar(valor === id && !fijo ? null : id)}>{nombre}</button>)}</div>
+      onClick={() => cambiar(valor === id && !fijo ? null : id)}>{tp(nombre)}</button>)}</div>
   </fieldset>;
 }
 
@@ -50,14 +53,14 @@ export function DatosFicha({ grupo, datos, cambiar, servicios = [], sinCobros })
       if (Array.isArray(tipo)) return <Opciones key={id} titulo={titulo} valor={valor} lista={tipo}
         fijo={id === 'moneda'} cambiar={v => cambiar(id, v)} />;
       const dinero = id.endsWith('_monto');
-      return <label key={id}>{titulo}{dinero && (datos.moneda === 'USD' ? ' (US$)' : ' (S/)')}
+      return <label key={id}>{tp(titulo)}{dinero && (datos.moneda === 'USD' ? ' (US$)' : ' (S/)')}
         <input type={tipo} value={valor} onChange={e => cambiar(id, e.target.value)}
           min={tipo === 'time' ? undefined : id === 'capacidad_personas' ? 1 : 0}
-          step={dinero ? '0.01' : undefined} placeholder={dinero ? '0 si no se pide' : 'Sin especificar'} />
+          step={dinero ? '0.01' : undefined} placeholder={dinero ? tp('0 si no se pide') : tp('Sin especificar')} />
       </label>;
     })}
     {grupo === 'internet' && !sinCobros && servicios.map(id => <Opciones key={id} titulo={buscarServicio(id)?.label || id}
-      lista={[[ 'incluido', 'Incluido'], ['aparte', 'Aparte'], ['consumo', 'Por consumo']]}
+      lista={COBROS}
       valor={datos.cobros?.[id]} cambiar={v => cambiar('cobros', { ...datos.cobros, [id]: v })} />)}
   </div>;
 }
@@ -88,20 +91,20 @@ export function Etiquetas({ fotos, datos, cambiar }) {
   }
   if (!fotos.length) return null;
   return <details className="etiquetas-ficha">
-    <summary>Identificar ambientes · {fotos.length} fotos</summary>
+    <summary>{tp('Identificar ambientes · {{cantidad}} fotos', { cantidad: fotos.length })}</summary>
     {lista.map((foto, i) => {
       const meta = datos.etiquetas?.get(foto) || {};
       const guardar = campo => e => cambiar('etiquetas', new Map(datos.etiquetas).set(foto, { ...meta, [campo]: e.target.value }));
       return <div key={i}><Miniatura archivo={foto} />
-        <label>Foto {i + 1}{i === 0 && ' · Portada'}
-          <input maxLength={40} placeholder="Ej. Dormitorio" value={meta.ambiente || ''} onChange={guardar('ambiente')} />
+        <label>{tp(i ? 'Foto {{n}}' : 'Foto {{n}} · Portada', { n: i + 1 })}
+          <input maxLength={40} placeholder={tp('Ej. Dormitorio')} value={meta.ambiente || ''} onChange={guardar('ambiente')} />
         </label>
-        <label>Descripción
-          <input maxLength={160} placeholder="Ej. Escritorio junto a la ventana" value={meta.descripcion || ''} onChange={guardar('descripcion')} />
+        <label>{tp('Descripción')}
+          <input maxLength={160} placeholder={tp('Ej. Escritorio junto a la ventana')} value={meta.descripcion || ''} onChange={guardar('descripcion')} />
         </label>
-        {lista.length > 1 && <nav aria-label={'Orden de foto ' + (i + 1)}>
-          <button type="button" disabled={!i} onClick={() => mover(i, i-1)}>Subir</button>
-          <button type="button" disabled={i === lista.length-1} onClick={() => mover(i, i+1)}>Bajar</button>
+        {lista.length > 1 && <nav aria-label={tp('Orden de foto {{n}}', { n: i + 1 })}>
+          <button type="button" disabled={!i} onClick={() => mover(i, i-1)}>{tp('Subir')}</button>
+          <button type="button" disabled={i === lista.length-1} onClick={() => mover(i, i+1)}>{tp('Bajar')}</button>
         </nav>}
       </div>;
     })}

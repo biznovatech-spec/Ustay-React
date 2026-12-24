@@ -1,4 +1,5 @@
 import { SERVICIOS, buscarServicio } from '@/shared/servicios';
+import { tp } from '@/i18n/panel';
 
 const COBROS = [['incluido', 'Incluido en el precio'], ['aparte', 'Se paga aparte'], ['consumo', 'Según consumo']];
 
@@ -8,13 +9,13 @@ export default function ServiciosCuarto({ elegidos, alternar, cobros = {}, cobra
   return <ul className="ims-servicios">{[...SERVICIOS, ...otros].map(({ id, label, Icono }) => {
     const activo = elegidos.includes(id);
     return <li key={id} data-activo={activo || undefined}>
-      <button type="button" aria-pressed={activo} onClick={() => alternar(id)}>{Icono && <Icono aria-hidden="true" />}{label}</button>
+      <button type="button" aria-pressed={activo} onClick={() => alternar(id)}>{Icono && <Icono aria-hidden="true" />}{tp(label)}</button>
       {activo && <>
-        <select aria-label={'Cómo se cobra: ' + label} value={cobros[id] ?? ''} onChange={e => cobrar(id, e.target.value || null)}>
-          <option value="">Cobro sin especificar</option>
-          {COBROS.map(([valor, nombre]) => <option key={valor} value={valor}>{nombre}</option>)}
+        <select aria-label={tp('Cómo se cobra: {{servicio}}', { servicio: tp(label) })} value={cobros[id] ?? ''} onChange={e => cobrar(id, e.target.value || null)}>
+          <option value="">{tp('Cobro sin especificar')}</option>
+          {COBROS.map(([valor, nombre]) => <option key={valor} value={valor}>{tp(nombre)}</option>)}
         </select>
-        <input type="text" aria-label={'Detalle: ' + label} placeholder="Detalle opcional" value={detalles[id] ?? ''} onChange={e => detallar(id, e.target.value)} />
+        <input type="text" aria-label={tp('Detalle: {{servicio}}', { servicio: tp(label) })} placeholder={tp('Detalle opcional')} value={detalles[id] ?? ''} onChange={e => detallar(id, e.target.value)} />
       </>}
     </li>;
   })}</ul>;
