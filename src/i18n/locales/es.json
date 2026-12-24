@@ -831,6 +831,33 @@
     "escribe": "Escribe tu mensaje",
     "enviar": "Enviar"
   },
+  "asistente": {
+    "boton": "Asistente",
+    "titulo": "Asistente de Viveaca",
+    "nota": "Respuestas automáticas sobre cómo usar Viveaca.",
+    "conversacion": "Conversación con el asistente",
+    "cerrar": "Cerrar asistente",
+    "vacio": "Escribe tu duda o empieza con una de estas preguntas.",
+    "publicar": "¿Cómo publico un cuarto?",
+    "responder": "¿Cómo respondo una solicitud de reserva?",
+    "escribe": "Escribe tu pregunta",
+    "enviar": "Enviar pregunta",
+    "largo": "{{usados}} de {{maximo}} caracteres.",
+    "aviso": "Te orienta, pero no hace ni confirma reservas, pagos ni trámites. No escribas contraseñas, códigos ni documentos.",
+    "tu": "Tú",
+    "estado": {
+      "enviando": "Enviando…",
+      "respondido": "Enviado",
+      "fallido": "Sin respuesta"
+    },
+    "buscando": "Buscando la respuesta…",
+    "noResuelta": "No pude resolver tu duda. Puedes seguir aquí:",
+    "fallo": "El asistente no pudo responder. Inténtalo de nuevo.",
+    "demora": "El asistente tardó demasiado en responder. Inténtalo de nuevo.",
+    "reintentar": "Reintentar",
+    "noDisponible": "El asistente no está disponible por ahora. Puedes resolver tu duda aquí:",
+    "soporte": "Soporte para partners"
+  },
   "casa": {
     "volver": "Volver al cuarto",
     "explorar": "Explorar cuartos",

@@ -831,6 +831,33 @@
     "escribe": "Write your message",
     "enviar": "Send"
   },
+  "asistente": {
+    "boton": "Assistant",
+    "titulo": "Viveaca assistant",
+    "nota": "Automatic answers about using Viveaca.",
+    "conversacion": "Conversation with the assistant",
+    "cerrar": "Close assistant",
+    "vacio": "Type your question or start with one of these.",
+    "publicar": "How do I list a room?",
+    "responder": "How do I answer a booking request?",
+    "escribe": "Type your question",
+    "enviar": "Send question",
+    "largo": "{{usados}} of {{maximo}} characters.",
+    "aviso": "It gives guidance, but it doesn’t make or confirm bookings, payments or requests. Don’t share passwords, codes or ID documents.",
+    "tu": "You",
+    "estado": {
+      "enviando": "Sending…",
+      "respondido": "Sent",
+      "fallido": "No answer"
+    },
+    "buscando": "Looking for the answer…",
+    "noResuelta": "I couldn’t resolve your question. You can continue here:",
+    "fallo": "The assistant couldn’t answer. Try again.",
+    "demora": "The assistant took too long to answer. Try again.",
+    "reintentar": "Retry",
+    "noDisponible": "The assistant isn’t available right now. You can find help here:",
+    "soporte": "Partner support"
+  },
   "casa": {
     "volver": "Back to the room",
     "explorar": "Explore rooms",

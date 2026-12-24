@@ -18,6 +18,7 @@ import { AuthProvider, useAuth } from '@/presentation/contexts/AuthContext';
 import { FavoritesProvider } from '@/presentation/contexts/FavoritesContext';
 import { ChatProvider } from '@/presentation/contexts/ChatContext';
 const ChatWidget = lazy(() => import('./presentation/components/chat/ChatWidget'));
+const Asistente = lazy(() => import('./presentation/components/asistente/Asistente'));
 const IMSPage = lazy(() => import('./presentation/partner/pages/IMSPage'));
 const Error404PageIMS = lazy(() => import('./presentation/partner/pages/Error404PageIMS'));
 const PartnerHeader = lazy(() => import('./presentation/partner/components/Header'));
@@ -135,6 +136,7 @@ function AppContent() {
       {displayHeaderFooter && <Footer className="mt-auto" />}
       {displayHeaderFooter && <BackToTop key={path} />}
       <Suspense fallback={null}><ChatWidget ocultarBoton={hideHeaderFooterInIMS} />{user && <AvisoTerminos />}</Suspense>
+      <Suspense fallback={null}><Asistente enPanel={hideHeaderFooterInIMS} /></Suspense>
     </>
   );
 }
