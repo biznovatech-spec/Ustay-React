@@ -1,0 +1,97 @@
+import { useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { FiChevronRight } from 'react-icons/fi';
+import { api } from '@/infrastructure/http';
+import { useConsulta } from '@/presentation/hooks/useConsulta';
+import Medidor from '@/presentation/partner/components/Medidor';
+import { FaltaOferta, RecorridoBreve } from './crecimiento/ResumenCrecimiento';
+import '@/presentation/partner/dashboard.css';
+
+const acceso = { auth: true };
+const cifra = valor => new Intl.NumberFormat('es-PE').format(valor ?? 0);
+
+// las propiedades las revisa un inspector: administracion las ve, pero las resuelve otra persona
+const BANDEJAS = [
+  ['solicitudes', 'Solicitudes de partner', 'solicitudes'],
+  ['verificaciones', 'Propiedades por verificar', 'propiedades'],
+  ['recargas', 'Recargas por confirmar', 'recargas'],
+  ['reclamaciones', 'Reclamaciones nuevas', 'reclamaciones'],
+  ['reportes', 'Comentarios reportados', 'reportes'],
+  ['sedes', 'Sedes sugeridas', 'universidades'],
+];
+const pedirBandejas = () => api.get('/ims/admin/pendientes', acceso);
+
+function espera(desde) {
+  const dias = Math.floor((Date.now() - Date.parse(desde)) / 86400000);
+  return dias < 1 ? 'Llegó en las últimas 24 horas' : 'La más antigua espera hace ' + dias + (dias === 1 ? ' día' : ' días');
+}
+
+function Pendientes() {
+  const { datos, cargando } = useConsulta(pedirBandejas);
+  const alDia = BANDEJAS.every(([clave]) => datos?.[clave]?.cantidad === 0);
+  return <section className="ims-bloque ims-pendientes" aria-busy={cargando || undefined}>
+    <h2>Por atender</h2>
+    {alDia && <p>Todo está al día.</p>}
+    <ul>{BANDEJAS.map(([clave, titulo, ruta]) => {
+      const { cantidad, desde } = datos?.[clave] ?? {};
+      return <li key={clave}>
+        <Link to={'/IMS/admin/' + ruta}>
+          <span>{titulo}{cantidad > 0 && desde && <small>{espera(desde)}</small>}</span>
+          <strong className={cantidad > 0 ? 'ims-pendiente-si' : undefined}>
+            {cantidad == null
+              ? <>{cargando ? '…' : '—'}<span className="sr-only">{cargando ? 'Cargando' : 'No se pudo consultar'}</span></>
+              : cifra(cantidad)}
+          </strong>
+          <FiChevronRight aria-hidden="true" />
+        </Link>
+      </li>;
+    })}</ul>
+  </section>;
+}
+
+function Parte({ titulo, ruta, cantidad = 0, total = 0, logrado, resto }) {
+  return <Link to={'/IMS/admin/' + ruta} className="ims-bloque ims-parte">
+    <h2>{titulo}<FiChevronRight aria-hidden="true" /></h2>
+    <p className="ims-cifra"><strong>{cifra(cantidad)}</strong> <span>de {cifra(total)} {logrado}</span></p>
+    <Medidor cantidad={cantidad} total={total} />
+    <p>{cifra(total - cantidad)} {resto}</p>
+  </Link>;
+}
+
+const ROLES = [['usuarios', 'Usuarios'], ['partners', 'Partners'], ['inspectores', 'Inspectores'], ['administradores', 'Administradores']];
+
+function Comunidad({ datos }) {
+  return <Link to="/IMS/admin/usuarios" className="ims-bloque ims-comunidad">
+    <h2>Cuentas totales<FiChevronRight aria-hidden="true" /></h2>
+    <p className="ims-cifra"><strong>{cifra(datos.cuentas)}</strong></p>
+    <div className="ims-reparto" aria-hidden="true">
+      {ROLES.map(([clave]) => datos[clave] > 0 && <span key={clave} data-rol={clave} style={{ flexGrow: datos[clave] }} />)}
+    </div>
+    <dl>{ROLES.map(([clave, titulo]) => <div key={clave} data-rol={clave}>
+      <dt>{titulo}</dt><dd>{cifra(datos[clave])}</dd>
+    </div>)}</dl>
+  </Link>;
+}
+
+export default function ResumenAdmin() {
+  const { datos, error, recargar } = useConsulta(useCallback(() => api.get('/ims/admin/resumen', acceso), []));
+  if (error) return <button className="underline" onClick={recargar}>No se pudo cargar. Reintentar</button>;
+  if (!datos) return <p role="status">Cargando…</p>;
+  const { cuartos = 0, cuartos_disponibles: libres = 0 } = datos;
+  return <div className="ims-tablero ims-tablero-admin">
+    <section className="ims-bloque ims-principal">
+      <h2>Cuartos disponibles</h2>
+      <p className="ims-cifra ims-cifra-mayor"><strong>{cifra(libres)}</strong> <span>de {cifra(cuartos)}</span></p>
+      <Medidor ancho cantidad={libres} total={cuartos} descripcion={libres + ' de ' + cuartos + ' cuartos disponibles'} />
+      <p>{cifra(cuartos - libres)} no están disponibles ahora.</p>
+    </section>
+    <Pendientes />
+    <RecorridoBreve />
+    <FaltaOferta />
+    <Comunidad datos={datos} />
+    <Parte titulo="Propiedades" ruta="propiedades" logrado="verificadas" resto="sin verificar"
+      cantidad={datos.propiedades_verificadas} total={datos.propiedades} />
+    <Parte titulo="Anuncios" ruta="anuncios" logrado="activos" resto="sin actividad ahora"
+      cantidad={datos.anuncios_activos} total={datos.anuncios} />
+  </div>;
+}

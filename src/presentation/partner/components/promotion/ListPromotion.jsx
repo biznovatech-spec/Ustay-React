@@ -25,7 +25,7 @@ export default function ListPromotion() {
     if (modal.tipo !== 'recargar') recargar();
   }
 
-  return <main className="mx-auto w-[var(--ims-ancho)] space-y-5 py-8 text-[#211f1c]">
+  return <main className="mx-auto w-[var(--ims-ancho)] space-y-5 pb-16 text-[#211f1c]">
     <PointsHeader saldo={saldo} abrir={abrir} />
     {aviso && <p role="status" className={'rounded-2xl p-4 ' + (aviso.pendiente ? 'bg-[#fff7f1] text-[#8a3a0c]' : 'bg-[#eaf5ee] text-[#216137]')}>{aviso.mensaje}</p>}
     <section className="ims-superficie overflow-hidden px-4 pb-4 sm:px-7">

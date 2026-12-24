@@ -15,7 +15,6 @@ import Alert from '@/presentation/components/common/Alert';
 import { SettingsSkeleton } from '@/presentation/components/common/skeleton';
 import { formatearFecha } from '@/shared/fechas';
 import { DocumentoPrivado } from './DocumentoPrivado';
-import { SettingCard } from './piezas';
 import { estiloDe } from './estadoSolicitud';
 
 const ESTADOS = ['Pendiente', 'Aprobada', 'Rechazada'];
@@ -25,7 +24,7 @@ const Dato = ({ Icono, etiqueta, valor }) => (
   <div className="flex items-start gap-2">
     <Icono className="mt-0.5 shrink-0 text-base text-gray-400" />
     <div className="min-w-0">
-      <dt className="text-xs uppercase tracking-wide text-gray-400">{etiqueta}</dt>
+      <dt className="text-sm text-gray-500">{etiqueta}</dt>
       <dd className="truncate text-sm text-secondary">{valor}</dd>
     </div>
   </div>
@@ -96,7 +95,7 @@ export default function PartnerRequests() {
     <div className="space-y-6">
       {aviso && <Alert message={aviso.mensaje} type={aviso.tipo} onClose={() => setAviso(null)} />}
 
-      <SettingCard titulo={t('solicitudes.titulo')} descripcion={t('solicitudes.nota')}>
+      <section>
         <div className="mb-5 flex flex-wrap gap-2">
           {ESTADOS.map((opcion) => (
             <button
@@ -180,7 +179,7 @@ export default function PartnerRequests() {
                   </dl>
 
                   <div>
-                    <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
+                    <p className="mb-2 text-sm text-gray-500">
                       {t('solicitudes.documentos')}
                     </p>
                     <div className="flex gap-3">
@@ -232,7 +231,7 @@ export default function PartnerRequests() {
                           type="button"
                           disabled={respondiendo === solicitud.solicitud_id}
                           onClick={() => responder(solicitud.solicitud_id, 'Rechazada')}
-                          className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-secondary transition hover:bg-gray-50 disabled:opacity-60"
+                          className="rounded-xl border border-gray-300 px-5 py-2 text-sm font-medium text-secondary transition hover:bg-gray-50 disabled:opacity-60"
                         >
                           {t('solicitudes.rechazar')}
                         </button>
@@ -246,7 +245,7 @@ export default function PartnerRequests() {
         )}
 
         {paginacion && <Paginator paginacion={paginacion} onPageChange={irAPagina} />}
-      </SettingCard>
+      </section>
     </div>
   );
 }

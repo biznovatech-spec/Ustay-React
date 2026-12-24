@@ -1,0 +1,64 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import Usuarios from '@/presentation/components/supervision/Usuarios';
+import Reservas from '@/presentation/components/supervision/Reservas';
+import TextosLegales from '@/presentation/components/supervision/TextosLegales';
+import Testimonios from '@/presentation/components/supervision/Testimonios';
+import { api } from '@/infrastructure/http';
+
+afterEach(() => vi.restoreAllMocks());
+const pintar = (vista) => render(<MemoryRouter>{vista}</MemoryRouter>);
+
+it('busca una cuenta y cambia su rol solo al confirmar', async () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const get = vi.spyOn(api, 'get').mockResolvedValue({ items: [
+    { usuario_id: 7, nombre: 'Ana Dos', correo: 'ana@example.org', correo_verificado: false, rol_id: 2, fecha_registro: '2026-12-01T10:00:00Z', propiedades: 3, reservas: 0 }] });
+  const put = vi.spyOn(api, 'put').mockResolvedValue({});
+  pintar(<Usuarios />);
+  await userEvent.type(screen.getByLabelText('Buscar'), 'ana');
+  await userEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
+  await waitFor(() => expect(get).toHaveBeenCalledWith(expect.stringContaining('buscar=ana'), { auth: true }));
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Cambiar el rol de Ana Dos' }));
+  const formulario = within(screen.getByRole('form', { name: 'Cambiar el rol de Ana Dos' }));
+  expect(formulario.getByRole('button', { name: 'Cambiar rol' })).toBeDisabled();
+  await userEvent.selectOptions(formulario.getByLabelText('Nuevo rol'), 'Usuario');
+  expect(formulario.getByText(/Sus 3 propiedades seguirán registradas/)).toBeVisible();
+  expect(put).not.toHaveBeenCalled();
+  await userEvent.click(formulario.getByRole('button', { name: 'Cambiar rol' }));
+  expect(await screen.findByText('Ana Dos ahora es usuario.')).toBeInTheDocument();
+  expect(put).toHaveBeenCalledWith('/usuario/update-role/7', { rol_id: 1 }, { auth: true });
+});
+
+it('muestra en qué va cada reserva y la filtra por estado', async () => {
+  const base = { cuarto: 'Patio', estudiante: 'Dani', partner: 'Ana', fecha_solicitud: '2026-12-01T10:00:00Z' };
+  const get = vi.spyOn(api, 'get').mockResolvedValue({ items: [
+    { ...base, reserva_id: 1, estado: 'Pendiente', acuerdo: null },
+    { ...base, reserva_id: 2, estado: 'Aceptada', acuerdo: null },
+    { ...base, reserva_id: 3, estado: 'Aceptada', acuerdo: 'confirmada', confirmada_en: '2026-12-02T10:00:00Z' }] });
+  pintar(<Reservas />);
+  expect(await screen.findByText('Aún sin propuesta')).toBeInTheDocument();
+  expect(screen.getByText('Condiciones confirmadas')).toBeInTheDocument();
+  await userEvent.selectOptions(screen.getByLabelText('Estado'), 'Aceptada');
+  await waitFor(() => expect(get).toHaveBeenCalledWith(expect.stringContaining('estado=Aceptada'), { auth: true }));
+});
+
+it('distingue el texto legal vigente del reemplazado y del borrador', async () => {
+  const doc = (documento_id, version, vigente_desde) => ({ documento_id, version, vigente_desde, tipo: 'terminos', clase: 'terminos', titulo: 'Términos', ruta: '/legal/terms', aceptaciones: 0 });
+  vi.spyOn(api, 'get').mockResolvedValue({ documentos: [doc(3, '3', null), doc(2, '2', '2026-12-02T00:00:00Z'), doc(1, '1', '2026-12-01T00:00:00Z')] });
+  pintar(<TextosLegales />);
+  await screen.findByText('Vigente');
+  expect(screen.getAllByRole('row').slice(1).map((f) => f.querySelector('.ims-estado').textContent)).toEqual(['Borrador', 'Vigente', 'Reemplazado']);
+  expect(screen.queryByText(/siguen en borrador/)).not.toBeInTheDocument();
+});
+
+it('oculta un testimonio de la portada sin borrarlo', async () => {
+  vi.spyOn(api, 'get').mockResolvedValue({ testimonios: [{ testimonio_id: 4, nombre: 'Rosa', cargo: 'Partner', testimonio: 'Muy bien', visible: true }] });
+  const put = vi.spyOn(api, 'put').mockResolvedValue({});
+  pintar(<Testimonios />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Ocultar el testimonio de Rosa' }));
+  expect(await screen.findByRole('button', { name: 'Mostrar el testimonio de Rosa' })).toBeInTheDocument();
+  expect(put).toHaveBeenCalledWith('/testimonio/4', { visible: false }, { auth: true });
+});

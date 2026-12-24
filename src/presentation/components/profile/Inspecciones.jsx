@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { FiCheck, FiChevronLeft, FiChevronRight, FiClipboard, FiLayers, FiMapPin, FiMaximize2, FiRefreshCw, FiSearch, FiX } from 'react-icons/fi';
+import { FiCheck, FiChevronLeft, FiChevronRight, FiLayers, FiMapPin, FiMaximize2, FiRefreshCw, FiSearch, FiX } from 'react-icons/fi';
 import { pendientes, resolver } from '@/infrastructure/services/property.service';
 
-const control = 'inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed';
+const control = 'inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed';
 const normalizar = texto => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 function Foto({ src, numero }) {
@@ -74,8 +74,8 @@ function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver
   return (
     <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
       <div className="space-y-4 p-5 sm:p-6">
-        <div className="flex items-center justify-between text-xs font-bold">
-          <span className="uppercase tracking-widest text-gray-500">Propiedad #{p.propiedad_id}</span>
+        <div className="flex items-center justify-between text-sm font-semibold">
+          <span className="text-gray-500">Propiedad #{p.propiedad_id}</span>
           <span className="flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-orange-800"><span className="size-2 rounded-full bg-primary" />Pendiente</span>
         </div>
         <div>
@@ -146,15 +146,11 @@ export default function Inspecciones() {
 
   return (
     <section className="space-y-4 break-words text-secondary">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-secondary p-5 text-white sm:p-6">
-        <div>
-          <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-300"><FiClipboard size={16} />Panel del inspector</p>
-          <h1 className="text-xl font-bold sm:text-2xl">Verificación de propiedades</h1>
-        </div>
-        <button disabled={ocupado || cargando} className={control + ' border-white/30 hover:bg-white/10'} onClick={() => {
+      <div className="flex justify-end">
+        <button disabled={ocupado || cargando} className={control + ' border-gray-300 bg-white hover:bg-gray-50'} onClick={() => {
           setLista(null); setError(''); setAviso(''); ir(0); setVersion(v => v + 1);
         }}><FiRefreshCw className={cargando ? 'animate-spin' : ''} />Actualizar</button>
-      </header>
+      </div>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}
       {(aviso || cargando) && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{aviso || 'Cargando solicitudes…'}</p>}
       {lista?.length === 0 && <p className="rounded-xl bg-white p-8 text-center">No hay solicitudes pendientes.</p>}

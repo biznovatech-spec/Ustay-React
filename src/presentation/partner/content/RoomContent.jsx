@@ -72,7 +72,7 @@ export default function RoomContent() {
       {aviso && <Alert type={aviso.tipo} message={aviso.mensaje} onClose={() => avisar(null)} />}
       <div className="ims-catalogo">
       {!mostrarRegistro && (
-        <div className='mb-[18px] flex flex-wrap items-start justify-between gap-3'>
+        <div className='mb-[18px] flex flex-wrap items-start gap-3'>
           <div className="relative min-w-0">
             <SelectUI
               name='property'
@@ -104,7 +104,7 @@ export default function RoomContent() {
             <option value="publicado">Publicados</option>
             <option value="no_publicado">No publicados</option>
           </SelectUI>
-          <div>
+          <div className="ml-auto">
             <Button variant="outline"
               aria-label="Registrar cuarto"
               title={seleccion?.verificada ? 'Registrar cuarto' : 'Selecciona una propiedad verificada'}

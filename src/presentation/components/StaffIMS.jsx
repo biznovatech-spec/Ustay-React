@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
-import { FiActivity, FiClipboard, FiHome, FiPercent, FiUsers } from 'react-icons/fi';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import ImsHeader from '@/presentation/partner/components/Header';
+import PropertyHeader from '@/presentation/partner/components/PropertyHeader';
 import { api, consultaDe } from '@/infrastructure/http';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Paginator } from '@/presentation/components/common/Paginator';
@@ -9,18 +9,18 @@ import { useClaveOperacion } from '@/presentation/hooks/useClaveOperacion';
 import { Button } from '@/presentation/components/common/Button';
 import Inspecciones from './profile/Inspecciones';
 import PartnerRequests from './profile/PartnerRequests';
+import ResumenAdmin from './ResumenAdmin';
 import AdminUniversidades from './geo/AdminUniversidades';
 import CrecimientoAdmin from './crecimiento/CrecimientoAdmin';
+import EstadoCarga from './supervision/EstadoCarga';
+import Usuarios from './supervision/Usuarios';
+import Reservas from './supervision/Reservas';
+import TextosLegales from './supervision/TextosLegales';
+import Testimonios from './supervision/Testimonios';
+import { acceso, campo, momento } from './supervision/comun';
 
 const admin = '/ims/admin';
 const inspector = '/ims/inspector';
-const campo = 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm';
-const metrica = {
-  cuentas: 'Cuentas totales', usuarios: 'Usuarios', partners: 'Partners', inspectores: 'Inspectores',
-  administradores: 'Administradores', propiedades: 'Propiedades', propiedades_verificadas: 'Propiedades verificadas',
-  cuartos: 'Cuartos', cuartos_disponibles: 'Cuartos disponibles', solicitudes_pendientes: 'Solicitudes pendientes',
-  anuncios: 'Anuncios', anuncios_activos: 'Anuncios activos',
-};
 const columnas = {
   partners: { partner_id: 'ID', nombre: 'Partner', propiedades: 'Propiedades', puntos: 'Saldo de puntos' },
   propiedades: { propiedad_id: 'ID', nombre: 'Propiedad', zona: 'Zona', n_pisos: 'Pisos', cuartos: 'Cuartos', estado_verificacion: 'Verificación' },
@@ -29,39 +29,47 @@ const columnas = {
   auditoria: { auditoria_id: 'ID', fecha: 'Fecha', actor: 'Quién', accion: 'Acción', recurso: 'Recurso', recurso_id: 'ID del recurso', detalle: 'Detalle' },
   historial: { informe_id: 'Informe', propiedad_id: 'ID de propiedad', nombre: 'Propiedad', resultado: 'Resultado', observaciones: 'Observaciones' },
 };
+// ruta, titulo, para que sirve y grupo del menu
 const navAdmin = [
-  ['resumen', 'Resumen'], ['crecimiento', 'Crecimiento'], ['partners', 'Partners'], ['solicitudes', 'Solicitudes de partner'],
-  ['propiedades', 'Propiedades'], ['anuncios', 'Anuncios'], ['puntos', 'Puntos'], ['descuento', 'Descuento'], ['reportes', 'Reportes'],
-  ['recargas', 'Recargas'], ['reclamaciones', 'Reclamaciones'], ['auditoria', 'Auditoría'],
-  ['universidades', 'Universidades'],
+  ['resumen', 'Resumen', 'Lo que falta atender y cómo está Viveaca hoy.'],
+  ['crecimiento', 'Crecimiento', 'Qué buscan los estudiantes y dónde falta oferta.'],
+  ['reservas', 'Reservas', 'En qué va cada reserva y su acuerdo. Las responde el partner desde el chat.'],
+  ['usuarios', 'Usuarios', 'Todas las cuentas, con su rol.', 'Personas'],
+  ['partners', 'Partners', 'Propietarios registrados, con sus propiedades y su saldo de puntos.', 'Personas'],
+  ['solicitudes', 'Solicitudes de partner', 'Revisa los datos y documentos antes de aprobar.', 'Personas'],
+  ['propiedades', 'Propiedades', 'Todas las propiedades registradas y su verificación.', 'Catálogo'],
+  ['anuncios', 'Anuncios', 'Cuartos destacados, con su plan y sus fechas.', 'Catálogo'],
+  ['universidades', 'Universidades', 'Sedes, accesos y tiempos de traslado.', 'Catálogo'],
+  ['testimonios', 'Testimonios', 'Los que salen en la portada. Ocultar uno no lo borra.', 'Catálogo'],
+  ['puntos', 'Puntos', 'Ajusta el saldo de un partner y revisa los ajustes anteriores.', 'Pagos'],
+  ['recargas', 'Recargas', 'Acredita una recarga solo cuando compruebes que el pago llegó. Los puntos se suman en ese momento.', 'Pagos'],
+  ['descuento', 'Descuento', 'El porcentaje de la campaña del primer mes.', 'Pagos'],
+  ['reportes', 'Reportes', 'Comentarios que otras personas reportaron.', 'Revisión'],
+  ['reclamaciones', 'Reclamaciones', 'El libro de reclamaciones y lo que se hizo en cada caso.', 'Revisión'],
+  ['legales', 'Textos legales', 'Qué versión está vigente y cuántas personas la aceptaron.', 'Revisión'],
+  ['auditoria', 'Auditoría', 'Quién hizo cada cambio y cuándo.', 'Revisión'],
 ];
-const navInspector = [['pendientes', 'Propiedades pendientes'], ['historial', 'Mi historial']];
-const acceso = { auth: true };
+const navInspector = [
+  ['pendientes', 'Propiedades pendientes', 'Revisa cada propiedad y registra tu decisión.'],
+  ['historial', 'Mi historial', 'Los informes que has registrado.'],
+];
+// las cifras se alinean a la derecha y los textos largos bajan de linea
+const cifras = ['propiedades', 'puntos', 'cuartos', 'n_pisos'];
+const largos = ['motivo', 'detalle', 'observaciones'];
+const tonos = {
+  Verificado: 'si', Activa: 'si', Aprobado: 'si', Pendiente: 'espera', Rechazado: 'no', 'No verificado': 'no',
+};
+const claseDe = clave => cifras.includes(clave) ? 'ims-tabla-cifra' : largos.includes(clave) ? 'ims-tabla-texto'
+  : clave.endsWith('_id') ? 'ims-tabla-id' : undefined;
+const conEstado = valor => valor && <span className={'ims-estado ims-estado-' + (tonos[valor] ?? 'neutro')}>{valor}</span>;
 const numero = new Intl.NumberFormat('es-PE');
-const momento = valor => new Date(valor).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Lima' });
+const cifra = valor => valor == null ? undefined : numero.format(valor);
 const formatos = {
+  propiedades: cifra, puntos: cifra, cuartos: cifra, n_pisos: cifra,
+  estado: conEstado, estado_verificacion: conEstado, resultado: conEstado,
   fecha: momento,
   detalle: valor => Object.entries(valor ?? {}).map(([clave, dato]) => clave + ': ' + dato).join(' · ') || '—',
 };
-
-function EstadoCarga({ consulta }) {
-  if (consulta.cargando) return <p role="status">Cargando…</p>;
-  if (consulta.error) return <button className="underline" onClick={consulta.recargar}>No se pudo cargar. Reintentar</button>;
-  return null;
-}
-
-function Resumen() {
-  const consultar = useCallback(() => api.get(admin + '/resumen', acceso), []);
-  const consulta = usePaginado(consultar);
-  if (!consulta.datos || consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
-  return <section aria-label="Métricas de Viveaca" className="ims-metricas grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    {Object.entries(metrica).map(([clave, etiqueta]) => <div key={clave} className="ims-superficie p-5 shadow-sm">
-      <FiActivity className="mb-3 text-primary" aria-hidden="true" />
-      <p className="text-sm text-slate-600">{etiqueta}</p>
-      <strong className="text-3xl">{numero.format(consulta.datos[clave])}</strong>
-    </div>)}
-  </section>;
-}
 
 function Tabla({ recurso, version = 0, base = admin }) {
   const consultar = useCallback(parametros => api.get(base + '/' + recurso + consultaDe(parametros), acceso), [base, recurso]);
@@ -70,14 +78,16 @@ function Tabla({ recurso, version = 0, base = admin }) {
   if (!consulta.datos?.items.length) return <p role="status">No hay registros.</p>;
   const campos = Object.entries(columnas[recurso]);
   return <>
-    <div className="overflow-x-auto ims-superficie shadow-sm">
-      <table className="w-full text-left text-sm">
-        <thead><tr>{campos.map(([clave, etiqueta]) =>
-          <th key={clave} scope="col" className="px-4 py-3">{etiqueta}</th>)}</tr></thead>
-        <tbody>{consulta.datos.items.map(item => <tr key={item[campos[0][0]]} className="border-t border-gray-100">
-          {campos.map(([clave]) => <td key={clave} className="px-4 py-3">{formatos[clave]?.(item[clave]) ?? item[clave] ?? '—'}</td>)}
-        </tr>)}</tbody>
-      </table>
+    <div className="ims-tabla ims-tabla-media">
+      <div className="overflow-x-auto" role="region" aria-label="Registros" tabIndex={0}>
+        <table>
+          <thead><tr>{campos.map(([clave, etiqueta]) =>
+            <th key={clave} scope="col" className={claseDe(clave)}>{etiqueta}</th>)}</tr></thead>
+          <tbody>{consulta.datos.items.map(item => <tr key={item[campos[0][0]]}>
+            {campos.map(([clave]) => <td key={clave} className={claseDe(clave)}>{formatos[clave]?.(item[clave]) ?? item[clave] ?? '—'}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>
     </div>
     <Paginator paginacion={consulta.paginacion} onPageChange={consulta.irAPagina} />
   </>;
@@ -106,7 +116,7 @@ function AjustesPuntos() {
   }
   return <div className="space-y-6">
     <form onSubmit={guardar} className="space-y-4 ims-superficie p-5">
-      <h2 className="flex items-center gap-2 text-lg font-bold"><FiUsers /> Ajustar saldo de un partner</h2>
+      <h2 className="text-lg font-semibold">Ajustar saldo de un partner</h2>
       <p className="text-sm text-slate-600">Usa el ID de la lista de Partners. Ingresa puntos positivos para abonar o negativos para descontar.</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1 text-sm font-semibold">ID del partner<input className={campo} name="partner_id" type="number" min="1" required /></label>
@@ -140,7 +150,7 @@ function Descuento() {
     }
   }
   return <form onSubmit={guardar} className="max-w-xl space-y-4 ims-superficie p-5">
-    <h2 className="flex items-center gap-2 text-lg font-bold"><FiPercent /> Descuento del primer mes</h2>
+    <h2 className="text-lg font-semibold">Descuento del primer mes</h2>
     <p className="text-sm text-slate-600">Guarda el porcentaje de la campaña. La cifra queda configurada para administración y no modifica los precios ni realiza cobros.</p>
     <label className="grid gap-1 text-sm font-semibold">Porcentaje<input className={campo} value={porcentaje} onChange={e => { setValor(e.target.value); setEstado({}); }} type="number" min="0" max="100" required /></label>
     <Button type="submit" disabled={estado.guardando}>Guardar porcentaje</Button>
@@ -164,7 +174,6 @@ function Reportes() {
   }
   if (consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
   return <section className="space-y-4">
-    <h2 className="text-xl font-bold">Reportes de comentarios</h2>
     {estado.aviso && <p role="status">{estado.aviso}</p>}
     {estado.error && <p role="alert">{estado.error}</p>}
     {!consulta.datos?.items.length && <p>No hay reportes pendientes.</p>}
@@ -200,8 +209,6 @@ function Recargas() {
   }
   if (consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
   return <section className="space-y-4">
-    <h2 className="text-xl font-bold">Recargas de puntos</h2>
-    <p className="text-sm text-slate-600">Acredita una recarga solo cuando compruebes que el pago llegó. Los puntos se suman en ese momento.</p>
     {estado.aviso && <p role="status">{estado.aviso}</p>}
     {estado.error && <p role="alert" className="text-red-700">{estado.error}</p>}
     {!consulta.datos?.items.length && <p>No hay recargas.</p>}
@@ -282,7 +289,6 @@ function Reclamaciones() {
   const consulta = usePaginado(consultar, { parametros: filtros, activo: !abierta });
   if (abierta) return <Reclamacion solicitud={abierta} volver={() => abrir(null)} />;
   return <section className="space-y-4">
-    <h2 className="text-xl font-bold">Libro de reclamaciones</h2>
     <form className="flex flex-wrap items-end gap-3" onSubmit={e => { e.preventDefault(); filtrar(Object.fromEntries(new FormData(e.currentTarget))); }}>
       <label className="grid gap-1 text-sm font-semibold">Buscar<input className={campo} name="buscar" type="search" maxLength={120} placeholder="Constancia, nombre o correo" defaultValue={filtros.buscar} /></label>
       <label className="grid gap-1 text-sm font-semibold">Estado<select className={campo} name="estado" defaultValue={filtros.estado}>
@@ -311,20 +317,20 @@ function Reclamaciones() {
 export default function StaffIMS({ esAdmin }) {
   const base = esAdmin ? '/IMS/admin' : '/IMS/inspector';
   const nav = esAdmin ? navAdmin : navInspector;
+  const seccion = useLocation().pathname.split('/')[3];
+  const [, titulo, descripcion] = nav.find(([ruta]) => ruta === seccion) ?? nav[0];
   return <div className="ims-layout">
     <ImsHeader
       rol={esAdmin ? 'Administración' : 'Inspección'}
       inicio={base + '/' + nav[0][0]}
-      enlaces={nav.map(([ruta, titulo]) => [base + '/' + ruta, titulo])}
+      enlaces={nav.map(([ruta, titulo, , grupo]) => [base + '/' + ruta, titulo, grupo])}
     />
-    <div className="ims-titulo">
-      <h1 className="flex items-center gap-3 text-2xl font-bold">{esAdmin ? <FiHome /> : <FiClipboard />}{esAdmin ? 'Administración de Viveaca' : 'Panel de inspección'}</h1>
-    </div>
+    <PropertyHeader title={titulo} descripcion={descripcion} />
     <main className="ims-staff">
       <Routes>
         <Route index element={<Navigate to={nav[0][0]} replace />} />
         {esAdmin ? <>
-          <Route path="resumen" element={<Resumen />} />
+          <Route path="resumen" element={<ResumenAdmin />} />
           <Route path="partners" element={<Tabla key="partners" recurso="partners" />} />
           <Route path="solicitudes" element={<PartnerRequests />} />
           <Route path="propiedades" element={<Tabla key="propiedades" recurso="propiedades" />} />
@@ -337,6 +343,10 @@ export default function StaffIMS({ esAdmin }) {
           <Route path="auditoria" element={<Tabla key="auditoria" recurso="auditoria" />} />
           <Route path="universidades" element={<AdminUniversidades />} />
           <Route path="crecimiento" element={<CrecimientoAdmin />} />
+          <Route path="usuarios" element={<Usuarios />} />
+          <Route path="reservas" element={<Reservas />} />
+          <Route path="legales" element={<TextosLegales />} />
+          <Route path="testimonios" element={<Testimonios />} />
         </> : <>
           <Route path="pendientes" element={<Inspecciones />} />
           <Route path="historial" element={<Tabla base={inspector} recurso="historial" />} />

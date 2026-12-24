@@ -8,13 +8,12 @@ import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { obtenerContactos, obtenerRecorrido, obtenerSedes } from '@/infrastructure/services/crecimiento.service';
 import { regionActiva } from '@/i18n';
 import { diaCompleto } from '@/shared/busqueda';
+import { diaDePeru as dia, haceDias } from '@/shared/fechas';
 import './crecimiento.css';
 
 const DIAS = 30;
 const DIAS_MAXIMO = 366;
 const ORDENES = ['sin_oferta', 'disponibles', 'creadas'];
-const dia = (fecha) => fecha.toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
-const haceDias = (dias) => dia(new Date(Date.now() - dias * 86400000));
 
 const cifra = (valor) => Number(valor).toLocaleString(regionActiva());
 const fechaLarga = (fecha) => diaCompleto(fecha, regionActiva());

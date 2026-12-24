@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiArrowUpRight, FiLogOut, FiMail, FiMenu, FiSearch, FiUser, FiX,
@@ -8,7 +8,8 @@ import {
   PiShieldCheckDuotone, PiHeadsetDuotone, PiUsersThreeDuotone, PiClipboardTextDuotone,
   PiBuildingsDuotone, PiMegaphoneDuotone, PiCoinsDuotone, PiPercentDuotone,
   PiReceiptDuotone, PiChatCircleTextDuotone, PiListChecksDuotone,
-  PiFlagDuotone, PiClockCounterClockwiseDuotone, PiChartPieSliceDuotone, PiBinocularsDuotone, PiChartLineUpDuotone,
+  PiFlagDuotone, PiClockCounterClockwiseDuotone, PiChartPieSliceDuotone, PiBinocularsDuotone, PiChartLineUpDuotone, PiGraduationCapDuotone,
+  PiUserCircleDuotone, PiCalendarCheckDuotone, PiQuotesDuotone, PiScalesDuotone,
 } from 'react-icons/pi';
 import { useChat } from '@/presentation/contexts/ChatContext';
 import { IconLogo } from '@/presentation/assets/icons/icon-logo';
@@ -35,7 +36,8 @@ const iconos = {
   propiedades: PiBuildingsDuotone, anuncios: PiMegaphoneDuotone, puntos: PiCoinsDuotone,
   descuento: PiPercentDuotone, reportes: PiFlagDuotone, pendientes: PiClipboardTextDuotone,
   historial: PiClockCounterClockwiseDuotone, recargas: PiReceiptDuotone,
-  reclamaciones: PiChatCircleTextDuotone, auditoria: PiListChecksDuotone, crecimiento: PiChartLineUpDuotone,
+  reclamaciones: PiChatCircleTextDuotone, auditoria: PiListChecksDuotone, crecimiento: PiChartLineUpDuotone, universidades: PiGraduationCapDuotone,
+  usuarios: PiUserCircleDuotone, reservas: PiCalendarCheckDuotone, testimonios: PiQuotesDuotone, legales: PiScalesDuotone,
 };
 
 const normalizar = texto => texto.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -90,12 +92,15 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
         {menu === 'lateral' ? <FiX /> : <FiMenu />}
       </button>
       <nav className={'ims-lateral' + (menu === 'lateral' ? ' ims-abierto' : '')} aria-label="Navegación del IMS">
-        {enlaces.map(([ruta, titulo]) => {
+        {enlaces.map(([ruta, titulo, grupo], i) => {
           const Icono = iconos[ruta.split('/').pop()] || PiSquaresFourDuotone;
-          return <NavLink key={ruta} to={ruta} onClick={cerrar}
+          return <Fragment key={ruta}>
+          {grupo && grupo !== enlaces[i - 1]?.[2] && <p>{grupo}</p>}
+          <NavLink to={ruta} onClick={cerrar}
             className={({ isActive }) => isActive || (pathname === '/IMS' && ruta === inicio) ? 'ims-activo' : undefined}>
             <Icono aria-hidden />{titulo}
-          </NavLink>;
+          </NavLink>
+          </Fragment>;
         })}
         {enlaces === DEL_PARTNER && <Link to="/IMS/promotion" className="ims-impulso" onClick={cerrar}>
           <strong>Destaca tu anuncio</strong>

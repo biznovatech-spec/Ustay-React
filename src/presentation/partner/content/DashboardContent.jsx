@@ -3,9 +3,12 @@ import { simbolo } from '@/shared/moneda';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaStar } from 'react-icons/fa6';
-import { FiArrowUpRight, FiArrowRight, FiStar, FiHome } from 'react-icons/fi';
+import { FiArrowUpRight, FiArrowRight, FiChevronRight } from 'react-icons/fi';
 import { fetchDashboard } from '@/infrastructure/services/partner.service';
 import { Paginator } from '@/presentation/components/common/Paginator';
+import Medidor from '../components/Medidor';
+import PorHacer from '../components/PorHacer';
+import PropertyHeader from '../components/PropertyHeader';
 import habitacion from '../habitacion.webp';
 import '../ims.css';
 import '../dashboard.css';
@@ -13,23 +16,7 @@ import '../dashboard.css';
 const precio = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const POR_PAGINA = 5;
 
-function Anillo({ cantidad, total, descripcion, pequeno = false }) {
-  const valor = total ? cantidad / total * 100 : 0;
-  const angulo = valor * Math.PI / 50;
-  return <div className={'ims-anillo' + (pequeno ? ' ims-mini' : '')} role="img" aria-label={descripcion}>
-    <svg viewBox="0 0 120 120" aria-hidden>
-      <circle cx="60" cy="60" r="52" stroke={total ? '#bac1cf' : '#ebecef'} />
-      {cantidad > 0 && <>
-        <circle cx="60" cy="60" r="52" pathLength="100" stroke="#26252a"
-          strokeDasharray={valor + ' 100'} strokeLinecap="round" />
-        <circle cx={60 + 52 * Math.cos(angulo)} cy={60 + 52 * Math.sin(angulo)} r="2.2" fill="white" />
-      </>}
-    </svg>
-    <strong>{total ? <>{Math.round(valor)}<small>%</small></> : '—'}</strong>
-  </div>;
-}
-
-function Inventario({ cuartos }) {
+function Tipos({ cuartos }) {
   const grupos = new Map();
   for (const cuarto of cuartos) {
     const tipo = cuarto.tipo || 'Sin tipo';
@@ -38,36 +25,42 @@ function Inventario({ cuartos }) {
     if (cuarto.disponibilidad === 1) grupo.libres++;
     grupos.set(tipo, grupo);
   }
-  return <section className="ims-bloque ims-inventario">
-    <h2>Por tipo de espacio</h2>
-    {!grupos.size && <p>Aquí verás tus espacios cuando registres el primero.</p>}
-    <ul>
-      {[...grupos].sort((a, b) => b[1].total - a[1].total).map(([tipo, { total, libres }]) =>
-        <li key={tipo}>
-          <div>{tipo}<small>{libres} de {total} libres</small></div>
-          <Anillo pequeno cantidad={libres} total={total} descripcion={tipo + ' · ' + libres + ' de ' + total + ' libres'} />
-        </li>
-      )}
-    </ul>
-    <Link to="/IMS/room">Ver cuartos <FiArrowRight /></Link>
+  return <ul className="ims-tipos" aria-label="Por tipo de espacio">
+    {[...grupos].sort((a, b) => b[1].total - a[1].total).map(([tipo, { total, libres }]) =>
+      <li key={tipo}>
+        <div>{tipo}<small>{libres} de {total} libres</small></div>
+        <Medidor cantidad={libres} total={total} descripcion={tipo + ' · ' + libres + ' de ' + total + ' libres'} />
+      </li>
+    )}
+  </ul>;
+}
+
+function Disponibilidad({ cuartos }) {
+  const libres = cuartos.filter(c => c.disponibilidad === 1).length;
+  return <section className="ims-bloque ims-principal">
+    <h2>Cuartos disponibles</h2>
+    <p className="ims-cifra ims-cifra-mayor"><strong>{libres}</strong> <span>de {cuartos.length}</span></p>
+    <Medidor ancho cantidad={libres} total={cuartos.length} descripcion={libres + ' de ' + cuartos.length + ' cuartos disponibles'} />
+    <Tipos cuartos={cuartos} />
   </section>;
 }
 
-function Contador({ propiedades, cuartos }) {
+function Totales({ propiedades, cuartos }) {
   const minis = cuartos.filter(c => c.tipo_cuarto_id === 4).length;
   const resenas = cuartos.reduce((total, c) => total + c.resenas, 0);
-  return <div className="ims-totales">
-    <Link className="ims-total" to="/IMS/property">
-      <span><FiHome />Propiedades<FiArrowUpRight /></span>
-      <strong>{propiedades}</strong>
-      <small>{cuartos.length - minis} {cuartos.length - minis === 1 ? 'cuarto' : 'cuartos'} · {minis} {minis === 1 ? 'minidepartamento' : 'minidepartamentos'}</small>
+  const promedio = resenas && cuartos.reduce((suma, c) => suma + (Number(c.promedio) || 0) * c.resenas, 0) / resenas;
+  return <>
+    <Link className="ims-bloque ims-dato" to="/IMS/property">
+      <h2>Propiedades<FiChevronRight aria-hidden="true" /></h2>
+      <p className="ims-cifra"><strong>{propiedades}</strong></p>
+      <p>{cuartos.length - minis} {cuartos.length - minis === 1 ? 'cuarto' : 'cuartos'} · {minis} {minis === 1 ? 'minidepartamento' : 'minidepartamentos'}</p>
     </Link>
-    <a className="ims-total" href="#ranking">
-      <span><FiStar />Reseñas<FiArrowUpRight /></span>
-      <strong>{resenas}</strong>
-      <small>Ver ranking de anuncios</small>
+    <a className="ims-bloque ims-dato" href="#ranking">
+      <h2>Reseñas<FiChevronRight aria-hidden="true" /></h2>
+      <p className="ims-cifra"><strong>{resenas}</strong></p>
+      <p>{promedio ? promedio.toFixed(1) + ' de 5 en promedio' : 'Todavía sin valoraciones'}</p>
     </a>
-  </div>;
+  </>;
 }
 
 function Actividad({ cuartos }) {
@@ -75,7 +68,7 @@ function Actividad({ cuartos }) {
   const [seleccion, elegir] = useState(null);
   const titulo = campo === 'vistas' ? 'Vistas' : 'Reseñas';
   const total = cuartos.reduce((suma, c) => suma + (c[campo] ?? 0), 0);
-  const top = cuartos.filter(c => c[campo] > 0).sort((a, b) => b[campo] - a[campo]).slice(0, 6);
+  const top = cuartos.filter(c => c[campo] > 0).sort((a, b) => b[campo] - a[campo]).slice(0, 5);
   const actual = top.find(c => c.cuarto_id === seleccion) || top[0];
 
   return <section className="ims-bloque ims-actividad">
@@ -93,8 +86,8 @@ function Actividad({ cuartos }) {
             aria-label={c.nombre + ', ' + c[campo] + ' ' + titulo.toLowerCase()}
             onClick={() => elegir(c.cuarto_id)} onFocus={() => elegir(c.cuarto_id)}
             onMouseEnter={() => elegir(c.cuarto_id)}>
-            {c[campo]}
-            <span style={{ height: (c[campo] / top[0][campo]) * 75 + '%' }} />
+            <span>{c.nombre}</span><strong>{c[campo]}</strong>
+            <span className="ims-medidor-pista" aria-hidden="true"><span style={{ width: (c[campo] / top[0][campo]) * 100 + '%' }} /></span>
           </button>
         )}
       </div>
@@ -107,15 +100,10 @@ function Actividad({ cuartos }) {
 
 // la parte de las resenas del grupo que se llevo cada anuncio
 function Porcentaje({ cantidad, total }) {
-  const valor = total ? (cantidad * 100) / total : 0;
-  return (
-    <span title={cantidad + ' de ' + total + ' reseñas'} className="inline-grid size-11 place-items-center rounded-full"
-      style={{ background: 'conic-gradient(#ed7929 ' + valor + '%, #f1efed 0)' }}>
-      <span className="grid size-9 place-items-center rounded-full bg-white text-[11px] font-semibold">
-        {total ? Math.round(valor) + '%' : '—'}
-      </span>
-    </span>
-  );
+  return <div className="ims-ranking-parte" title={cantidad + ' de ' + total + ' reseñas'}>
+    <Medidor cantidad={cantidad} total={total} />
+    <span>{total ? Math.round(cantidad * 100 / total) + '%' : '—'}</span>
+  </div>;
 }
 
 function Ranking({ cuartos }) {
@@ -155,7 +143,7 @@ function Ranking({ cuartos }) {
                 <thead>
                   <tr>
                     <th scope="col">Título</th><th scope="col">Precio</th><th scope="col">Reseñas</th>
-                    <th scope="col">Vistas</th><th scope="col">Estado</th><th scope="col">Porcentaje</th>
+                    <th scope="col">Vistas</th><th scope="col">Estado</th><th scope="col">Parte de las reseñas</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -194,8 +182,8 @@ function Ranking({ cuartos }) {
             />
           </div>
           <p className="ims-panel-pie mt-4">
-            La estrella es la valoración media sobre 5. El porcentaje es la parte de las reseñas del grupo
-            filtrado que se llevó cada anuncio.
+            La estrella es la valoración media sobre 5. La última columna compara las reseñas de cada anuncio
+            con las del grupo filtrado.
           </p>
         </>
       ) : (
@@ -214,16 +202,12 @@ function Ranking({ cuartos }) {
   );
 }
 
-function Disponibilidad({ cuartos }) {
-  const libres = cuartos.filter(c => c.disponibilidad === 1).length;
-  return <section id="disponibilidad" className="ims-bloque ims-disponibilidad">
-    <h2>Disponibilidad</h2>
-    <Anillo cantidad={libres} total={cuartos.length}
-      descripcion={libres + ' de ' + cuartos.length + ' cuartos disponibles'} />
-    <dl>
-      <div><dt>Disponibles</dt><dd>{libres}</dd></div>
-      <div><dt>No disponibles</dt><dd>{cuartos.length - libres}</dd></div>
-    </dl>
+function Empezar({ propiedades }) {
+  return <section className="ims-bloque ims-empezar">
+    <h2>{propiedades ? 'Registra tu primer cuarto' : 'Registra tu primera propiedad'}</h2>
+    <p>{propiedades ? 'Aquí verás su disponibilidad, visitas y reseñas.' : 'Cuando esté verificada, podrás publicar tus cuartos.'}</p>
+    <Link to={propiedades ? '/IMS/room' : '/IMS/property'}>Empezar <FiArrowRight /></Link>
+    <img src={habitacion} alt="" />
   </section>;
 }
 
@@ -242,25 +226,20 @@ export default function Dashboard() {
 
   return (
     <main className="ims-panel">
-      <h1 className="sr-only">Dashboard</h1>
+      <PropertyHeader title="Dashboard" descripcion="Lo que te espera hoy y cómo van tus cuartos." />
       <div className="ims-panel-cuerpo">
         {datos ? (
           <>
-            <div className="ims-resumen" id="contador">
-              <div className="ims-portada">
-                <h2>{datos.propiedades ? 'Gestiona tus espacios' : 'Registra tu primera propiedad'}</h2>
-                <Link to={datos.propiedades ? '/IMS/room' : '/IMS/property'}>
-                  {datos.propiedades ? 'Mis cuartos' : 'Empezar'} <FiArrowRight />
-                </Link>
-                <img src={habitacion} alt="" />
-              </div>
-              <Inventario cuartos={datos.cuartos} />
-              <Contador {...datos} />
-              <aside className="ims-informes" aria-label="Estadísticas">
+            {datos.cuartos.length ? (
+              <div className="ims-tablero ims-tablero-partner">
+                <PorHacer cuartos={datos.cuartos} />
+                <div className="ims-columna">
+                  <Disponibilidad cuartos={datos.cuartos} />
+                  <Totales {...datos} />
+                </div>
                 <Actividad cuartos={datos.cuartos} />
-                <Disponibilidad cuartos={datos.cuartos} />
-              </aside>
-            </div>
+              </div>
+            ) : <Empezar propiedades={datos.propiedades} />}
             <Ranking cuartos={datos.cuartos} />
           </>
         ) : (

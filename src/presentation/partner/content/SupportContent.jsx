@@ -72,7 +72,7 @@ export default function SupportContent() {
           <div className="w-full max-w-2xl">
             <h1 className="text-3xl font-semibold tracking-[-.035em] sm:text-4xl">¿Cómo podemos ayudarte?</h1>
 {import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/faq" target="_blank" rel="noreferrer">FAQ</a><a href="/contact" target="_blank" rel="noreferrer">Contacto</a><a href="/complaints" target="_blank" rel="noreferrer">Libro de Reclamaciones</a></div>}
-            <div role="search" className="mt-5 flex items-center gap-3 rounded-2xl bg-white px-5 text-[#211f1c] focus-within:ring-2 focus-within:ring-[#d9551a]">
+            <div role="search" className="mt-5 flex items-center gap-3 rounded-2xl bg-gray-50 px-5 text-[#211f1c] focus-within:ring-2 focus-within:ring-[#d9551a]">
               <FiSearch size={20} className="shrink-0 text-gray-500" />
               <input value={texto} onChange={e => buscar(e.target.value)} aria-label="Buscar en soporte"
                 placeholder="Busca por tema o palabra clave" className="min-w-0 flex-1 py-4 text-sm outline-none sm:text-base" />
