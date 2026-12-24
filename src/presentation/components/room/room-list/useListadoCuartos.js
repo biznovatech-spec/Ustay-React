@@ -22,7 +22,7 @@ export const useListadoCuartos = (porPagina = 9) => {
     ...SIN_FILTROS, tipo: params.get('tipo') || '', zonas: params.getAll('zona'), sedeId: params.get('sede') || '',
   }));
   const [orden, setOrden] = useState({ orden: '', direccion: '' });
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(() => params.get('buscar') || '');
   const [opciones, setOpciones] = useState(null);
 
   const busqueda = useDebounce(texto, 400);

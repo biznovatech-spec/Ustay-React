@@ -44,7 +44,6 @@ const navAdmin = [
   ['testimonios', 'Testimonios', 'Los que salen en la portada. Ocultar uno no lo borra.', 'Catálogo'],
   ['puntos', 'Puntos', 'Ajusta el saldo de un partner y revisa los ajustes anteriores.', 'Pagos'],
   ['recargas', 'Recargas', 'Acredita una recarga solo cuando compruebes que el pago llegó. Los puntos se suman en ese momento.', 'Pagos'],
-  ['descuento', 'Descuento', 'El porcentaje de la campaña del primer mes.', 'Pagos'],
   ['reportes', 'Reportes', 'Comentarios que otras personas reportaron.', 'Revisión'],
   ['reclamaciones', 'Reclamaciones', 'El libro de reclamaciones y lo que se hizo en cada caso.', 'Revisión'],
   ['legales', 'Textos legales', 'Qué versión está vigente y cuántas personas la aceptaron.', 'Revisión'],
@@ -127,34 +126,6 @@ function AjustesPuntos() {
     </form>
     <Tabla recurso="puntos" version={version} />
   </div>;
-}
-
-function Descuento() {
-  const consultar = useCallback(() => api.get(admin + '/descuento', acceso), []);
-  const consulta = usePaginado(consultar);
-  const [valor, setValor] = useState(null);
-  const [estado, setEstado] = useState({});
-  if (!consulta.datos || consulta.cargando || consulta.error) return <EstadoCarga consulta={consulta} />;
-  const porcentaje = valor ?? consulta.datos.porcentaje;
-  async function guardar(e) {
-    e.preventDefault();
-    if (estado.guardando) return;
-    setEstado({ guardando: true });
-    try {
-      await api.put(admin + '/descuento', { porcentaje: Number(porcentaje) }, acceso);
-      setEstado({ aviso: 'Porcentaje guardado.' });
-    } catch (error) {
-      setEstado({ error: error.message });
-    }
-  }
-  return <form onSubmit={guardar} className="max-w-xl space-y-4 ims-superficie p-5">
-    <h2 className="text-lg font-semibold">Descuento del primer mes</h2>
-    <p className="text-sm text-slate-600">Guarda el porcentaje de la campaña. La cifra queda configurada para administración y no modifica los precios ni realiza cobros.</p>
-    <label className="grid gap-1 text-sm font-semibold">Porcentaje<input className={campo} value={porcentaje} onChange={e => { setValor(e.target.value); setEstado({}); }} type="number" min="0" max="100" required /></label>
-    <Button type="submit" disabled={estado.guardando}>Guardar porcentaje</Button>
-    {estado.aviso && <p role="status">{estado.aviso}</p>}
-    {estado.error && <p role="alert" className="text-red-700">{estado.error}</p>}
-  </form>;
 }
 
 function Reportes() {
@@ -334,7 +305,6 @@ export default function StaffIMS({ esAdmin }) {
           <Route path="propiedades" element={<Propiedades />} />
           <Route path="anuncios" element={<Tabla key="anuncios" recurso="anuncios" />} />
           <Route path="puntos" element={<AjustesPuntos />} />
-          <Route path="descuento" element={<Descuento />} />
           <Route path="reportes" element={<Reportes />} />
           <Route path="recargas" element={<Recargas />} />
           <Route path="reclamaciones" element={<Reclamaciones />} />

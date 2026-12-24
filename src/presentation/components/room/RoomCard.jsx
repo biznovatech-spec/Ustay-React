@@ -67,12 +67,15 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
   const imagen = ejemplo ? '/home/' + muestra + '.webp' : fotoPrincipal;
 
   if (variante === 'explorar') {
+    // un cuarto guardado que dejo de publicarse se sigue viendo, pero ya no abre
+    const cerrado = cuarto.publico === false;
+    const Marco = cerrado ? 'div' : Link;
     return (
-      <article className="explore-card">
-        <Link to={rutaCuarto(cuarto)}>
+      <article className="explore-card" data-cerrado={cerrado || undefined}>
+        <Marco {...(cerrado ? {} : { to: rutaCuarto(cuarto) })}>
           <div className="explore-photo">
             <img src={imagen} loading="lazy" alt="" />
-            {cuarto.destacado && <b>{t('cuartos.destacado')}</b>}
+            {cerrado ? <b>{t('favoritos.noDisponible')}</b> : cuarto.destacado && <b>{t('cuartos.destacado')}</b>}
             {ejemplo && <small>{t('portada.example')}</small>}
           </div>
           <div className="explore-info">
@@ -86,9 +89,9 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
                 <span key={id} title={traducirServicio(id)}><Icono aria-label={traducirServicio(id)} /></span>
               ))}
             </div>}
-            <FiArrowUpRight aria-hidden />
+            {!cerrado && <FiArrowUpRight aria-hidden />}
           </div>
-        </Link>
+        </Marco>
         <button onClick={marcar} aria-pressed={guardado}
           aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}>
           {guardado ? <FaHeart /> : <FaRegHeart />}

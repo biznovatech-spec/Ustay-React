@@ -529,19 +529,13 @@
     "correoVerificado": "Email verified."
   },
   "notificaciones": {
-    "titulo": "Email notifications",
-    "nota": "Every change is saved right away.",
-    "errorCargar": "We could not load your preferences",
-    "errorCargarLargo": "We could not load your preferences.",
-    "novedades": "What's new on Viveaca",
-    "novedadesNota": "New rooms in the areas you usually look at.",
-    "favoritos": "Changes to your favorites",
-    "favoritosNota": "We tell you if the price drops or it is no longer available.",
-    "promociones": "Promotions and points",
-    "promocionesNota": "Plans to feature your rooms, and your points balance.",
-    "resumen": "Weekly summary",
-    "resumenNota": "An email every Monday with what happened in your account.",
-    "seguridadSiempre": "Security emails, such as the code to recover your password, are always sent."
+    "titulo": "Emails we send you",
+    "nota": "We only write when something happens in your account.",
+    "codigos": "Access codes",
+    "codigosNota": "To verify your email or recover your password.",
+    "reservas": "Answer to your booking",
+    "reservasNota": "When the owner accepts or declines your request.",
+    "pendiente": "Chat messages, booking requests and offers don’t arrive by email yet. Check them on Viveaca."
   },
   "idioma": {
     "titulo": "Language",
@@ -637,7 +631,7 @@
     "enviada": "Request sent",
     "errorEnviar": "Could not send the request",
     "pendienteTitulo": "Your request is under review",
-    "pendienteTexto": "An administrator will check your details. We will email you.",
+    "pendienteTexto": "An administrator will review your information. You’ll see the answer on this page.",
     "aprobadaTitulo": "You are a partner",
     "aprobadaTexto": "Go to the IMS panel to register your properties and rooms.",
     "rechazadaTitulo": "Your request was rejected",
@@ -671,23 +665,48 @@
   },
   "ayuda": {
     "titulo": "Frequently asked questions",
-    "nota": "What people ask us most.",
     "p1": "How do I find a room near my university?",
-    "r1": "Go to Find your room and filter by area. You can also narrow by room type, rental period, price range and rating. Results come paginated: use the arrows to see more.",
+    "r1": "In Explore rooms, press Filters and choose your university and campus. You can also narrow by distance, area, room type, rental period, price and services.",
     "p2": "What are favorites for?",
-    "r2": "You save the rooms you like and compare them later from Compare. You need to sign in for them to be kept in your account.",
+    "r2": "You save the rooms you like and compare them two at a time. You need to sign in so they are saved to your account.",
     "p3": "How do I contact the owner of a room?",
-    "r3": "The room page shows the partner's details. If they have signed in and registered a phone, you can write to them directly.",
+    "r3": "Open the room, press “Reserve” and send the request. That opens a conversation with the owner in Messages. Sending it doesn’t charge you or hold the room.",
     "p4": "What is a partner and how do I become one?",
-    "r4": "A partner publishes properties and rooms on Viveaca. To become one, send your request from Become a partner with your ID and photos of the document. An administrator reviews it and emails you.",
+    "r4": "A partner lists properties and rooms on Viveaca. To become one, send your application with your DNI and photos of the document. Our administrators review it and you’ll see the answer in your profile, under Become a partner.",
     "p5": "What are points and promotions?",
     "r5": "Points are the balance a partner uses to feature their rooms. Each promotion plan costs points and keeps the room at the top of the results while it lasts.",
     "p6": "I forgot my password, what do I do?",
     "r6": "On the sign-in screen use the recover password option. We email you a code so you can choose a new one.",
     "contactoTitulo": "Still have questions?",
     "contactoNota": "Write to us and we will answer.",
-    "correo": "Email",
-    "whatsapp": "WhatsApp"
+    "pagina": "Help center",
+    "intro": "How to search, book and list on Viveaca.",
+    "buscar": "Search the help center",
+    "limpiar": "Clear search",
+    "resultados_one": "{{count}} answer",
+    "resultados_other": "{{count}} answers",
+    "sinResultados": "We found no answers for “{{texto}}”.",
+    "verTodas": "See all questions",
+    "temas": {
+      "buscar": "Finding a room",
+      "reservar": "Contacting and booking",
+      "cuenta": "Your account",
+      "publicar": "Listing as a partner"
+    },
+    "p7": "What is “Find it for me”?",
+    "r7": "You post what room you want, near which campus and how much you would pay. Owners who have one like it send you an offer. Receiving an offer doesn’t book the room.",
+    "p8": "How do I book a room?",
+    "r8": "On the room page, press “Reserve” and send your request. Some rooms first ask you to choose the rate, your move-in date and how you will pay. If you choose Yape or a bank transfer, the room is booked once the owner approves your payment receipt. We email you if they accept or decline. Until they answer, you can withdraw the request from the chat.",
+    "p9": "Do I pay rent through Viveaca?",
+    "r9": "Viveaca doesn’t collect rent: you pay the owner directly. Before paying, visit the room and confirm in Messages that it is available, the amount and whose name the payment goes to.",
+    "p10": "What does it mean that a property is verified?",
+    "r10": "A Viveaca inspector reviewed its information, location and photos before it was listed. That doesn’t replace your visit.",
+    "p11": "How do I change my email or password?",
+    "r11": "Go to My profile and open Ways to sign in. We ask for your current password to confirm the change.",
+    "p12": "Where do I file a complaint?",
+    "r12": "In the Complaints book. When you submit it you get a number and can download your receipt.",
+    "p13": "Why isn’t my room in the catalog?",
+    "r13": "Only available rooms in verified properties appear. Check the property’s status in your panel and whether the room is published."
   },
   "inicio": {
     "paisaje": "COMFORT",
@@ -711,11 +730,6 @@
     "chipMinidepartamento": "Studio flats",
     "chipValoradas": "In the best rated houses",
     "manifiesto": "ON Viveaca YOU WILL FIND LISTINGS FROM MANY DIFFERENT OWNERS, MEANT FOR THOSE LOOKING FOR AN AFFORDABLE, COMFORTABLE AND DECENT PLACE TO STUDY, REST AND LIVE IN PEACE.",
-    "confianza": "They trust us and certify our work",
-    "partnerEtiqueta": "Become a partner",
-    "partnerTitulo": "PUBLISH YOUR ROOMS IN A SIMPLE, TIDY AND SAFE WAY.",
-    "partnerTexto": "Join our community of partners and publish your available rooms on a platform built for clarity, trust and order. We give you a simple, structured way to show your spaces to the people who need them.",
-    "partnerBoton": "Learn more",
     "apoyo1Titulo": "DIRECT CONTACT WITH PARTNERS",
     "apoyo1Texto": "Talk straight to whoever lists the room, with no middlemen and no fees.",
     "apoyo2Titulo": "VERIFIED ROOMS",
@@ -841,22 +855,27 @@
   },
   "favoritos": {
     "titulo": "Favorites",
-    "miniatura": "Photo",
-    "direccion": "Address",
     "partner": "Partner",
-    "tipo": "Type",
-    "precio": "Price",
-    "opciones": "Options",
     "comparar": "Compare",
     "quitar": "Remove from favorites",
     "copiar": "Copy link",
     "enlaceCopiado": "Link copied",
-    "abrir": "Open the room",
-    "vacio": "You have no favorites yet.",
-    "iniciaSesion": "Sign in to see your favorites.",
+    "vacio": "You haven’t saved any rooms yet",
+    "iniciaSesion": "Sign in to see the rooms you saved",
     "ordenarPrecio": "Sort by price",
     "sinPartner": "Not specified",
-    "noDisponible": "Unavailable"
+    "noDisponible": "Unavailable",
+    "intro": "The rooms you saved, to come back to or compare.",
+    "vacioNota": "Press the heart on a room and you’ll find it here.",
+    "error": "We couldn’t load your favorites.",
+    "reintentar": "Try again",
+    "ordenGuardado": "By date saved",
+    "ordenMenor": "Price: low to high",
+    "ordenMayor": "Price: high to low",
+    "elige": "Choose two rooms ({{elegidos}} of 2)",
+    "compararElegidos": "Compare both",
+    "guardados_one": "{{count}} saved room",
+    "guardados_other": "{{count}} saved rooms"
   },
   "comparar": {
     "titulo": "Compare rooms",
@@ -962,7 +981,7 @@
   },
   "chat": {
     "mensajes": "Messages",
-    "vacio": "You haven’t messaged anyone yet. Open a room and select Message the owner.",
+    "vacio": "You have no conversations yet. Open a room and select Reserve.",
     "cuarto": "Room {{numero}}",
     "sinLeer": "{{total}} unread",
     "solicitud": "Booking request",
@@ -1342,5 +1361,53 @@
       "oferta": "Opened the chat from Find it for me and then wrote for the first time",
       "clic": "One attempt per day for each student and room"
     }
+  },
+  "pagina404": {
+    "titulo": "We couldn’t find this page",
+    "texto": "The link may be mistyped, or what you’re looking for is no longer listed.",
+    "buscar": "Search by name, area or address",
+    "accion": "Search rooms",
+    "inicio": "Go to home",
+    "panel": "Back to the panel",
+    "textoPanel": "The link may be mistyped, or this section no longer exists."
+  },
+  "nosotros": {
+    "titulo": "Rooms for university students, reviewed before they’re listed",
+    "intro": "Viveaca brings together rooms and studio apartments from owners in Peru. You search by university, talk to the person renting and agree on the terms right there.",
+    "explorar": "Explore rooms",
+    "publicar": "List my property",
+    "foto": "Student with a laptop in a room with books",
+    "revision": "What we review before listing",
+    "revisionNota": "Our review doesn’t replace your visit. See the room and meet the person renting it before you pay.",
+    "fotoLlave": "An owner hands the room key to a student",
+    "pasos": {
+      "identidad": {
+        "titulo": "Who is listing",
+        "texto": "The owner sends their national ID (DNI) with a photo of each side. Our administrators review the application before giving access."
+      },
+      "casa": {
+        "titulo": "Where the house is",
+        "texto": "The owner registers the address, the map location and photos. A Viveaca inspector reviews that information."
+      },
+      "catalogo": {
+        "titulo": "What gets listed",
+        "texto": "Only rooms in approved properties. If something doesn’t add up, the owner is told why and can fix it."
+      },
+      "cambios": {
+        "titulo": "What happens if something changes",
+        "texto": "If the address, the map location or the number of floors changes, the property is reviewed again."
+      }
+    },
+    "sedes": "Universities you can already search",
+    "sedesNota": "We use these campuses to measure distances. They don’t mean there is an agreement with the university.",
+    "contacto": "Talk to us",
+    "contactoNota": "Write to us if something in a listing doesn’t match what you saw."
+  },
+  "contacto": {
+    "correo": "Email",
+    "whatsapp": "WhatsApp",
+    "horario": "Opening hours",
+    "reclamo": "Complaints book",
+    "reclamoNota": "File a complaint or claim and download your receipt."
   }
 }

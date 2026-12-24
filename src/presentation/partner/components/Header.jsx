@@ -5,8 +5,8 @@ import {
 } from 'react-icons/fi';
 import {
   PiSquaresFourDuotone, PiHouseLineDuotone, PiDoorOpenDuotone, PiRocketLaunchDuotone,
-  PiShieldCheckDuotone, PiHeadsetDuotone, PiUsersThreeDuotone, PiClipboardTextDuotone,
-  PiBuildingsDuotone, PiMegaphoneDuotone, PiCoinsDuotone, PiPercentDuotone,
+  PiHeadsetDuotone, PiUsersThreeDuotone, PiClipboardTextDuotone,
+  PiBuildingsDuotone, PiMegaphoneDuotone, PiCoinsDuotone,
   PiReceiptDuotone, PiChatCircleTextDuotone, PiListChecksDuotone,
   PiFlagDuotone, PiClockCounterClockwiseDuotone, PiChartPieSliceDuotone, PiBinocularsDuotone, PiChartLineUpDuotone, PiGraduationCapDuotone,
   PiUserCircleDuotone, PiCalendarCheckDuotone, PiQuotesDuotone, PiScalesDuotone,
@@ -24,17 +24,16 @@ const DEL_PARTNER = [
   ['/IMS/room', 'Cuartos'],
   ['/IMS/encuentra', 'Solicitudes'],
   ['/IMS/promotion', 'Promociones'],
-  ['/IMS/security', 'Seguridad'],
   ['/IMS/support', 'Soporte'],
 ];
 
 
 const iconos = {
   dashboard: PiSquaresFourDuotone, property: PiHouseLineDuotone, room: PiDoorOpenDuotone,
-  encuentra: PiBinocularsDuotone, promotion: PiRocketLaunchDuotone, security: PiShieldCheckDuotone, support: PiHeadsetDuotone,
+  encuentra: PiBinocularsDuotone, promotion: PiRocketLaunchDuotone, support: PiHeadsetDuotone,
   resumen: PiChartPieSliceDuotone, partners: PiUsersThreeDuotone, solicitudes: PiClipboardTextDuotone,
   propiedades: PiBuildingsDuotone, anuncios: PiMegaphoneDuotone, puntos: PiCoinsDuotone,
-  descuento: PiPercentDuotone, reportes: PiFlagDuotone, pendientes: PiClipboardTextDuotone,
+  reportes: PiFlagDuotone, pendientes: PiClipboardTextDuotone,
   historial: PiClockCounterClockwiseDuotone, recargas: PiReceiptDuotone,
   reclamaciones: PiChatCircleTextDuotone, auditoria: PiListChecksDuotone, crecimiento: PiChartLineUpDuotone, universidades: PiGraduationCapDuotone,
   usuarios: PiUserCircleDuotone, reservas: PiCalendarCheckDuotone, testimonios: PiQuotesDuotone, legales: PiScalesDuotone,

@@ -28,8 +28,3 @@ export const updatePartnerData = (datos) =>
 
 export const changePassword = (currentPassword, newPassword) =>
   api.put('/usuario/change-password', { currentPassword, newPassword }, { auth: true });
-
-export const fetchNotificaciones = () => api.get('/usuario/notificaciones', { auth: true });
-
-export const updateNotificaciones = (preferencias) =>
-  api.put('/usuario/notificaciones', preferencias, { auth: true });

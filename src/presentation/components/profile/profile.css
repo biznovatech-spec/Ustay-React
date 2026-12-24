@@ -160,18 +160,6 @@ body:has(.profile-page) { background: var(--page-bg); }
 .profile-cancelar { color: var(--muted); font-size: 15px; font-weight: 500; }
 .profile-cancelar:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
-/* el interruptor, con los mismos neutros calidos */
-.profile-toggle { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-.profile-toggle:last-child { border-bottom: 0; }
-.profile-toggle .profile-value { margin-top: 0; }
-.profile-toggle small { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; line-height: 1.5; }
-.profile-switch { position: relative; flex-shrink: 0; margin-top: 4px; }
-.profile-switch > span:first-of-type { display: block; width: 46px; height: 26px; border-radius: 999px; background: #dcd8d3; transition: background .2s ease; }
-.profile-switch input:checked ~ span:first-of-type { background: #e8661f; }
-.profile-switch input:disabled ~ span { opacity: .5; }
-.profile-switch > span:last-of-type { position: absolute; left: 4px; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-bg); box-shadow: 0 1px 3px #0000002e; transition: transform .2s ease; }
-.profile-switch input:checked ~ span:last-of-type { transform: translateX(20px); }
-
 /* una opcion que se elige, como el idioma */
 .profile-option {
   display: flex;
@@ -255,12 +243,6 @@ body:has(.profile-page) { background: var(--page-bg); }
 .profile-guardar:disabled { opacity: .6; }
 .profile-cancelar { color: var(--muted); font-size: 15px; font-weight: 500; }
 .profile-cancelar:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-
-/* el interruptor, con los mismos neutros calidos */
-.profile-toggle { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-.profile-toggle:last-child { border-bottom: 0; }
-.profile-toggle .profile-value { margin-top: 0; }
-.profile-toggle small { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; line-height: 1.5; }
 
 @media (width < 640px) {
   /* en el movil no caben el campo y sus botones en la misma linea */

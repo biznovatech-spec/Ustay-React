@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowRight, FiArrowUpRight, FiChevronDown, FiGrid, FiHeadphones, FiHome, FiKey, FiMail, FiSearch, FiShield, FiTag, FiX } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
-import { canales, normalizar, preguntas, temas } from './soporte';
+import { CONTACTO, enlaceCorreo, enlaceWhatsApp } from '@/shared/contacto';
+import { normalizar } from '@/shared/texto';
+import { preguntas, temas } from './soporte';
 
 const iconos = [FiGrid, FiHome, FiKey, FiTag, FiShield];
 
@@ -33,15 +35,15 @@ function Contacto() {
       <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-[#fff0e6] text-[#b84609]"><FiHeadphones size={24} /></span>
       <h2 className="text-xl font-semibold tracking-tight">¿Necesitas más ayuda?</h2>
       <p className="mb-5 mt-2 text-[15px] leading-6 text-[#676460]">Cuéntanos en qué paso te quedaste y qué mensaje apareció.</p>
-      <a href={'mailto:' + canales.correo + '?subject=' + encodeURIComponent('Soporte Viveaca · Panel IMS')}
+      <a href={enlaceCorreo('Soporte Viveaca · Panel IMS')}
         className="flex items-center gap-3 rounded-xl bg-[#26252a] px-5 py-3.5 text-[15px] font-semibold text-white">
         <FiMail size={19} /> Escribir por correo <FiArrowUpRight className="ml-auto" />
       </a>
-      <a href={canales.whatsapp} target="_blank" rel="noopener noreferrer"
+      <a href={enlaceWhatsApp(CONTACTO.telefono)} target="_blank" rel="noopener noreferrer"
         className="mt-3 flex items-center gap-3 rounded-xl border border-[#dfdcd9] px-5 py-3.5 text-[15px] font-semibold hover:bg-[#f3f1ee]">
         <FaWhatsapp size={20} className="text-emerald-700" /> Abrir WhatsApp <FiArrowUpRight className="ml-auto" />
       </a>
-      <p className="mt-4 break-words text-center text-sm text-[#676460]">{canales.correo}</p>
+      <p className="mt-4 break-words text-center text-sm text-[#676460]">{CONTACTO.correo}</p>
       <p className="mt-5 flex gap-2 border-t border-[#eae8e5] pt-4 text-[13px] leading-5 text-[#676460]">
         <FiShield className="mt-1 shrink-0" /> Nunca compartas tu contraseña ni códigos de verificación.
       </p>

@@ -1,0 +1,35 @@
+.ayuda > header { margin-bottom: clamp(36px, 4vw, 64px); }
+.ayuda .pagina-buscar { margin-top: 32px; }
+.ayuda-estado { min-height: 26px; margin-top: 12px; color: var(--muted); font-size: 16px; }
+.ayuda > .pagina-tramo { padding-bottom: clamp(36px, 4vw, 64px); }
+
+.ayuda details { border-bottom: 1px solid var(--line); }
+.ayuda summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.ayuda summary::-webkit-details-marker { display: none; }
+.ayuda details:first-child summary { padding-top: 4px; }
+.ayuda summary:hover { color: var(--ember); }
+.ayuda summary svg { flex: none; font-size: 20px; color: var(--ember); }
+.ayuda details[open] summary svg { transform: rotate(45deg); }
+.ayuda details > div { display: grid; justify-items: start; gap: 14px; padding-bottom: 24px; }
+.ayuda details p { max-width: 64ch; color: #514d48; text-wrap: pretty; }
+
+/* dentro del perfil hay menos ancho y el titulo ya lo pone el apartado */
+.ayuda[data-apartado] h2 { font-size: clamp(24px, 2vw, 32px); }
+.ayuda[data-apartado] .pagina-tramo { grid-template-columns: minmax(0, 1fr); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ayuda { interpolate-size: allow-keywords; }
+  .ayuda summary svg { transition: transform .24s ease; }
+  .ayuda details::details-content { height: 0; opacity: 0; overflow: clip; transition: height .28s ease, opacity .2s ease, content-visibility .28s allow-discrete; }
+  .ayuda details[open]::details-content { height: auto; opacity: 1; }
+}

@@ -141,7 +141,7 @@ describe('la ventanita de mensajes', () => {
     chat.fetchConversaciones.mockResolvedValue({ conversaciones: [] });
     pintar();
     await userEvent.click(await screen.findByRole('button', { name: /Mensajes/ }));
-    expect(await screen.findByText(/Todavía no has escrito a nadie/)).toBeInTheDocument();
+    expect(await screen.findByText(/Todavía no tienes conversaciones/)).toBeInTheDocument();
   });
 
   it('avisa cuando se cae la conexion', async () => {

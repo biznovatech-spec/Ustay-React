@@ -57,7 +57,7 @@ function Panel({ perfil, enPanel }) {
   const { t, i18n } = useTranslation();
   const { abierto: chatAbierto, setAbierto: mostrarChat } = useChat();
   const [abierto, setAbierto] = useState(false);
-  const [disponible, setDisponible] = useState(null);
+  const [apagado, setApagado] = useState(false);
   // la conversacion vive solo aqui: no se guarda en el navegador ni en el servidor
   const [turnos, setTurnos] = useState([]);
   const [texto, setTexto] = useState('');
@@ -72,7 +72,6 @@ function Panel({ perfil, enPanel }) {
   // los dos paneles ocupan el mismo sitio en el movil: al abrir los mensajes este se cierra
   if (abierto && chatAbierto) setAbierto(false);
 
-  const apagado = disponible === false;
   const ultimo = turnos.at(-1);
   const enCurso = ultimo?.estado === 'enviando';
   const canales = perfil === 'partner' ? ['soporte', 'ayuda'] : ['ayuda'];
@@ -100,12 +99,6 @@ function Panel({ perfil, enPanel }) {
   const abrir = () => {
     mostrarChat(false);
     setAbierto(true);
-    if (disponible) return;
-    setDisponible(null);
-    fetchAsistente()
-      .then((r) => setDisponible(r?.disponible !== false))
-      // un servidor sin esta ruta es como tenerlo apagado; si es la red, el fallo se vera al preguntar
-      .catch((fallo) => setDisponible(fallo.status !== 404));
   };
 
   const cerrar = () => {
@@ -135,7 +128,7 @@ function Panel({ perfil, enPanel }) {
     } catch (fallo) {
       const codigo = fallo.body?.codigo;
       anotar({ estado: 'fallido', fallo: FALLOS[codigo] ? t(FALLOS[codigo]) : traducirError(fallo.message) });
-      if (codigo === 'asistente_no_configurado') setDisponible(false);
+      if (codigo === 'asistente_no_configurado') setApagado(true);
     }
   };
 
@@ -150,7 +143,7 @@ function Panel({ perfil, enPanel }) {
   const enlaces = (paginas) => <Enlaces paginas={paginas} alElegir={alElegir} abrirMensajes={abrirMensajes} />;
 
   if (!abierto) {
-    if (chatAbierto) return null;
+    if (chatAbierto || apagado) return null;
     return (
       <button type="button" ref={boton} className="asistente-boton" data-ims={enPanel || undefined} onClick={abrir}>
         <FiHelpCircle size={20} aria-hidden />
@@ -249,9 +242,18 @@ function Panel({ perfil, enPanel }) {
 
 export default function Asistente({ enPanel = false }) {
   const { user, usuarioId } = useAuth();
+  const [disponible, setDisponible] = useState(false);
   const rol = user?.rol_id;
   // administracion e inspeccion no son su publico
-  if (rol === ROLES.ADMINISTRADOR || rol === ROLES.INSPECTOR) return null;
+  const ajeno = rol === ROLES.ADMINISTRADOR || rol === ROLES.INSPECTOR;
+
+  // sin un flujo conectado no se ofrece: seria un boton que solo sabe disculparse
+  useEffect(() => {
+    if (ajeno) return;
+    fetchAsistente().then((r) => setDisponible(r?.disponible === true)).catch(() => setDisponible(false));
+  }, [ajeno]);
+
+  if (ajeno || !disponible) return null;
 
   const perfil = rol === ROLES.PARTNER ? 'partner' : user ? 'estudiante' : 'visitante';
   // con otra cuenta la conversacion empieza de cero

@@ -26,13 +26,13 @@ const Ruta = () => <span data-testid="ruta">{useLocation().pathname}</span>;
 const arbol = (props) => <MemoryRouter><ChatProvider><ChatWidget ocultarBoton={props?.enPanel} /><Asistente {...props} /><Ruta /></ChatProvider></MemoryRouter>;
 const pintar = (props) => render(arbol(props));
 
-const boton = () => screen.getByRole('button', { name: 'Asistente' });
+// el boton sale cuando el servidor confirma que hay un asistente conectado
+const boton = (name = 'Asistente') => screen.findByRole('button', { name });
 const panel = () => screen.getByRole('dialog', { name: 'Asistente de Viveaca' });
 const campo = () => screen.getByRole('textbox', { name: 'Escribe tu pregunta' });
 const abrir = async (props) => {
   const vista = pintar(props);
-  await userEvent.click(boton());
-  await waitFor(() => expect(fetchAsistente).toHaveBeenCalled());
+  await userEvent.click(await boton());
   return vista;
 };
 const preguntar = (texto) => userEvent.type(campo(), `${texto}{Enter}`);
@@ -48,10 +48,8 @@ beforeEach(() => {
 afterEach(() => cambiarIdioma('es'));
 
 describe('abrir y cerrar', () => {
-  it('no consulta nada hasta que se abre, y entonces ofrece preguntas y lleva el foco al campo', async () => {
-    pintar();
-    expect(fetchAsistente).not.toHaveBeenCalled();
-    await userEvent.click(boton());
+  it('al abrirlo ofrece preguntas y lleva el foco al campo', async () => {
+    await abrir();
 
     expect(within(panel()).getByText('Escribe tu duda o empieza con una de estas preguntas.')).toBeInTheDocument();
     expect(within(panel()).getAllByRole('listitem')).toHaveLength(3);
@@ -72,9 +70,9 @@ describe('abrir y cerrar', () => {
 
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(boton()).toHaveFocus();
+    expect(await boton()).toHaveFocus();
 
-    await userEvent.click(boton());
+    await userEvent.click(await boton());
     expect(screen.getByText('Abre un cuarto y pulsa Contactar.')).toBeInTheDocument();
     expect(fetchAsistente).toHaveBeenCalledTimes(1);
   });
@@ -86,6 +84,7 @@ describe('abrir y cerrar', () => {
       expect(screen.queryByRole('button', { name: 'Asistente' })).not.toBeInTheDocument();
       unmount();
     }
+    expect(fetchAsistente).not.toHaveBeenCalled();
   });
 });
 
@@ -209,22 +208,16 @@ describe('cuando algo falla', () => {
     expect(campo()).toHaveFocus();
   });
 
-  it('si no está configurado lo dice al abrir y ofrece la ayuda', async () => {
-    fetchAsistente.mockResolvedValue({ disponible: false });
+  it.each([
+    ['no está conectado', () => fetchAsistente.mockResolvedValue({ disponible: false })],
+    ['el servidor todavía no lo tiene', () => fetchAsistente.mockRejectedValue(fallo(404, null, 'Ruta no encontrada'))],
+    ['no se puede comprobar', () => fetchAsistente.mockRejectedValue(fallo(0))],
+  ])('si %s, no se ofrece', async (_caso, preparar) => {
+    preparar();
     pintar();
-    await userEvent.click(boton());
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('El asistente no está disponible por ahora.');
-    expect(screen.getByRole('link', { name: 'Centro de ayuda' })).toHaveAttribute('href', '/help');
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
-    expect(panel()).toHaveFocus();
-
-    // al volver a abrir se comprueba otra vez
-    fetchAsistente.mockResolvedValue({ disponible: true });
-    await userEvent.keyboard('{Escape}');
-    await userEvent.click(boton());
-    expect(await screen.findByRole('textbox')).toBeInTheDocument();
+    await waitFor(() => expect(fetchAsistente).toHaveBeenCalledTimes(1));
+    await Promise.resolve();
+    expect(screen.queryByRole('button', { name: 'Asistente' })).not.toBeInTheDocument();
   });
 
   it('si se apaga mientras se usa, pasa al mismo aviso', async () => {
@@ -233,23 +226,16 @@ describe('cuando algo falla', () => {
     await preguntar('Hola');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El asistente no está disponible por ahora.');
+    expect(screen.getByRole('link', { name: 'Centro de ayuda' })).toHaveAttribute('href', '/help');
     expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(panel()).toHaveFocus();
+
+    // al cerrarlo ya no queda un botón que solo sabe disculparse
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: 'Asistente' })).not.toBeInTheDocument();
   });
 
-  it('contra un servidor que todavía no lo tiene, también dice que no está disponible', async () => {
-    fetchAsistente.mockRejectedValue(fallo(404, null, 'Ruta no encontrada'));
-    pintar();
-    await userEvent.click(boton());
-    expect(await screen.findByRole('alert')).toHaveTextContent('El asistente no está disponible por ahora.');
-  });
-
-  it('si no se puede comprobar, deja preguntar', async () => {
-    fetchAsistente.mockRejectedValue(fallo(0));
-    await abrir();
-    await preguntar('Hola');
-    expect(await screen.findByText('Abre un cuarto y pulsa Contactar.')).toBeInTheDocument();
-  });
 });
 
 describe('a dónde manda', () => {
@@ -310,7 +296,7 @@ describe('a dónde manda', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar mensajes' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await userEvent.click(boton());
+    await userEvent.click(await boton());
     expect(screen.getByText('¿Aceptaron mi reserva?')).toBeInTheDocument();
   });
 });
@@ -323,7 +309,7 @@ it('al cambiar de cuenta no queda nada de la conversación anterior', async () =
 
   sesion = VISITANTE;
   rerender(arbol());
-  await userEvent.click(boton());
+  await userEvent.click(await boton());
   expect(screen.queryByText('algo de la cuenta 5')).not.toBeInTheDocument();
   await preguntar('Hola');
   expect(preguntarAsistente).toHaveBeenLastCalledWith(expect.objectContaining({ conversacion: undefined }));
@@ -336,7 +322,7 @@ it.each([
   cambiarIdioma(idioma);
   preguntarAsistente.mockResolvedValue(respuesta({ resuelta: false }));
   pintar();
-  await userEvent.click(screen.getByRole('button', { name: nombre }));
+  await userEvent.click(await boton(nombre));
   await userEvent.type(screen.getByRole('textbox', { name: etiqueta }), 'Hola{Enter}');
 
   expect(await screen.findByText(noResuelta)).toBeInTheDocument();

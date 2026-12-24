@@ -1,0 +1,12 @@
+.perdida { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 104px); min-height: 62vh; }
+.perdida .pagina-buscar { margin-top: 32px; }
+.perdida .pagina-buscar + .pagina-acciones { margin-top: 20px; }
+.perdida > img { width: 100%; height: clamp(280px, 32vw, 520px); object-fit: cover; border-radius: clamp(16px, 1.65vw, 28px); background: var(--panel-bg); }
+.perdida[data-panel] { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 800px) {
+  .perdida { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .perdida .pagina-buscar { flex-wrap: wrap; padding: 0 12px 12px 16px; }
+  .perdida .pagina-buscar .ui-button { flex: 1 1 100%; }
+}

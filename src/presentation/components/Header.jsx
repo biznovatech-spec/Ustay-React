@@ -17,7 +17,7 @@ const links = [
   ['home', '/home'],
   ['cuartos', '/room'],
   ['propietarios', '/ascendPartner'],
-  ['nosotros', '/home#nosotros'],
+  ['nosotros', '/nosotros'],
   ['ayuda', '/help'],
 ]
 

@@ -275,6 +275,7 @@ body:has(.explore) { background: var(--page-bg); }
 .explore-info strong { color: var(--ink); font-size: 16px; font-weight: 600; }
 .explore-info .explore-services { gap: 10px; min-height: 20px; margin-top: 6px; font-size: 15px; }
 .explore-photo b { position: absolute; top: 58px; left: 12px; background: var(--surface-bg); padding: 4px 8px; font-size: 10px; border-radius: 4px; }
+.explore-card[data-cerrado] .explore-photo img { filter: grayscale(1); opacity: .55; }
 .explore-info > svg { position: absolute; bottom: 16px; right: 14px; padding: 10px; background: var(--ink); color: white; }
 .explore form button[type="submit"]:hover, .explore-card a:hover .explore-info > svg, .explore-heading button:enabled:hover,
 .explore-tools .explore-toggle:hover { background: #ed6819; color: white; border-color: transparent; }

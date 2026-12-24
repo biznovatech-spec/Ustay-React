@@ -80,7 +80,7 @@ describe('la barra del panel', () => {
     const barra = screen.getByRole('banner');
     const salida = screen.getByRole('button', { name: 'Menú de perfil' });
 
-    for (const name of ['Dashboard', 'Cuartos', 'Promociones', 'Seguridad', 'Soporte', 'Propiedad']) {
+    for (const name of ['Dashboard', 'Cuartos', 'Promociones', 'Soporte', 'Propiedad']) {
       const enlace = screen.getByRole('link', { name });
       await userEvent.click(enlace);
       expect(enlace).toHaveAttribute('aria-current', 'page');

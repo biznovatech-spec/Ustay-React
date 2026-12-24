@@ -55,7 +55,7 @@ describe('diccionarios', () => {
       'idioma.en',
       'idioma.enDetalle',
       'idioma.pt',
-      'ayuda.whatsapp',
+      'contacto.whatsapp',
       'favoritos.partner',
       // el nombre de la marca no se traduce
       'portada.numbers.0',

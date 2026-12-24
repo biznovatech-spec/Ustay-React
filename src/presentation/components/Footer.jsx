@@ -4,6 +4,7 @@ import {
   FiMail, FiMap, FiPhone, FiShield,
 } from 'react-icons/fi';
 import { IconLogo } from '@/presentation/assets/icons/icon-logo';
+import { CONTACTO, enlaceCorreo, enlaceTelefono } from '@/shared/contacto';
 import './footer.css';
 
 const acceso = [
@@ -56,8 +57,8 @@ export default function Footer({ className = '' }) {
           <section className="vive-footer-contact">
             <h2>{t('pie.contacto')}</h2>
             <address>
-              <a href="mailto:ustayalquileres@gmail.com"><FiMail aria-hidden="true" />ustayalquileres@gmail.com</a>
-              <a href="tel:+51918955833"><FiPhone aria-hidden="true" />+51 918 955 833</a>
+              <a href={enlaceCorreo()}><FiMail aria-hidden="true" />{CONTACTO.correo}</a>
+              <a href={enlaceTelefono}><FiPhone aria-hidden="true" />{CONTACTO.telefono}</a>
             </address>
             <div className="vive-footer-hours">
               <FiClock aria-hidden="true" />

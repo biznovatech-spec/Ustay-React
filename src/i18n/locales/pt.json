@@ -529,19 +529,13 @@
     "correoVerificado": "E-mail verificado."
   },
   "notificaciones": {
-    "titulo": "Notificações por e-mail",
-    "nota": "Cada alteração é salva na hora.",
-    "errorCargar": "Não foi possível carregar suas preferências",
-    "errorCargarLargo": "Não foi possível carregar suas preferências.",
-    "novedades": "Novidades da Viveaca",
-    "novedadesNota": "Novos quartos nas regiões que você costuma ver.",
-    "favoritos": "Mudanças nos seus favoritos",
-    "favoritosNota": "Avisamos se o preço baixar ou se deixar de estar disponível.",
-    "promociones": "Promoções e pontos",
-    "promocionesNota": "Planos para destacar seus quartos e saldo de pontos.",
-    "resumen": "Resumo semanal",
-    "resumenNota": "Um e-mail toda segunda-feira com o que aconteceu na sua conta.",
-    "seguridadSiempre": "Os e-mails de segurança, como o código para recuperar sua senha, são sempre enviados."
+    "titulo": "E-mails que enviamos",
+    "nota": "Só escrevemos quando algo acontece na sua conta.",
+    "codigos": "Códigos de acesso",
+    "codigosNota": "Para verificar seu e-mail ou recuperar sua senha.",
+    "reservas": "Resposta à sua reserva",
+    "reservasNota": "Quando o proprietário aceita ou recusa o seu pedido.",
+    "pendiente": "As mensagens do chat, os pedidos de reserva e as ofertas ainda não chegam por e-mail. Confira na Viveaca."
   },
   "idioma": {
     "titulo": "Idioma",
@@ -637,7 +631,7 @@
     "enviada": "Solicitação enviada",
     "errorEnviar": "Não foi possível enviar a solicitação",
     "pendienteTitulo": "Sua solicitação está em análise",
-    "pendienteTexto": "Um administrador vai analisar seus dados. Avisaremos você por e-mail.",
+    "pendienteTexto": "Um administrador vai revisar seus dados. Você verá a resposta nesta página.",
     "aprobadaTitulo": "Você já é parceiro",
     "aprobadaTexto": "Acesse o painel IMS para cadastrar seus imóveis e quartos.",
     "rechazadaTitulo": "Sua solicitação foi recusada",
@@ -671,23 +665,48 @@
   },
   "ayuda": {
     "titulo": "Perguntas frequentes",
-    "nota": "O que mais nos perguntam.",
     "p1": "Como procuro um quarto perto da minha universidade?",
-    "r1": "Acesse Explorar quartos e filtre por região. Você também pode refinar por tipo de quarto, período de aluguel, faixa de preço e avaliação. Os resultados são divididos em páginas: use as setas para ver mais.",
+    "r1": "Em Explorar quartos, toque em Filtrar e escolha sua universidade e seu campus. Você também pode filtrar por distância, região, tipo de quarto, período, preço e serviços.",
     "p2": "Para que servem os favoritos?",
-    "r2": "Você salva os quartos que interessam e depois os compara em Comparar. É preciso entrar na sua conta para que eles fiquem salvos.",
+    "r2": "Você salva os quartos que interessam e compara de dois em dois. É preciso entrar na conta para que fiquem salvos.",
     "p3": "Como entro em contato com o dono de um quarto?",
-    "r3": "Na página do quarto você verá os dados do parceiro. Se você já entrou na sua conta e ele tem telefone cadastrado, pode escrever diretamente para ele.",
+    "r3": "Abra o quarto, toque em “Reservar” e envie a solicitação. Com ela se abre uma conversa com o proprietário em Mensagens. Enviar não cobra nada nem separa o quarto.",
     "p4": "O que é um parceiro e como me torno um?",
-    "r4": "Um parceiro anuncia imóveis e quartos na Viveaca. Para ser um, envie sua solicitação em Seja um parceiro com seu DNI e as fotos do documento. Um administrador analisa e avisa você por e-mail.",
+    "r4": "Um parceiro publica imóveis e quartos na Viveaca. Para ser um, envie seu pedido com seu DNI e as fotos do documento. A administração revisa e você verá a resposta no seu perfil, em Seja um parceiro.",
     "p5": "O que são os pontos e as promoções?",
     "r5": "Os pontos são o saldo com que um parceiro destaca seus quartos. Cada plano de promoção custa pontos e mantém o quarto no topo dos resultados enquanto durar.",
     "p6": "Esqueci minha senha, o que faço?",
     "r6": "Na tela de acesso, use a opção de recuperar senha. Enviamos um código para o seu e-mail para você escolher uma nova.",
     "contactoTitulo": "Ainda tem dúvidas?",
     "contactoNota": "Escreva para nós e responderemos.",
-    "correo": "E-mail",
-    "whatsapp": "WhatsApp"
+    "pagina": "Central de ajuda",
+    "intro": "Como buscar, reservar e publicar na Viveaca.",
+    "buscar": "Busque na ajuda",
+    "limpiar": "Limpar a busca",
+    "resultados_one": "{{count}} resposta",
+    "resultados_other": "{{count}} respostas",
+    "sinResultados": "Não encontramos respostas para “{{texto}}”.",
+    "verTodas": "Ver todas as perguntas",
+    "temas": {
+      "buscar": "Buscar quarto",
+      "reservar": "Contatar e reservar",
+      "cuenta": "Sua conta",
+      "publicar": "Publicar como parceiro"
+    },
+    "p7": "O que é “Encontre para mim”?",
+    "r7": "Você publica que quarto procura, perto de qual campus e até quanto pagaria. Os proprietários que têm um assim enviam uma oferta. Receber uma oferta não reserva o quarto.",
+    "p8": "Como reservo um quarto?",
+    "r8": "Na página do quarto, toque em “Reservar” e envie sua solicitação. Alguns quartos pedem antes que você escolha a tarifa, a data da mudança e como vai pagar. Se escolher Yape ou transferência, o quarto fica reservado quando o proprietário aprova seu comprovante. Avisamos você por e-mail se ele aceitar ou recusar. Enquanto não responder, você pode retirar a solicitação no chat.",
+    "p9": "Pago o aluguel pela Viveaca?",
+    "r9": "A Viveaca não cobra o aluguel: você paga direto ao proprietário. Antes de pagar, visite o quarto e confirme em Mensagens a disponibilidade, o valor e em nome de quem vai o pagamento.",
+    "p10": "O que significa um imóvel verificado?",
+    "r10": "Um inspetor da Viveaca revisou seus dados, sua localização e suas fotos antes de publicar. Isso não substitui a sua visita.",
+    "p11": "Como mudo meu e-mail ou minha senha?",
+    "r11": "Entre em Meu perfil e abra Formas de acesso. Para confirmar a mudança, pedimos a sua senha atual.",
+    "p12": "Onde registro uma reclamação?",
+    "r12": "No Livro de reclamações. Ao registrar, você recebe um número e pode baixar o comprovante.",
+    "p13": "Por que meu quarto não aparece no catálogo?",
+    "r13": "Só aparecem os quartos disponíveis de imóveis verificados. Confira no seu painel o estado do imóvel e se o quarto está publicado."
   },
   "inicio": {
     "paisaje": "CONFORTO",
@@ -711,11 +730,6 @@
     "chipMinidepartamento": "Studios",
     "chipValoradas": "Nas casas mais bem avaliadas",
     "manifiesto": "NA Viveaca VOCÊ ENCONTRARÁ ANÚNCIOS DE IMÓVEIS DE DIFERENTES PROPRIETÁRIOS, PENSADOS PARA QUEM PROCURA UM ESPAÇO ACESSÍVEL, CONFORTÁVEL E DIGNO PARA ESTUDAR, DESCANSAR E VIVER COM TRANQUILIDADE.",
-    "confianza": "Eles confiam em nós",
-    "partnerEtiqueta": "Seja um parceiro",
-    "partnerTitulo": "ANUNCIE SEUS QUARTOS DE FORMA SIMPLES, ORGANIZADA E SEGURA.",
-    "partnerTexto": "Faça parte da nossa comunidade de parceiros e anuncie quartos disponíveis em uma plataforma pensada para oferecer clareza, confiança e ordem. Oferecemos uma maneira simples e estruturada de mostrar seus espaços a quem precisa deles.",
-    "partnerBoton": "Saiba mais",
     "apoyo1Titulo": "CONTATO DIRETO COM OS PARCEIROS",
     "apoyo1Texto": "Fale diretamente com quem anuncia o quarto, sem intermediários nem comissões.",
     "apoyo2Titulo": "QUARTOS VERIFICADOS",
@@ -841,22 +855,27 @@
   },
   "favoritos": {
     "titulo": "Favoritos",
-    "miniatura": "Miniatura",
-    "direccion": "Endereço",
     "partner": "Parceiro",
-    "tipo": "Tipo",
-    "precio": "Preço",
-    "opciones": "Opções",
     "comparar": "Comparar",
     "quitar": "Remover dos favoritos",
     "copiar": "Copiar link",
     "enlaceCopiado": "Link copiado",
-    "abrir": "Ver o quarto",
-    "vacio": "Você ainda não tem favoritos.",
-    "iniciaSesion": "Entre na sua conta para ver seus favoritos.",
+    "vacio": "Você ainda não salvou nenhum quarto",
+    "iniciaSesion": "Entre na sua conta para ver os quartos que salvou",
     "ordenarPrecio": "Ordenar por preço",
     "sinPartner": "Não especificado",
-    "noDisponible": "Indisponível"
+    "noDisponible": "Indisponível",
+    "intro": "Os quartos que você salvou, para voltar a eles ou comparar.",
+    "vacioNota": "Toque no coração de um quarto e ele aparecerá aqui.",
+    "error": "Não foi possível carregar seus favoritos.",
+    "reintentar": "Tentar de novo",
+    "ordenGuardado": "Pela data em que salvou",
+    "ordenMenor": "Preço: do menor ao maior",
+    "ordenMayor": "Preço: do maior ao menor",
+    "elige": "Escolha dois quartos ({{elegidos}} de 2)",
+    "compararElegidos": "Comparar os dois",
+    "guardados_one": "{{count}} quarto salvo",
+    "guardados_other": "{{count}} quartos salvos"
   },
   "comparar": {
     "titulo": "Comparar quartos",
@@ -962,7 +981,7 @@
   },
   "chat": {
     "mensajes": "Mensagens",
-    "vacio": "Você ainda não escreveu para ninguém. Abra um quarto e toque em Falar com o proprietário.",
+    "vacio": "Você ainda não tem conversas. Abra um quarto e toque em Reservar.",
     "cuarto": "Quarto {{numero}}",
     "sinLeer": "{{total}} não lidas",
     "solicitud": "Solicitação de reserva",
@@ -1342,5 +1361,53 @@
       "oferta": "Abriu o chat a partir de «Encontre para mim» e depois escreveu pela primeira vez",
       "clic": "Uma tentativa por dia por estudante e quarto"
     }
+  },
+  "pagina404": {
+    "titulo": "Não encontramos esta página",
+    "texto": "O link pode estar errado ou o que você procura não está mais publicado.",
+    "buscar": "Busque por nome, região ou endereço",
+    "accion": "Buscar quartos",
+    "inicio": "Ir para o início",
+    "panel": "Voltar ao painel",
+    "textoPanel": "O link pode estar errado ou esta seção não existe mais."
+  },
+  "nosotros": {
+    "titulo": "Quartos para universitários, revisados antes de publicar",
+    "intro": "A Viveaca reúne quartos e miniapartamentos de proprietários no Peru. Você busca por universidade, conversa com quem aluga e combina ali mesmo as condições.",
+    "explorar": "Explorar quartos",
+    "publicar": "Publicar meu imóvel",
+    "foto": "Estudante com seu laptop em uma sala com livros",
+    "revision": "O que revisamos antes de publicar",
+    "revisionNota": "A revisão não substitui a sua visita. Conheça o quarto e quem o aluga antes de pagar.",
+    "fotoLlave": "Uma proprietária entrega a chave do quarto a um estudante",
+    "pasos": {
+      "identidad": {
+        "titulo": "Quem publica",
+        "texto": "O proprietário envia seu documento de identidade (DNI) com uma foto de cada lado. A administração revisa o pedido antes de liberar o acesso."
+      },
+      "casa": {
+        "titulo": "Onde fica a casa",
+        "texto": "O proprietário registra o endereço, o ponto no mapa e as fotos. Um inspetor da Viveaca revisa esses dados."
+      },
+      "catalogo": {
+        "titulo": "O que entra no catálogo",
+        "texto": "Só os quartos de imóveis aprovados. Se algo não confere, o proprietário recebe o motivo e pode corrigir."
+      },
+      "cambios": {
+        "titulo": "O que acontece se algo muda",
+        "texto": "Se mudar o endereço, a localização no mapa ou o número de andares, o imóvel passa por nova revisão."
+      }
+    },
+    "sedes": "Universidades que você já pode buscar",
+    "sedesNota": "Usamos estes campi para medir distâncias. Eles não indicam um convênio com a universidade.",
+    "contacto": "Fale com a gente",
+    "contactoNota": "Escreva se algo de um anúncio não corresponde ao que você viu."
+  },
+  "contacto": {
+    "correo": "E-mail",
+    "whatsapp": "WhatsApp",
+    "horario": "Horário de atendimento",
+    "reclamo": "Livro de reclamações",
+    "reclamoNota": "Registre uma queixa ou reclamação e baixe o seu comprovante."
   }
 }

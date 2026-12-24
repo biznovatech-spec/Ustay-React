@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { it, expect } from 'vitest';
 import Soporte from '@/presentation/partner/content/SupportContent';
+import { CONTACTO, enlaceWhatsApp } from '@/shared/contacto';
 
 function abrir() {
   render(<MemoryRouter><Soporte /></MemoryRouter>);
@@ -29,11 +30,11 @@ it('combina filtros y búsqueda y permite restablecerlos', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('9 preguntas');
   await user.click(screen.getByText('Mi cuenta'));
   await user.click(screen.getByText(/Cómo cambio mi contraseña/));
-  expect(screen.getByText('Abrir seguridad de mi cuenta')).toHaveAttribute('href', '/IMS/security');
+  expect(screen.getByText('Abrir formas de inicio de sesión')).toHaveAttribute('href', '/profile/security');
 });
 
-it('ofrece los canales del centro de ayuda sin enviar consultas', () => {
+it('ofrece los mismos canales que el resto de la web sin enviar consultas', () => {
   abrir();
-  expect(screen.getByText('Abrir WhatsApp')).toHaveAttribute('href', 'https://wa.me/51999888777');
-  expect(screen.getByText('Escribir por correo').getAttribute('href')).toMatch(/^mailto:soporte@ustay\.pe/);
+  expect(screen.getByText('Abrir WhatsApp')).toHaveAttribute('href', enlaceWhatsApp(CONTACTO.telefono));
+  expect(screen.getByText('Escribir por correo').getAttribute('href')).toContain('mailto:' + CONTACTO.correo);
 });

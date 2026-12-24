@@ -8,7 +8,6 @@ const BecomePartner = lazy(() => import('./presentation/pages/BecomePartner'));
 import HomePage from './presentation/pages/HomePage';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import RoomPage from './presentation/pages/RoomPage';
-import ContactPage from './presentation/pages/ContacPage';
 import FavoritePage from './presentation/pages/FavoritePage';
 import Header from './presentation/components/Header';
 import Footer from './presentation/components/Footer';
@@ -26,7 +25,6 @@ const Dashboard = lazy(() => import('@/presentation/partner/content/DashboardCon
 const Property = lazy(() => import('@/presentation/partner/content/PropertyContent'));
 import Room from '@/presentation/partner/content/RoomContent';
 const Promotion = lazy(() => import('@/presentation/partner/content/PromotionContent'));
-const Security = lazy(() => import('@/presentation/partner/content/SecurityContent'));
 const Support = lazy(() => import('@/presentation/partner/content/SupportContent'));
 const EditProperty = lazy(() => import('@/presentation/partner/components/property/EditProperty'));
 const EditRoom = lazy(() => import('./presentation/partner/components/room/EditRoom'));
@@ -46,6 +44,7 @@ const LanguageProfile = lazy(() => import('./presentation/components/profile/Lan
 const RequestPartner = lazy(() => import('./presentation/components/profile/RequestPartner'));
 const StaffIMS = lazy(() => import('./presentation/components/StaffIMS'));
 const AvisoTerminos = lazy(() => import('./presentation/components/AvisoTerminos'));
+const Nosotros = lazy(() => import('./presentation/pages/Nosotros'));
 const HelpCenter = lazy(() => import('./presentation/components/profile/HelpCenter'));
 
 
@@ -80,8 +79,8 @@ function AppContent() {
         <Route path="/partner/:uuid" element={<PartnerPublico />} />
         <Route path="/casa/:id" element={<CasaPublica />} />
         <Route path="/room/*" element={<RoomPage />} />
-        <Route path="/help" element={<main className="mx-auto max-w-3xl p-6"><HelpCenter /></main>} />
-        <Route path="/nosotros" element={<ContactPage />} />
+        <Route path="/help" element={<HelpCenter pagina />} />
+        <Route path="/nosotros" element={<Nosotros />} />
         {rutasModelo.map(ruta => <Route key={ruta} path={ruta} element={
           <Suspense fallback={<p role="status">Cargando…</p>}><Modelo key={ruta} ruta={ruta} /></Suspense>
         } />)}
@@ -129,7 +128,7 @@ function AppContent() {
             <Route path="/IMS/encuentra" element={<Compatibles />} />
             <Route path="/IMS/encuentra/:id" element={<OfrecerCuarto />} />
             <Route path="/IMS/promotion" element={<Promotion />} />
-            <Route path="/IMS/security" element={<Security />} />
+            {/* SecurityContent, la consulta de antecedentes, espera revision legal: no tiene ruta ni menu */}
             <Route path="/IMS/support" element={<Support />} />
             <Route path="/IMS/*" element={<Error404PageIMS />} />
           </Route>

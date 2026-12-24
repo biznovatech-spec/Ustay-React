@@ -2,7 +2,6 @@ export { Skeleton, SkeletonArea } from './Skeleton';
 export { RoomCardSkeleton } from './RoomCardSkeleton';
 export { RoomListSkeleton } from './RoomListSkeleton';
 export { RoomDetailSkeleton } from './RoomDetailSkeleton';
-export { TableSkeleton } from './TableSkeleton';
 export { PartnerRoomCardSkeleton, PartnerRoomGridSkeleton } from './PartnerCardSkeleton';
 export { PropertyCardSkeleton, PropertyGridSkeleton } from './PropertyCardSkeleton';
 export { PromotionSkeleton, PromotionTableSkeleton, PointsHistorySkeleton } from './PromotionSkeleton';
