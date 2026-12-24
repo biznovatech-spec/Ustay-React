@@ -7,6 +7,7 @@ import { updateProperty, getPropertyById } from '@/infrastructure/services/prope
 import { subirImagenes } from '@/infrastructure/cloudinary/upload';
 import { TextInput, TextArea, Field } from '@/presentation/components/common/form';
 import MapSelector from '../MapSelector';
+import Cercanas from '@/presentation/components/geo/Cercanas';
 import { EditPanel, FotosEditor } from '../EditPanel';
 import { FiMapPin, FiLayers, FiInfo } from 'react-icons/fi';
 
@@ -168,6 +169,7 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
       <div className="isolate overflow-hidden rounded-lg">
       <Field label={<span className="flex items-center gap-2"><FiMapPin />Ubicación en el mapa</span>}>
         <MapSelector selectedCoords={coords} onSelect={setCoords} />
+        <Cercanas coords={coords} />
         {coords && (
           <div className="text-sm mt-1 text-gray-700">
             Coordenadas: lat {coords.lat.toFixed(6)}, lng {coords.lng.toFixed(6)}

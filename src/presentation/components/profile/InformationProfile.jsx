@@ -13,6 +13,7 @@ import { ROLES, NOMBRE_ROL } from '@/shared/roles';
 import { regionActiva } from '@/i18n';
 import { DocumentoPrivado } from './DocumentoPrivado';
 import { usePerfil } from './usePerfil';
+import PreferenciaUniversidad from '@/presentation/components/geo/PreferenciaUniversidad';
 import { SettingCard, SettingRow, EditForm } from './piezas';
 
 const campo = 'profile-field';
@@ -307,6 +308,7 @@ export default function InformationProfile() {
           </p>
         </div>
       </SettingCard>
+      {perfil.rol_id === ROLES.USUARIO && <PreferenciaUniversidad />}
 
       {esPartner && (
         <SettingCard

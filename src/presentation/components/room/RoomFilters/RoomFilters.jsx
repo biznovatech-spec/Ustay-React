@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Range, getTrackBackground } from 'react-range';
 import { useTranslation } from 'react-i18next';
 import { FiCheck, FiStar } from 'react-icons/fi';
+import SelectorUniversidad from '@/presentation/components/geo/SelectorUniversidad';
 
 const Grupo = ({ titulo, children }) => (
   <div className="min-w-0">
@@ -46,6 +47,15 @@ export const RoomFilters = ({ filtros, onFilterChange, opciones }) => {
 
   return (
     <div className="explore-filters">
+      <Grupo titulo={t('geo.cercanas')}>
+        <SelectorUniversidad soloConCuartos universidadId={filtros.universidadId} sedeId={filtros.sedeId} onChange={(universidadId,sedeId)=>onFilterChange({...filtros,universidadId,sedeId})}/>
+        <label className="grid gap-1 w-full">{t('geo.radio')}<select className="border rounded-lg p-2" value={filtros.distanciaMax||''} onChange={e=>cambiar('distanciaMax',e.target.value)}>
+          <option value="">{t('geo.todas')}</option><option value="500">500 m</option><option value="1000">1 km</option><option value="3000">3 km</option>
+        </select></label>
+        <label className="grid gap-1 w-full">{t('geo.modo')}<select className="border rounded-lg p-2" value={filtros.modoRuta||'peatonal'} onChange={e=>cambiar('modoRuta',e.target.value)}><option value="peatonal">{t('geo.pie')}</option><option value="vehicular">{t('geo.auto')}</option></select></label>
+        <label className="grid gap-1 w-full">{t('geo.tiempo')}<select className="border rounded-lg p-2" value={filtros.minutosMax||''} onChange={e=>cambiar('minutosMax',e.target.value)}><option value="">{t('geo.todas')}</option>{[5,10,15,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label>
+        {!!filtros.minutosMax&&<p className="text-sm">{t('geo.tiempoCache')}</p>}
+      </Grupo>
 
       <div className="min-w-0">
         <h3 className="explore-filter-title">{t('cuartos.precios')}</h3>

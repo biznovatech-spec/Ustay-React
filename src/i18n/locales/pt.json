@@ -1,4 +1,39 @@
 {
+  "geo": {
+    "rango3000": "Nos arredores",
+    "rango1000": "Perto",
+    "rango500": "Muito perto",
+    "descubrir": "Buscar outras universidades",
+    "sinCandidatos": "Nenhum novo campus encontrado.",
+    "guardarPreferencia": "Salvar universidade preferida",
+    "mapa": "Ver mapa",
+    "sinMapa": "Nenhuma localização disponível.",
+    "universidad": "Universidade",
+    "sede": "Campus",
+    "todas": "Qualquer",
+    "cercanas": "Universidades próximas",
+    "error": "Não foi possível carregar as informações.",
+    "cargando": "Carregando…",
+    "sinSedes": "Nenhum campus registrado em 3 km.",
+    "proponer": "Sugerir campus",
+    "nombreUniversidad": "Nome da universidade",
+    "nombreSede": "Nome do campus",
+    "propuestaEnviada": "Sugestão enviada à administração.",
+    "recorrido": "Percurso até a universidade",
+    "modo": "Modo de transporte",
+    "pie": "A pé",
+    "auto": "De carro",
+    "calcular": "Calcular rota",
+    "rutaNoDisponible": "Percurso temporariamente indisponível.",
+    "abrirMapa": "Abrir Google Maps",
+    "destinoSede": "Destino: localização do campus.",
+    "radio": "Distância em linha reta",
+    "tiempo": "Tempo máximo de deslocamento",
+    "tiempoCache": "Somente anúncios com rota calculada recentemente são incluídos.",
+    "preferencia": "Universidade preferida",
+    "guardar": "Salvar",
+    "guardado": "Preferência salva."
+  },
   "portada": {
     "intro": [
       "Muito mais do que encontrar",
@@ -540,6 +575,7 @@
     "correo": "E-mail"
   },
   "cuartos": {
+    "cercania": "Proximidade universitária",
     "titulo": "Nossos imóveis",
     "filtrarPor": "Filtrar por",
     "ordenarPor": "Ordenar por:",

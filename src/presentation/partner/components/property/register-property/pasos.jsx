@@ -3,6 +3,7 @@ import Foto from '../../FotoRegistro';
 import { useState } from 'react';
 import { FiCamera, FiCheck, FiHome, FiMapPin, FiPlus, FiArrowRight } from 'react-icons/fi';
 import MapSelector from '../../MapSelector';
+import Cercanas from '@/presentation/components/geo/Cercanas';
 import Terminos from './Terminos';
 import Vivienda from './Vivienda';
 
@@ -65,6 +66,7 @@ export function Ubicacion({ coords, onCoords, direccion }) {
     <Titulo titulo="Marca la entrada en el mapa">Toca el mapa para colocar o mover el marcador. También puedes continuar sin marcarlo.</Titulo>
     <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><FiMapPin className="shrink-0 text-orange-700" /><span className="break-all">{direccion}</span></div>
     <div className="isolate overflow-hidden rounded-xl border border-gray-200"><MapSelector selectedCoords={coords} onSelect={onCoords} /></div>
+    <Cercanas coords={coords} />
     <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
       <span role="status">{coords ? 'Punto seleccionado · ' + coords.lat.toFixed(5) + ', ' + coords.lng.toFixed(5) : 'Ubicación opcional'}</span>
       {coords && <button type="button" className="font-bold underline" onClick={() => onCoords(null)}>Quitar punto</button>}

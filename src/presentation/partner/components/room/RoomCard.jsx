@@ -81,6 +81,12 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
           </span>
         </p>
 
+        {typeof cuarto.publicado === 'boolean' && (
+          <p className="ims-meta">
+            {cuarto.publicado ? 'Publicado en el catálogo' : 'No publicado en el catálogo'}
+          </p>
+        )}
+
         {reserva && (
           <p className="ims-reserva">
             Reservado por {reserva.reservado_por}

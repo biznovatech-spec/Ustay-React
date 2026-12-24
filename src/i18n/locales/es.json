@@ -1,4 +1,39 @@
 {
+  "geo": {
+    "rango3000": "En los alrededores",
+    "rango1000": "Cerca",
+    "rango500": "Muy cerca",
+    "descubrir": "Buscar otras universidades",
+    "sinCandidatos": "No se encontraron nuevas sedes.",
+    "guardarPreferencia": "Guardar universidad preferida",
+    "mapa": "Ver mapa",
+    "sinMapa": "No hay ubicaciones registradas.",
+    "universidad": "Universidad",
+    "sede": "Sede",
+    "todas": "Cualquiera",
+    "cercanas": "Universidades cercanas",
+    "error": "No se pudo cargar la información.",
+    "cargando": "Cargando…",
+    "sinSedes": "No hay sedes registradas en 3 km.",
+    "proponer": "Sugerir una sede",
+    "nombreUniversidad": "Nombre de la universidad",
+    "nombreSede": "Nombre de la sede",
+    "propuestaEnviada": "Sugerencia enviada a administración.",
+    "recorrido": "Recorrido hasta la universidad",
+    "modo": "Modo de traslado",
+    "pie": "A pie",
+    "auto": "En automóvil",
+    "calcular": "Calcular ruta",
+    "rutaNoDisponible": "El recorrido no está disponible en este momento.",
+    "abrirMapa": "Abrir Google Maps",
+    "destinoSede": "Destino: ubicación de la sede.",
+    "radio": "Distancia en línea recta",
+    "tiempo": "Tiempo máximo de traslado",
+    "tiempoCache": "Solo se incluyen alojamientos con un recorrido calculado recientemente.",
+    "preferencia": "Universidad preferida",
+    "guardar": "Guardar",
+    "guardado": "Preferencia guardada."
+  },
   "portada": {
     "intro": [
       "Mucho más que encontrar",
@@ -540,6 +575,7 @@
     "correo": "Correo"
   },
   "cuartos": {
+    "cercania": "Cercanía universitaria",
     "titulo": "Nuestras Inmobiliarias",
     "filtrarPor": "Filtrar por",
     "ordenarPor": "Ordenar por:",

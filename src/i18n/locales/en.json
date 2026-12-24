@@ -1,4 +1,39 @@
 {
+  "geo": {
+    "rango3000": "Nearby",
+    "rango1000": "Close",
+    "rango500": "Very close",
+    "descubrir": "Find other universities",
+    "sinCandidatos": "No new campuses found.",
+    "guardarPreferencia": "Save preferred university",
+    "mapa": "View map",
+    "sinMapa": "No locations available.",
+    "universidad": "University",
+    "sede": "Campus",
+    "todas": "Any",
+    "cercanas": "Nearby universities",
+    "error": "Unable to load information.",
+    "cargando": "Loading…",
+    "sinSedes": "No registered campuses within 3 km.",
+    "proponer": "Suggest a campus",
+    "nombreUniversidad": "University name",
+    "nombreSede": "Campus name",
+    "propuestaEnviada": "Suggestion sent to administration.",
+    "recorrido": "Route to university",
+    "modo": "Travel mode",
+    "pie": "Walking",
+    "auto": "Driving",
+    "calcular": "Calculate route",
+    "rutaNoDisponible": "Route temporarily unavailable.",
+    "abrirMapa": "Open Google Maps",
+    "destinoSede": "Destination: campus location.",
+    "radio": "Straight-line distance",
+    "tiempo": "Maximum travel time",
+    "tiempoCache": "Only listings with a recently calculated route are included.",
+    "preferencia": "Preferred university",
+    "guardar": "Save",
+    "guardado": "Preference saved."
+  },
   "portada": {
     "intro": [
       "More than just",
@@ -540,6 +575,7 @@
     "correo": "Email"
   },
   "cuartos": {
+    "cercania": "University proximity",
     "titulo": "Our listings",
     "filtrarPor": "Filter by",
     "ordenarPor": "Sort by:",

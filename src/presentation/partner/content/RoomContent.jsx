@@ -24,6 +24,7 @@ export default function RoomContent() {
   const [mostrarRegistro, setMostrarRegistro] = useState(false);
   const [propiedades, setPropiedades] = useState([]);
   const [propiedadId, setPropiedadId] = useState(null);
+  const [publicacion, setPublicacion] = useState('');
 
   // el selector necesita todas las propiedades del partner, que son pocas
   useEffect(() => {
@@ -47,7 +48,10 @@ export default function RoomContent() {
     [partnerId]
   );
 
-  const parametros = useMemo(() => ({ propiedadId: propiedadId || undefined }), [propiedadId]);
+  const parametros = useMemo(() => ({
+    propiedadId: propiedadId || undefined,
+    publicacion: publicacion || undefined,
+  }), [propiedadId, publicacion]);
 
   const { datos, paginacion, cargando, irAPagina, recargar } = usePaginado(consultar, {
     porPagina: POR_PAGINA,
@@ -68,7 +72,7 @@ export default function RoomContent() {
       {aviso && <Alert type={aviso.tipo} message={aviso.mensaje} onClose={() => avisar(null)} />}
       <div className="ims-catalogo">
       {!mostrarRegistro && (
-        <div className='mb-[18px] flex items-start justify-between gap-3'>
+        <div className='mb-[18px] flex flex-wrap items-start justify-between gap-3'>
           <div className="relative min-w-0">
             <SelectUI
               name='property'
@@ -90,6 +94,16 @@ export default function RoomContent() {
             </SelectUI>
             {seleccion && !seleccion.verificada && <p className="mt-2 text-sm text-amber-800">Esta propiedad requiere verificación.</p>}
           </div>
+          <SelectUI
+            name="publicacion"
+            aria-label="Estado de publicación"
+            value={publicacion}
+            onChange={(evento) => setPublicacion(evento.target.value)}
+          >
+            <option value="">Todos los estados</option>
+            <option value="publicado">Publicados</option>
+            <option value="no_publicado">No publicados</option>
+          </SelectUI>
           <div>
             <Button variant="outline"
               aria-label="Registrar cuarto"
@@ -120,7 +134,9 @@ export default function RoomContent() {
       ) : cargando ? (
         <PartnerRoomGridSkeleton cards={POR_PAGINA} />
       ) : cuartos.length === 0 ? (
-        <div className='text-center my-8'>No hay cuartos registrados para esta propiedad.</div>
+        <div className='text-center my-8'>
+          {publicacion ? 'No hay cuartos con este estado de publicación.' : 'No hay cuartos registrados para esta propiedad.'}
+        </div>
       ) : (
         <>
           <div className='grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 min-[1140px]:grid-cols-3'>

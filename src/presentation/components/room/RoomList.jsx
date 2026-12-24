@@ -1,7 +1,9 @@
 import { muestraDe } from '@/shared/fotos';
 import { SERVICIOS } from '@/shared/servicios';
 import { ChoiceField } from '@/presentation/components/common/ChoiceField';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, lazy, Suspense } from 'react';
+import { FiMapPin } from 'react-icons/fi';
+const MapaCatalogo=lazy(()=>import('@/presentation/components/geo/MapaCatalogo'));
 import { FiSearch, FiChevronLeft, FiChevronRight, FiX, FiCheck } from 'react-icons/fi';
 import { PiSquaresFour, PiBed, PiUsers, PiBuildings, PiHouse, PiArmchair } from 'react-icons/pi';
 import { traducirTipo, traducirPeriodo, traducirServicio } from '@/shared/catalogo';
@@ -62,7 +64,7 @@ const RoomList = () => {
     if (seleccionados.length === 2) navigate(`/room/compare?ids=${seleccionados.join(',')}`);
   };
 
-  const filtrado = !!(texto.trim() || filtros.tipo || filtros.periodo || filtros.zonas.length ||
+  const filtrado = !!(filtros.universidadId || filtros.sedeId || filtros.distanciaMax || filtros.minutosMax || texto.trim() || filtros.tipo || filtros.periodo || filtros.zonas.length ||
     filtros.precio || filtros.valoraciones.length || filtros.servicios.length);
   const agrupar = !filtrado && !orden.orden && vista === 'reja';
   const grupos = agrupar ? Object.groupBy(cuartos, c => c.tipo_cuarto || '') : { '': cuartos };
@@ -117,6 +119,7 @@ const RoomList = () => {
           })}
         </div>
         <div className="explore-actions">
+          <button type="button" aria-pressed={vista==='mapa'} aria-label={t('geo.mapa')} onClick={()=>setVista('mapa')}><FiMapPin/></button>
           {VISTAS.map(({ clave, Icono }) => <button key={clave} onClick={() => setVista(clave)}
             aria-pressed={vista === clave} aria-label={t('cuartos.vista.' + clave)}><Icono /></button>)}
           <button onClick={comparar} disabled={modoComparar && seleccionados.length !== 2}>
@@ -163,7 +166,7 @@ const RoomList = () => {
           : cargando ? <div className="explore-grid" aria-label={t('comun.cargando')}>
             {[1,2,3,4].map(n => <div key={n} className="aspect-square rounded-xl bg-stone-100 motion-safe:animate-pulse" />)}
           </div> : !cuartos.length ? <p role="status">{t('cuartos.vacio')}</p> :
-          Object.entries(grupos).map(([tipo, items]) => (
+          vista==='mapa' ? <Suspense fallback={<p>{t('geo.cargando')}</p>}><MapaCatalogo cuartos={cuartos}/></Suspense> : Object.entries(grupos).map(([tipo, items]) => (
             <Collection key={tipo} rail={agrupar} lista={vista === 'fila'}
               title={tipo ? t('explore.' + tipo, { defaultValue: traducirTipo(tipo) }) : t('explore.results')}>
               {items.map((cuarto, i) => (

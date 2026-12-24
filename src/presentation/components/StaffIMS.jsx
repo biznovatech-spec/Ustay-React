@@ -9,6 +9,7 @@ import { useClaveOperacion } from '@/presentation/hooks/useClaveOperacion';
 import { Button } from '@/presentation/components/common/Button';
 import Inspecciones from './profile/Inspecciones';
 import PartnerRequests from './profile/PartnerRequests';
+import AdminUniversidades from './geo/AdminUniversidades';
 
 const admin = '/ims/admin';
 const inspector = '/ims/inspector';
@@ -31,6 +32,7 @@ const navAdmin = [
   ['resumen', 'Resumen'], ['partners', 'Partners'], ['solicitudes', 'Solicitudes de partner'],
   ['propiedades', 'Propiedades'], ['anuncios', 'Anuncios'], ['puntos', 'Puntos'], ['descuento', 'Descuento'], ['reportes', 'Reportes'],
   ['recargas', 'Recargas'], ['reclamaciones', 'Reclamaciones'], ['auditoria', 'Auditoría'],
+  ['universidades', 'Universidades'],
 ];
 const navInspector = [['pendientes', 'Propiedades pendientes'], ['historial', 'Mi historial']];
 const acceso = { auth: true };
@@ -332,6 +334,7 @@ export default function StaffIMS({ esAdmin }) {
           <Route path="recargas" element={<Recargas />} />
           <Route path="reclamaciones" element={<Reclamaciones />} />
           <Route path="auditoria" element={<Tabla key="auditoria" recurso="auditoria" />} />
+          <Route path="universidades" element={<AdminUniversidades />} />
         </> : <>
           <Route path="pendientes" element={<Inspecciones />} />
           <Route path="historial" element={<Tabla base={inspector} recurso="historial" />} />

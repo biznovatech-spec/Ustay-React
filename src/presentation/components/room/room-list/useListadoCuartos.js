@@ -6,19 +6,20 @@ import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { useDebounce } from '@/presentation/hooks/useDebounce';
 
 export const ORDENES = [
+  { clave: 'cercania', orden: 'cercania', direccion: 'asc', Icono: FaArrowUp },
   { clave: 'precioAlto', orden: 'precio', direccion: 'desc', Icono: FaArrowDown },
   { clave: 'precioBajo', orden: 'precio', direccion: 'asc', Icono: FaArrowUp },
   { clave: 'valoracionAlta', orden: 'valoracion', direccion: 'desc', Icono: FaArrowDown },
   { clave: 'valoracionBaja', orden: 'valoracion', direccion: 'asc', Icono: FaArrowUp },
 ];
 
-const SIN_FILTROS = { tipo: '', periodo: '', precio: null, zonas: [], valoraciones: [], servicios: [] };
+const SIN_FILTROS = { tipo: '', periodo: '', precio: null, zonas: [], valoraciones: [], servicios: [], universidadId:'', sedeId:'', distanciaMax:'', minutosMax:'', modoRuta:'peatonal' };
 
 // todo el estado del buscador: filtros, orden, busqueda y la pagina que pide el servidor
 export const useListadoCuartos = (porPagina = 9) => {
   const [params] = useSearchParams();
   const [filtros, setFiltros] = useState(() => ({
-    ...SIN_FILTROS, tipo: params.get('tipo') || '', zonas: params.getAll('zona'),
+    ...SIN_FILTROS, tipo: params.get('tipo') || '', zonas: params.getAll('zona'), sedeId: params.get('sede') || '',
   }));
   const [orden, setOrden] = useState({ orden: '', direccion: '' });
   const [texto, setTexto] = useState('');
@@ -34,6 +35,11 @@ export const useListadoCuartos = (porPagina = 9) => {
 
   const parametros = useMemo(
     () => ({
+      universidadId: filtros.universidadId,
+      sedeId: filtros.sedeId,
+      distanciaMax: filtros.distanciaMax,
+      minutosMax: filtros.minutosMax,
+      modoRuta: filtros.minutosMax ? filtros.modoRuta : undefined,
       tipo: filtros.tipo,
       periodo: filtros.periodo,
       precioMin: filtros.precio?.[0],
