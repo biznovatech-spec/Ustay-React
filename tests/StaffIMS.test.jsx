@@ -80,7 +80,8 @@ it('repetir a propósito el mismo ajuste usa otra clave', async () => {
     await elegirAna();
     await userEvent.type(screen.getByLabelText('Puntos'), '10');
     await userEvent.type(screen.getByLabelText('Motivo'), 'Campaña');
-    await userEvent.click(screen.getByRole('button', { name: 'Registrar ajuste' }));
+    // tras el primero, el mismo boton dice un momento que quedo registrado
+    await userEvent.click(screen.getByRole('button', { name: vez === 1 ? 'Registrar ajuste' : /^Registra/ }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(vez));
     await screen.findByLabelText('Partner');
   }

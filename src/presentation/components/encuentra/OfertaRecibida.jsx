@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import { Button } from '@/presentation/components/common/Button';
+import { regionActiva } from '@/i18n';
 import { distancia, importe } from '@/shared/busqueda';
 import { traducirPeriodo, traducirTipo } from '@/shared/catalogo';
+import { haceCuanto } from '@/shared/fechas';
 import { fotoPublica } from '@/shared/fotos';
 import { rutaCuarto } from '@/shared/rutasCuarto';
 
@@ -29,7 +31,9 @@ export default function OfertaRecibida({ oferta, sede, onConversar, ocupado }) {
         </p>
         <p className="encuentra-partner">
           <Avatar nombre={oferta.partner_nombre || ''} apellido={oferta.partner_apellido || ''} foto={oferta.partner_foto} tamano="sm" />
-          {partner}
+          <span>{partner}{oferta.fecha_oferta && <small><time dateTime={oferta.fecha_oferta}>
+            {t('confianza.enviada', { cuando: haceCuanto(oferta.fecha_oferta, regionActiva()) })}
+          </time></small>}</span>
         </p>
         {oferta.mensaje && <blockquote>{oferta.mensaje}</blockquote>}
         {!oferta.disponible && <p id={idMotivo} className="encuentra-motivo">{t(`encuentra.motivo.${oferta.motivo}`)}</p>}

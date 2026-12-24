@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowRight } from 'react-icons/fi';
 import { fetchDashboard } from '@/infrastructure/services/partner.service';
+import { Skeleton, SkeletonArea } from '@/presentation/components/common/skeleton';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
 import Bienvenida from '../components/inicio/Bienvenida';
 import Cifras from '../components/inicio/Cifras';
@@ -34,9 +35,11 @@ export default function Dashboard() {
         <Cifras cuartos={datos.cuartos} />
         <Consejos cuartos={datos.cuartos} chats={mios} />
         <TusCuartos cuartos={datos.cuartos} />
-      </> : <div className="ims-verifica-vacio" role="status">
-        {cargando || !error ? 'Cargando tus cuartos…'
-          : <>No se pudieron cargar tus cuartos. <button type="button" className="font-medium text-teja underline underline-offset-4" onClick={recargar}>Reintentar</button></>}
+      </> : cargando || !error ? <SkeletonArea label="Cargando tus cuartos">
+        <div className="grid gap-5 sm:grid-cols-3">{[1, 2, 3].map(n => <Skeleton key={n} className="h-24" />)}</div>
+        <Skeleton className="mt-8 h-64 !rounded-3xl" />
+      </SkeletonArea> : <div className="ims-verifica-vacio" role="status">
+        No se pudieron cargar tus cuartos. <button type="button" className="font-medium text-teja underline underline-offset-4" onClick={recargar}>Reintentar</button>
       </div>}
     </main>
   );

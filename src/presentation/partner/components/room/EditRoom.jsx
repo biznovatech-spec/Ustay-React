@@ -115,7 +115,7 @@ const EditRoom = ({ room: cuartoProp = {}, onClose, onSuccess }) => {
   return (
     <EditPanel datos={datos} fotos={[...imagenes, ...nuevasImagenes]}
       tipo={TIPOS.find(t => t.value === datos.tipoCuarto)?.label} servicios={servicios.length}
-      partes={PARTES} estado={datos.estado} guardar={guardar} guardando={guardando || aviso}
+      partes={PARTES} estado={datos.estado} guardar={guardar} guardando={guardando} hecho={aviso}
       cancelar={() => onClose ? onClose() : navegar('/IMS/room')}>
       <h2 id="datos" className="mb-4"><FiHome />Datos del cuarto</h2>
       <div className="grid gap-x-4 sm:grid-cols-[3fr_2fr]">

@@ -7,6 +7,7 @@ import { useConsulta } from '@/presentation/hooks/useConsulta';
 import ImageGallery from '@/presentation/components/common/ImageCarousel';
 import { PropertyDetailSkeleton } from '@/presentation/components/common/skeleton';
 import { Casa, Campus } from '@/presentation/components/room/room-detail/FichaEstudiante';
+import { CasaVerificada } from '@/presentation/components/room/room-detail/Confianza';
 import { Reglas, Ubicacion } from '@/presentation/components/room/room-detail/secciones';
 import { traducirPeriodo } from '@/shared/catalogo';
 import { rutaCuarto } from '@/shared/rutasCuarto';
@@ -50,6 +51,7 @@ export default function CasaPublica() {
       <div className="room-details">
         <section>
           <h2>{t('casa.sobre')}</h2>
+          <CasaVerificada fecha={propiedad.verificada_en} />
           {propiedad.descripcion && <p className="whitespace-pre-wrap">{propiedad.descripcion}</p>}
           {propiedad.n_pisos != null && <p className="mt-2">{t('casa.pisos', { count: Number(propiedad.n_pisos) })}</p>}
           <Casa casa={propiedad} />

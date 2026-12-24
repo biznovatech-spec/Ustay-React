@@ -4,6 +4,7 @@ import { Skeleton, SkeletonArea } from '@/presentation/components/common/skeleto
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { ofertasEnviadas, solicitudesCompatibles } from '@/infrastructure/services/encuentra.service';
 import { diaCompleto, distancia, importe, nombreDeTipo } from '@/shared/busqueda';
+import { haceCuanto } from '@/shared/fechas';
 import { fotoPublica } from '@/shared/fotos';
 import PropertyHeader from '../components/PropertyHeader';
 import '../components/encuentra/encuentra.css';
@@ -71,6 +72,7 @@ function Compatibles() {
             </span>
             <span className="ims-busqueda-estado">
               <span>{cuantos(s.cuartos, 'cuarto tuyo encaja', 'cuartos tuyos encajan')}</span>
+              {s.fecha_creacion && <time dateTime={s.fecha_creacion}>Publicada {haceCuanto(s.fecha_creacion)}</time>}
               {s.ofrecidos > 0 && (
                 <span className="ims-estado ims-estado-si">{cuantos(s.ofrecidos, 'oferta enviada', 'ofertas enviadas')}</span>
               )}
@@ -108,6 +110,7 @@ function Enviadas() {
               {o.disponible ? 'Cuarto disponible' : MOTIVOS[o.motivo] || 'No disponible'}
             </span>
             <span>{o.solicitud_estado === 'Abierta' ? 'Solicitud abierta' : 'Solicitud cerrada'}</span>
+            {o.fecha_oferta && <time dateTime={o.fecha_oferta}>Enviada {haceCuanto(o.fecha_oferta)}</time>}
           </span>
         </li>
       )}

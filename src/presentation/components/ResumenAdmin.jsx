@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { FiChevronRight } from 'react-icons/fi';
 import { api } from '@/infrastructure/http';
+import Cuenta from '@/presentation/components/common/Cuenta';
+import { Skeleton, SkeletonArea } from '@/presentation/components/common/skeleton';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
 import Medidor from '@/presentation/partner/components/Medidor';
 import Evolucion from './supervision/Evolucion';
@@ -55,7 +57,7 @@ function Pendientes() {
 function Parte({ titulo, ruta, cantidad = 0, total = 0, logrado, resto }) {
   return <Link to={'/IMS/admin/' + ruta} className="ims-bloque ims-parte">
     <h2>{titulo}<FiChevronRight aria-hidden="true" /></h2>
-    <p className="ims-cifra"><strong>{cifra(cantidad)}</strong> <span>de {cifra(total)} {logrado}</span></p>
+    <p className="ims-cifra"><strong><Cuenta valor={cantidad} /></strong> <span>de {cifra(total)} {logrado}</span></p>
     <Medidor cantidad={cantidad} total={total} />
     <p>{cifra(total - cantidad)} {resto}</p>
   </Link>;
@@ -67,7 +69,7 @@ function Comunidad({ datos, antes }) {
   const cambio = comparar(datos.cuentas, antes, 'cuentas');
   return <Link to="/IMS/admin/usuarios" className="ims-bloque ims-comunidad">
     <h2>Cuentas totales<FiChevronRight aria-hidden="true" /></h2>
-    <p className="ims-cifra"><strong>{cifra(datos.cuentas)}</strong>{cambio && <> <span>{cambio}</span></>}</p>
+    <p className="ims-cifra"><strong><Cuenta valor={datos.cuentas ?? 0} /></strong>{cambio && <> <span>{cambio}</span></>}</p>
     <div className="ims-reparto" aria-hidden="true">
       {ROLES.map(([clave]) => datos[clave] > 0 && <span key={clave} data-rol={clave} style={{ flexGrow: datos[clave] }} />)}
     </div>
@@ -81,13 +83,15 @@ export default function ResumenAdmin() {
   const { datos, error, recargar } = useConsulta(useCallback(() => api.get('/ims/admin/resumen', acceso), []));
   const { datos: historial } = useConsulta(pedirHistorial);
   if (error) return <button className="underline" onClick={recargar}>No se pudo cargar. Reintentar</button>;
-  if (!datos) return <p role="status">Cargando…</p>;
+  if (!datos) return <SkeletonArea label="Cargando el resumen"><div className="grid gap-5 lg:grid-cols-2">
+    <Skeleton className="h-80 !rounded-3xl" /><Skeleton className="h-80 !rounded-3xl" />
+  </div></SkeletonArea>;
   const { cuartos = 0, cuartos_disponibles: libres = 0 } = datos;
-  return <div className="ims-tablero ims-tablero-admin">
+  return <div className="ims-tablero ims-tablero-admin entra">
     <div className="ims-columna">
       <section className="ims-bloque ims-principal">
         <h2>Cuartos disponibles</h2>
-        <p className="ims-cifra ims-cifra-mayor"><strong>{cifra(libres)}</strong> <span>de {cifra(cuartos)}</span></p>
+        <p className="ims-cifra ims-cifra-mayor"><strong><Cuenta valor={libres} /></strong> <span>de {cifra(cuartos)}</span></p>
         <Medidor ancho cantidad={libres} total={cuartos} descripcion={libres + ' de ' + cuartos + ' cuartos disponibles'} />
         <p>{cifra(cuartos - libres)} no están disponibles ahora.</p>
         <Evolucion dias={historial?.dias} actual={libres} />

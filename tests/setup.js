@@ -9,6 +9,9 @@ cambiarIdioma('es');
 // el segundo por defecto de findBy se queda corto con 51 archivos montandose a la vez
 configure({ asyncUtilTimeout: 5000 });
 
+// las cifras que suben salen ya en su valor; movimiento.test.jsx prueba la subida
+vi.mock('@/shared/movimiento', () => ({ prefiereQuieto: () => true }));
+
 // cada prueba arranca con el DOM, el almacenamiento y los espias limpios
 afterEach(() => {
   cleanup();

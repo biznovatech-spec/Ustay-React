@@ -15,6 +15,8 @@ import ImageGallery from '../common/ImageCarousel';
 import { RoomDetailSkeleton, Skeleton } from '@/presentation/components/common/skeleton';
 import ResenasCuarto from './room-detail/ResenasCuarto';
 import ComentariosPropiedad from './room-detail/ComentariosPropiedad';
+import { CasaVerificada } from './room-detail/Confianza';
+import { useSedePreferida } from '@/presentation/hooks/useSedePreferida';
 import { RoomCard } from './RoomCard';
 import { useDetalleCuarto } from './room-detail/useDetalleCuarto';
 import {
@@ -47,6 +49,7 @@ export const RoomDetail = () => {
 
 function FichaCuarto({ referencia }) {
   const { search, hash } = useLocation();
+  const preferida = useSedePreferida();
   const { t } = useTranslation();
   const {
     cuarto,
@@ -102,6 +105,7 @@ function FichaCuarto({ referencia }) {
           <EquipamientoPublico valores={cuarto.equipamiento} />
           <section id="informacion-casa">
             <h2 className="mb-3 text-xl font-bold">{t('cuartos.infoCasa')}</h2>
+            <CasaVerificada fecha={cuarto.verificada_en} />
             {cuarto.nombre_propiedad && <p className="font-semibold">{cuarto.nombre_propiedad}</p>}
             {cuarto.direccion_propiedad && <p>{cuarto.direccion_propiedad}</p>}
             {cuarto.zona && <p>{cuarto.zona}</p>}
@@ -126,7 +130,7 @@ function FichaCuarto({ referencia }) {
           {similares === null && [1, 2, 3].map(n => (
             <Skeleton key={n} className="aspect-[1.55] w-full !rounded-xl" />
           ))}
-          {similares?.map(c => <RoomCard key={c.cuarto_id} cuarto={c} variante="explorar" muestra={muestraDe(c.cuarto_id)} />)}
+          {similares?.map(c => <RoomCard key={c.cuarto_id} cuarto={c} variante="explorar" muestra={muestraDe(c.cuarto_id)} donde={{ preferida }} />)}
         </div>
       </section>}
     </div>

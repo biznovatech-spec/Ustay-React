@@ -1460,5 +1460,20 @@
     "horario": "Horário de atendimento",
     "reclamo": "Livro de reclamações",
     "reclamoNota": "Registre uma queixa ou reclamação e baixe o seu comprovante."
+  },
+  "confianza": {
+    "desde": "Na Viveaca desde {{anio}}",
+    "respondePronto": "Costuma responder em menos de uma hora",
+    "respondeHoras_one": "Costuma responder em {{count}} hora",
+    "respondeHoras_other": "Costuma responder em cerca de {{count}} horas",
+    "respondeDias": "Costuma demorar mais de um dia para responder",
+    "verificada": "Casa verificada em {{fecha}}",
+    "guardados_one": "{{count}} pessoa salvou este quarto",
+    "guardados_other": "{{count}} pessoas salvaram este quarto",
+    "resenas_one": "{{count}} avaliação",
+    "resenas_other": "{{count}} avaliações",
+    "reparto": "{{estrellas}} de 5: {{cantidad}}",
+    "cerca": "a {{distancia}} da {{sigla}}",
+    "enviada": "Enviada para você {{cuando}}"
   }
 }

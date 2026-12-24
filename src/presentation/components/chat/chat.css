@@ -112,6 +112,8 @@
 }
 .chat-fila:hover { background: var(--panel-bg); }
 .chat-fila img { width: 46px; height: 46px; object-fit: cover; border-radius: var(--r2); flex-shrink: 0; }
+.chat-fila-cuando { display: grid; justify-items: end; align-self: stretch; align-content: space-between; flex-shrink: 0; }
+.chat-fila-cuando time { font-size: var(--t-nota); color: var(--suave); font-variant-numeric: tabular-nums; }
 .chat-fila-texto { flex: 1; min-width: 0; }
 .chat-fila-texto strong { display: block; font-size: var(--t-texto); font-weight: 600; }
 .chat-fila-texto small,

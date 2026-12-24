@@ -4,23 +4,30 @@ import { simbolo } from '@/shared/moneda';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiCalendar } from 'react-icons/fi';
+import { FiArrowRight, FiCheck, FiMapPin, FiShare2, FiMaximize, FiLayers, FiHash, FiCalendar } from 'react-icons/fi';
 import { ICONO_TIPO, IconoCasa } from '@/presentation/assets/icons/marca';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { Avatar } from '@/presentation/components/common/Avatar';
+import BotonFavorito from '@/presentation/components/common/BotonFavorito';
+import { useHecho } from '@/presentation/hooks/useHecho';
 import { Rating } from '@/presentation/components/common/Rating';
 import { buscarServicio, normalizarServicio } from '@/shared/servicios';
 import { ROLES } from '@/shared/roles';
 import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
+import { DatosPropietario, Guardados } from './Confianza';
 
 export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
   const { t } = useTranslation();
   const favorito = t(esFavorito ? 'cuartos.enFavoritos' : 'cuartos.anadirFavoritos');
+  const [copiado, celebrar] = useHecho();
+  const compartir = async () => { if (await onCompartir()) celebrar(); };
   return <>
     <div className="room-tools">
       {cuarto.destacado && <span>{t('cuartos.destacado')}</span>}
-      <button type="button" onClick={onCompartir} aria-label={t('cuartos.compartir')} title={t('cuartos.compartir')}><FiShare2 /></button>
-      <button type="button" onClick={onFavorito} aria-label={favorito} title={favorito} aria-pressed={esFavorito}><FiHeart /></button>
+      <button type="button" onClick={compartir} aria-label={t('cuartos.compartir')} title={t('cuartos.compartir')}>
+        {copiado ? <span className="ui-hecho"><FiCheck /></span> : <FiShare2 />}
+      </button>
+      <BotonFavorito guardado={esFavorito} etiqueta={favorito} title={favorito} onAlternar={onFavorito} />
     </div>
     <div className="room-caption">
       <h1>{cuarto.nombre || [traducirTipo(cuarto.tipo_cuarto), cuarto.zona].filter(Boolean).join(' · ')}</h1>
@@ -50,7 +57,7 @@ export function Precio({ cuarto }) {
       <div className="room-price-status">
         <span className={cuarto.disponibilidad ? 'available' : ''}>{t(cuarto.disponibilidad ? 'cuartos.disponible' : 'cuartos.noDisponible')}</span>
         <a href="#resenas">{cuarto.tiene_resenas !== false && Number(cuarto.valoracion) > 0
-          ? <Rating valor={cuarto.valoracion} /> : t('detalle.sinResenas')}</a>
+          ? <Rating valor={cuarto.valoracion} total={cuarto.resenas} /> : t('detalle.sinResenas')}</a>
       </div>
     </div>
     {visibles.length > 0 ? (
@@ -84,6 +91,7 @@ export function Precio({ cuarto }) {
     {reservando && <ReservaModal key={cuarto.cuarto_id} cuarto={cuarto} cerrar={() => abrirReserva(false)} />}
     {!esMio && isAuthenticated && soyPropietario &&
       <p className="room-cta-nota">{t('detalle.propietarioNoEscribe')}</p>}
+    <Guardados total={cuarto.guardados} />
   </div>;
 }
 
@@ -95,6 +103,7 @@ export function Propietario({ partner, propiedadId }) {
     <Avatar nombre={partner?.nombre || ''} apellido={partner?.apellido || ''} foto={partner?.foto} tamano="lg" />
     <p>{t('detalle.propietario')}</p>
     <h2>{nombre || t('cuartos.sinEspecificar')}</h2>
+    <DatosPropietario partner={partner} />
     {partner?.uuid && <Link className="room-link" to={'/partner/' + partner.uuid}>{t('detalle.perfil')} <FiArrowRight /></Link>}
     {propiedadId ? <Link className="room-link" to={'/casa/' + propiedadId}
       state={{ cuarto: location.pathname + location.search }}><IconoCasa />{t('cuartos.infoCasa')}</Link> :

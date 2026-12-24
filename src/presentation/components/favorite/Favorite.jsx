@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { IconoComparar } from '@/presentation/assets/icons/marca';
-import { FiHeart, FiLink } from 'react-icons/fi';
+import { FiCheck, FiHeart, FiLink } from 'react-icons/fi';
 import { getFavorites } from '@/infrastructure/services/favorite.service';
 import Alert from '@/presentation/components/common/Alert';
 import { Button } from '@/presentation/components/common/Button';
@@ -13,8 +13,10 @@ import ModalLogin from '@/presentation/components/ModalLogin';
 import { RoomCard } from '@/presentation/components/room/RoomCard';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { useArriba } from '@/presentation/hooks/useArriba';
+import { useHecho } from '@/presentation/hooks/useHecho';
 import { useModal } from '@/presentation/hooks/useModal';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
+import { useSedePreferida } from '@/presentation/hooks/useSedePreferida';
 import { CAPAS } from '@/shared/capas';
 import { muestraDe } from '@/shared/fotos';
 import { copiarEnlaceCuarto } from '@/shared/rutasCuarto';
@@ -42,9 +44,12 @@ function Vacio({ titulo, nota, children }) {
 function Guardados({ usuarioId }) {
   const { t } = useTranslation();
   const navegar = useNavigate();
+  const preferida = useSedePreferida();
   const [orden, setOrden] = useState('');
   const [aviso, setAviso] = useState(null);
   const [enlaceManual, setEnlaceManual] = useState(null);
+  // el boton de esa tarjeta dice que el enlace se copio
+  const [copiado, celebrar] = useHecho();
   // null: no se esta comparando
   const [elegidos, setElegidos] = useState(null);
 
@@ -93,9 +98,9 @@ function Guardados({ usuarioId }) {
   };
 
   const copiar = async (cuarto) => {
-    const { enlace, copiado } = await copiarEnlaceCuarto(cuarto);
-    setAviso(copiado ? { mensaje: t('favoritos.enlaceCopiado') } : null);
-    setEnlaceManual(copiado ? null : enlace);
+    const { enlace, copiado: salio } = await copiarEnlaceCuarto(cuarto);
+    if (salio) celebrar(cuarto.cuarto_id);
+    setEnlaceManual(salio ? null : enlace);
   };
 
   return (
@@ -128,7 +133,7 @@ function Guardados({ usuarioId }) {
       <EnlaceParaCopiar enlace={enlaceManual} onCerrar={() => setEnlaceManual(null)} />
 
       <div className="explore">
-        <ul className="explore-grid" aria-busy={cargando}>
+        <ul className="explore-grid entra" aria-busy={cargando}>
           {cuartos.map((cuarto) => {
             const { favorito_id: id, cuarto_id: cuartoId, publico, partner, nombre } = cuarto;
             const cerrado = publico === false;
@@ -139,12 +144,14 @@ function Guardados({ usuarioId }) {
                     disabled={!elegidos.includes(cuartoId) && elegidos.length === A_COMPARAR}
                     onChange={() => elegir(cuartoId)} aria-label={`${t('favoritos.comparar')} ${nombre}`} />
                 )}
-                <RoomCard cuarto={cuarto} variante="explorar" muestra={muestraDe(cuartoId)} onFavorito={quitado} />
+                <RoomCard cuarto={cuarto} variante="explorar" muestra={muestraDe(cuartoId)} onFavorito={quitado} donde={{ preferida }} />
                 <div className="favorito-pie">
                   <span>{partner || t('favoritos.sinPartner')}</span>
                   {!cerrado && (
-                    <button type="button" onClick={() => copiar(cuarto)} aria-label={`${t('favoritos.copiar')}: ${nombre}`}>
-                      <FiLink aria-hidden />{t('favoritos.copiar')}
+                    <button type="button" onClick={() => copiar(cuarto)} aria-label={copiado === cuartoId ? undefined : `${t('favoritos.copiar')}: ${nombre}`}>
+                      {copiado === cuartoId
+                        ? <span className="ui-hecho" role="status"><FiCheck aria-hidden />{t('favoritos.enlaceCopiado')}</span>
+                        : <><FiLink aria-hidden />{t('favoritos.copiar')}</>}
                     </button>
                   )}
                 </div>

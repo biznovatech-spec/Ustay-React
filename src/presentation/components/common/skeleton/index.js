@@ -1,4 +1,4 @@
-export { Skeleton, SkeletonArea } from './Skeleton';
+export { Skeleton, SkeletonArea, SkeletonFilas } from './Skeleton';
 export { RoomCardSkeleton } from './RoomCardSkeleton';
 export { RoomListSkeleton } from './RoomListSkeleton';
 export { RoomDetailSkeleton } from './RoomDetailSkeleton';

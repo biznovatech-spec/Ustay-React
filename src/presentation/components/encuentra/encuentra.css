@@ -64,6 +64,7 @@
 .encuentra-cambio { color: var(--teja); font-size: var(--t-texto); font-weight: 500; }
 .encuentra-meta { color: var(--muted); font-size: var(--t-texto); }
 .encuentra-partner { display: flex; align-items: center; gap: 10px; font-size: var(--t-texto); font-weight: 500; }
+.encuentra-partner small { display: block; font-size: var(--t-nota); font-weight: 400; color: var(--suave); }
 .encuentra-oferta blockquote { padding-left: 12px; border-left: 3px solid var(--line); white-space: pre-line; }
 .encuentra-motivo { color: var(--rojo); font-size: var(--t-texto); font-weight: 500; }
 .encuentra-oferta[data-estado='tuya'] .encuentra-motivo { color: var(--verde); }

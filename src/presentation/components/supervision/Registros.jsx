@@ -16,7 +16,7 @@ export default function Registros({ consulta, titulo, columnas, clave, vacio = '
   if (consulta.error || !items) return <EstadoCarga consulta={consulta} />;
   if (!items.length) return <p role="status">{vacio}</p>;
   return <>
-    <div className="ims-tabla ims-tabla-media ims-fichas" aria-busy={consulta.cargando || undefined}>
+    <div className="ims-tabla ims-tabla-media ims-fichas entra" aria-busy={consulta.cargando || undefined}>
       <div className="overflow-x-auto" role="region" aria-label={titulo} tabIndex={0}>
         <table role="table" aria-label={titulo}>
           <thead role="rowgroup"><tr role="row">{columnas.map(([nombre, , clase]) =>

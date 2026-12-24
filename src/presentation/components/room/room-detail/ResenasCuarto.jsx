@@ -1,5 +1,6 @@
 import { Paginator } from '../../common/Paginator';
 import Opinion from './Opinion';
+import { ResumenResenas } from './Confianza';
 import { FiStar } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
@@ -7,6 +8,7 @@ import { api, consultaDe } from '@/infrastructure/http';
 import { guardarResena, fetchMiResena, eliminarResena } from '@/infrastructure/services/room.service';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Button } from '@/presentation/components/common/Button';
+import { SkeletonFilas } from '@/presentation/components/common/skeleton';
 import { traducirError } from '@/shared/errores';
 
 export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
@@ -33,7 +35,7 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
     try {
       const { valoracion } = await guardarResena(id, { ...form, calificacion: Number(form.calificacion) });
       setPropia(true);
-      alGuardar?.(valoracion);
+      alGuardar?.(valoracion, propia ? 0 : 1);
       await recargar();
       abrir(false);
       notificar({ aviso: 'guardada' });
@@ -46,7 +48,7 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
       const { valoracion } = await eliminarResena(id);
       setPropia(false);
       editar({ calificacion: '', comentario: '' });
-      alGuardar?.(valoracion);
+      alGuardar?.(valoracion, -1);
       if (pagina > 1) irAPagina(1);
       else await recargar();
       abrir(false);
@@ -55,6 +57,7 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
   }
   return <section className="space-y-3 border-t py-5">
     <h2 className="text-lg font-bold">{t('resenas.titulo')}</h2>
+    <ResumenResenas resumen={datos?.resumen} total={datos?.paginacion?.total} />
     {puedeResenar && !abierto && <Button type="button" onClick={() => abrir(true)}>
       {t(propia ? 'resenas.editar' : 'resenas.agregar')}
     </Button>}
@@ -80,10 +83,10 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
     </form>}
     {estado.aviso && <p role="status">{t('resenas.' + estado.aviso)}</p>}
     {estado.error && <p role="alert">{traducirError(estado.error)}</p>}
-    {cargando && <p>{t('resenas.cargando')}</p>}
+    {cargando && !datos && <SkeletonFilas label={t('resenas.cargando')} filas={2} alto="h-20" />}
     {error && <button onClick={recargar}>{t('resenas.reintentar')}</button>}
     {!cargando && !error && !datos?.items.length && <p>{t('resenas.vacio')}</p>}
-    <ul className="room-posts">{datos?.items.map(item => <li key={item.resena_id}>
+    <ul className="room-posts entra">{datos?.items.map(item => <li key={item.resena_id}>
       <Opinion item={item} />
     </li>)}</ul>
     <Paginator paginacion={paginacion} onPageChange={irAPagina} />

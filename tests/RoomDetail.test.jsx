@@ -126,7 +126,7 @@ describe('RoomDetail', () => {
   it('redirige un enlace antiguo al UUID y conserva el cuarto', async () => {
     pintar('/room/7');
     expect(await screen.findByRole('heading', {name: cuarto.nombre})).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('/room/cuarto-uuid-7');
+    expect(screen.getByText('/room/cuarto-uuid-7')).toBeInTheDocument();
     expect(roomService.fetchRoomPublico).toHaveBeenLastCalledWith('cuarto-uuid-7');
   });
 

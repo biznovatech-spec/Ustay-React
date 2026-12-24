@@ -18,7 +18,7 @@
 .ims-cifra strong { font-variant-numeric: normal; }
 .ims-cifra strong { color: var(--ink); font-size: var(--t-titulo); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; }
 .ims-cifra-mayor strong { font-size: var(--t-titulo); line-height: .95; letter-spacing: -.06em; }
-.ims-cifra-mayor span { font-size: var(--t-subtitulo); }
+.ims-cifra-mayor > span { font-size: var(--t-subtitulo); }
 
 .ims-medidor { display: flex; align-items: center; gap: 14px; width: 100%; }
 .ims-medidor-pista { flex: 1; height: 8px; overflow: hidden; border-radius: 99px; background: var(--arena); }
@@ -99,7 +99,7 @@ a.ims-bloque:hover { box-shadow: 0 10px 30px -12px #1d1a1729; }
 .inicio-cifras a { display: grid; gap: 4px; border-radius: var(--r1); }
 .inicio-cifras strong { font-size: var(--t-titulo); font-weight: 600; font-variant-numeric: normal; letter-spacing: -.045em; line-height: 1.1; transition: color .2s ease; }
 .inicio-cifras a:hover strong { color: var(--teja); }
-.inicio-cifras span { font-size: var(--t-texto); }
+.inicio-cifras a > span { font-size: var(--t-texto); }
 .inicio-cifras small { color: var(--muted); font-size: var(--t-texto); }
 .inicio-seccion { margin-top: clamp(40px, 4.4vw, 64px); }
 .inicio-seccion h2 { font-size: var(--t-subtitulo); font-weight: 600; letter-spacing: -.03em; }
@@ -139,7 +139,7 @@ a.ims-bloque:hover { box-shadow: 0 10px 30px -12px #1d1a1729; }
   .inicio-cifras li + li { border-top: 1px solid var(--linea); }
   .inicio-cifras a { grid-template-columns: 84px minmax(0, 1fr); align-items: center; column-gap: 14px; padding-block: 16px; }
   .inicio-cifras strong { grid-row: span 2; align-self: center; }
-  .inicio-cifras span:last-child { grid-row: span 2; }
+  .inicio-cifras a > span:last-child { grid-row: span 2; }
   .inicio-saludo > .ui-button { width: 100%; }
   .inicio-saludo ul { display: grid; width: 100%; }
   .inicio-saludo li :is(a, button) { width: 100%; justify-content: space-between; }

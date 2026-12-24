@@ -6,6 +6,7 @@ import { useAuth } from '@/presentation/contexts/AuthContext';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import { regionActiva } from '@/i18n';
 import { traducirError } from '@/shared/errores';
+import { momentoCorto } from '@/shared/fechas';
 import { fotoPublica } from '@/shared/fotos';
 import BorradorContrato from './BorradorContrato';
 import TarifasReserva from '@/presentation/components/pagos/TarifasReserva';
@@ -43,7 +44,10 @@ function Lista({ conversaciones, verConversacion }) {
               <small>{c.cuarto_nombre || t('chat.cuarto', { numero: c.n_cuarto })}</small>
               {c.ultimo_texto && <span>{c.ultimo_texto}</span>}
             </span>
-            {c.sin_leer > 0 && <span className="chat-marca" aria-label={t('chat.sinLeer', { total: c.sin_leer })}>{c.sin_leer}</span>}
+            <span className="chat-fila-cuando">
+              {c.fecha_ultimo && <time dateTime={c.fecha_ultimo}>{momentoCorto(c.fecha_ultimo, regionActiva())}</time>}
+              {c.sin_leer > 0 && <span className="chat-marca" aria-label={t('chat.sinLeer', { total: c.sin_leer })}>{c.sin_leer}</span>}
+            </span>
           </button>
         </li>
       ))}

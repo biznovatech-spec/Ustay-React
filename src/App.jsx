@@ -1,3 +1,4 @@
+import PaginaCargando from '@/presentation/components/common/PaginaCargando';
 import './App.css';
 import { lazy, Suspense } from 'react';
 const Modelo = lazy(() => import('./presentation/modelo/Contenido'));
@@ -72,7 +73,7 @@ function AppContent() {
     <>
       {displayHeaderFooter && <Header />}
       {/* el panel y el perfil se bajan al entrar, no en la portada */}
-      <Suspense fallback={<p role="status" className="p-8 text-center">Cargando página…</p>}>
+      <Suspense fallback={<PaginaCargando />}>
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<HomePage />} />
@@ -82,7 +83,7 @@ function AppContent() {
         <Route path="/help" element={<HelpCenter pagina />} />
         <Route path="/nosotros" element={<Nosotros />} />
         {rutasModelo.map(ruta => <Route key={ruta} path={ruta} element={
-          <Suspense fallback={<p role="status">Cargando…</p>}><Modelo key={ruta} ruta={ruta} /></Suspense>
+          <Suspense fallback={<PaginaCargando />}><Modelo key={ruta} ruta={ruta} /></Suspense>
         } />)}
         <Route path="/favorite" element={<FavoritePage />} />
         <Route path="/encuentra-por-mi" element={<EncuentraPage />} />

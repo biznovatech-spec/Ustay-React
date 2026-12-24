@@ -1,3 +1,4 @@
+import { Skeleton } from '@/presentation/components/common/skeleton';
 import { lazy, Suspense } from 'react';
 
 // leaflet pesa casi tanto como el resto de la aplicacion: se baja al abrir una
@@ -5,7 +6,7 @@ import { lazy, Suspense } from 'react';
 const MapaLeaflet = lazy(() => import('./MapaLeaflet'));
 
 const Hueco = () => (
-  <div className="h-64 w-full animate-pulse rounded-lg bg-gray-200" aria-hidden="true" />
+  <Skeleton className="h-64 w-full" />
 );
 
 const MapSelector = (props) => (

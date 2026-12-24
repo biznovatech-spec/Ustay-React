@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '@/infrastructure/http';
 import { Button } from '@/presentation/components/common/Button';
 import { useClaveOperacion } from '@/presentation/hooks/useClaveOperacion';
+import { useHecho } from '@/presentation/hooks/useHecho';
 import BuscarPartner from './BuscarPartner';
 import { Ajustes } from './listados';
 import { acceso, campo } from './comun';
@@ -11,6 +12,7 @@ export default function Puntos() {
   const [partner, elegir] = useState(null);
   const [version, refrescar] = useState(0);
   const [estado, setEstado] = useState({});
+  const [hecho, celebrar] = useHecho();
   async function guardar(e) {
     e.preventDefault();
     if (estado.guardando) return;
@@ -25,6 +27,7 @@ export default function Puntos() {
       formulario.reset();
       elegir(null);
       refrescar(v => v + 1);
+      celebrar();
       setEstado({ aviso: 'Ajuste registrado para ' + partner.nombre + '.' });
     } catch (error) {
       setEstado({ error: error.message });
@@ -41,7 +44,7 @@ export default function Puntos() {
         <label className="grid gap-1 text-sm font-semibold">Puntos<input className={campo} name="puntos" type="number" min="-100000" max="100000" required /></label>
         <label className="grid gap-1 text-sm font-semibold">Motivo<input className={campo} name="motivo" maxLength={250} required /></label>
       </div>
-      <Button type="submit" disabled={estado.guardando}>Registrar ajuste</Button>
+      <Button type="submit" disabled={estado.guardando} hecho={hecho && 'Registrado'}>Registrar ajuste</Button>
       {estado.aviso && <p role="status">{estado.aviso}</p>}
       {estado.error && <p role="alert" className="text-red-700">{estado.error}</p>}
     </form>

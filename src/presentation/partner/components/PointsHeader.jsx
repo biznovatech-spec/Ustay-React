@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FiCreditCard, FiHelpCircle, FiList } from 'react-icons/fi';
 import { fetchPlanesPromocion } from '@/infrastructure/services/puntos.service';
+import Cuenta from '@/presentation/components/common/Cuenta';
 import '../ims.css';
 
 const fecha = (valor) =>
@@ -32,7 +33,7 @@ export default function PointsHeader({ saldo, abrir }) {
           {saldo.error ? (
             <button data-variant="outline" className="ui-button" onClick={saldo.recargar}>Reintentar saldo</button>
           ) : (
-            <p>Tu saldo<strong>{saldo.cargando ? '…' : saldo.puntos}<small>puntos</small></strong></p>
+            <p>Tu saldo<strong>{saldo.cargando ? '…' : <Cuenta valor={saldo.puntos} />}<small>puntos</small></strong></p>
           )}
           <button data-variant="outline" className="ui-button" onClick={() => abrir('recargas')}>
             <FiList size={16} />Ver historial

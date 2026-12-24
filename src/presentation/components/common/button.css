@@ -50,6 +50,8 @@
   .ui-button[data-size="sm"] { padding-inline: 1em; }
   .ui-button[data-size="lg"] { min-height: 50px; padding-inline: 1.7em; }
   .ui-button[data-size="icon"] { width: 44px; padding: 0; }
+  .ui-button[data-hecho] { border-color: transparent; background: var(--verde-claro); color: var(--verde); opacity: 1; filter: none; }
+  .ui-hecho { display: inline-flex; align-items: center; gap: .6em; }
   .ui-button svg { flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ui-button:active { transform: none !important; } }

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FiArrowLeft } from 'react-icons/fi';
 import { Skeleton, SkeletonArea } from '@/presentation/components/common/skeleton';
+import { Button } from '@/presentation/components/common/Button';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
+import { useHecho } from '@/presentation/hooks/useHecho';
 import { ofrecerCuarto, solicitudCompatible } from '@/infrastructure/services/encuentra.service';
 import { LARGO_TEXTO, diaCompleto, distancia, importe, nombreDeTipo } from '@/shared/busqueda';
 import { fotoPublica } from '@/shared/fotos';
@@ -14,6 +16,7 @@ function Formulario({ solicitud, cuartos, alOfrecer }) {
   const [mensaje, escribir] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+  const [hecho, celebrar] = useHecho();
   const quedan = cuartos.some((c) => !c.oferta_id);
 
   async function enviar(evento) {
@@ -27,6 +30,7 @@ function Formulario({ solicitud, cuartos, alOfrecer }) {
       const { nombre } = cuartos.find((c) => String(c.cuarto_id) === elegido);
       elegir('');
       escribir('');
+      celebrar();
       await alOfrecer(nombre);
     } catch (fallo) {
       setError(fallo.message || 'No se pudo enviar la oferta.');
@@ -66,7 +70,7 @@ function Formulario({ solicitud, cuartos, alOfrecer }) {
           </label>
           {error && <p role="alert" className="ims-verifica-error">{error}</p>}
           <div className="ims-verifica-acciones">
-            <button type="submit" className="ui-button" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar oferta'}</button>
+            <Button type="submit" busy={enviando} hecho={hecho && 'Oferta enviada'}>{enviando ? 'Enviando…' : 'Enviar oferta'}</Button>
           </div>
           <p className="ims-ofrecer-nota">
             El estudiante verá el precio publicado hoy. El cuarto sigue disponible para los demás hasta que aceptes una reserva.

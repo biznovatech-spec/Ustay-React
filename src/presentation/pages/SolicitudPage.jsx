@@ -87,7 +87,7 @@ function Ofertas({ solicitud }) {
       {ofertas.length > 0 && (
         <>
           <p className="encuentra-aviso"><FiInfo aria-hidden />{t('encuentra.noReserva')}</p>
-          <ul className="encuentra-ofertas">
+          <ul className="encuentra-ofertas entra">
             {ofertas.map((oferta) => (
               <li key={oferta.oferta_id}>
                 <OfertaRecibida oferta={oferta} sede={solicitud.sede} onConversar={conversar} ocupado={preparando} />

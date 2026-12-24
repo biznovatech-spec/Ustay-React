@@ -1,5 +1,5 @@
 import { simbolo } from '@/shared/moneda';
-import { FiArrowUpRight, FiHeart, FiTag } from 'react-icons/fi';
+import { FiArrowUpRight, FiTag } from 'react-icons/fi';
 import { rutaCuarto } from '@/shared/rutasCuarto';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,8 +7,12 @@ import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalo
 import { SERVICIOS, normalizarServicio } from '@/shared/servicios';
 import { primeraFoto, segundaFoto } from '@/shared/fotos';
 import { Avatar } from '@/presentation/components/common/Avatar';
+import BotonFavorito from '@/presentation/components/common/BotonFavorito';
 import { Rating } from '@/presentation/components/common/Rating';
+import { IconoUniversidad } from '@/presentation/assets/icons/marca';
 import { useFavorites } from '@/presentation/contexts/FavoritesContext';
+import { distancia } from '@/shared/busqueda';
+import { sedeQueImporta } from '@/shared/cerca';
 import { CAPAS } from '@/shared/capas';
 
 const entero = (precio) => Math.round(Number(precio) || 0);
@@ -31,7 +35,8 @@ const serviciosDe = (cuarto) => {
 };
 
 // la misma tarjeta en dos formas: en reja para el buscador, en fila para las listas
-export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => {
+// donde: la sede o universidad que se busca y la preferida del estudiante
+export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra, donde }) => {
   const { t } = useTranslation();
   const navegar = useNavigate();
   const { esFavorito, alternar } = useFavorites();
@@ -42,12 +47,22 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
   const adelanto = segundaFoto(cuarto);
   const enFila = variante === 'fila';
 
+  const sede = sedeQueImporta(cuarto.cerca, donde);
+  const cercania = sede && (
+    <p className="room-cerca"><IconoUniversidad />{t('confianza.cerca', { distancia: distancia(sede.metros), sigla: sede.sigla })}</p>
+  );
+
   const abrir = () => navegar(rutaCuarto(cuarto));
 
   const marcar = async (evento) => {
     evento.stopPropagation();
     const resultado = await alternar(cuarto.cuarto_id);
     onFavorito?.(resultado);
+  };
+
+  const favorito = {
+    guardado, onAlternar: marcar,
+    etiqueta: t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito'),
   };
 
   const fotoPrincipal = primeraFoto(cuarto);
@@ -70,8 +85,9 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
             <span>{[cuarto.zona, traducirTipo(cuarto.tipo_cuarto)].filter(Boolean).join(' · ')}</span>
             <h3>{cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}</h3>
             <div><strong>{simbolo(cuarto.moneda)} {entero(cuarto.precio)}</strong> / {traducirPeriodo(cuarto.periodo)}
-              <Rating valor={cuarto.valoracion} className="ml-2" />
+              <Rating valor={cuarto.valoracion} total={cuarto.resenas} className="ml-2" />
             </div>
+            {cercania}
             {servicios.length > 0 && <div className="explore-services">
               {servicios.map(({ id, Icono }) => (
                 <span key={id} title={traducirServicio(id)}><Icono aria-label={traducirServicio(id)} /></span>
@@ -80,10 +96,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
             {!cerrado && <FiArrowUpRight aria-hidden />}
           </div>
         </Marco>
-        <button onClick={marcar} aria-pressed={guardado}
-          aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}>
-          {guardado ? <FiHeart fill="currentColor" /> : <FiHeart />}
-        </button>
+        <BotonFavorito {...favorito} />
       </article>
     );
   }
@@ -110,10 +123,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
             {ejemplo && <small>{t('portada.example')}</small>}
           </div>
         </Link>
-        <button onClick={marcar} aria-pressed={guardado}
-          aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}>
-          {guardado ? <FiHeart fill="currentColor"/> : <FiHeart/>}
-        </button>
+        <BotonFavorito {...favorito} />
       </article>
     );
   }
@@ -127,19 +137,8 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-      <button
-        type="button"
-        onClick={marcar}
-        aria-pressed={guardado}
-        aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}
-        className={`absolute top-4 left-4 ${CAPAS.tarjeta} flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-md transition hover:bg-white`}
-      >
-        {guardado ? (
-          <FiHeart fill="currentColor" className="h-4 w-4 text-primary" />
-        ) : (
-          <FiHeart className="h-4 w-4 text-secondary" />
-        )}
-      </button>
+      <BotonFavorito {...favorito}
+        className={`absolute top-4 left-4 ${CAPAS.tarjeta} flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-secondary shadow-md transition hover:bg-white`} />
 
       <div className="absolute bottom-4 left-4 flex items-baseline gap-0.5 text-white drop-shadow-md">
         <span className="text-sm">{simbolo(cuarto.moneda)}</span>
@@ -182,9 +181,10 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
       </h3>
       <p className="text-gray-500">{traducirTipo(cuarto.tipo_cuarto)}</p>
       {enFila && <p className="text-sm text-gray-400">{cuarto.direccion_propiedad}</p>}
+      {cercania}
 
       <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-        <Rating valor={cuarto.valoracion} className="font-medium text-secondary" />
+        <Rating valor={cuarto.valoracion} total={cuarto.resenas} className="font-medium text-secondary" />
         <div className="flex gap-2">
           {servicios.map(({ id, Icono }) => (
             <ServicioRedondo key={id} id={id} Icono={Icono} />

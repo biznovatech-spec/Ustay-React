@@ -93,9 +93,14 @@ export const useDetalleCuarto = (id) => {
     const { enlace, copiado } = await copiarEnlaceCuarto(cuarto);
     setAviso(copiado ? { mensaje: t('cuartos.enlaceCopiado'), tipo: 'success' } : null);
     setEnlaceManual(copiado ? null : enlace);
+    return copiado;
   }, [cuarto, t]);
 
-  const actualizarValoracion = valoracion => setCuarto(actual => actual ? { ...actual, valoracion, tiene_resenas: Number(valoracion) > 0 } : actual);
+  // cambio: una reseña mas, una menos o la misma corregida
+  const actualizarValoracion = (valoracion, cambio = 0) => setCuarto(actual => actual ? {
+    ...actual, valoracion, tiene_resenas: Number(valoracion) > 0,
+    ...(actual.resenas != null && { resenas: Math.max(0, actual.resenas + cambio) }),
+  } : actual);
 
   return {
     fallo,

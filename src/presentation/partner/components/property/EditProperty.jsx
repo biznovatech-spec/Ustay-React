@@ -1,3 +1,4 @@
+import { SkeletonFilas } from '@/presentation/components/common/skeleton';
 import { DatosFicha, camposFicha } from '../DatosFicha';
 import Alert from '@/presentation/components/common/Alert';
 import { estadoPropiedad } from './estado';
@@ -118,7 +119,7 @@ const EditProperty = ({ property: propiedadProp, onClose, onSuccess }) => {
   };
 
   const estado = estadoPropiedad(propiedad?.estado_verificacion);
-  if (!propiedad) return <p className="p-6">{error || 'Cargando propiedad…'}</p>;
+  if (!propiedad) return error ? <p role="alert" className="p-6">{error}</p> : <SkeletonFilas label="Cargando propiedad" filas={5} className="p-6" />;
   if (['Pendiente', 'En consulta'].includes(estado)) {
     return <div className="p-6">Edición bloqueada durante la revisión. <button className="underline" onClick={() => navegar('/IMS/property')}>Volver</button></div>;
   }

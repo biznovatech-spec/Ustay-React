@@ -40,7 +40,7 @@ it('muestra en qué va cada reserva y la filtra por estado', async () => {
     { ...base, reserva_id: 3, estado: 'Aceptada', acuerdo: 'confirmada', confirmada_en: '2026-12-02T10:00:00Z' }] });
   pintar(<Reservas />);
   expect(await screen.findByText('Aún sin propuesta')).toBeInTheDocument();
-  expect(screen.getByText('Condiciones confirmadas')).toBeInTheDocument();
+  expect(screen.getByText(/^Condiciones confirmadas el 2\/12\/26/)).toBeInTheDocument();
   await userEvent.selectOptions(screen.getByLabelText('Estado'), 'Aceptada');
   await waitFor(() => expect(get).toHaveBeenCalledWith(expect.stringContaining('estado=Aceptada'), { auth: true }));
 });

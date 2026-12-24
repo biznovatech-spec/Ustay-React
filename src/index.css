@@ -21,6 +21,7 @@
 @import "./presentation/assets/fonts/outfit.css";
 @import "./presentation/assets/marca.css";
 @import "./presentation/components/common/button.css";
+@import "./presentation/components/common/movimiento.css";
 @import "leaflet/dist/leaflet.css";
 
 /* las clases de Tailwind hablan con los valores de la marca: ver assets/marca.css */

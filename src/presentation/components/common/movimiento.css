@@ -1,0 +1,17 @@
+/* El movimiento de Viveaca responde a algo que paso: llego el contenido, se guardo un cuarto, salio bien.
+   Dura menos de un segundo, ocurre una vez y se apaga si la persona pidio menos movimiento. */
+.corazon { width: 1em; height: 1em; overflow: visible; }
+.cifra-viva { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* backwards: al terminar no deja nada puesto, para no estorbar a ventanas ni barras fijas */
+  .entra, .ims-panel-cuerpo > :not(header) { animation: entra .42s cubic-bezier(.2, .7, .2, 1) backwards; }
+  /* una carga que dura un parpadeo no llega a enseñar su silueta */
+  .silueta { animation: aparece .2s .14s ease-out backwards; }
+  .corazon[data-salto] { animation: late .46s cubic-bezier(.3, 1.5, .5, 1); }
+  .ui-hecho { animation: aparece .22s ease-out; }
+  .ui-hecho svg { animation: late .4s cubic-bezier(.3, 1.5, .5, 1); }
+}
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes aparece { from { opacity: 0; } }
+@keyframes late { 0% { transform: scale(.6); } 45% { transform: scale(1.28); } 100% { transform: none; } }

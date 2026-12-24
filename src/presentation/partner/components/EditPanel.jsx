@@ -5,7 +5,7 @@ import { fotoPublica } from '@/shared/fotos';
 import '../ims.css';
 import { FiArrowLeft, FiCheckCircle, FiEdit2, FiEye, FiLayers, FiMapPin, FiGrid, FiImage, FiMaximize2, FiSave, FiUpload, FiX } from 'react-icons/fi';
 
-export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, partes, guardar, guardando, cancelar, feedback, children }) {
+export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, partes, guardar, guardando, hecho, cancelar, feedback, children }) {
   // la vista previa ensena lo que vera el visitante, no la url guardada
   const portadaCruda = useImagen(fotos[0]);
   const portada = typeof portadaCruda === 'string' ? fotoPublica(portadaCruda, datos.id) : portadaCruda;
@@ -55,8 +55,8 @@ export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, pa
         </div>
         <div className="ims-editor-pie">
           {feedback && <div className="col-span-2">{feedback}</div>}
-          <Button variant="outline" disabled={guardando} onClick={cancelar} className="px-2"><FiArrowLeft />Cancelar</Button>
-          <Button type="submit" form={id} disabled={guardando} className="px-2"><FiSave />{guardando ? 'Guardando…' : 'Actualizar'}</Button>
+          <Button variant="outline" disabled={guardando || Boolean(hecho)} onClick={cancelar} className="px-2"><FiArrowLeft />Cancelar</Button>
+          <Button type="submit" form={id} disabled={guardando || Boolean(hecho)} hecho={hecho && 'Guardado'} className="px-2"><FiSave />{guardando ? 'Guardando…' : 'Actualizar'}</Button>
         </div>
       </aside>
     </main>

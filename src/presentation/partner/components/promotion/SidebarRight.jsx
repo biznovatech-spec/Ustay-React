@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { Button } from '@/presentation/components/common/Button';
+import { SkeletonFilas } from '@/presentation/components/common/skeleton';
 import {
   activarPromocion, cancelarPromocion, fetchPlanesPromocion,
   getHistorialPromocionByCuarto, recargarPuntos,
@@ -29,7 +30,7 @@ function Planes({ cuarto, saldo, guardar, ocupado }) {
   }, []);
 
   if (error) return <p role="alert" className="ims-modal-vacio">{error}</p>;
-  if (!planes) return <p className="ims-modal-vacio">Cargando planes…</p>;
+  if (!planes) return <SkeletonFilas label="Cargando planes" />;
   if (!planes.length) return <p className="ims-modal-vacio">No hay planes disponibles.</p>;
 
   const renovar = cuarto.estado === 'Activa';

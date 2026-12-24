@@ -6,6 +6,7 @@ import { A11y } from 'swiper/modules';
 import 'swiper/css';
 import { fetchRooms } from '@/infrastructure/services/room.service';
 import { usePaginado } from '../hooks/usePaginado';
+import { Skeleton, SkeletonArea } from './common/skeleton';
 import RoomCard from './room/RoomCard';
 
 const examples = ['single', 'flat', 'twin', 'studio', 'bedroom', 'shared', 'owner'];
@@ -27,7 +28,7 @@ export default function Quarters({ onTotal }) {
   }
 
   if (error) return <p>{t('portada.error')} <button className="underline" onClick={recargar}>{t('portada.retry')}</button></p>;
-  if (cargando) return <div className="stay-gallery-loading animate-pulse" aria-busy="true" />;
+  if (cargando) return <SkeletonArea label={t('comun.cargando')}><Skeleton className="stay-gallery-loading" /></SkeletonArea>;
   if (!datos?.cuartos?.length) return <p>{t('portada.empty')}</p>;
 
   return <>

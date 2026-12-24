@@ -27,6 +27,25 @@ Los valores viven en `src/presentation/assets/marca.css`. Las clases de Tailwind
 - La fotografía tiene que aportar contexto. Revisa el encuadre real en horizontal, casi cuadrado y móvil. En partners, las dos personas y la llave son el centro de la escena.
 - Usa movimiento para mostrar un cambio de estado o continuidad entre vistas. Respeta la preferencia de movimiento reducido.
 
+## Respuesta a lo que hace la persona
+
+Está en `common/movimiento.css`. Cada movimiento dura menos de un segundo, ocurre una vez y se apaga con la preferencia de movimiento reducido.
+
+- **Guardar un cuarto.** `common/BotonFavorito.jsx` en toda la web. El corazón se llena con el degradado y late solo al pulsarlo.
+- **Algo salió bien.** El mismo botón lo dice: `Button` con `hecho` y el gancho `useHecho`. Deja el aviso `Alert` para lo que necesita explicación.
+- **Cargando.** La silueta de lo que viene, con las piezas de `common/skeleton`. `SkeletonFilas` sirve cuando no hay una propia. Sin textos sueltos de «Cargando…» ni ruedas.
+- **Llegó el contenido.** La clase `entra` en el bloque que aparece, no en cada pieza.
+- **Cifras.** `common/Cuenta.jsx` para el número principal de un panel. Los lectores de pantalla oyen solo el valor final.
+
+## Datos que dan confianza
+
+Se muestran cuando son ciertos y dicen algo; si faltan, no se pone nada en su lugar. Las piezas están en `room/room-detail/Confianza.jsx`.
+
+- «Suele responder en…» sale de al menos 3 conversaciones de los últimos 90 días.
+- «Lo guardaron…» aparece desde 3 personas.
+- «Casa verificada el…» usa la fecha de la última inspección aprobada.
+- La distancia a la universidad es en línea recta y prefiere la sede que la persona eligió.
+
 ## Los paneles
 
 - **Primero lo pendiente.** El inicio de cada rol abre con lo que esa persona tiene que atender y un botón para hacerlo. Después van las cifras, sin caja, y al final el detalle.

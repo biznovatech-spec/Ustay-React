@@ -23,8 +23,8 @@ export default function Reservas() {
       ['Pedida', r => momento(r.fecha_solicitud)],
       ['Estado', r => <span className="ims-avance">
         <span className={'ims-estado ims-estado-' + (ESTADOS[r.estado]?.[1] ?? 'neutro')}>{ESTADOS[r.estado]?.[0] ?? r.estado}</span>
-        {acuerdo(r) && <small>{acuerdo(r)}</small>}
-        {r.confirmada_en && <small>{momento(r.confirmada_en)}</small>}
+        {r.estado !== 'Pendiente' && r.fecha_respuesta && <small>{r.estado} el {momento(r.fecha_respuesta)}</small>}
+        {acuerdo(r) && <small>{acuerdo(r)}{r.confirmada_en && ' el ' + momento(r.confirmada_en)}</small>}
       </span>],
     ]} />
   </section>;

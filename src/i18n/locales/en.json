@@ -1460,5 +1460,20 @@
     "horario": "Opening hours",
     "reclamo": "Complaints book",
     "reclamoNota": "File a complaint or claim and download your receipt."
+  },
+  "confianza": {
+    "desde": "On Viveaca since {{anio}}",
+    "respondePronto": "Usually replies within an hour",
+    "respondeHoras_one": "Usually replies in {{count}} hour",
+    "respondeHoras_other": "Usually replies in about {{count}} hours",
+    "respondeDias": "Usually takes over a day to reply",
+    "verificada": "House verified on {{fecha}}",
+    "guardados_one": "{{count}} person saved this room",
+    "guardados_other": "{{count}} people saved this room",
+    "resenas_one": "{{count}} review",
+    "resenas_other": "{{count}} reviews",
+    "reparto": "{{estrellas}} out of 5: {{cantidad}}",
+    "cerca": "{{distancia}} from {{sigla}}",
+    "enviada": "Sent to you {{cuando}}"
   }
 }

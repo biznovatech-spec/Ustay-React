@@ -14,6 +14,7 @@ import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import ComentariosPropiedad from '../components/room/room-detail/ComentariosPropiedad';
 import ResenasCuarto from '../components/room/room-detail/ResenasCuarto';
+import { DatosPropietario } from '../components/room/room-detail/Confianza';
 
 function Propiedad({ item }) {
   const { t } = useTranslation();
@@ -92,6 +93,7 @@ function PerfilPublico({ uuid }) {
         <Avatar nombre={partner.nombre || ''} apellido={partner.apellido_pa || ''} foto={partner.foto} tamano="xl" />
         <p>{t('detalle.propietario')}</p>
         <h1>{partner.nombre} {partner.apellido_pa}</h1>
+        <DatosPropietario partner={partner} />
         {partner.cuartos != null && <dl className="host-stats">
           <div><dt>{t('detalle.cuartos')}</dt><dd>{partner.cuartos}</dd></div>
           <div><dt>{t('detalle.resenas')}</dt><dd>{partner.resenas}</dd></div>

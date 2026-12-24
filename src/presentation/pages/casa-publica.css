@@ -1,4 +1,4 @@
-.casa-publica { padding-top: 112px; }
+.casa-publica { padding-top: 32px; }
 .casa-publica .room-gallery .room-cover { min-height: clamp(280px, 39vw, 560px); }
 .casa-publica .room-gallery[data-count="1"] { grid-template-columns: 1fr; }
 .casa-cuartos { text-align: left; }

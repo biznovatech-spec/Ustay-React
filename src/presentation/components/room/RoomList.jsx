@@ -1,5 +1,6 @@
 import { muestraDe } from '@/shared/fotos';
 import { SERVICIOS } from '@/shared/servicios';
+import { Skeleton, SkeletonArea } from '@/presentation/components/common/skeleton';
 import { ChoiceField } from '@/presentation/components/common/ChoiceField';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { ICONO_TIPO, IconoCasa, IconoComparar, IconoTodos } from '@/presentation/assets/icons/marca';
@@ -15,6 +16,7 @@ import { RoomCard } from './RoomCard';
 import { RoomFilters } from './RoomFilters/RoomFilters';
 import { ORDENES, useListadoCuartos } from './room-list/useListadoCuartos';
 import { Paginator } from '@/presentation/components/common/Paginator';
+import { useSedePreferida } from '@/presentation/hooks/useSedePreferida';
 import { CAPAS } from '@/shared/capas';
 
 const POR_PAGINA = 24;
@@ -42,6 +44,8 @@ const RoomList = () => {
     opciones,
   } = useListadoCuartos(POR_PAGINA);
 
+  const preferida = useSedePreferida();
+  const donde = { sedeId: filtros.sedeId, universidadId: filtros.universidadId, preferida };
   const [vista, setVista] = useState('reja');
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const resultados = useRef(null);
@@ -162,10 +166,10 @@ const RoomList = () => {
 
       <div aria-busy={cargando}>
         {error ? <p role="alert">{t('cuartos.error')} <button onClick={recargar}>{t('explore.retry')}</button></p>
-          : cargando ? <div className="explore-grid" aria-label={t('comun.cargando')}>
-            {[1,2,3,4].map(n => <div key={n} className="aspect-square rounded-xl bg-stone-100 motion-safe:animate-pulse" />)}
-          </div> : !cuartos.length ? <p role="status">{t('cuartos.vacio')}</p> :
-          vista==='mapa' ? <Suspense fallback={<p>{t('geo.cargando')}</p>}><MapaCatalogo cuartos={cuartos}/></Suspense> : Object.entries(grupos).map(([tipo, items]) => (
+          : cargando ? <SkeletonArea label={t('comun.cargando')}><div className="explore-grid">
+            {[1,2,3,4].map(n => <Skeleton key={n} className="aspect-[4/5] w-full !rounded-xl" />)}
+          </div></SkeletonArea> : !cuartos.length ? <p role="status">{t('cuartos.vacio')}</p> :
+          vista==='mapa' ? <Suspense fallback={<SkeletonArea label={t('geo.cargando')}><Skeleton className="h-[60vh] w-full" /></SkeletonArea>}><MapaCatalogo cuartos={cuartos}/></Suspense> : Object.entries(grupos).map(([tipo, items]) => (
             <Collection key={tipo} rail={agrupar} lista={vista === 'fila'}
               title={tipo ? t('explore.' + tipo, { defaultValue: traducirTipo(tipo) }) : t('explore.results')}>
               {items.map((cuarto, i) => (
@@ -176,7 +180,7 @@ const RoomList = () => {
                     className={`absolute top-3 right-3 ${CAPAS.tarjeta} h-6 w-6 accent-primary`}
                     disabled={!seleccionados.includes(cuarto.cuarto_id) && seleccionados.length === 2} />}
                   <RoomCard cuarto={cuarto} variante={vista === 'fila' ? 'fila' : 'explorar'}
-                    muestra={muestraDe(cuarto.cuarto_id || i)} />
+                    muestra={muestraDe(cuarto.cuarto_id || i)} donde={donde} />
                 </div>
               ))}
             </Collection>
@@ -204,7 +208,7 @@ function Collection({ rail, lista, title, children }) {
     return () => { observer?.disconnect(); el.removeEventListener('scroll', update); };
   }, [rail, children.length]);
   const move = dir => track.current.scrollBy({ left: dir * track.current.clientWidth });
-  return <section className="explore-collection" aria-label={title}>
+  return <section className="explore-collection entra" aria-label={title}>
     <div className="explore-heading">
       <h2>{title}</h2>
       {rail && !(limits.start && limits.end) && <>

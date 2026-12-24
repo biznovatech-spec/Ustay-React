@@ -63,7 +63,7 @@ describe('la cabecera de puntos', () => {
     const abrir = vi.fn();
     render(<PointsHeader saldo={saldo} abrir={abrir} />);
 
-    expect(screen.getByText('1130')).toBeInTheDocument();
+    expect(screen.getByText('1,130')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Recargar puntos/ }));
     expect(abrir).toHaveBeenCalledWith('recargar');
 

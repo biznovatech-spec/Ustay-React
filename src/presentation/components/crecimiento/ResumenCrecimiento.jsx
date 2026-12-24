@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { FiChevronRight } from 'react-icons/fi';
 import { obtenerRecorrido, obtenerSedes } from '@/infrastructure/services/crecimiento.service';
+import { SkeletonFilas } from '@/presentation/components/common/skeleton';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
 import { diaDePeru, haceDias } from '@/shared/fechas';
 
@@ -15,7 +16,7 @@ const periodo = () => ({ desde: haceDias(DIAS - 1), hasta: diaDePeru(new Date())
 function Estado({ consulta }) {
   return consulta.error
     ? <p role="alert">No se pudo cargar. <button type="button" className="underline" onClick={consulta.recargar}>Reintentar</button></p>
-    : <p role="status">Cargando…</p>;
+    : <SkeletonFilas label="Cargando" filas={4} alto="h-6" />;
 }
 
 const Titulo = ({ children }) => <h2><Link to={RUTA}>{children}<FiChevronRight aria-hidden="true" /></Link></h2>;

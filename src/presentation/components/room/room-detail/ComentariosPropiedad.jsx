@@ -1,3 +1,4 @@
+import { SkeletonFilas } from '@/presentation/components/common/skeleton';
 import Opinion from './Opinion';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -62,10 +63,10 @@ export default function ComentariosPropiedad({ id, puedeComentar }) {
     </form>}
     {estado.aviso && <p role="status">{t('comentarios.' + estado.aviso)}</p>}
     {estado.error && <p role="alert" className="text-red-700">{traducirError(estado.error)}</p>}
-    {cargando && <p role="status">{t('comentarios.cargando')}</p>}
+    {cargando && !datos && <SkeletonFilas label={t('comentarios.cargando')} filas={2} alto="h-20" />}
     {error && <button type="button" onClick={recargar}>{t('comentarios.error')}</button>}
     {!cargando && !error && !datos?.items.length && <p>{t('comentarios.vacio')}</p>}
-    <ul className="room-posts">{datos?.items.map(item => <li key={item.comentario_id}>
+    <ul className="room-posts entra">{datos?.items.map(item => <li key={item.comentario_id}>
       <Opinion item={item} />
       {puedeComentar && propio !== item.comentario_id && <button type="button" className="mt-2 text-sm underline" onClick={() => reportar(item.comentario_id)}>{t('comentarios.reportar')}</button>}
       {puedeComentar && reporte === item.comentario_id && <form onSubmit={e => enviar(e, item.comentario_id)} className="mt-2 space-y-2">

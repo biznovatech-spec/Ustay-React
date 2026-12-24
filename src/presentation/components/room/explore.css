@@ -270,6 +270,8 @@ body:has(.explore) { background: var(--page-bg); }
 }
 .explore-info div { gap: 4px; min-height: 32px; padding-right: 36px; flex-wrap: wrap; }
 .explore-info strong { color: var(--ink); font-size: var(--t-texto); font-weight: 600; }
+.room-cerca { display: flex; align-items: center; gap: 7px; font-size: var(--t-nota); color: var(--suave); }
+.room-cerca svg { flex-shrink: 0; font-size: var(--t-texto); color: var(--tinta); }
 .explore-info .explore-services { gap: 10px; min-height: 20px; margin-top: 6px; font-size: var(--t-texto); }
 .explore-photo b { position: absolute; top: 58px; left: 12px; background: var(--surface-bg); padding: 4px 8px; font-size: var(--t-nota); border-radius: var(--r1); }
 .explore-card[data-cerrado] .explore-photo img { filter: grayscale(1); opacity: .55; }

@@ -1,6 +1,7 @@
 import { FiArrowDownLeft, FiArrowUpRight, FiInbox } from 'react-icons/fi';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import Paginator from '@/presentation/components/common/Paginator';
+import { SkeletonFilas } from '@/presentation/components/common/skeleton';
 import '../ims.css';
 
 const dia = (valor) => valor.slice(0, 10).split('-').reverse().join('/');
@@ -16,7 +17,7 @@ const SIN_ACREDITAR = { Pendiente: 'Por confirmar', Rechazada: 'Rechazada' };
 export default function HistoryModal({ consultar, recargas = false }) {
   const { datos, cargando, error, recargar, paginacion, irAPagina } = usePaginado(consultar, { porPagina: 8, desplazar: false });
 
-  if (cargando) return <p role="status" className="ims-modal-vacio">Cargando movimientos…</p>;
+  if (cargando) return <SkeletonFilas label="Cargando movimientos" filas={4} />;
   if (error) {
     return (
       <div className="ims-modal-vacio">

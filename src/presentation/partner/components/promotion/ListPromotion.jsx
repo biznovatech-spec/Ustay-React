@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Paginator from '@/presentation/components/common/Paginator';
+import { SkeletonFilas } from '@/presentation/components/common/skeleton';
 import { useSaldoPuntos } from '@/presentation/hooks/useSaldoPuntos';
 import PointsHeader from '../PointsHeader';
 import SidebarRight from './SidebarRight';
@@ -30,7 +31,7 @@ export default function ListPromotion() {
     {aviso && <p role="status" className={'rounded-2xl p-4 ' + (aviso.pendiente ? 'bg-papel text-teja-oscura' : 'bg-arena text-verde')}>{aviso.mensaje}</p>}
     <section className="ims-superficie overflow-hidden px-4 pb-4 sm:px-7">
       <PromotionFilters aplicar={aplicar} />
-      {cargando ? <p role="status" className="p-10 text-center">Cargando anuncios…</p>
+      {cargando ? <SkeletonFilas label="Cargando anuncios" filas={5} className="py-6" />
         : error ? <p role="alert" className="p-8 text-center">No se pudieron cargar tus anuncios. <button onClick={recargar} className="underline">Reintentar</button></p>
         : !datos?.cuartos.length ? <p className="p-10 text-center">{Object.keys(filtros).length ? 'No hay anuncios con esos filtros.' : 'Aún no tienes cuartos para promocionar.'}</p>
         : <>
