@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -18,7 +19,7 @@ it('el partner adjunta un comprobante por el total fijo del mes cerrado', async 
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ fillRect:vi.fn(), drawImage:vi.fn() });
   vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(imagen);
   try {
-    render(<ComisionesDirectas />);
+    render(<MemoryRouter><ComisionesDirectas /></MemoryRouter>);
     await user.click(screen.getByText('Consultar comisiones mensuales'));
     await user.click(await screen.findByText('Vencida', {selector:'span'}));
     expect(screen.getByText('Estudiante Demo')).toBeVisible();
@@ -35,7 +36,7 @@ it.each([true,false])('administración revisa la imagen antes de decidir %s', as
   const user = userEvent.setup();
   listarLiquidaciones.mockResolvedValue({ meses:[pendiente] });
   comprobanteMensual.mockResolvedValue({ imagen });
-  render(<ComisionesDirectas admin />);
+  render(<MemoryRouter><ComisionesDirectas admin /></MemoryRouter>);
   await user.click(await screen.findByText('En revisión',{selector:'span'}));
   expect(screen.queryByText('Marcar como pagada')).toBeNull();
   await user.click(screen.getByText('Ver captura'));

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { regionActiva } from '@/i18n';
 import { listarLiquidaciones, comprobanteMensual, pagarComisiones, resolverLiquidacion } from '@/infrastructure/services/pago-directo.service';
@@ -95,7 +96,14 @@ function Periodo({ fila, admin, destino, actualizar }) {
 
 export default function ComisionesDirectas({ admin = false }) {
   const { t } = useTranslation();
-  const [abierto, abrir] = useState(admin);
+  const { hash, key } = useLocation();
+  const [abierto, abrir] = useState(admin || hash === '#comisiones');
+  useEffect(() => {
+    if (hash === '#comisiones') {
+      abrir(true);
+      document.getElementById('comisiones')?.scrollIntoView?.({ block:'start' });
+    }
+  },[hash,key]);
   const [version, cambiar] = useState(0);
   const [datos, cargar] = useState(null);
   const [error, avisar] = useState('');
@@ -109,11 +117,11 @@ export default function ComisionesDirectas({ admin = false }) {
       if (activo) { cargar(res); avisar(''); }
     }).catch(e => { if (activo) avisar(e.message); });
     return () => { activo = false; };
-  }, [admin,abierto,version]);
+  }, [admin,abierto,version,key]);
   const filas = (datos?.meses || []).filter(m => !admin ||
     (m.partner+' '+m.partner_id).toLowerCase().includes(busqueda.toLowerCase().trim()));
   const visibles = filas.filter(m => !estado || m.estado === estado);
-  return <section aria-label={t('directos.comisiones')} className="my-4 space-y-4">
+  return <section id="comisiones" aria-label={t('directos.comisiones')} className="my-4 space-y-4">
     {!admin && <button type="button" className={boton} aria-expanded={abierto} onClick={() => abrir(!abierto)}>{t('directos.comisiones')}</button>}
     {abierto && <>
       <div className="flex flex-wrap gap-3">

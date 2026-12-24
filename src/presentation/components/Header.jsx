@@ -1,3 +1,4 @@
+import Avisos from '@/presentation/components/pagos/Avisos';
 import { Button } from '@/presentation/components/common/Button'
 import ModalLogin from './ModalLogin'
 import './hero.css'
@@ -266,6 +267,7 @@ export default function Header() {
               <div className="stay-account">
                 {isAuthenticated ? (
                   <>
+                  {(user?.usuario_id || user?.id) && [1,2,3].includes(user.rol_id) && <Avisos key={user.usuario_id || user.id} />}
                   <button className="stay-profile" aria-expanded={menu === 'perfil'}
                       onClick={event => { event.stopPropagation(); alternar('perfil') }}>
                       <span className="stay-name">{user.nombre}</span>

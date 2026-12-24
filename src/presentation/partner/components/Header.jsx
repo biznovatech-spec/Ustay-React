@@ -1,3 +1,4 @@
+import Avisos from '@/presentation/components/pagos/Avisos';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -127,6 +128,7 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
           {!resultados.length && <p role="status">Sin resultados</p>}
         </div>}
       </form>
+      {(user?.usuario_id || user?.id) && [1,2,3].includes(user.rol_id) && <Avisos key={user.usuario_id || user.id} />}
       <button type="button" className="ims-correo" aria-label="Mensajes" aria-expanded={abierto}
         onClick={() => { cerrar(); setAbierto(!abierto); }}>
         <FiMail aria-hidden />
