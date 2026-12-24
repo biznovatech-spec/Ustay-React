@@ -794,6 +794,7 @@
     "cuarto": "Room {{numero}}",
     "sinLeer": "{{total}} unread",
     "solicitud": "Booking request",
+    "retirarSolicitud": "Withdraw request",
     "reserva": {
       "Pendiente": {
         "mio": "You asked to book this room. The owner still needs to reply.",
@@ -808,8 +809,8 @@
         "suyo": "You declined the booking."
       },
       "Cancelada": {
-        "mio": "The booking was cancelled and the room is listed again.",
-        "suyo": "You released the room: it is listed again."
+        "mio": "The request or booking was cancelled.",
+        "suyo": "The request or booking was cancelled."
       }
     },
     "aceptar": "Accept",

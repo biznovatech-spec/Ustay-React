@@ -271,6 +271,24 @@ describe('reservar el cuarto desde el chat', () => {
     expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
   });
 
+  it('permite retirar una solicitud propia y volver a solicitar el cuarto', async () => {
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, reserva_estado: 'Pendiente' }] });
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, TARJETA] });
+    chat.retirarSolicitud.mockImplementation(async () => {
+      chat.fetchConversaciones.mockResolvedValue({ conversaciones: [CONVERSACION] });
+      return { reserva: { reserva_id: 8, estado: 'Cancelada' } };
+    });
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+
+    await usuario.click(screen.getByRole('button', { name: 'Retirar solicitud' }));
+    expect(chat.retirarSolicitud).toHaveBeenCalledWith(8);
+    expect(await screen.findByText('La solicitud o reserva fue cancelada.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Reservar cuarto' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retirar solicitud' })).not.toBeInTheDocument();
+  });
+
   it('el dueno acepta desde la tarjeta y el cuarto queda reservado', async () => {
     sesion = { isAuthenticated: true, usuarioId: 2 };
     chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, soy_dueno: true, reserva_estado: 'Pendiente' }] });
@@ -282,6 +300,7 @@ describe('reservar el cuarto desde el chat', () => {
     await usuario.click(await screen.findByRole('button', { name: /Lucia Ramos/ }));
     await screen.findByText('Solicitud de reserva');
 
+    expect(screen.queryByRole('button', { name: 'Retirar solicitud' })).not.toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Aceptar' }));
     await waitFor(() => expect(chat.responderReserva).toHaveBeenCalledWith(8, true));
     await waitFor(() => expect(screen.getByText(/salió del catálogo/i)).toBeInTheDocument());

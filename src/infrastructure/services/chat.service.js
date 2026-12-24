@@ -21,6 +21,9 @@ export const pedirReserva = (conversacionId) =>
 export const responderReserva = (reservaId, acepta) =>
   api.post('/chat/reservas/' + reservaId + '/respuesta', { acepta }, { auth: true });
 
+export const retirarSolicitud = (reservaId) =>
+  api.post('/chat/reservas/' + reservaId + '/retirar', {}, { auth: true });
+
 export const liberarReserva = (reservaId) =>
   api.post('/chat/reservas/' + reservaId + '/liberar', {}, { auth: true });
 

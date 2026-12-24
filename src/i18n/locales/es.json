@@ -794,6 +794,7 @@
     "cuarto": "Cuarto {{numero}}",
     "sinLeer": "{{total}} sin leer",
     "solicitud": "Solicitud de reserva",
+    "retirarSolicitud": "Retirar solicitud",
     "reserva": {
       "Pendiente": {
         "mio": "Pediste reservar este cuarto. Falta que el propietario responda.",
@@ -808,8 +809,8 @@
         "suyo": "Rechazaste la reserva."
       },
       "Cancelada": {
-        "mio": "La reserva se canceló y el cuarto volvió al catálogo.",
-        "suyo": "Liberaste el cuarto: vuelve al catálogo."
+        "mio": "La solicitud o reserva fue cancelada.",
+        "suyo": "La solicitud o reserva fue cancelada."
       }
     },
     "aceptar": "Aceptar",

@@ -49,12 +49,21 @@ function Lista({ conversaciones, verConversacion }) {
 
 const ESTADOS_RESERVA = ['Pendiente', 'Aceptada', 'Rechazada', 'Cancelada'];
 
-function TarjetaReserva({ mensaje, esMio, responder }) {
+function TarjetaReserva({ mensaje, esMio, responder, retirar }) {
   const { t } = useTranslation();
+  const [retirando, setRetirando] = useState(false);
   const estado = mensaje.reserva_estado || 'Pendiente';
   const copia = ESTADOS_RESERVA.includes(estado) ? estado : 'Pendiente';
   // el dueno es quien no pidio la reserva: a el le toca decidir
   const decido = !esMio && estado === 'Pendiente';
+  async function retirarPendiente() {
+    setRetirando(true);
+    try {
+      await retirar(mensaje.reserva_id);
+    } finally {
+      setRetirando(false);
+    }
+  }
   return (
     <div className={'chat-reserva chat-reserva-' + estado.toLowerCase()}>
       <p className="chat-reserva-titulo">{t('chat.solicitud')}</p>
@@ -69,12 +78,19 @@ function TarjetaReserva({ mensaje, esMio, responder }) {
           </button>
         </div>
       )}
+      {esMio && estado === 'Pendiente' && (
+        <div className="chat-reserva-acciones">
+          <button type="button" className="chat-reserva-no" disabled={retirando} onClick={retirarPendiente}>
+            {t('chat.retirarSolicitud')}
+          </button>
+        </div>
+      )}
       <time dateTime={mensaje.fecha_envio}>{hora(mensaje.fecha_envio)}</time>
     </div>
   );
 }
 
-function Hilo({ mensajes, usuarioId, responder }) {
+function Hilo({ mensajes, usuarioId, responder, retirar }) {
   const { t } = useTranslation();
   const fondo = useRef(null);
   useEffect(() => { fondo.current?.scrollIntoView({ block: 'end' }); }, [mensajes.length]);
@@ -94,7 +110,7 @@ function Hilo({ mensajes, usuarioId, responder }) {
           <div key={m.mensaje_id} className="contents">
             {cambia && <p className="chat-dia">{suDia}</p>}
             {m.tipo === 'reserva'
-              ? <TarjetaReserva mensaje={m} esMio={m.autor_id === usuarioId} responder={responder} />
+              ? <TarjetaReserva mensaje={m} esMio={m.autor_id === usuarioId} responder={responder} retirar={retirar} />
               : (
                 <div className={'chat-globo ' + (m.autor_id === usuarioId ? 'chat-mio' : 'chat-suyo')}>
                   {m.texto}
@@ -112,7 +128,7 @@ function Hilo({ mensajes, usuarioId, responder }) {
 export default function ChatWidget({ ocultarBoton = false }) {
   const { t } = useTranslation();
   const { isAuthenticated, usuarioId } = useAuth();
-  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, reservar, responder, verConversacion, enviar, volver } = useChat();
+  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, reservar, responder, retirar, verConversacion, enviar, volver } = useChat();
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -173,7 +189,7 @@ export default function ChatWidget({ ocultarBoton = false }) {
         {preparando || cargandoHilo
           ? <div className="chat-espera" role="status" aria-label={t('chat.abriendoHilo')}><span /><span /><span /></div>
           : activa
-            ? <Hilo mensajes={mensajes} usuarioId={usuarioId} responder={responder} />
+            ? <Hilo mensajes={mensajes} usuarioId={usuarioId} responder={responder} retirar={retirar} />
             : <Lista conversaciones={conversaciones} verConversacion={verConversacion} />}
       </div>
 

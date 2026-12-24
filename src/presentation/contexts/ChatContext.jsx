@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   abrirConversacion, escucharChat, fetchConversaciones, fetchMensajes,
-  enviarMensaje, marcarLeidos, pedirReserva, responderReserva,
+  enviarMensaje, marcarLeidos, pedirReserva, responderReserva, retirarSolicitud,
 } from '@/infrastructure/services/chat.service';
 import { useAuth } from './AuthContext';
 
@@ -91,6 +91,16 @@ export function ChatProvider({ children }) {
     }
   }, [recargarLista]);
 
+  const retirar = useCallback(async (reservaId) => {
+    setError('');
+    try {
+      const { reserva } = await retirarSolicitud(reservaId);
+      cambiarReserva(reserva);
+    } catch (fallo) {
+      setError(fallo.message);
+    }
+  }, [cambiarReserva]);
+
   const responder = useCallback(async (reservaId, acepta) => {
     setError('');
     try {
@@ -152,9 +162,9 @@ export function ChatProvider({ children }) {
     abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error,
     preparando,
     cargandoHilo,
-    reservar, responder,
+    reservar, responder, retirar,
     verConversacion, escribirSobreCuarto, enviar, volver: () => cambiarActiva(null),
-  }), [abierto, preparando, cargandoHilo, reservar, responder, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, escribirSobreCuarto, enviar, cambiarActiva]);
+  }), [abierto, preparando, cargandoHilo, reservar, responder, retirar, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, escribirSobreCuarto, enviar, cambiarActiva]);
 
   return <ChatContext.Provider value={valor}>{children}</ChatContext.Provider>;
 }
