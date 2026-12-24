@@ -1,4 +1,22 @@
 {
+  "contrato": {
+    "titulo": "Draft agreement",
+    "abrir": "View draft agreement",
+    "cerrar": "Hide draft",
+    "cargando": "Loading draft…",
+    "error": "Could not open the draft. Try again.",
+    "reserva": "Booking",
+    "fecha": "Accepted on",
+    "estudiante": "Student",
+    "partner": "Property partner",
+    "cuarto": "Room",
+    "propiedad": "Property",
+    "direccion": "Address",
+    "precio": "Price",
+    "periodo": "Billing period",
+    "sinDato": "To be agreed",
+    "pendientes": "Both parties still need to review rental dates, deposit and terms. Unsigned draft."
+  },
   "geo": {
     "rango3000": "Nearby",
     "rango1000": "Close",

@@ -1,4 +1,22 @@
 {
+  "contrato": {
+    "titulo": "Minuta do contrato",
+    "abrir": "Ver minuta do contrato",
+    "cerrar": "Ocultar minuta",
+    "cargando": "Carregando minuta…",
+    "error": "Não foi possível abrir a minuta. Tente novamente.",
+    "reserva": "Reserva",
+    "fecha": "Data de aceitação",
+    "estudiante": "Estudante",
+    "partner": "Parceiro",
+    "cuarto": "Quarto",
+    "propiedad": "Propriedade",
+    "direccion": "Endereço",
+    "precio": "Preço",
+    "periodo": "Período",
+    "sinDato": "A definir",
+    "pendientes": "As partes ainda precisam revisar as datas do aluguel, o depósito e as condições. Minuta sem assinatura."
+  },
   "geo": {
     "rango3000": "Nos arredores",
     "rango1000": "Perto",

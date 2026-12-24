@@ -1,4 +1,22 @@
 {
+  "contrato": {
+    "titulo": "Borrador de contrato",
+    "abrir": "Ver borrador de contrato",
+    "cerrar": "Ocultar borrador",
+    "cargando": "Cargando borrador…",
+    "error": "No se pudo abrir el borrador. Intenta de nuevo.",
+    "reserva": "Reserva",
+    "fecha": "Fecha de aceptación",
+    "estudiante": "Estudiante",
+    "partner": "Partner",
+    "cuarto": "Cuarto",
+    "propiedad": "Propiedad",
+    "direccion": "Dirección",
+    "precio": "Precio",
+    "periodo": "Periodo",
+    "sinDato": "Por definir",
+    "pendientes": "Pendiente de revisión por ambas partes: fechas del alquiler, depósito y condiciones. Borrador sin firma."
+  },
   "geo": {
     "rango3000": "En los alrededores",
     "rango1000": "Cerca",

@@ -84,3 +84,6 @@ export const escucharChat = (alLlegar, alCambiarEstado) => {
   leer();
   return () => { vivo = false; control.abort(); };
 };
+
+export const abrirBorradorContrato = (reservaId) =>
+  api.post('/chat/reservas/' + reservaId + '/contrato', {}, { auth: true });

@@ -307,6 +307,28 @@ describe('reservar el cuarto desde el chat', () => {
     expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
   });
 
+  it.each([5, 2])('la parte %s puede revisar el borrador de la reserva aceptada', async (usuarioId) => {
+    sesion = { isAuthenticated: true, usuarioId };
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, { ...TARJETA, reserva_estado: 'Aceptada' }] });
+    chat.abrirBorradorContrato.mockResolvedValue({
+      borrador: {
+        reserva_id: 8,
+        datos: { estudiante: 'Diego Prueba', partner: 'Lucía Prueba', cuarto: 'Suite de prueba',
+          precio: 700, moneda: 'PEN', periodo: 'Mensual', aceptada_en: '2026-12-15T16:00:00Z' },
+      },
+    });
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+
+    await usuario.click(screen.getByRole('button', { name: 'Ver borrador de contrato' }));
+    expect(chat.abrirBorradorContrato).toHaveBeenCalledWith(8);
+    expect(await screen.findByText('Diego Prueba')).toBeVisible();
+    expect(screen.getByText('Lucía Prueba')).toBeVisible();
+    await usuario.click(screen.getByRole('button', { name: 'Ocultar borrador' }));
+    expect(screen.getByText('Diego Prueba')).not.toBeVisible();
+  });
+
   it('la respuesta del dueno llega sin recargar', async () => {
     chat.fetchMensajes.mockResolvedValue({ mensajes: [TARJETA] });
     const usuario = userEvent.setup();

@@ -7,6 +7,7 @@ import { Avatar } from '@/presentation/components/common/Avatar';
 import { regionActiva } from '@/i18n';
 import { traducirError } from '@/shared/errores';
 import { fotoPublica } from '@/shared/fotos';
+import BorradorContrato from './BorradorContrato';
 import './chat.css';
 
 const hora = (valor) =>
@@ -85,6 +86,7 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar }) {
           </button>
         </div>
       )}
+      {estado === 'Aceptada' && <BorradorContrato reservaId={mensaje.reserva_id} />}
       <time dateTime={mensaje.fecha_envio}>{hora(mensaje.fecha_envio)}</time>
     </div>
   );
