@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Skeleton, SkeletonArea } from './skeleton';
 
-// mientras se baja una pantalla
+// mientras se baja una pantalla. Ocupa el alto entero para que el pie no salte cuando llega
 export default function PaginaCargando() {
   const { t } = useTranslation();
-  return <div className="mx-auto w-full max-w-5xl px-6 py-24">
+  return <div className="mx-auto min-h-screen w-full max-w-5xl px-6 py-24">
     <SkeletonArea label={t('comun.cargando')}>
       <div className="grid gap-5">
         <Skeleton className="h-10 w-2/5" />

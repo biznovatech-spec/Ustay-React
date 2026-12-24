@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiArrowUpRight, FiMapPin } from 'react-icons/fi';
 import { api } from '@/infrastructure/http';
+import { useTitulo } from '@/presentation/hooks/useTitulo';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
 import ImageGallery from '@/presentation/components/common/ImageCarousel';
 import { PropertyDetailSkeleton } from '@/presentation/components/common/skeleton';
@@ -27,6 +28,10 @@ export default function CasaPublica() {
     <FiArrowLeft />{t(cuartoOrigen ? 'casa.volver' : 'casa.explorar')}
   </Link>;
 
+  const casa = datos?.propiedad;
+  const titulo = casa && (casa.nombre || (casa.zona ? t('casa.enZona', { zona: casa.zona }) : t('cuartos.infoCasa')));
+  useTitulo(titulo);
+
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
 
   if (cargando) return <PropertyDetailSkeleton label={t('casa.cargando')} />;
@@ -37,7 +42,6 @@ export default function CasaPublica() {
   </main>;
 
   const { propiedad, cuartos } = datos;
-  const titulo = propiedad.nombre || (propiedad.zona ? t('casa.enZona', { zona: propiedad.zona }) : t('cuartos.infoCasa'));
 
   return <main className="room-page casa-publica">
     {volver}

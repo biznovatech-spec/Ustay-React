@@ -1,19 +1,25 @@
 import PaginaCargando from '@/presentation/components/common/PaginaCargando';
 import './App.css';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 const Modelo = lazy(() => import('./presentation/modelo/Contenido'));
 const rutasModelo = ["/legal/terms", "/legal/privacy", "/legal/cookies", "/faq", "/sitemap", "/complaints", "/safety", "/legal/partner-terms", "/legal/advertising", "/legal/refunds", "/contact", "/legal/community", "/legal/listings", "/legal/reservations", "/legal/payments"];
 import { ROLES } from './shared/roles';
-import PartnerPublico from './presentation/pages/PartnerPublico';
+import { tituloDe } from './shared/titulos';
+import { useTitulo } from '@/presentation/hooks/useTitulo';
+import { useTranslation } from 'react-i18next';
+// las paginas que mas se abren despues de la primera: se adelantan cuando el navegador descansa
+const traerPortada = () => import('./presentation/pages/HomePage');
+const traerCuartos = () => import('./presentation/pages/RoomPage');
+const PartnerPublico = lazy(() => import('./presentation/pages/PartnerPublico'));
 const BecomePartner = lazy(() => import('./presentation/pages/BecomePartner'));
-import HomePage from './presentation/pages/HomePage';
+const HomePage = lazy(traerPortada);
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import RoomPage from './presentation/pages/RoomPage';
-import FavoritePage from './presentation/pages/FavoritePage';
+const RoomPage = lazy(traerCuartos);
+const FavoritePage = lazy(() => import('./presentation/pages/FavoritePage'));
 import Header from './presentation/components/Header';
 import Footer from './presentation/components/Footer';
 import BackToTop from './presentation/components/BackToTop';
-import Error404Page from './presentation/pages/Error404Page';
+const Error404Page = lazy(() => import('./presentation/pages/Error404Page'));
 import { AuthProvider, useAuth } from '@/presentation/contexts/AuthContext';
 import { FavoritesProvider } from '@/presentation/contexts/FavoritesContext';
 import { ChatProvider } from '@/presentation/contexts/ChatContext';
@@ -24,7 +30,7 @@ const Error404PageIMS = lazy(() => import('./presentation/partner/pages/Error404
 const PartnerHeader = lazy(() => import('./presentation/partner/components/Header'));
 const Dashboard = lazy(() => import('@/presentation/partner/content/DashboardContent'));
 const Property = lazy(() => import('@/presentation/partner/content/PropertyContent'));
-import Room from '@/presentation/partner/content/RoomContent';
+const Room = lazy(() => import('@/presentation/partner/content/RoomContent'));
 const Promotion = lazy(() => import('@/presentation/partner/content/PromotionContent'));
 const Support = lazy(() => import('@/presentation/partner/content/SupportContent'));
 const EditProperty = lazy(() => import('@/presentation/partner/components/property/EditProperty'));
@@ -52,9 +58,19 @@ const HelpCenter = lazy(() => import('./presentation/components/profile/HelpCent
 function AppContent() {
   const { user, loading } = useAuth();
   const location = useLocation();
+  const { t } = useTranslation();
+  const titulo = tituloDe(location.pathname);
+  useTitulo(titulo && t(titulo));
 
-  // Mantener el borrador y los archivos locales mientras se valida la nueva sesión.
-  if (loading && !/^\/ascendPartner\/?$/.test(location.pathname)) return null;
+  useEffect(() => {
+    if (navigator.connection?.saveData) return;
+    const reloj = setTimeout(() => { traerCuartos(); traerPortada(); }, 4000);
+    return () => clearTimeout(reloj);
+  }, []);
+
+  // los paneles y el perfil esperan a que el servidor confirme quien es. Lo publico se ve igual para
+  // todos y no espera: tampoco se pierde lo escrito en la solicitud de partner al validar la sesion
+  if (loading && /^\/(IMS|profile)(\/|$)/.test(location.pathname)) return <PaginaCargando />;
 
   const rolId = user?.rol_id;
   const path = location.pathname;

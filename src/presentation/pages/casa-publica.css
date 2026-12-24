@@ -1,7 +1,7 @@
 .casa-publica { padding-top: 32px; }
 .casa-publica .room-gallery .room-cover { min-height: clamp(280px, 39vw, 560px); }
 .casa-publica .room-gallery[data-count="1"] { grid-template-columns: 1fr; }
-.casa-cuartos { text-align: left; }
+.room-host.casa-cuartos { text-align: left; }
 .casa-cuartos h2 { margin-bottom: 18px; }
 .casa-cuartos li + li { margin-top: 8px; }
 .casa-cuartos a { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 12px; align-items: center; border-radius: var(--r2); padding: 8px; background: var(--panel-bg); }

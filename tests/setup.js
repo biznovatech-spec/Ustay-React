@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest';
-import { cambiarIdioma } from '@/i18n';
+import i18n, { IDIOMAS, cambiarIdioma, idiomaListo } from '@/i18n';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
 // las pruebas se escribieron en espanol: el idioma se fija antes de montar nada
-cambiarIdioma('es');
+// con los tres cargados, cambiar de idioma es inmediato
+await idiomaListo;
+await i18n.loadLanguages(IDIOMAS.map(({ codigo }) => codigo));
+await cambiarIdioma('es');
 
 // el segundo por defecto de findBy se queda corto con 51 archivos montandose a la vez
 configure({ asyncUtilTimeout: 5000 });

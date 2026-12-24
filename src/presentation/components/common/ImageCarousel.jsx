@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiGrid, FiX } from 'react-icons/fi';
+import Foto from './Foto';
 import { FOTO_POR_DEFECTO, fotoPublica, esMuestra } from '@/shared/fotos';
 
 export default function ImageGallery({ cuarto, children, precio }) {
@@ -23,7 +24,8 @@ export default function ImageGallery({ cuarto, children, precio }) {
   const foto = i => (
     <button className="room-shot" type="button" onClick={() => abrir(i)}
       aria-label={t('cuartos.foto', { numero: i + 1 })} key={i}>
-      <img src={fotos[i]} alt="" onError={reemplazar} fetchPriority={i === 0 ? 'high' : 'auto'} />
+      <Foto src={fotos[i]} alt="" onError={reemplazar} fetchPriority={i === 0 ? 'high' : 'auto'}
+        sizes={i === 0 ? '(max-width: 700px) 92vw, 60vw' : '(max-width: 700px) 33vw, 36vw'} />
       {i === 1 && total > 2 && meta[i]?.ambiente && <span className="ambiente-foto">{meta[i].ambiente}</span>}
       {i === 1 && <FiArrowUpRight className="room-expand" />}
       {(i === 3 || (i === 1 && total === 2) || (i === 2 && total === 3)) &&
@@ -46,10 +48,10 @@ export default function ImageGallery({ cuarto, children, precio }) {
           if (e.key === 'ArrowLeft') mover(-1);
         }}>
         <div className="room-viewer-ambient" aria-hidden="true">
-          <img src={fotos[indice]} alt="" onError={reemplazar} />
+          <img src={fotos[indice]} alt="" loading="lazy" onError={reemplazar} />
         </div>
         <button type="button" aria-label={t('detalle.cerrar')} onClick={() => dialog.current.close()}><FiX /></button>
-        <img className="room-viewer-photo" src={fotos[indice]} onError={reemplazar} alt={pie || t('cuartos.foto', { numero: indice + 1 })} />
+        <img className="room-viewer-photo" loading="lazy" src={fotos[indice]} onError={reemplazar} alt={pie || t('cuartos.foto', { numero: indice + 1 })} />
         {pie && <span className="pie-foto" aria-live="polite">{pie}</span>}
         <div className="room-viewer-nav">
           {total > 1 && <button aria-label={t('cuartos.fotoAnterior')} onClick={() => mover(-1)}><FiChevronLeft /></button>}

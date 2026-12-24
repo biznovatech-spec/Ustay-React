@@ -1,3 +1,4 @@
+import { useTitulo } from '@/presentation/hooks/useTitulo';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -80,12 +81,10 @@ export default function Contenido({ ruta }) {
   const { hash } = useLocation();
   const { titulo, inicio, secciones } = paginas[ruta];
   const Icono = ruta === '/safety' ? FiShield : ruta === '/faq' ? FiHelpCircle : FiFileText;
+  useTitulo(titulo);
   useEffect(() => {
-    const original = document.title;
-    document.title = titulo + ' · Viveaca';
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
-    return () => { document.title = original; };
   }, [hash, titulo]);
   const indice = <nav aria-label="En esta página" className="flex flex-col gap-1">
     {secciones.map(({ nombre }, i) => <a key={nombre} href={'#tema-' + i} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-orange-50 hover:text-orange-900">{nombre}</a>)}

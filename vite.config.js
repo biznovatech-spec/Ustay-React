@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import tailwindcss from '@tailwindcss/vite'
+import adelanto from './vite.adelanto.js'
 import { fileURLToPath } from 'url'
 import { createHash } from 'node:crypto'
 import { platform, tmpdir } from 'node:os'
@@ -16,7 +17,18 @@ export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     tailwindcss(),
+    adelanto(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // las piezas que usan varias pantallas van juntas: decenas de archivos diminutos tardan mas que uno
+        codeSplitting: {
+          groups: [{ name: 'comun', test: /[\\/](src|react-icons)[\\/](?!.*(locales|\.css$))/, minShareCount: 3 }],
+        },
+      },
+    },
+  },
   server: { 
     host: true,
   },

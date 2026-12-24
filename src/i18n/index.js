@@ -2,10 +2,6 @@ import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import DetectorDeIdioma from 'i18next-browser-languagedetector';
 
-import es from './locales/es.json';
-import en from './locales/en.json';
-import pt from './locales/pt.json';
-
 // la clave donde se guarda el idioma elegido en este navegador
 export const CLAVE_IDIOMA = 'ustay:idioma';
 
@@ -20,11 +16,20 @@ i18next.on('languageChanged', () => {
   document.documentElement.lang = i18next.resolvedLanguage;
 });
 
-i18next
+// cada idioma es un archivo aparte: baja el que se usa y el español, que es el respaldo
+const diccionarios = {
+  type: 'backend',
+  read: (codigo, _espacio, listo) =>
+    import(`./locales/${codigo}.json`).then((modulo) => listo(null, modulo.default), (error) => listo(error, null)),
+};
+
+// se resuelve cuando ya hay textos que mostrar
+export const idiomaListo = i18next
   .use(DetectorDeIdioma)
+  .use(diccionarios)
   .use(initReactI18next)
   .init({
-    resources: { es: { traduccion: es }, en: { traduccion: en }, pt: { traduccion: pt } },
+    ns: 'traduccion',
     defaultNS: 'traduccion',
     fallbackLng: 'es',
     supportedLngs: IDIOMAS.map(({ codigo }) => codigo),
@@ -38,9 +43,7 @@ i18next
     interpolation: { escapeValue: false },
   });
 
-export const cambiarIdioma = (codigo) => {
-  i18next.changeLanguage(codigo);
-};
+export const cambiarIdioma = (codigo) => i18next.changeLanguage(codigo);
 
 // la region con la que se escriben las fechas en el idioma activo
 export const regionActiva = () =>

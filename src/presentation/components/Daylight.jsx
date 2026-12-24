@@ -5,8 +5,17 @@ import dawn from '../assets/cycle-dawn.webp'
 import sunrise from '../assets/cycle-sunrise.webp'
 import day from '../assets/cycle-day.webp'
 import sunset from '../assets/cycle-sunset.webp'
+import nightM from '../assets/cycle-night-m.webp'
+import dawnM from '../assets/cycle-dawn-m.webp'
+import sunriseM from '../assets/cycle-sunrise-m.webp'
+import dayM from '../assets/cycle-day-m.webp'
+import sunsetM from '../assets/cycle-sunset-m.webp'
 
-import { localFrame } from './daylightTime'
+// en el celular basta la mitad de ancho. vite.adelanto.js pide la misma imagen antes de que esto cargue
+const escenas = { night, dawn, sunrise, day, sunset }
+const pequenas = { [night]: nightM, [dawn]: dawnM, [sunrise]: sunriseM, [day]: dayM, [sunset]: sunsetM }
+
+import { escena, localFrame } from './daylightTime'
 
 function introStart(target, preview, introSeconds) {
   return preview ? 0 : Math.max(0, target - introSeconds)
@@ -21,11 +30,7 @@ function initialPoster(preview, introSeconds, posters) {
     if (start < 3 || start >= 17) return posters.night
     return start < 6.5 || start >= 13 ? posters.golden : posters.day
   }
-  if (start < 2 || start >= 18) return night
-  if (start < 5.6 || start >= 15.4) return dawn
-  if (start < 7.3) return sunrise
-  if (start < 13.5) return day
-  return sunset
+  return escenas[escena(start)]
 }
 
 function reveal(event) {
@@ -99,10 +104,16 @@ export default function Daylight({ introSeconds = 5, src = cycleUrl, posters }) 
     video.addEventListener('ended', sync)
     document.addEventListener('visibilitychange', resume)
     motion.addEventListener('change', start)
-    video.src = src
+    // el video pesa 7 MB: espera a que la pagina este lista, y con señal lenta o ahorro de datos queda la imagen
+    const red = navigator.connection
+    const ligera = red?.saveData || /2g|3g/.test(red?.effectiveType) || red?.downlink < 3
+    const pedir = () => { if (!disposed && !ligera) video.src = src }
+    if (document.readyState === 'complete') pedir()
+    else window.addEventListener('load', pedir, { once: true })
 
     return () => {
       disposed = true
+      window.removeEventListener('load', pedir)
       clearInterval(timer)
       video.removeEventListener('loadedmetadata', start)
       cancelAnimationFrame(frame)
@@ -116,7 +127,8 @@ export default function Daylight({ introSeconds = 5, src = cycleUrl, posters }) 
 
   return (
     <>
-      <img className="scene-poster" src={poster} alt="" fetchPriority="high" />
+      <img className="scene-poster" srcSet={pequenas[poster] && `${pequenas[poster]} 860w, ${poster} 1312w`}
+        sizes={pequenas[poster] && '(max-width: 700px) 60vw, 100vw'} src={poster} alt="" fetchPriority="high" />
       <video
         className="scene-video"
         ref={ref}

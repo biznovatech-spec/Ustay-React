@@ -4,8 +4,8 @@ export const IconLogo = ({ className, full = false, color }) => {
   // Render the brushwork directly unless the view requests a tint.
   if (!color) {
     return <img src={src} alt="Viveaca" className={className}
-      srcSet={full ? '/viveaca-com-sm.svg 309w, /viveaca-com.svg 928w' : undefined}
-      sizes={full ? '112px' : undefined}
+      srcSet={full ? '/viveaca-com-sm.webp 246w, /viveaca-com.svg 928w' : undefined}
+      sizes={full ? '82px' : undefined}
       style={{ aspectRatio, objectFit: 'contain' }} />;
   }
   const mask = `url(${src}) center / contain no-repeat`;

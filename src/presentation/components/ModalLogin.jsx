@@ -22,7 +22,7 @@ function FotoAcceso() {
   return <div className="acceso-foto" aria-hidden="true">
     {visible && <Daylight src="/home/owner-cycle.mp4" introSeconds={4}
       posters={{ day: '/home/owner-day.webp', golden: '/home/owner.webp', night: '/home/owner-night.webp' }} />}
-    <img className="acceso-logo" src="/viveaca-com-sm.svg" alt="" />
+    <img className="acceso-logo" src="/viveaca-com-sm.webp" alt="" />
   </div>;
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -7,10 +7,12 @@ import {
 import { FiArrowRight, FiPlus } from 'react-icons/fi';
 import { fetchFiltrosCuarto } from '@/infrastructure/services/room.service';
 import Hero from '../components/Hero';
-import Quarters from '../components/Quarters';
 import Testimonials from '../components/Testimonials';
+import Foto from '../components/common/Foto';
 import './home.css';
 import './home-motion.css';
+
+const Quarters = lazy(() => import('../components/Quarters'));
 
 const stepIcons = [IconoEncuentra, IconoComparar, IconoDueno, IconoMudanza];
 const spaces = [['Simple', 'bedroom'], ['Minidepartamento', 'studio'], ['Compartido', 'twin']];
@@ -158,7 +160,7 @@ export default function HomeSection() {
             <Link data-variant="outline" className="ui-button" to="/room">{copy.galleryAction}<FiArrowRight aria-hidden /></Link>
           </div>
         </div>
-        <div ref={listings} className="stay-gallery-entry"><Quarters onTotal={setTotal}/></div>
+        <div ref={listings} className="stay-gallery-entry"><Suspense fallback={<div className="stay-gallery-loading" />}><Quarters onTotal={setTotal}/></Suspense></div>
       </section>
 
       <section id="espacios" className="stay-choice">
@@ -171,7 +173,7 @@ export default function HomeSection() {
           {spaces.map(([type, photo], i) => (
             <Link key={type} to={'/room?tipo=' + type}>
               <div className="stay-choice-image">
-                <img loading="lazy" src={'/home/' + photo + '.webp'} alt="" />
+                <Foto loading="lazy" src={'/home/' + photo + '.webp'} sizes="(max-width: 700px) 85vw, 30vw" alt="" />
               </div>
               <h3>{copy.spaceCards[i][0]}</h3>
               <p>{copy.spaceCards[i][1]}</p>

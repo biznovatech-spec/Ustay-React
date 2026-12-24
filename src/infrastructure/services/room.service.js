@@ -11,7 +11,18 @@ export const fetchRooms = (parametros = {}) => {
 export const fetchFiltrosCuarto = () =>
   conCache('filtros-cuarto', () => api.get('/cuarto/filtros'), 300000);
 
-export const fetchRoomPublico = (referencia) => api.get(`/cuarto/publico/${encodeURIComponent(referencia)}`);
+// al abrir el enlace de un cuarto, el index ya lo pidio (ver index.html): sirve una vez
+const adelantado = (ruta) => {
+  const previo = globalThis.viveacaAdelanto;
+  if (previo?.ruta !== ruta) return null;
+  globalThis.viveacaAdelanto = undefined;
+  return previo.datos;
+};
+
+export const fetchRoomPublico = async (referencia) => {
+  const ruta = `/cuarto/publico/${encodeURIComponent(referencia)}`;
+  return (await adelantado(ruta)) ?? api.get(ruta);
+};
 
 export const fetchRoomById = (id) => api.get(`/cuarto/${id}`, { auth: true });
 

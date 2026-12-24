@@ -16,6 +16,7 @@ import { RoomDetailSkeleton, Skeleton } from '@/presentation/components/common/s
 import ResenasCuarto from './room-detail/ResenasCuarto';
 import ComentariosPropiedad from './room-detail/ComentariosPropiedad';
 import { CasaVerificada } from './room-detail/Confianza';
+import { useTitulo } from '@/presentation/hooks/useTitulo';
 import { useSedePreferida } from '@/presentation/hooks/useSedePreferida';
 import { RoomCard } from './RoomCard';
 import { useDetalleCuarto } from './room-detail/useDetalleCuarto';
@@ -66,6 +67,7 @@ function FichaCuarto({ referencia }) {
     puedeResenar, visitante, cuenta,
     fallo, reintentar,
   } = useDetalleCuarto(referencia);
+  useTitulo(cuarto?.nombre);
 
   if (cargando) return <RoomDetailSkeleton />;
   if (!cuarto) {

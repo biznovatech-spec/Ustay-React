@@ -255,7 +255,7 @@ body:has(.explore) { background: var(--page-bg); }
 .explore-card button { position: absolute; left: 12px; top: 12px; background: #fffffff2; }
 .explore-card button[aria-pressed=true] { color: var(--naranja); }
 .explore-info { position: relative; padding: 16px 16px 18px; font-size: var(--t-nota); color: var(--suave); }
-.explore-info h3 {
+.explore-card .explore-info h3 {
   color: var(--ink);
   font-size: var(--t-texto);
   font-weight: 550;

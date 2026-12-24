@@ -46,6 +46,16 @@ Se muestran cuando son ciertos y dicen algo; si faltan, no se pone nada en su lu
 - «Casa verificada el…» usa la fecha de la última inspección aprobada.
 - La distancia a la universidad es en línea recta y prefiere la sede que la persona eligió.
 
+## Rapidez
+
+La meta es que lo principal se vea antes de tres segundos en un celular modesto con señal lenta.
+
+- **Páginas nuevas.** Se cargan con `lazy` en `App.jsx`. Si se abre desde un enlace, agrégala también a `vite.adelanto.js`, para que baje a la vez que la aplicación.
+- **Fotos.** Usa `<Foto>` con `sizes`: pide a Cloudinary el tamaño en que se ve. Guarda las del proyecto en webp, con una versión de 480 px si salen en tarjetas.
+- **Lo pesado espera.** El mapa se carga al acercarse y el video de la portada, cuando la página ya está lista. Con ahorro de datos o señal lenta queda la imagen.
+- **Estilos.** Cada página trae los suyos y pueden llegar en cualquier orden. Si una regla corrige a otra, dale más precisión en vez de confiar en cuál va después.
+- **Título.** Cada página pone el suyo con `useTitulo` o en `shared/titulos.js`. Las que se comparten tienen además su tarjeta en `/compartir`, en el backend.
+
 ## Los paneles
 
 - **Primero lo pendiente.** El inicio de cada rol abre con lo que esa persona tiene que atender y un botón para hacerlo. Después van las cifras, sin caja, y al final el detalle.

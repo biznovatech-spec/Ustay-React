@@ -6,7 +6,6 @@ export { PartnerRoomCardSkeleton, PartnerRoomGridSkeleton } from './PartnerCardS
 export { PropertyCardSkeleton, PropertyGridSkeleton } from './PropertyCardSkeleton';
 export { PromotionSkeleton, PromotionTableSkeleton, PointsHistorySkeleton } from './PromotionSkeleton';
 export { PropertyDetailSkeleton } from './PropertyDetailSkeleton';
-export { HomeSkeleton, HeaderNavSkeleton } from './HomeSkeleton';
 export { CarrouselSkeleton } from './CarrouselSkeleton';
 export { CompareSkeleton } from './CompareSkeleton';
 export { TestimonialsSkeleton, TestimonialCardSkeleton } from './TestimonialsSkeleton';

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useTitulo } from '@/presentation/hooks/useTitulo';
 import { FiSearch } from 'react-icons/fi';
 import { Button } from '@/presentation/components/common/Button';
 import { useArriba } from '@/presentation/hooks/useArriba';
@@ -10,6 +11,7 @@ import './no-encontrada.css';
 // una direccion que no existe tiene que dejar seguir: buscar un cuarto o volver
 export default function NoEncontrada({ panel = false }) {
   const { t } = useTranslation();
+  useTitulo(t('pagina404.titulo'));
   const navegar = useNavigate();
   const [texto, setTexto] = useState('');
   useArriba();

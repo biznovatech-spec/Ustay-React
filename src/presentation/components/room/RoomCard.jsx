@@ -7,6 +7,7 @@ import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalo
 import { SERVICIOS, normalizarServicio } from '@/shared/servicios';
 import { primeraFoto, segundaFoto } from '@/shared/fotos';
 import { Avatar } from '@/presentation/components/common/Avatar';
+import Foto from '@/presentation/components/common/Foto';
 import BotonFavorito from '@/presentation/components/common/BotonFavorito';
 import { Rating } from '@/presentation/components/common/Rating';
 import { IconoUniversidad } from '@/presentation/assets/icons/marca';
@@ -77,7 +78,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra, donde
       <article className="explore-card" data-cerrado={cerrado || undefined}>
         <Marco {...(cerrado ? {} : { to: rutaCuarto(cuarto) })}>
           <div className="explore-photo">
-            <img src={imagen} loading="lazy" alt="" />
+            <Foto src={imagen} sizes="(max-width: 700px) 78vw, 25vw" loading="lazy" alt="" />
             {cerrado ? <b>{t('favoritos.noDisponible')}</b> : cuarto.destacado && <b>{t('cuartos.destacado')}</b>}
             {ejemplo && <small>{t('portada.example')}</small>}
           </div>
@@ -105,7 +106,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra, donde
     return (
       <article className="stay-card">
         <Link to={rutaCuarto(cuarto)}>
-          <img src={imagen} alt="" loading="lazy" />
+          <Foto src={imagen} sizes="(max-width: 700px) 85vw, 30vw" alt="" loading="lazy" />
           <h3>{cuarto.zona || cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}</h3>
           <div className="stay-card-meta">
             <span className="stay-card-rate">
@@ -130,8 +131,9 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra, donde
 
   const foto = (
     <div className={`relative overflow-hidden ${enFila ? 'h-48 w-1/3 min-w-44' : 'h-60'}`}>
-      <img
+      <Foto
         src={imagen}
+        sizes="(max-width: 700px) 90vw, 33vw"
         alt={cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}
         className="h-full w-full object-cover transition-transform duration-500 ease-out"
       />

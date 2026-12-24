@@ -10,6 +10,7 @@ import { rutaCuarto } from '@/shared/rutasCuarto';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, consultaDe } from '@/infrastructure/http';
+import { useTitulo } from '@/presentation/hooks/useTitulo';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import ComentariosPropiedad from '../components/room/room-detail/ComentariosPropiedad';
@@ -63,6 +64,7 @@ function PerfilPublico({ uuid }) {
     return { partner, ...publicaciones };
   }, [ruta]);
   const { datos, paginacion, irAPagina, cargando, error, recargar } = usePaginado(consultar);
+  useTitulo(datos && [datos.partner.nombre, datos.partner.apellido_pa].filter(Boolean).join(' '));
   if (error) return <main className="p-8"><button onClick={recargar}>No se pudo abrir el perfil. Reintentar</button></main>;
   if (!datos) return <main className="host-page">
     <SkeletonArea label="Cargando perfil">
