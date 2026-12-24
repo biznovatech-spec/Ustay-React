@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { RoomDetail } from '@/presentation/components/room/RoomDetail';
@@ -42,7 +42,7 @@ const cuarto = {
   informacion_adicional: 'Cerca de la UPeU',
   latitud: null,
   longitud: null,
-  partner: { nombre: 'Ana', apellido: 'Nuñez', telefono: '982809099', correo: 'ana@ustay.pe' },
+  partner: { nombre: 'Ana', apellido: 'Nuñez', telefono: '982809099', correo_contacto: 'ana@ustay.pe' },
 };
 
 const UbicacionActual = () => <output>{useLocation().pathname}</output>;
@@ -53,6 +53,8 @@ const pintar = (ruta = '/room/cuarto-uuid-7') => render(<MemoryRouter initialEnt
 describe('RoomDetail', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+    HTMLDialogElement.prototype.close ??= function () { this.open = false; };
     sesion.isAuthenticated = true;
     sesion.user = { rol_id: 1 };
     vi.spyOn(api, 'get').mockResolvedValue({ items: [] });
@@ -190,14 +192,44 @@ describe('RoomDetail', () => {
     expect(await screen.findByText('No se especificó ubicación')).toBeInTheDocument();
     expect(screen.queryByTestId('mapa')).not.toBeInTheDocument();
   });
-  it('quien busca cuarto puede escribir al propietario', async () => {
+  it('el estudiante solicita desde la ficha sin abrir el chat', async () => {
     sesion.user = { rol_id: 1 };
     pintar();
 
-    const boton = await screen.findByRole('button', { name: /contactar al propietario/i });
+    const boton = await screen.findByRole('button', { name: /^reservar$/i });
+    api.get.mockResolvedValue({ cobro: { tipo: 'ahorros', banco: 'Banco Demo', cuenta: '0000000000' }, tarifas: { reembolsable: '230.00', no_reembolsable: '207.00', moneda: 'PEN', dias_reembolso: 1 } });
+    api.post.mockClear().mockResolvedValue({ conversacion: { conversacion_id: 9 } });
     expect(boton).toBeEnabled();
     await userEvent.click(boton);
-    expect(escribir).toHaveBeenCalledWith(7);
+    expect(escribir).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByText('WhatsApp')).toBeNull();
+    expect(screen.queryByText('Correo')).toBeNull();
+    expect(api.post).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole('radio', { name: /No reembolsable/ }));
+    await userEvent.click(screen.getByText('Siguiente'));
+    fireEvent.change(screen.getByLabelText('Fecha de mudanza'), { target: { value: '2032-06-01' } });
+    await userEvent.click(screen.getByText('Siguiente'));
+    await userEvent.click(screen.getByLabelText('Transferencia bancaria'));
+    expect(await screen.findByText('Banco Demo')).toBeInTheDocument();
+    expect(screen.getByText('0000000000')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Siguiente'));
+    await userEvent.click(screen.getByText('Enviar solicitud'));
+    expect(await screen.findByText('Solicitud enviada')).toBeInTheDocument();
+    expect(api.post).toHaveBeenLastCalledWith('/chat/conversaciones/9/reserva', {
+      pago_directo: { metodo: 'transferencia', tarifa: 'no_reembolsable', mudanza: '2032-06-01', precio: '207.00', moneda: 'PEN', dias_reembolso: 1 }
+    }, { auth: true });
+    expect(escribir).not.toHaveBeenCalled();
+  });
+
+  it('conserva la solicitud básica sin tarifas configuradas', async () => {
+    pintar();
+    const boton = await screen.findByRole('button', { name: /^reservar$/i });
+    api.get.mockResolvedValue({ tarifas: null });
+    api.post.mockResolvedValue({ conversacion: { conversacion_id: 9 } });
+    await userEvent.click(boton);
+    await userEvent.click(await screen.findByText('Enviar solicitud'));
+    expect(api.post).toHaveBeenLastCalledWith('/chat/conversaciones/9/reserva', {}, { auth: true });
   });
 
   it('a un propietario el boton se le ve, pero apagado', async () => {
@@ -205,11 +237,11 @@ describe('RoomDetail', () => {
     escribir.mockClear();
     pintar();
 
-    const boton = await screen.findByRole('button', { name: /contactar al propietario/i });
+    const boton = await screen.findByRole('button', { name: /^reservar$/i });
     // esconderlo haria pensar que la pagina esta rota
     expect(boton).toBeInTheDocument();
     expect(boton).toBeDisabled();
-    expect(screen.getByText('Los propietarios no se escriben entre ellos')).toBeInTheDocument();
+    expect(screen.getByText('Solo los estudiantes pueden reservar.')).toBeInTheDocument();
 
     await userEvent.click(boton, { pointerEventsCheck: 0 });
     expect(escribir).not.toHaveBeenCalled();

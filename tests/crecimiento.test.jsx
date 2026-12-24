@@ -170,18 +170,11 @@ describe('registro discreto de contactos', () => {
   const partner = { nombre: 'Ana', uuid: 'u', telefono: '999111222', correo_contacto: 'ana@ejemplo.test' };
   const pintar = (onContacto) => render(<MemoryRouter><Propietario partner={partner} propiedadId={3} onContacto={onContacto} /></MemoryRouter>);
 
-  it('avisa del canal sin impedir que el enlace se abra', () => {
-    const avisar = vi.fn();
+  it.each([vi.fn(), undefined])('la ficha mantiene los contactos dentro de la plataforma', (avisar) => {
     pintar(avisar);
-    // fireEvent devuelve false si alguien cancela la accion del enlace
-    expect(fireEvent.click(screen.getByRole('link', { name: 'WhatsApp' }))).toBe(true);
-    expect(fireEvent.click(screen.getByRole('link', { name: 'Correo' }))).toBe(true);
-    expect(avisar.mock.calls).toEqual([['whatsapp'], ['correo']]);
-  });
-
-  it('sin sesión de estudiante el enlace funciona igual', () => {
-    pintar(undefined);
-    expect(fireEvent.click(screen.getByRole('link', { name: 'WhatsApp' }))).toBe(true);
+    expect(screen.queryByRole('link', { name: 'WhatsApp' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Correo' })).toBeNull();
+    if (avisar) expect(avisar).not.toHaveBeenCalled();
   });
 
   it('un fallo del registro se queda dentro', async () => {

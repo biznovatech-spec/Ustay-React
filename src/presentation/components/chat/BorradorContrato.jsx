@@ -4,7 +4,7 @@ import { abrirBorradorContrato } from '@/infrastructure/services/chat.service';
 import { regionActiva } from '@/i18n';
 import CondicionesContrato from './CondicionesContrato';
 
-export default function BorradorContrato({ reservaId }) {
+export default function BorradorContrato({ reservaId, pagoDirecto }) {
   const { t } = useTranslation();
   const id = useId();
   const [borrador, setBorrador] = useState(null);
@@ -80,7 +80,7 @@ export default function BorradorContrato({ reservaId }) {
         {borrador?.rol ? (
           <CondicionesContrato
             key={borrador.propuesta?.version + ':' + borrador.propuesta?.estado}
-            borrador={borrador}
+            borrador={borrador} pagoDirecto={pagoDirecto}
             recargar={cargar}
             cargando={cargando}
             actualizar={(propuesta) => setBorrador((actual) => ({ ...actual, propuesta }))}

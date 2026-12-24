@@ -16,11 +16,12 @@ export const marcarLeidos = (id) => api.post('/chat/conversaciones/' + id + '/le
 
 export const fetchSinLeer = () => api.get('/chat/sin-leer', { auth: true });
 
-export const pedirReserva = (conversacionId) =>
-  api.post('/chat/conversaciones/' + conversacionId + '/reserva', {}, { auth: true });
+export const pedirReserva = (conversacionId, pagoDirecto) =>
+  api.post('/chat/conversaciones/' + conversacionId + '/reserva',
+    pagoDirecto ? { pago_directo: pagoDirecto } : {}, { auth: true });
 
-export const responderReserva = (reservaId, acepta) =>
-  api.post('/chat/reservas/' + reservaId + '/respuesta', { acepta }, { auth: true });
+export const responderReserva = (reservaId, acepta, efectivo) =>
+  api.post('/chat/reservas/' + reservaId + '/respuesta', { acepta, ...(efectivo !== undefined ? { efectivo } : {}) }, { auth: true });
 
 export const retirarSolicitud = (reservaId) =>
   api.post('/chat/reservas/' + reservaId + '/retirar', {}, { auth: true });

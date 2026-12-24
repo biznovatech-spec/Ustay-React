@@ -8,6 +8,8 @@ import { regionActiva } from '@/i18n';
 import { traducirError } from '@/shared/errores';
 import { fotoPublica } from '@/shared/fotos';
 import BorradorContrato from './BorradorContrato';
+import TarifasReserva from '@/presentation/components/pagos/TarifasReserva';
+import PagoDirecto from '@/presentation/components/pagos/PagoDirecto';
 import AcuerdoConfirmado from './AcuerdoConfirmado';
 import './chat.css';
 
@@ -51,7 +53,7 @@ function Lista({ conversaciones, verConversacion }) {
 
 const ESTADOS_RESERVA = ['Pendiente', 'Aceptada', 'Rechazada', 'Cancelada'];
 
-function TarjetaReserva({ mensaje, esMio, responder, retirar }) {
+function TarjetaReserva({ mensaje, esMio, responder, retirar, cambiarReserva }) {
   const { t } = useTranslation();
   const [retirando, setRetirando] = useState(false);
   const estado = mensaje.reserva_estado || 'Pendiente';
@@ -72,9 +74,9 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar }) {
       <p className="chat-reserva-texto">{t(`chat.reserva.${copia}.${esMio ? 'mio' : 'suyo'}`)}</p>
       {decido && (
         <div className="chat-reserva-acciones">
-          <button type="button" className="chat-reserva-si" onClick={() => responder(mensaje.reserva_id, true)}>
+          {!mensaje.reserva_directa && <button type="button" className="chat-reserva-si" onClick={() => responder(mensaje.reserva_id, true)}>
             {t('chat.aceptar')}
-          </button>
+          </button>}
           <button type="button" className="chat-reserva-no" onClick={() => responder(mensaje.reserva_id, false)}>
             {t('chat.rechazar')}
           </button>
@@ -87,14 +89,15 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar }) {
           </button>
         </div>
       )}
-      {estado === 'Aceptada' && <BorradorContrato reservaId={mensaje.reserva_id} />}
-      {estado === 'Cancelada' && mensaje.contrato_confirmado && <AcuerdoConfirmado reservaId={mensaje.reserva_id} />}
+      {estado === 'Aceptada' && <BorradorContrato reservaId={mensaje.reserva_id} pagoDirecto={mensaje.reserva_directa} />}
+      {mensaje.reserva_directa && <PagoDirecto key={estado} reservaId={mensaje.reserva_id} alCerrar={cambiarReserva} />}
+      {estado === 'Cancelada' && mensaje.contrato_confirmado && <AcuerdoConfirmado reservaId={mensaje.reserva_id} pagoDirecto={mensaje.reserva_directa} />}
       <time dateTime={mensaje.fecha_envio}>{hora(mensaje.fecha_envio)}</time>
     </div>
   );
 }
 
-function Hilo({ mensajes, usuarioId, responder, retirar }) {
+function Hilo({ mensajes, usuarioId, responder, retirar, cambiarReserva }) {
   const { t } = useTranslation();
   const fondo = useRef(null);
   useEffect(() => { fondo.current?.scrollIntoView({ block: 'end' }); }, [mensajes.length]);
@@ -114,7 +117,7 @@ function Hilo({ mensajes, usuarioId, responder, retirar }) {
           <div key={m.mensaje_id} className="contents">
             {cambia && <p className="chat-dia">{suDia}</p>}
             {m.tipo === 'reserva'
-              ? <TarjetaReserva mensaje={m} esMio={m.autor_id === usuarioId} responder={responder} retirar={retirar} />
+              ? <TarjetaReserva mensaje={m} esMio={m.autor_id === usuarioId} responder={responder} retirar={retirar} cambiarReserva={cambiarReserva} />
               : (
                 <div className={'chat-globo ' + (m.autor_id === usuarioId ? 'chat-mio' : 'chat-suyo')}>
                   {m.texto}
@@ -132,7 +135,7 @@ function Hilo({ mensajes, usuarioId, responder, retirar }) {
 export default function ChatWidget({ ocultarBoton = false }) {
   const { t } = useTranslation();
   const { isAuthenticated, usuarioId } = useAuth();
-  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, reservar, responder, retirar, verConversacion, enviar, volver } = useChat();
+  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, reservar, responder, retirar, cambiarReserva, verConversacion, enviar, volver } = useChat();
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -193,7 +196,7 @@ export default function ChatWidget({ ocultarBoton = false }) {
         {preparando || cargandoHilo
           ? <div className="chat-espera" role="status" aria-label={t('chat.abriendoHilo')}><span /><span /><span /></div>
           : activa
-            ? <Hilo mensajes={mensajes} usuarioId={usuarioId} responder={responder} retirar={retirar} />
+            ? <Hilo mensajes={mensajes} usuarioId={usuarioId} responder={responder} retirar={retirar} cambiarReserva={cambiarReserva} />
             : <Lista conversaciones={conversaciones} verConversacion={verConversacion} />}
       </div>
 
@@ -201,8 +204,10 @@ export default function ChatWidget({ ocultarBoton = false }) {
         conversacion.reserva_estado === 'Pendiente' || conversacion.reserva_estado === 'Aceptada'
           ? null
           : conversacion.cuarto_publico
-            ? (
-              <button type="button" className="chat-reservar" onClick={reservar}>
+            ? conversacion.tarifas_directas ? (
+              <TarifasReserva key={conversacion.conversacion_id} cuartoId={conversacion.cuarto_id} reservar={reservar} />
+            ) : (
+              <button type="button" className="chat-reservar" onClick={() => reservar()}>
                 {t('chat.reservar')}
               </button>
             )

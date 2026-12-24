@@ -1,11 +1,10 @@
+import { useState } from 'react';
+import ReservaModal from './ReservaModal';
 import { simbolo } from '@/shared/moneda';
-import { enlaceWhatsApp } from '@/shared/contacto';
-import { useChat } from '@/presentation/contexts/ChatContext';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiHome, FiMessageCircle, FiMail } from 'react-icons/fi';
-import { FaWhatsapp } from 'react-icons/fa';
+import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiHome, FiCalendar } from 'react-icons/fi';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import { Rating } from '@/presentation/components/common/Rating';
@@ -31,7 +30,7 @@ export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
 
 export function Precio({ cuarto }) {
   const { t } = useTranslation();
-  const { escribirSobreCuarto } = useChat();
+  const [reservando, abrirReserva] = useState(false);
   const { isAuthenticated, usuarioId, user } = useAuth();
   const esMio = usuarioId && cuarto.partner?.usuario_id === usuarioId;
   // un propietario no escribe a otro: el boton se queda a la vista, pero apagado
@@ -72,38 +71,30 @@ export function Precio({ cuarto }) {
         ? <button
             type="button"
             className="room-cta"
-            onClick={() => escribirSobreCuarto(cuarto.cuarto_id)}
-            disabled={soyPropietario}
+            onClick={() => abrirReserva(true)}
+            aria-haspopup="dialog" disabled={soyPropietario || !cuarto.disponibilidad}
             title={soyPropietario ? t('detalle.propietarioNoEscribe') : undefined}
           >
-            <FiMessageCircle />{t('detalle.contactarPropietario')}
+            <FiCalendar />{t('reservaModal.abrir')}
           </button>
         : <Link className="room-cta" to="/home?acceder=1" state={{ volverA: window.location.pathname }}>
-            <FiMessageCircle />{t('detalle.contactarPropietario')}
+            <FiCalendar />{t('reservaModal.abrir')}
           </Link>}
+    {reservando && <ReservaModal key={cuarto.cuarto_id} cuarto={cuarto} cerrar={() => abrirReserva(false)} />}
     {!esMio && isAuthenticated && soyPropietario &&
       <p className="room-cta-nota">{t('detalle.propietarioNoEscribe')}</p>}
   </div>;
 }
 
-export function Propietario({ partner, propiedadId, onContacto }) {
+export function Propietario({ partner, propiedadId }) {
   const location = useLocation();
   const { t } = useTranslation();
-  const whatsapp = enlaceWhatsApp(partner?.telefono);
   const nombre = [partner?.nombre, partner?.apellido].filter(Boolean).join(' ');
   return <aside className="room-host" id="propietario">
     <Avatar nombre={partner?.nombre || ''} apellido={partner?.apellido || ''} foto={partner?.foto} tamano="lg" />
     <p>{t('detalle.propietario')}</p>
     <h2>{nombre || t('cuartos.sinEspecificar')}</h2>
     {partner?.uuid && <Link className="room-link" to={'/partner/' + partner.uuid}>{t('detalle.perfil')} <FiArrowRight /></Link>}
-    <div className="room-social">
-      {partner?.instagram && <a href={partner.instagram} target="_blank" rel="noreferrer">Instagram</a>}
-      {partner?.facebook && <a href={partner.facebook} target="_blank" rel="noreferrer">Facebook</a>}
-    </div>
-    <div className="room-host-contacto">
-      {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" onClick={() => onContacto?.('whatsapp')}><FaWhatsapp />WhatsApp</a>}
-      {partner?.correo_contacto && <a href={'mailto:' + partner.correo_contacto} onClick={() => onContacto?.('correo')}><FiMail />{t('detalle.correo')}</a>}
-    </div>
     {propiedadId ? <Link className="room-link" to={'/casa/' + propiedadId}
       state={{ cuarto: location.pathname + location.search }}><FiHome />{t('cuartos.infoCasa')}</Link> :
     <Link className="room-link" to="#informacion-casa" replace

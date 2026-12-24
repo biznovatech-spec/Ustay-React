@@ -82,12 +82,12 @@ export function ChatProvider({ children }) {
     recargarLista();
   }, [recargarLista]);
 
-  const reservar = useCallback(async () => {
+  const reservar = useCallback(async (pagoDirecto) => {
     const id = activaRef.current;
     if (!id) return;
     setError('');
     try {
-      const { mensaje } = await pedirReserva(id);
+      const { mensaje } = await (pagoDirecto ? pedirReserva(id, pagoDirecto) : pedirReserva(id));
       setMensajes((previos) => [...previos, mensaje]);
       recargarLista();
     } catch (fallo) {
@@ -166,9 +166,9 @@ export function ChatProvider({ children }) {
     abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error,
     preparando,
     cargandoHilo,
-    reservar, responder, retirar,
+    reservar, responder, retirar, cambiarReserva,
     verConversacion, escribirSobreCuarto, enviar, volver: () => cambiarActiva(null),
-  }), [abierto, preparando, cargandoHilo, reservar, responder, retirar, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, escribirSobreCuarto, enviar, cambiarActiva]);
+  }), [abierto, preparando, cargandoHilo, reservar, responder, retirar, cambiarReserva, conversaciones, activa, mensajes, sinLeer, estado, error, verConversacion, escribirSobreCuarto, enviar, cambiarActiva]);
 
   return <ChatContext.Provider value={valor}>{children}</ChatContext.Provider>;
 }

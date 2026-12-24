@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { estadoPropiedad } from '../components/property/estado';
 import PropertyHeader from '../components/PropertyHeader';
 import RoomCard from '../components/room/RoomCard';
+import MisCobros from '@/presentation/components/pagos/MisCobros';
+import ComisionesDirectas from '@/presentation/components/pagos/ComisionesDirectas';
 import {
   getRoomsByPartner,
   getPropertiesByPartner,
@@ -69,6 +71,8 @@ export default function RoomContent() {
         descripcion='Selecciona una propiedad verificada para registrar nuevos cuartos.'
       />
 
+      <MisCobros />
+      <ComisionesDirectas />
       {aviso && <Alert type={aviso.tipo} message={aviso.mensaje} onClose={() => avisar(null)} />}
       <div className="ims-catalogo">
       {!mostrarRegistro && (

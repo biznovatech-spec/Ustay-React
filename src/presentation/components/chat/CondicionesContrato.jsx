@@ -9,7 +9,7 @@ const campo = 'grid gap-1';
 const entrada = 'w-full rounded border border-gray-300 p-2';
 const boton = 'chat-reserva-no';
 
-export default function CondicionesContrato({ borrador, actualizar, recargar, cargando }) {
+export default function CondicionesContrato({ borrador, actualizar, recargar, cargando, pagoDirecto }) {
   const { t } = useTranslation();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(false);
@@ -85,7 +85,7 @@ export default function CondicionesContrato({ borrador, actualizar, recargar, ca
       {esPartner && propuesta?.estado !== 'confirmada' && (
         <form className="space-y-2" onSubmit={proponer}>
           <label className={campo}>{t('contrato.inicio')}
-            <input className={entrada} name="inicio" type="date" defaultValue={propuesta?.inicio} required />
+            <input className={entrada} name="inicio" type="date" defaultValue={propuesta?.inicio || borrador.datos.mudanza_solicitada} required />
           </label>
           <label className={campo}>{t('contrato.fin')}
             <input className={entrada} name="fin" type="date" defaultValue={propuesta?.fin} required />
@@ -117,7 +117,7 @@ export default function CondicionesContrato({ borrador, actualizar, recargar, ca
           </div>
         </form>
       )}
-      {propuesta?.estado === 'confirmada' && <AcuerdoConfirmado reservaId={borrador.reserva_id} />}
+      {propuesta?.estado === 'confirmada' && <AcuerdoConfirmado reservaId={borrador.reserva_id} pagoDirecto={pagoDirecto} />}
       <p>{t('contrato.sinFirma')}</p>
     </div>
   );

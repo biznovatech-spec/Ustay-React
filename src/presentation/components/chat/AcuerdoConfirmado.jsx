@@ -4,7 +4,7 @@ import { consultarAcuerdo, descargarAcuerdo } from '@/infrastructure/services/ch
 import { regionActiva } from '@/i18n';
 import OrdenPagoPrueba from '@/presentation/components/pagos/OrdenPagoPrueba';
 
-export default function AcuerdoConfirmado({ reservaId }) {
+export default function AcuerdoConfirmado({ reservaId, pagoDirecto }) {
   const { t } = useTranslation();
   const id = useId();
   const [acuerdo, setAcuerdo] = useState(null);
@@ -103,7 +103,7 @@ export default function AcuerdoConfirmado({ reservaId }) {
                 {t('contrato.descargarAcuerdo')}
               </button>
             </div>
-            <OrdenPagoPrueba reservaId={reservaId} />
+            {!pagoDirecto && <OrdenPagoPrueba reservaId={reservaId} />}
           </>
         )}
       </section>

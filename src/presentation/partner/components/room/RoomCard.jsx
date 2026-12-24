@@ -7,6 +7,7 @@ import { deleteRoom } from '@/infrastructure/services/room.service';
 import { liberarReserva } from '@/infrastructure/services/chat.service';
 import { fotoPublica } from '@/shared/fotos';
 import ConfirmModal from '../ConfirmModal';
+import { ConfigurarTarifa } from '@/presentation/components/pagos/ConfigurarTarifa';
 import '../../ims.css';
 
 export default function RoomCard({ cuarto, avisar, onDeleted }) {
@@ -93,6 +94,8 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
             <button type="button" className="ims-liberar" disabled={liberando} onClick={liberar}>Liberar</button>
           </p>
         )}
+
+        {periodo === 'Mensual' && <ConfigurarTarifa cuartoId={id} />}
 
         <div className="ims-acciones">
           <Link to={'/IMS/room/editar-cuarto/' + id} title="Editar" aria-label={'Editar ' + titulo} className="ims-icono">
