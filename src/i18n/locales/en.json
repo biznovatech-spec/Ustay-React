@@ -1,4 +1,22 @@
 {
+  "pagoPrueba": {
+    "titulo": "Test payment order",
+    "ver": "View test order",
+    "actualizar": "Refresh order",
+    "cargando": "Loading order…",
+    "error": "Could not load or create the order. Refresh to try again.",
+    "simulacion": "Simulation with no charge or transfer.",
+    "cancelada": "Booking cancelled.",
+    "referencia": "Order {{numero}} · Agreement version {{version}}",
+    "periodo": "First billing period: {{periodo}}",
+    "alquiler": "Rent",
+    "deposito": "Deposit",
+    "comision": "VIVeACA fee",
+    "total": "Simulated total",
+    "importe_partner": "Simulated amount for the property partner",
+    "generar": "Create test order",
+    "sinOrden": "There is no test order yet."
+  },
   "contrato": {
     "acuerdo": "Confirmed terms",
     "verAcuerdo": "View confirmed version",

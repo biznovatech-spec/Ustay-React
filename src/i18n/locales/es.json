@@ -1,4 +1,22 @@
 {
+  "pagoPrueba": {
+    "titulo": "Orden de pago de prueba",
+    "ver": "Ver orden de prueba",
+    "actualizar": "Actualizar orden",
+    "cargando": "Cargando orden…",
+    "error": "No se pudo consultar o generar la orden. Actualiza para volver a intentarlo.",
+    "simulacion": "Simulación sin cobro ni transferencia.",
+    "cancelada": "Reserva cancelada.",
+    "referencia": "Orden {{numero}} · Versión {{version}} del acuerdo",
+    "periodo": "Primer periodo: {{periodo}}",
+    "alquiler": "Alquiler",
+    "deposito": "Depósito",
+    "comision": "Comisión de VIVeACA",
+    "total": "Total simulado",
+    "importe_partner": "Importe simulado para el partner",
+    "generar": "Generar orden de prueba",
+    "sinOrden": "Todavía no hay una orden de prueba."
+  },
   "contrato": {
     "acuerdo": "Condiciones confirmadas",
     "verAcuerdo": "Consultar versión confirmada",

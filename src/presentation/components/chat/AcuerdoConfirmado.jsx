@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { consultarAcuerdo, descargarAcuerdo } from '@/infrastructure/services/chat.service';
 import { regionActiva } from '@/i18n';
+import OrdenPagoPrueba from '@/presentation/components/pagos/OrdenPagoPrueba';
 
 export default function AcuerdoConfirmado({ reservaId }) {
   const { t } = useTranslation();
@@ -102,6 +103,7 @@ export default function AcuerdoConfirmado({ reservaId }) {
                 {t('contrato.descargarAcuerdo')}
               </button>
             </div>
+            <OrdenPagoPrueba reservaId={reservaId} />
           </>
         )}
       </section>
