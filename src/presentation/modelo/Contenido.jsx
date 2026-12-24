@@ -75,7 +75,7 @@ export default function Contenido({ ruta }) {
       <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8">
         <nav className="mb-5 flex items-center gap-2 text-sm"><Link to="/home">Inicio</Link><FiChevronRight /><Link to="/sitemap">Mapa del sitio</Link></nav>
         <h1 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Icono className="shrink-0 text-orange-300" />{titulo}</h1>
-        <p className="mt-4 text-sm text-orange-200">{i18n.language?.startsWith('en') ? 'Spanish draft · For review only' : 'Borrador de revisión · Sin vigencia oficial'} · v0.1 · 13/12/2026</p>
+        <p className="mt-4 text-sm text-orange-200">{{ en: 'Spanish draft · For review only', pt: 'Rascunho em espanhol · Somente para revisão' }[i18n.resolvedLanguage] ?? 'Borrador de revisión · Sin vigencia oficial'} · v0.1 · 13/12/2026</p>
       </div>
     </div>
     <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8">

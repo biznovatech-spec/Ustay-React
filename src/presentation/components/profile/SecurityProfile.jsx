@@ -5,6 +5,7 @@ import { MdLockOutline, MdOutlineMailOutline, MdOutlineVerified } from 'react-ic
 import { changePassword, updateEmail } from '@/infrastructure/services/user.service';
 import Alert from '@/presentation/components/common/Alert';
 import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
+import { regionActiva } from '@/i18n';
 import { usePerfil } from './usePerfil';
 import { SettingCard, EditForm } from './piezas';
 
@@ -36,7 +37,7 @@ const Etiqueta = ({ activa, si, no }) => (
 );
 
 export default function SecurityProfile() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { perfil, cargando, error } = usePerfil();
   const [abierto, setAbierto] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -231,7 +232,7 @@ export default function SecurityProfile() {
           <MdOutlineVerified className="text-lg text-primary" />
           {t('seguridad.activaDesde', {
             fecha: new Date(perfil.fecha_registro).toLocaleDateString(
-              i18n.language === 'en' ? 'en-US' : 'es-PE',
+              regionActiva(),
               { day: '2-digit', month: 'long', year: 'numeric' }
             ),
           })}

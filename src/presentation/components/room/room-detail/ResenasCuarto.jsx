@@ -7,6 +7,7 @@ import { api, consultaDe } from '@/infrastructure/http';
 import { guardarResena, fetchMiResena, eliminarResena } from '@/infrastructure/services/room.service';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Button } from '@/presentation/components/common/Button';
+import { traducirError } from '@/shared/errores';
 
 export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
   const { t } = useTranslation();
@@ -35,11 +36,11 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
       alGuardar?.(valoracion);
       await recargar();
       abrir(false);
-      notificar({ aviso: 'Reseña guardada.' });
+      notificar({ aviso: 'guardada' });
     } catch (e) { notificar({ error: e.message }); }
   }
   async function quitar() {
-    if (estado.cargando || !window.confirm('¿Eliminar tu reseña de este cuarto?')) return;
+    if (estado.cargando || !window.confirm(t('resenas.confirmar'))) return;
     notificar({ cargando: true });
     try {
       const { valoracion } = await eliminarResena(id);
@@ -49,17 +50,17 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
       if (pagina > 1) irAPagina(1);
       else await recargar();
       abrir(false);
-      notificar({ aviso: 'Reseña eliminada.' });
+      notificar({ aviso: 'eliminada' });
     } catch (e) { notificar({ error: e.message }); }
   }
   return <section className="space-y-3 border-t py-5">
-    <h2 className="text-lg font-bold">Reseñas del cuarto</h2>
+    <h2 className="text-lg font-bold">{t('resenas.titulo')}</h2>
     {puedeResenar && !abierto && <Button type="button" onClick={() => abrir(true)}>
-      {propia ? 'Editar mi reseña' : '¿Deseas agregar una reseña?'}
+      {t(propia ? 'resenas.editar' : 'resenas.agregar')}
     </Button>}
     {puedeResenar && abierto && <form onSubmit={enviar} className="space-y-2">
       <fieldset>
-        <legend>Calificación</legend>
+        <legend>{t('resenas.calificacion')}</legend>
         <div className="room-stars">{[1, 2, 3, 4, 5].map(n =>
           <label key={n}>
             <input className="sr-only" type="radio" name="calificacion" value={n}
@@ -71,17 +72,17 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
           </label>
         )}</div>
       </fieldset>
-      <label className="block">Comentario de tu reseña<textarea className="block w-full rounded border p-2" maxLength={500}
+      <label className="block">{t('resenas.comentario')}<textarea className="block w-full rounded border p-2" maxLength={500}
         value={form.comentario} onChange={e => editar({ ...form, comentario: e.target.value })} /></label>
-      <Button type="submit" disabled={estado.cargando}>{propia ? 'Actualizar reseña' : 'Guardar reseña'}</Button>
-      <button type="button" className="ml-3 underline" disabled={estado.cargando} onClick={() => abrir(false)}>Cancelar</button>
-      {propia && <button type="button" className="ml-3 text-red-700 underline" disabled={estado.cargando} onClick={quitar}>Eliminar mi reseña</button>}
+      <Button type="submit" disabled={estado.cargando}>{t(propia ? 'resenas.actualizar' : 'resenas.guardar')}</Button>
+      <button type="button" className="ml-3 underline" disabled={estado.cargando} onClick={() => abrir(false)}>{t('comun.cancelar')}</button>
+      {propia && <button type="button" className="ml-3 text-red-700 underline" disabled={estado.cargando} onClick={quitar}>{t('resenas.eliminar')}</button>}
     </form>}
-    {estado.aviso && <p role="status">{estado.aviso}</p>}
-    {estado.error && <p role="alert">{estado.error}</p>}
-    {cargando && <p>Cargando reseñas…</p>}
-    {error && <button onClick={recargar}>Reintentar reseñas</button>}
-    {!cargando && !error && !datos?.items.length && <p>Todavía no hay reseñas de este cuarto.</p>}
+    {estado.aviso && <p role="status">{t('resenas.' + estado.aviso)}</p>}
+    {estado.error && <p role="alert">{traducirError(estado.error)}</p>}
+    {cargando && <p>{t('resenas.cargando')}</p>}
+    {error && <button onClick={recargar}>{t('resenas.reintentar')}</button>}
+    {!cargando && !error && !datos?.items.length && <p>{t('resenas.vacio')}</p>}
     <ul className="room-posts">{datos?.items.map(item => <li key={item.resena_id}>
       <Opinion item={item} />
     </li>)}</ul>

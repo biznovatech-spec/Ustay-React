@@ -8,14 +8,15 @@ import Alert from '@/presentation/components/common/Alert';
 import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { ROLES, NOMBRE_ROL } from '@/shared/roles';
+import { regionActiva } from '@/i18n';
 import { usePerfil } from './usePerfil';
 import { SettingCard, SettingRow, EditForm } from './piezas';
 
 const campo = 'profile-field';
 
-const fechaLarga = (valor, idioma) => {
+const fechaLarga = (valor) => {
   if (!valor) return '';
-  return new Date(valor).toLocaleString(idioma === 'en' ? 'en-US' : 'es-PE', {
+  return new Date(valor).toLocaleString(regionActiva(), {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
@@ -48,7 +49,7 @@ const FotoDni = ({ url, onSubir, subiendo, textos }) => (
 );
 
 export default function InformationProfile() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { perfil, setPerfil, cargando, error } = usePerfil();
   const { refrescarUsuario } = useAuth();
   const [editando, setEditando] = useState(null);
@@ -302,7 +303,7 @@ export default function InformationProfile() {
         <div className="pt-4">
           <p className="font-medium text-secondary">{t('perfil.fechaRegistro')}</p>
           <p className="mt-0.5 text-gray-600">
-            {fechaLarga(perfil.fecha_registro, i18n.language)}
+            {fechaLarga(perfil.fecha_registro)}
           </p>
         </div>
       </SettingCard>

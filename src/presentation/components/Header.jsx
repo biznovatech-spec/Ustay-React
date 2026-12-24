@@ -3,11 +3,12 @@ import ModalLogin from './ModalLogin'
 import './hero.css'
 import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { FiMenu, FiX, FiHeart } from 'react-icons/fi'
+import { FiCheck, FiChevronDown, FiGlobe, FiHeart, FiMenu, FiX } from 'react-icons/fi'
 import { IconLogo } from '@/presentation/assets/icons/icon-logo'
 import { useModal } from '@/presentation/hooks/useModal'
 import { useAuth } from '@/presentation/contexts/AuthContext'
 import { useTranslation } from 'react-i18next'
+import { IDIOMAS, cambiarIdioma } from '@/i18n'
 import { Avatar } from '@/presentation/components/common/Avatar'
 import { CAPAS } from '@/shared/capas'
 import { ROLES } from '@/shared/roles'
@@ -22,11 +23,15 @@ const links = [
 
 export default function Header() {
   const [open, setOpen] = useState(false)
-  const [profileOpen, setProfileOpen] = useState(false)
+  // 'idioma', 'perfil' o null: solo un desplegable abierto a la vez
+  const [menu, setMenu] = useState(null)
+  const idiomaRef = useRef(null)
   const { pathname, hash } = useLocation()
   const loginModal = useModal()
   const { user, isAuthenticated, logout } = useAuth()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const idioma = IDIOMAS.find(({ codigo }) => codigo === i18n.resolvedLanguage) ?? IDIOMAS[0]
+  const alternar = nombre => setMenu(menu === nombre ? null : nombre)
   const home = pathname === '/home'
   const partner = /^\/ascendPartner\/?$/.test(pathname)
   const exploring = /^\/room\/?$/.test(pathname)
@@ -37,7 +42,7 @@ export default function Header() {
     if (!header || !document.elementsFromPoint) return
     const desk = home ? document.querySelector('.stay-choice') : null
     const samples = new WeakMap()
-    const targets = [...header.querySelectorAll('.stay-logo, .stay-toggle, nav a, .stay-account > a, .stay-login, .stay-name')]
+    const targets = [...header.querySelectorAll('.stay-logo, .stay-toggle, nav a, .stay-account > a, .stay-login, .stay-name, .stay-language-toggle')]
     const image = new Image()
     const canvas = document.createElement('canvas')
     canvas.width = 96
@@ -207,8 +212,8 @@ export default function Header() {
       <header
         ref={headerRef}
         className={`stay-header ${CAPAS.cabecera} ${home ? 'on-home' : exploring || partner ? 'on-explore' : ''}`}
-        onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); setProfileOpen(false) } }}
-        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setProfileOpen(false) } }}
+        onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); setMenu(null) } }}
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setMenu(null) } }}
       >
         <div className="stay-header-blur" aria-hidden="true">
           <span /><span /><span /><span />
@@ -237,19 +242,40 @@ export default function Header() {
                   </Link>
                 ))}
               </nav>
+              <div className="stay-language" onClick={event => event.stopPropagation()}>
+                <button ref={idiomaRef} type="button" className="stay-language-toggle" aria-expanded={menu === 'idioma'}
+                  aria-label={`${t('idioma.titulo')}: ${idioma.nombre} (${idioma.codigo.toUpperCase()})`}
+                  onClick={() => alternar('idioma')}>
+                  <FiGlobe aria-hidden="true" />
+                  {idioma.codigo.toUpperCase()}
+                  <FiChevronDown aria-hidden="true" />
+                </button>
+                {menu === 'idioma' && (
+                  <div className="stay-dropdown">
+                    {IDIOMAS.map(({ codigo, nombre }) => (
+                      <button key={codigo} type="button" lang={codigo} className="stay-language-option"
+                        aria-pressed={codigo === idioma.codigo}
+                        onClick={() => { cambiarIdioma(codigo); idiomaRef.current.focus(); setMenu(null) }}>
+                        {nombre}
+                        {codigo === idioma.codigo && <FiCheck aria-hidden="true" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div className="stay-account">
                 {isAuthenticated ? (
                   <>
-                  <button className="stay-profile" aria-expanded={profileOpen}
-                      onClick={event => { event.stopPropagation(); setProfileOpen(!profileOpen) }}>
+                  <button className="stay-profile" aria-expanded={menu === 'perfil'}
+                      onClick={event => { event.stopPropagation(); alternar('perfil') }}>
                       <span className="stay-name">{user.nombre}</span>
                       <Avatar nombre={user.nombre} apellido={user.apellido_pa} correo={user.correo_electronico || user.correo}
                         foto={user.foto || user.google_foto} tamano="sm" />
                     </button>
-                    {profileOpen && (
+                    {menu === 'perfil' && (
                       <div className="stay-dropdown">
-                        <Link to="/profile" onClick={() => { setProfileOpen(false); setOpen(false) }}>{t('cabecera.miPerfil')}</Link>
-                        <Link to="/favorite" onClick={() => { setProfileOpen(false); setOpen(false) }}><FiHeart aria-hidden="true" />{t('cabecera.favoritos')}</Link>
+                        <Link to="/profile" onClick={() => { setMenu(null); setOpen(false) }}>{t('cabecera.miPerfil')}</Link>
+                        <Link to="/favorite" onClick={() => { setMenu(null); setOpen(false) }}><FiHeart aria-hidden="true" />{t('cabecera.favoritos')}</Link>
                         {[ROLES.PARTNER, ROLES.ADMINISTRADOR, ROLES.INSPECTOR].includes(user.rol_id) && <Link to="/IMS">IMS</Link>}
                         <button onClick={logout}>{t('cabecera.cerrarSesion')}</button>
                       </div>

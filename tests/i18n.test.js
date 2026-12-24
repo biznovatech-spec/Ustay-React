@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import i18n, { IDIOMAS, cambiarIdioma } from '@/i18n';
 import es from '@/i18n/locales/es.json';
 import en from '@/i18n/locales/en.json';
+import pt from '@/i18n/locales/pt.json';
 
 // recorre el diccionario y devuelve todas sus claves en forma "a.b.c"
 const claves = (objeto, prefijo = '') =>
@@ -11,6 +12,13 @@ const claves = (objeto, prefijo = '') =>
       : [`${prefijo}${clave}`]
   );
 
+// las variables {{...}} que usa cada texto
+const variables = (objeto) =>
+  claves(objeto).map((clave) => {
+    const texto = clave.split('.').reduce((o, p) => o[p], objeto);
+    return `${clave}:${(texto.match(/{{\w+}}/g) ?? []).sort()}`;
+  });
+
 describe('diccionarios', () => {
   afterEach(() => cambiarIdioma('es'));
 
@@ -18,8 +26,13 @@ describe('diccionarios', () => {
     expect(claves(en).sort()).toEqual(claves(es).sort());
   });
 
+  it('portugues tiene las mismas claves y variables que español', () => {
+    expect(claves(pt).sort()).toEqual(claves(es).sort());
+    expect(variables(pt).sort()).toEqual(variables(es).sort());
+  });
+
   it('ninguna traduccion quedo vacia', () => {
-    const vacias = [es, en].flatMap((diccionario, i) =>
+    const vacias = [es, en, pt].flatMap((diccionario, i) =>
       claves(diccionario)
         .filter((clave) => !clave.split('.').reduce((o, p) => o[p], diccionario).trim())
         .map((clave) => `${IDIOMAS[i].codigo}:${clave}`)
@@ -40,6 +53,7 @@ describe('diccionarios', () => {
       'idioma.es',
       'idioma.en',
       'idioma.enDetalle',
+      'idioma.pt',
       'ayuda.whatsapp',
       'favoritos.partner',
       // el nombre de la marca no se traduce
@@ -73,6 +87,9 @@ describe('diccionarios', () => {
   it('una region cae en su idioma base', () => {
     cambiarIdioma('en-US');
     expect(i18n.t('comun.guardar')).toBe('Save');
+    cambiarIdioma('pt-BR');
+    expect(i18n.t('comun.guardar')).toBe('Salvar');
+    expect(document.documentElement.lang).toBe('pt');
   });
 
   it('las variables se rellenan en los dos idiomas', () => {

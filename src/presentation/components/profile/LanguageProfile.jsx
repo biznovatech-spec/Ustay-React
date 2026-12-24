@@ -12,7 +12,7 @@ export default function LanguageProfile() {
       <SettingCard titulo={t('idioma.titulo')} descripcion={t('idioma.nota')}>
         <div className="space-y-2">
           {IDIOMAS.map(({ codigo }) => {
-            const elegido = i18n.language === codigo;
+            const elegido = i18n.resolvedLanguage === codigo;
 
             return (
               <button

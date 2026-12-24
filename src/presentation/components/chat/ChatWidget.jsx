@@ -1,23 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FiMessageCircle, FiX, FiArrowLeft, FiSend, FiInbox } from 'react-icons/fi';
 import { useChat } from '@/presentation/contexts/ChatContext';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { Avatar } from '@/presentation/components/common/Avatar';
+import { regionActiva } from '@/i18n';
+import { traducirError } from '@/shared/errores';
 import { fotoPublica } from '@/shared/fotos';
 import './chat.css';
 
 const hora = (valor) =>
-  new Date(valor).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Lima' });
+  new Date(valor).toLocaleTimeString(regionActiva(), { hour: '2-digit', minute: '2-digit', timeZone: 'America/Lima' });
 
 const dia = (valor) =>
-  new Date(valor).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', timeZone: 'America/Lima' });
+  new Date(valor).toLocaleDateString(regionActiva(), { day: 'numeric', month: 'long', timeZone: 'America/Lima' });
 
 function Lista({ conversaciones, verConversacion }) {
+  const { t } = useTranslation();
   if (!conversaciones.length) {
     return (
       <div className="chat-vacio">
         <FiInbox size={30} aria-hidden />
-        <p>Todavía no has escrito a nadie. Entra a un cuarto y pulsa Contactar.</p>
+        <p>{t('chat.vacio')}</p>
       </div>
     );
   }
@@ -32,10 +36,10 @@ function Lista({ conversaciones, verConversacion }) {
               : <Avatar nombre={c.otro_nombre || ''} apellido={c.otro_apellido || ''} foto={c.otro_foto} />}
             <span className="chat-fila-texto">
               <strong>{[c.otro_nombre, c.otro_apellido].filter(Boolean).join(' ')}</strong>
-              <small>{c.cuarto_nombre || 'Cuarto ' + c.n_cuarto}</small>
+              <small>{c.cuarto_nombre || t('chat.cuarto', { numero: c.n_cuarto })}</small>
               {c.ultimo_texto && <span>{c.ultimo_texto}</span>}
             </span>
-            {c.sin_leer > 0 && <span className="chat-marca" aria-label={c.sin_leer + ' sin leer'}>{c.sin_leer}</span>}
+            {c.sin_leer > 0 && <span className="chat-marca" aria-label={t('chat.sinLeer', { total: c.sin_leer })}>{c.sin_leer}</span>}
           </button>
         </li>
       ))}
@@ -43,29 +47,25 @@ function Lista({ conversaciones, verConversacion }) {
   );
 }
 
-const TEXTO_RESERVA = {
-  Pendiente: { mio: 'Pediste reservar este cuarto. Falta que el propietario responda.', suyo: 'Quiere reservar este cuarto.' },
-  Aceptada: { mio: 'Reserva aceptada. El cuarto ya no aparece en el catalogo.', suyo: 'Aceptaste la reserva. El cuarto salio del catalogo.' },
-  Rechazada: { mio: 'El propietario no acepto la reserva.', suyo: 'Rechazaste la reserva.' },
-  Cancelada: { mio: 'La reserva se cancelo y el cuarto volvio al catalogo.', suyo: 'Liberaste el cuarto: vuelve al catalogo.' },
-};
+const ESTADOS_RESERVA = ['Pendiente', 'Aceptada', 'Rechazada', 'Cancelada'];
 
 function TarjetaReserva({ mensaje, esMio, responder }) {
+  const { t } = useTranslation();
   const estado = mensaje.reserva_estado || 'Pendiente';
-  const copia = TEXTO_RESERVA[estado] || TEXTO_RESERVA.Pendiente;
+  const copia = ESTADOS_RESERVA.includes(estado) ? estado : 'Pendiente';
   // el dueno es quien no pidio la reserva: a el le toca decidir
   const decido = !esMio && estado === 'Pendiente';
   return (
     <div className={'chat-reserva chat-reserva-' + estado.toLowerCase()}>
-      <p className="chat-reserva-titulo">Solicitud de reserva</p>
-      <p className="chat-reserva-texto">{esMio ? copia.mio : copia.suyo}</p>
+      <p className="chat-reserva-titulo">{t('chat.solicitud')}</p>
+      <p className="chat-reserva-texto">{t(`chat.reserva.${copia}.${esMio ? 'mio' : 'suyo'}`)}</p>
       {decido && (
         <div className="chat-reserva-acciones">
           <button type="button" className="chat-reserva-si" onClick={() => responder(mensaje.reserva_id, true)}>
-            Aceptar
+            {t('chat.aceptar')}
           </button>
           <button type="button" className="chat-reserva-no" onClick={() => responder(mensaje.reserva_id, false)}>
-            Rechazar
+            {t('chat.rechazar')}
           </button>
         </div>
       )}
@@ -75,11 +75,12 @@ function TarjetaReserva({ mensaje, esMio, responder }) {
 }
 
 function Hilo({ mensajes, usuarioId, responder }) {
+  const { t } = useTranslation();
   const fondo = useRef(null);
   useEffect(() => { fondo.current?.scrollIntoView({ block: 'end' }); }, [mensajes.length]);
 
   if (!mensajes.length) {
-    return <div className="chat-vacio"><p>Escribe el primer mensaje: pregunta lo que necesites saber del cuarto.</p></div>;
+    return <div className="chat-vacio"><p>{t('chat.primero')}</p></div>;
   }
 
   let ultimoDia = '';
@@ -109,6 +110,7 @@ function Hilo({ mensajes, usuarioId, responder }) {
 }
 
 export default function ChatWidget({ ocultarBoton = false }) {
+  const { t } = useTranslation();
   const { isAuthenticated, usuarioId } = useAuth();
   const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, reservar, responder, verConversacion, enviar, volver } = useChat();
   const [texto, setTexto] = useState('');
@@ -135,41 +137,41 @@ export default function ChatWidget({ ocultarBoton = false }) {
     return (
       <button type="button" className="chat-burbuja" onClick={() => setAbierto(true)}>
         <FiMessageCircle size={20} aria-hidden />
-        Mensajes
+        {t('chat.mensajes')}
         {sinLeer > 0 && <span className="chat-marca">{sinLeer}</span>}
       </button>
     );
   }
 
   return (
-    <section className="chat-panel" aria-label="Mensajes">
+    <section className="chat-panel" aria-label={t('chat.mensajes')}>
       <header className="chat-cabecera">
         {(activa || preparando) && (
-          <button type="button" className="chat-icono" onClick={volver} aria-label="Volver a la lista">
+          <button type="button" className="chat-icono" onClick={volver} aria-label={t('chat.volver')}>
             <FiArrowLeft size={18} />
           </button>
         )}
         <div className="chat-cabecera-texto">
-          <h2>{conversacion ? [conversacion.otro_nombre, conversacion.otro_apellido].filter(Boolean).join(' ') : preparando ? 'Abriendo…' : 'Mensajes'}</h2>
+          <h2>{conversacion ? [conversacion.otro_nombre, conversacion.otro_apellido].filter(Boolean).join(' ') : t(preparando ? 'chat.abriendo' : 'chat.mensajes')}</h2>
           <small>
             {conversacion
-              ? (conversacion.soy_dueno ? 'Interesado · ' : 'Propietario · ') + (conversacion.cuarto_nombre || 'Cuarto ' + conversacion.n_cuarto)
+              ? t(conversacion.soy_dueno ? 'chat.interesado' : 'chat.propietario') + ' · ' + (conversacion.cuarto_nombre || t('chat.cuarto', { numero: conversacion.n_cuarto }))
               : preparando
-                ? 'Preparando la conversación'
-                : conversaciones.length + (conversaciones.length === 1 ? ' conversación' : ' conversaciones')}
+                ? t('chat.preparando')
+                : t('chat.conversaciones', { count: conversaciones.length })}
           </small>
         </div>
-        <button type="button" className="chat-icono" onClick={() => setAbierto(false)} aria-label="Cerrar mensajes">
+        <button type="button" className="chat-icono" onClick={() => setAbierto(false)} aria-label={t('chat.cerrar')}>
           <FiX size={18} />
         </button>
       </header>
 
-      {estado === 'reconectando' && <p className="chat-aviso" role="status">Sin conexión. Reintentando…</p>}
-      {error && <p className="chat-aviso" role="alert">{error}</p>}
+      {estado === 'reconectando' && <p className="chat-aviso" role="status">{t('chat.sinConexion')}</p>}
+      {error && <p className="chat-aviso" role="alert">{traducirError(error)}</p>}
 
       <div className="chat-cuerpo">
         {preparando || cargandoHilo
-          ? <div className="chat-espera" role="status" aria-label="Abriendo la conversación"><span /><span /><span /></div>
+          ? <div className="chat-espera" role="status" aria-label={t('chat.abriendoHilo')}><span /><span /><span /></div>
           : activa
             ? <Hilo mensajes={mensajes} usuarioId={usuarioId} responder={responder} />
             : <Lista conversaciones={conversaciones} verConversacion={verConversacion} />}
@@ -181,10 +183,10 @@ export default function ChatWidget({ ocultarBoton = false }) {
           : conversacion.cuarto_publico
             ? (
               <button type="button" className="chat-reservar" onClick={reservar}>
-                Reservar cuarto
+                {t('chat.reservar')}
               </button>
             )
-            : <p className="chat-nota">Este cuarto ya no esta disponible.</p>
+            : <p className="chat-nota">{t('chat.noDisponible')}</p>
       )}
 
       {(activa || preparando) && (
@@ -193,12 +195,12 @@ export default function ChatWidget({ ocultarBoton = false }) {
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); mandar(); } }}
-            placeholder="Escribe tu mensaje"
-            aria-label="Escribe tu mensaje"
+            placeholder={t('chat.escribe')}
+            aria-label={t('chat.escribe')}
             maxLength={1000}
             rows={1}
           />
-          <button type="submit" className="chat-enviar" disabled={!texto.trim() || enviando} aria-label="Enviar">
+          <button type="submit" className="chat-enviar" disabled={!texto.trim() || enviando} aria-label={t('chat.enviar')}>
             <FiSend size={18} />
           </button>
         </form>

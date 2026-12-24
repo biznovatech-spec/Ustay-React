@@ -237,7 +237,7 @@ describe('reservar el cuarto desde el chat', () => {
     pintar();
     await abrirHilo(usuario);
     expect(screen.queryByRole('button', { name: 'Reservar cuarto' })).not.toBeInTheDocument();
-    expect(screen.getByText(/ya no esta disponible/i)).toBeInTheDocument();
+    expect(screen.getByText(/ya no está disponible/i)).toBeInTheDocument();
   });
 
   it('pedida una vez, no se vuelve a ofrecer', async () => {
@@ -274,7 +274,7 @@ describe('reservar el cuarto desde el chat', () => {
 
     await usuario.click(screen.getByRole('button', { name: 'Aceptar' }));
     await waitFor(() => expect(chat.responderReserva).toHaveBeenCalledWith(8, true));
-    await waitFor(() => expect(screen.getByText(/salio del catalogo/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/salió del catálogo/i)).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
   });
 
@@ -287,6 +287,6 @@ describe('reservar el cuarto desde el chat', () => {
     await screen.findByText('Solicitud de reserva');
 
     empujar('reserva', { reserva_id: 8, estado: 'Aceptada' });
-    await waitFor(() => expect(screen.getByText(/ya no aparece en el catalogo/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/ya no aparece en el catálogo/i)).toBeInTheDocument());
   });
 });

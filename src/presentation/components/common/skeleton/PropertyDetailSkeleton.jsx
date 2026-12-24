@@ -1,8 +1,8 @@
 import { Skeleton, SkeletonArea } from './Skeleton';
 
 // calca el detalle de propiedad del panel IMS
-export const PropertyDetailSkeleton = () => (
-  <SkeletonArea label='Cargando propiedad'>
+export const PropertyDetailSkeleton = ({ label = 'Cargando propiedad' }) => (
+  <SkeletonArea label={label}>
     <div className='max-w-6xl mx-auto pb-20'>
       <Skeleton className='h-8 w-96 mt-4' />
       <Skeleton className='w-full h-80 rounded-lg my-6' />

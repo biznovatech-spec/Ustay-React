@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { FiArrowLeft, FiArrowRight, FiEye, FiEyeOff, FiX } from 'react-icons/fi';
 import { FcGoogle } from 'react-icons/fc';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { api } from '@/infrastructure/http';
 import { recoverPassword, verifyRecoveryCode, changePassword } from '@/infrastructure/services/recoverPassword.service';
+import { traducirError } from '@/shared/errores';
 import './acceso.css';
 import Daylight from './Daylight';
 
@@ -24,26 +26,17 @@ function FotoAcceso() {
   </div>;
 }
 
-const titulos = {
-  correo: 'Ingresa o crea tu cuenta',
-  codigo: 'Confirma tu correo',
-  clave: 'Ingresa tu contraseña',
-  nombre: '¿Cómo te llamas?',
-  registro: 'Crea tu contraseña',
-  recuperar: 'Recupera tu cuenta',
-  nueva: 'Elige una nueva contraseña',
-};
-
 function Clave({ nueva }) {
+  const { t } = useTranslation();
   const [visible, mostrar] = useState(false);
-  return <label>{nueva ? 'Contraseña nueva' : 'Contraseña'}
+  return <label>{t(nueva ? 'acceso.contrasenaNueva' : 'acceso.contrasena')}
     <span className="acceso-clave">
       <input required type={visible ? 'text' : 'password'} name="password"
         autoComplete={nueva ? 'new-password' : 'current-password'} minLength={nueva ? 12 : 1} />
-      <button type="button" aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+      <button type="button" aria-label={t(visible ? 'acceso.ocultar' : 'acceso.mostrar')}
         onClick={() => mostrar(!visible)}>{visible ? <FiEyeOff /> : <FiEye />}</button>
     </span>
-    {nueva && <small>Usa al menos 12 caracteres.</small>}
+    {nueva && <small>{t('acceso.minimo')}</small>}
   </label>;
 }
 
@@ -52,6 +45,7 @@ export default function ModalLogin({ isOpen, onClose, soloCorreo = false, mensaj
 }
 
 function Acceso({ cerrar, soloCorreo, mensaje }) {
+  const { t } = useTranslation();
   const { login, loginWithGoogle, aplicarSesion } = useAuth();
   const dialog = useRef(null);
   const [paso, ir] = useState('correo');
@@ -90,14 +84,13 @@ function Acceso({ cerrar, soloCorreo, mensaje }) {
     esperar(true);
     fallo('');
     try { await tarea(); }
-    catch (e) { fallo(e.message || 'No pudimos continuar. Inténtalo otra vez.'); }
+    catch (e) { fallo(e.message ? traducirError(e.message) : t('acceso.errorGeneral')); }
     finally { esperar(false); }
   }
   async function enviar(recuperar = false) {
     const respuesta = recuperar ? await recoverPassword(email) : await api.post('/usuario/acceso/enviar', { email });
     cambiar(recuperar ? 'recuperar' : 'codigo');
-    avisar(respuesta?.local ? 'Modo local. Consulta el código en el registro del servidor.' :
-      recuperar ? 'Si tienes cuenta, recibirás un código por correo.' : 'Revisa tu correo. El código vence en 10 minutos.');
+    avisar(t(respuesta?.local ? 'acceso.modoLocal' : recuperar ? 'acceso.avisoRecuperar' : 'acceso.avisoCodigo'));
     contar(60);
   }
   function continuar(e) {
@@ -115,7 +108,7 @@ function Acceso({ cerrar, soloCorreo, mensaje }) {
       }
       if (paso === 'nombre') {
         const nombres = Object.fromEntries(Object.entries(campos).map(([k,v]) => [k, v.trim()]));
-        if (!nombres.nombre || !nombres.apellido_pa) return fallo('Escribe tu nombre y primer apellido.');
+        if (!nombres.nombre || !nombres.apellido_pa) return fallo(t('acceso.faltaNombre'));
         datos(nombres);
         return cambiar('registro');
       }
@@ -124,7 +117,7 @@ function Acceso({ cerrar, soloCorreo, mensaje }) {
         guardarCodigo(campos.codigo);
         return cambiar('nueva');
       }
-      if (nuevo && new TextEncoder().encode(campos.password).length > 72) return fallo('La contraseña supera los 72 bytes. Acórtala un poco.');
+      if (nuevo && new TextEncoder().encode(campos.password).length > 72) return fallo(t('acceso.claveLarga'));
       if (paso === 'registro') {
         const sesion = await api.post('/usuario/acceso/crear', { ...persona, email, permiso,
           password: campos.password, acepta: campos.acepta === 'on' });
@@ -143,28 +136,28 @@ function Acceso({ cerrar, soloCorreo, mensaje }) {
       <FotoAcceso />
       <div className="acceso-cuerpo">
         <header>
-          {paso !== 'correo' && <button type="button" disabled={ocupado} aria-label="Volver"
+          {paso !== 'correo' && <button type="button" disabled={ocupado} aria-label={t('acceso.volver')}
             onClick={() => cambiar(anterior[paso] || 'correo')}><FiArrowLeft /></button>}
-          <span>{permiso && ['nombre','registro'].includes(paso) ? 'Registro · ' + (paso === 'nombre' ? '1 de 2' : '2 de 2') : 'Viveaca'}</span>
-          <button type="button" aria-label="Cerrar" onClick={cerrar}><FiX /></button>
+          <span>{permiso && ['nombre','registro'].includes(paso) ? t('acceso.progreso', { paso: paso === 'nombre' ? 1 : 2 }) : 'Viveaca'}</span>
+          <button type="button" aria-label={t('acceso.cerrar')} onClick={cerrar}><FiX /></button>
         </header>
-        <h2 id="acceso-titulo">{titulos[paso]}</h2>
+        <h2 id="acceso-titulo">{t('acceso.titulos.' + paso)}</h2>
         {paso === 'correo' && mensaje && <p>{mensaje}</p>}
-        {paso !== 'correo' && <button className="acceso-email" disabled={ocupado} onClick={() => cambiar('correo')}>{email} · Cambiar</button>}
+        {paso !== 'correo' && <button className="acceso-email" disabled={ocupado} onClick={() => cambiar('correo')}>{t('acceso.cambiarCorreo', { correo: email })}</button>}
         {aviso && <p role="status">{aviso}</p>}
         <form key={paso} onSubmit={continuar}>
-          {paso === 'correo' && <label>Correo electrónico
-            <input type="email" required maxLength={150} placeholder="Correo E-mail" name="email"
+          {paso === 'correo' && <label>{t('acceso.correo')}
+            <input type="email" required maxLength={150} placeholder={t('acceso.correoEjemplo')} name="email"
               autoComplete="email" value={email} onChange={e => { correo(e.target.value.trim()); autorizar(''); datos({}); }} />
           </label>}
-          {confirmar && <label>Código de seis dígitos
+          {confirmar && <label>{t('acceso.codigo')}
             <input required inputMode="numeric" autoComplete="one-time-code" name="codigo" pattern="[0-9]{6}" maxLength={6} placeholder="000000" />
           </label>}
           {paso === 'nombre' && <>
-            <label>Nombres<input required maxLength={100} name="nombre" autoComplete="given-name" defaultValue={persona.nombre} /></label>
+            <label>{t('acceso.nombres')}<input required maxLength={100} name="nombre" autoComplete="given-name" defaultValue={persona.nombre} /></label>
             <div className="acceso-apellidos">
-              <label>Primer apellido<input required maxLength={100} name="apellido_pa" autoComplete="family-name" defaultValue={persona.apellido_pa} /></label>
-              <label>Segundo apellido<input maxLength={100} name="apellido_ma" placeholder="Opcional" defaultValue={persona.apellido_ma} /></label>
+              <label>{t('acceso.primerApellido')}<input required maxLength={100} name="apellido_pa" autoComplete="family-name" defaultValue={persona.apellido_pa} /></label>
+              <label>{t('acceso.segundoApellido')}<input maxLength={100} name="apellido_ma" placeholder={t('acceso.opcional')} defaultValue={persona.apellido_ma} /></label>
             </div>
           </>}
           {(nuevo || paso === 'clave') && <>
@@ -173,16 +166,19 @@ function Acceso({ cerrar, soloCorreo, mensaje }) {
           </>}
           {paso === 'registro' && <label className="acceso-legal">
             <input type="checkbox" name="acepta" required />
-            <span>Acepto los <a href="/legal/terms" target="_blank" rel="noreferrer">términos y condiciones</a> y he leído la <a href="/legal/privacy" target="_blank" rel="noreferrer">política de privacidad</a>.</span>
+            <span><Trans t={t} i18nKey="acceso.legal" components={{
+              terminos: <a href="/legal/terms" target="_blank" rel="noreferrer" />,
+              privacidad: <a href="/legal/privacy" target="_blank" rel="noreferrer" />,
+            }} /></span>
           </label>}
           {error && <p role="alert">{error}</p>}
-          <button disabled={ocupado} className="acceso-accion">{ocupado ? 'Un momento…' :
-            ({ clave: 'Ingresar', registro: 'Crear cuenta', nueva: 'Guardar e ingresar' })[paso] || 'Continuar'}<FiArrowRight /></button>
-          {paso === 'clave' && <button type="button" disabled={ocupado} onClick={() => ejecutar(() => enviar(true))}>¿Olvidaste tu contraseña?</button>}
+          <button disabled={ocupado} className="acceso-accion">{t('acceso.' + (ocupado ? 'espera' :
+            ({ clave: 'ingresar', registro: 'crear', nueva: 'guardarIngresar' })[paso] || 'continuar'))}<FiArrowRight /></button>
+          {paso === 'clave' && <button type="button" disabled={ocupado} onClick={() => ejecutar(() => enviar(true))}>{t('acceso.olvidaste')}</button>}
           {confirmar && <button type="button" disabled={ocupado || espera > 0} onClick={() => ejecutar(() => enviar(paso === 'recuperar'))}>
-            Reenviar código{espera > 0 && ' en ' + espera + ' s'}</button>}
+            {espera > 0 ? t('acceso.reenviarEn', { segundos: espera }) : t('acceso.reenviar')}</button>}
         </form>
-        {paso === 'correo' && !soloCorreo && <><div className="acceso-separador">o ingresa con</div><button type="button" className="acceso-google" disabled={ocupado} onClick={() => ejecutar(loginWithGoogle)}><FcGoogle />Google</button></>}
+        {paso === 'correo' && !soloCorreo && <><div className="acceso-separador">{t('acceso.otraForma')}</div><button type="button" className="acceso-google" disabled={ocupado} onClick={() => ejecutar(loginWithGoogle)}><FcGoogle />Google</button></>}
       </div>
     </div>
   </dialog>;

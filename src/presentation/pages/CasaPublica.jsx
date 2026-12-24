@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiArrowUpRight, FiMapPin } from 'react-icons/fi';
 import { api } from '@/infrastructure/http';
@@ -7,6 +8,7 @@ import ImageGallery from '@/presentation/components/common/ImageCarousel';
 import { PropertyDetailSkeleton } from '@/presentation/components/common/skeleton';
 import { Casa, Campus } from '@/presentation/components/room/room-detail/FichaEstudiante';
 import { Reglas, Ubicacion } from '@/presentation/components/room/room-detail/secciones';
+import { traducirPeriodo } from '@/shared/catalogo';
 import { rutaCuarto } from '@/shared/rutasCuarto';
 import { fotoPublica } from '@/shared/fotos';
 import { simbolo } from '@/shared/moneda';
@@ -14,26 +16,27 @@ import '@/presentation/components/room/room-detail/detail.css';
 import './casa-publica.css';
 
 export default function CasaPublica() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { state } = useLocation();
   const consultar = useCallback(() => api.get('/propiedad/publica/' + encodeURIComponent(id)), [id]);
   const { datos, cargando, error, recargar } = useConsulta(consultar);
   const cuartoOrigen = state?.cuarto?.startsWith('/room/') ? state.cuarto : null;
   const volver = <Link className="room-back" to={cuartoOrigen || '/room'}>
-    <FiArrowLeft />{cuartoOrigen ? 'Volver al cuarto' : 'Explorar cuartos'}
+    <FiArrowLeft />{t(cuartoOrigen ? 'casa.volver' : 'casa.explorar')}
   </Link>;
 
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
 
-  if (cargando) return <PropertyDetailSkeleton />;
+  if (cargando) return <PropertyDetailSkeleton label={t('casa.cargando')} />;
   if (error || !datos?.propiedad) return <main className="room-page casa-publica">
     {volver}
-    <p role="alert">{error?.status === 404 ? 'Esta casa no está disponible.' : 'No se pudo cargar la información de la casa.'}</p>
-    {error?.status !== 404 && <button className="room-cta mt-4" onClick={recargar}>Reintentar</button>}
+    <p role="alert">{t(error?.status === 404 ? 'casa.noDisponible' : 'casa.error')}</p>
+    {error?.status !== 404 && <button className="room-cta mt-4" onClick={recargar}>{t('cuartos.reintentar')}</button>}
   </main>;
 
   const { propiedad, cuartos } = datos;
-  const titulo = propiedad.nombre || (propiedad.zona ? 'Casa en ' + propiedad.zona : 'Información de la casa');
+  const titulo = propiedad.nombre || (propiedad.zona ? t('casa.enZona', { zona: propiedad.zona }) : t('cuartos.infoCasa'));
 
   return <main className="room-page casa-publica">
     {volver}
@@ -46,9 +49,9 @@ export default function CasaPublica() {
     <div className="room-body">
       <div className="room-details">
         <section>
-          <h2>Sobre la casa</h2>
+          <h2>{t('casa.sobre')}</h2>
           {propiedad.descripcion && <p className="whitespace-pre-wrap">{propiedad.descripcion}</p>}
-          {propiedad.n_pisos != null && <p className="mt-2">{propiedad.n_pisos} {propiedad.n_pisos === 1 ? 'piso' : 'pisos'}</p>}
+          {propiedad.n_pisos != null && <p className="mt-2">{t('casa.pisos', { count: Number(propiedad.n_pisos) })}</p>}
           <Casa casa={propiedad} />
         </section>
         <Reglas reglas={propiedad.reglas} />
@@ -56,15 +59,15 @@ export default function CasaPublica() {
         <Ubicacion latitud={propiedad.latitud} longitud={propiedad.longitud} />
       </div>
       <aside className="room-host casa-cuartos">
-        <h2>Cuartos disponibles</h2>
+        <h2>{t('casa.cuartos')}</h2>
         {cuartos.length ? <ul>{cuartos.map(cuarto => <li key={cuarto.cuarto_id}>
           <Link to={rutaCuarto(cuarto)}>
             <img src={fotoPublica(cuarto.foto, cuarto.cuarto_id)} loading="lazy" alt="" />
-            <span><strong>{cuarto.nombre || 'Ver cuarto'}</strong>
-              <small>{simbolo(cuarto.moneda)} {cuarto.precio}{cuarto.periodo && ' / ' + cuarto.periodo}</small></span>
+            <span><strong>{cuarto.nombre || t('casa.verCuarto')}</strong>
+              <small>{simbolo(cuarto.moneda)} {cuarto.precio}{cuarto.periodo && ' / ' + traducirPeriodo(cuarto.periodo)}</small></span>
             <FiArrowUpRight aria-hidden />
           </Link>
-        </li>)}</ul> : <p>Esta casa no tiene cuartos disponibles en este momento.</p>}
+        </li>)}</ul> : <p>{t('casa.sinCuartos')}</p>}
       </aside>
     </div>
   </main>;

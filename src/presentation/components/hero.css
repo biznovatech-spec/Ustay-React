@@ -29,7 +29,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .stay-header { --ink-transition: 360ms cubic-bezier(.35, 0, .25, 1); }
   .stay-header .stay-logo img { transition: filter var(--ink-transition); }
-  .stay-header :is(.stay-toggle, .stay-links nav a, .stay-account > a, .stay-name) {
+  .stay-header :is(.stay-toggle, .stay-links nav a, .stay-account > a, .stay-name, .stay-language-toggle) {
     transition: color var(--ink-transition);
   }
   .stay-header .stay-account .stay-login {
@@ -176,6 +176,18 @@
 .stay-dropdown button { text-align: left; color: #bf3820; }
 .stay-dropdown a { display: flex; align-items: center; gap: 9px; }
 .stay-dropdown a:hover { color: #c55300; }
+.stay-language { position: relative; }
+.stay-language-toggle { display: flex; align-items: center; gap: 6px; padding: 14px 0; }
+.stay-language-toggle svg:last-child { transition: rotate .2s; }
+.stay-language-toggle[aria-expanded="true"] svg:last-child { rotate: 180deg; }
+.stay-dropdown .stay-language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  color: inherit;
+}
+.stay-dropdown .stay-language-option:is(:hover, [aria-pressed="true"]) { color: #c55300; }
 
 .home-hero {
   position: relative;
