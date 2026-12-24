@@ -159,6 +159,8 @@
 }
 .stay-header button { cursor: pointer; }
 .stay-profile { gap: 12px; }
+/* blanco para verse sobre las fotos; el borde lo separa en fondos claros */
+.stay-avatar { background-color: #fff; color: #192235; box-shadow: 0 0 0 1px #19223540; }
 .stay-toggle { display: none; }
 .stay-dropdown {
   position: absolute;
@@ -174,15 +176,14 @@
   gap: 16px;
 }
 .stay-dropdown button { text-align: left; color: #bf3820; }
-.stay-dropdown a { display: flex; align-items: center; gap: 9px; }
+.stay-dropdown :is(a, button) { display: flex; align-items: center; gap: 9px; }
+.stay-dropdown svg { flex: none; }
 .stay-dropdown a:hover { color: #c55300; }
 .stay-language { position: relative; }
 .stay-language-toggle { display: flex; align-items: center; gap: 6px; padding: 14px 0; }
 .stay-language-toggle svg:last-child { transition: rotate .2s; }
 .stay-language-toggle[aria-expanded="true"] svg:last-child { rotate: 180deg; }
 .stay-dropdown .stay-language-option {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 18px;
   color: inherit;
