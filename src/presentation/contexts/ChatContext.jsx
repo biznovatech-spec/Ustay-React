@@ -103,10 +103,17 @@ export function ChatProvider({ children }) {
 
   const enviar = useCallback(async (texto) => {
     const id = activaRef.current;
-    if (!id) return;
-    const mensaje = await enviarMensaje(id, texto);
-    setMensajes((previos) => [...previos, mensaje.mensaje]);
-    recargarLista();
+    if (!id) return false;
+    setError('');
+    try {
+      const { mensaje } = await enviarMensaje(id, texto);
+      setMensajes((previos) => [...previos, mensaje]);
+      recargarLista();
+      return true;
+    } catch (fallo) {
+      setError(fallo.message);
+      return false;
+    }
   }, [recargarLista]);
 
   // lo que llega mientras la pagina esta abierta entra sin recargar

@@ -9,7 +9,7 @@ export default function HomePage() {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.search.includes('token=')) {
+    if (/[?&](google|error)=/.test(location.search)) {
       handleGoogleLogin().finally(() => {
         window.history.replaceState(null, '', '/home');
       });

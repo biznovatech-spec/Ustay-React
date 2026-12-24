@@ -11,22 +11,23 @@ export default function ListPromotion() {
   const { datos, paginacion, irAPagina, cargando, error, aplicar, filtros, recargar } = usePromociones();
   const saldo = useSaldoPuntos();
   const [modal, mostrar] = useState(null);
-  const [aviso, avisar] = useState('');
+  const [aviso, avisar] = useState(null);
   function abrir(tipo, cuarto) {
-    avisar('');
+    avisar(null);
     mostrar({ tipo, cuarto });
   }
-  function completar({ message: mensaje, fecha_recarga }) {
-    if (fecha_recarga) saldo.setUltimaRecarga(fecha_recarga);
+  function completar({ message: mensaje, fecha_recarga, estado }) {
+    const pendiente = estado === 'Pendiente';
+    if (fecha_recarga && !pendiente) saldo.setUltimaRecarga(fecha_recarga);
     mostrar(null);
-    avisar(mensaje);
+    avisar({ mensaje, pendiente });
     if (modal.tipo !== 'cancelar') saldo.recargar();
     if (modal.tipo !== 'recargar') recargar();
   }
 
   return <main className="mx-auto w-[var(--ims-ancho)] space-y-5 py-8 text-[#211f1c]">
     <PointsHeader saldo={saldo} abrir={abrir} />
-    {aviso && <p role="status" className="rounded-2xl bg-[#eaf5ee] p-4 text-[#216137]">{aviso}</p>}
+    {aviso && <p role="status" className={'rounded-2xl p-4 ' + (aviso.pendiente ? 'bg-[#fff7f1] text-[#8a3a0c]' : 'bg-[#eaf5ee] text-[#216137]')}>{aviso.mensaje}</p>}
     <section className="ims-superficie overflow-hidden px-4 pb-4 sm:px-7">
       <PromotionFilters aplicar={aplicar} />
       {cargando ? <p role="status" className="p-10 text-center">Cargando anuncios…</p>

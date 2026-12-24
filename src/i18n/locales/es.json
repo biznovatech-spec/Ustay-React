@@ -312,9 +312,13 @@
     "activaDesde": "Tu cuenta está activa desde el {{fecha}}.",
     "cambiarCorreo": "Cambiar correo",
     "nuevoCorreo": "Nuevo correo electrónico",
-    "correoActualizado": "Correo actualizado. Revisa tu bandeja para verificarlo.",
+    "correoActualizado": "Correo actualizado. Pulsa «Verificar» para confirmarlo.",
     "correoInvalido": "Escribe un correo válido.",
-    "correoIgual": "Escribe una dirección distinta a la actual."
+    "correoIgual": "Escribe una dirección distinta a la actual.",
+    "verificar": "Verificar",
+    "codigoEnviado": "Te enviamos un código de 6 dígitos a tu correo.",
+    "confirmarCodigo": "Confirmar código",
+    "correoVerificado": "Correo verificado."
   },
   "notificaciones": {
     "titulo": "Notificaciones por correo",
@@ -742,7 +746,11 @@
     "olvidaste": "¿Olvidaste tu contraseña?",
     "reenviar": "Reenviar código",
     "reenviarEn": "Reenviar código en {{segundos}} s",
-    "otraForma": "o ingresa con"
+    "otraForma": "o ingresa con",
+    "sesionVencida": "Tu sesión terminó. Ingresa de nuevo para continuar.",
+    "googleFallo": "No se pudo entrar con Google. Inténtalo de nuevo.",
+    "googleNoEnlazable": "Ese correo ya tiene una cuenta. Entra con tu contraseña.",
+    "googleDeshabilitado": "El acceso con Google no está disponible. Usa tu correo."
   },
   "chat": {
     "mensajes": "Mensajes",
@@ -858,7 +866,24 @@
     "resenaRol": "Solo los usuarios pueden publicar reseñas",
     "resenaLarga": "La reseña admite hasta 500 caracteres de comentario",
     "calificacion": "La calificación va del 1 al 5",
-    "cuartoNoEncontrado": "Cuarto no encontrado"
+    "cuartoNoEncontrado": "Cuarto no encontrado",
+    "envioLuego": "El envío de códigos no está disponible. Inténtalo más tarde.",
+    "envioFallido": "No se pudo enviar el correo. Inténtalo de nuevo.",
+    "claveIncorrecta": "Contraseña incorrecta",
+    "claveActual": "Contraseña actual incorrecta",
+    "correoOcupado": "Ese correo ya está registrado",
+    "fotoTipo": "Elige una foto JPG, PNG o WebP.",
+    "fotoPeso": "La foto pesa más de 10 MB. Elige una más liviana.",
+    "fotoRed": "No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.",
+    "fotoFallo": "No se pudo subir la foto. Inténtalo de nuevo.",
+    "documentoTipo": "Sube una foto JPG, PNG o WebP de hasta 10 MB",
+    "documentosHoy": "Subiste demasiados documentos hoy. Inténtalo mañana.",
+    "documentosCarga": "La carga de documentos no está disponible. Inténtalo más tarde.",
+    "documentoGuardar": "No se pudo guardar el documento. Inténtalo de nuevo.",
+    "documentoRepetir": "Vuelve a subir las fotos del DNI",
+    "cuartoCambio": "Este cuarto ya no se puede pedir. Actualiza la página.",
+    "noAceptar": "No se puede aceptar: el cuarto ya está reservado o su propiedad no está verificada",
+    "legalVigente": "El documento no está vigente"
   },
   "resenas": {
     "titulo": "Reseñas del cuarto",
@@ -875,5 +900,15 @@
     "cargando": "Cargando reseñas…",
     "reintentar": "Reintentar reseñas",
     "vacio": "Todavía no hay reseñas de este cuarto."
+  },
+  "documentos": {
+    "cargando": "Abriendo…",
+    "error": "No se pudo abrir"
+  },
+  "terminos": {
+    "titulo": "Hay una nueva versión de los términos",
+    "version": "versión {{version}}",
+    "aceptar": "Aceptar los términos",
+    "luego": "Ver más tarde"
   }
 }

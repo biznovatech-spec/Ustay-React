@@ -3,10 +3,10 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RequestPartner, { Solicitud } from '@/presentation/components/profile/RequestPartner';
 import * as servicio from '@/infrastructure/services/partner.service';
-import * as archivos from '@/infrastructure/cloudinary/upload';
+import * as archivos from '@/infrastructure/services/documento.service';
 
 async function adjuntarDni() {
-  const subir = vi.spyOn(archivos, 'subirImagen').mockImplementation(async foto => 'https://example.org/' + foto.name);
+  const subir = vi.spyOn(archivos, 'subirDocumento').mockImplementation(async (foto, cara) => 'documento:' + cara);
   await userEvent.upload(screen.getByLabelText('Parte delantera'), new File(['a'], 'a.jpg', { type: 'image/jpeg' }));
   await userEvent.upload(screen.getByLabelText('Parte trasera'), new File(['b'], 'b.jpg', { type: 'image/jpeg' }));
   return subir;
@@ -85,8 +85,8 @@ describe('RequestPartner', () => {
         n_dni: '47382910',
         telefono: '987654321',
         direccion: 'Jr. Union 100',
-        dni_frontal: 'https://example.org/a.jpg',
-        dni_trasero: 'https://example.org/b.jpg',
+        dni_frontal: 'documento:dni_frontal',
+        dni_trasero: 'documento:dni_trasero',
       })
     );
   });

@@ -5,7 +5,8 @@ import './solicitud.css';
 import { useTranslation } from 'react-i18next';
 import { MdHourglassTop, MdOutlineCancel, MdOutlineVerified } from 'react-icons/md';
 import { crearSolicitudPartner, fetchMiSolicitud } from '@/infrastructure/services/partner.service';
-import { subirImagen } from '@/infrastructure/cloudinary/upload';
+import { MAX_FOTO, TIPOS_FOTO, subirDocumento } from '@/infrastructure/services/documento.service';
+import { traducirError } from '@/shared/errores';
 import { Skeleton, SkeletonArea } from '@/presentation/components/common/skeleton';
 import { formatearFecha } from '@/shared/fechas';
 import { SettingCard } from './piezas';
@@ -88,7 +89,7 @@ export function Solicitud({ consulta, invitado = false, abrirAcceso, validando =
   const subidas = useRef(new WeakMap());
   const cambiar = clave => e => editar({ ...campos, [clave]: e.target.value });
   function elegir(cara, foto) {
-    if (foto && (!['image/jpeg', 'image/png', 'image/webp'].includes(foto.type) || !foto.size || foto.size > 10 * 1024 ** 2)) {
+    if (foto && (!TIPOS_FOTO.includes(foto.type) || !foto.size || foto.size > MAX_FOTO)) {
       avisar(t('partners.invalid'));
       return;
     }
@@ -108,15 +109,18 @@ export function Solicitud({ consulta, invitado = false, abrirAcceso, validando =
       const solicitud = { ...campos };
       for (const cara of CARAS) {
         const foto = fotos[cara];
-        if (!subidas.current.has(foto)) subidas.current.set(foto, await subirImagen(foto));
-        solicitud[cara] = subidas.current.get(foto);
+        // cada carga vale para una cara: la misma foto en las dos se sube dos veces
+        const previas = subidas.current.get(foto) ?? {};
+        if (!previas[cara]) previas[cara] = await subirDocumento(foto, cara);
+        subidas.current.set(foto, previas);
+        solicitud[cara] = previas[cara];
       }
       const respuesta = await crearSolicitudPartner(solicitud);
       adjuntar({});
       editar({ n_dni: '', telefono: '', direccion: '' });
       setDatos({ ya_es_partner: false, solicitud: respuesta.solicitud || { estado: 'Pendiente' } });
     } catch (fallo) {
-      avisar(fallo.message || t('solicitud.errorEnviar'));
+      avisar(traducirError(fallo.message) || t('solicitud.errorEnviar'));
     } finally {
       enviar(false);
     }

@@ -14,6 +14,7 @@ import Paginator from '@/presentation/components/common/Paginator';
 import Alert from '@/presentation/components/common/Alert';
 import { SettingsSkeleton } from '@/presentation/components/common/skeleton';
 import { formatearFecha } from '@/shared/fechas';
+import { DocumentoPrivado } from './DocumentoPrivado';
 import { SettingCard } from './piezas';
 import { estiloDe } from './estadoSolicitud';
 
@@ -30,29 +31,29 @@ const Dato = ({ Icono, etiqueta, valor }) => (
   </div>
 );
 
-const Documento = ({ url, etiqueta, verTexto, sinFoto }) =>
-  url ? (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      title={`${etiqueta} - ${verTexto}`}
-      className="group relative overflow-hidden rounded-lg border border-gray-200"
-    >
-      <img
-        src={url}
-        alt={etiqueta}
-        className="h-20 w-28 object-cover transition-transform group-hover:scale-105"
-      />
-      <span className="absolute inset-x-0 bottom-0 bg-secondary/70 px-2 py-0.5 text-[11px] text-white">
-        {etiqueta}
-      </span>
-    </a>
-  ) : (
-    <span className="flex h-20 w-28 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-gray-400">
-      {sinFoto}
-    </span>
-  );
+const Documento = ({ valor, etiqueta, verTexto }) => (
+  <DocumentoPrivado valor={valor}
+    vacio="flex h-20 w-28 items-center justify-center rounded-lg border border-dashed border-gray-300 text-center text-xs text-gray-500">
+    {(url) => (
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        title={`${etiqueta} - ${verTexto}`}
+        className="group relative overflow-hidden rounded-lg border border-gray-200"
+      >
+        <img
+          src={url}
+          alt={etiqueta}
+          className="h-20 w-28 object-cover transition-transform group-hover:scale-105"
+        />
+        <span className="absolute inset-x-0 bottom-0 bg-secondary/70 px-2 py-0.5 text-[11px] text-white">
+          {etiqueta}
+        </span>
+      </a>
+    )}
+  </DocumentoPrivado>
+);
 
 export default function PartnerRequests() {
   const { t } = useTranslation();
@@ -184,16 +185,14 @@ export default function PartnerRequests() {
                     </p>
                     <div className="flex gap-3">
                       <Documento
-                        url={solicitud.dni_frontal}
+                        valor={solicitud.dni_frontal}
                         etiqueta={t('perfil.dniFrontal')}
                         verTexto={t('solicitudes.verDocumento')}
-                        sinFoto={t('comun.sinFoto')}
                       />
                       <Documento
-                        url={solicitud.dni_trasero}
+                        valor={solicitud.dni_trasero}
                         etiqueta={t('perfil.dniTrasero')}
                         verTexto={t('solicitudes.verDocumento')}
-                        sinFoto={t('comun.sinFoto')}
                       />
                     </div>
                   </div>

@@ -8,22 +8,24 @@ export class AuthService {
     window.location.href = `${API_URL}/auth/google`;
   }
 
-  // Google vuelve con el token en la url y de ahi se arma la sesion
+  // Google vuelve con un codigo de un solo uso que se cambia por la sesion
   static async handleGoogleCallback() {
     const params = new URLSearchParams(window.location.search);
     const error = params.get('error');
-    if (error) throw new Error(`Error de autenticación: ${error}`);
+    const codigo = params.get('google');
+    // se quita de la url antes de usarlo: ni queda en el historial ni se intenta dos veces
+    window.history.replaceState(null, '', window.location.pathname);
+    if (error) throw new Error(error);
+    if (!codigo) return null;
 
-    const token = params.get('token');
-    if (!token) throw new Error('No se recibió token');
+    const datos = await api.post('/auth/google/canje', { codigo });
+    if (!datos?.token || !datos?.usuario) throw new Error('auth_failed');
+    guardarSesion(datos);
+    return datos;
+  }
 
-    // el token se guarda primero porque el perfil se pide con el, y la sesion entera despues
-    guardarSesion({ token });
-    const datos = await fetchProfile();
-    if (!datos?.user) throw new Error('Respuesta no válida del servidor');
-
-    guardarSesion({ token, usuario: datos.user });
-    return { token, usuario: datos.user };
+  static logout() {
+    return api.post('/usuario/logout', {}, { auth: true });
   }
 
   static async login({ email, password }) {

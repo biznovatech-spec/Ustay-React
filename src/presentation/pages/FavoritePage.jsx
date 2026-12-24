@@ -8,9 +8,8 @@ export default function FavoritePage() {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.search.includes('token=')) {
+    if (/[?&](google|error)=/.test(location.search)) {
       handleGoogleLogin();
-      // Opcional: limpiar la URL para no mostrar el token
       window.history.replaceState(null, '', '/favorite');
     }
   }, [location.search, handleGoogleLogin]);

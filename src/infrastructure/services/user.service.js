@@ -18,6 +18,11 @@ export const updateProfile = (datos) => guardar(api.put('/usuario/perfil', datos
 export const updateEmail = (correo_electronico, contrasena) =>
   guardar(api.put('/usuario/perfil/correo', { correo_electronico, contrasena }, { auth: true }));
 
+export const enviarCodigoCorreo = () => api.post('/usuario/perfil/correo/codigo', {}, { auth: true });
+
+export const verificarCorreo = (codigo) =>
+  guardar(api.post('/usuario/perfil/correo/verificar', { codigo }, { auth: true }));
+
 export const updatePartnerData = (datos) =>
   guardar(api.put('/usuario/perfil/partner', datos, { auth: true }));
 

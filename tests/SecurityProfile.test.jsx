@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event';
 import SecurityProfile from '@/presentation/components/profile/SecurityProfile';
 import * as servicio from '@/infrastructure/services/user.service';
 
+const renovarToken = vi.fn();
+vi.mock('@/presentation/contexts/AuthContext', () => ({
+  useAuth: () => ({ renovarToken, refrescarUsuario: vi.fn() }),
+}));
+
 const PERFIL = {
   usuario_id: 5,
   correo_electronico: 'diego@ustay.pe',
@@ -72,7 +77,7 @@ describe('SecurityProfile', () => {
 
   it('con todo correcto manda las dos contrasenas', async () => {
     conPerfil();
-    const cambiar = vi.spyOn(servicio, 'changePassword').mockResolvedValue({});
+    const cambiar = vi.spyOn(servicio, 'changePassword').mockResolvedValue({ token: 'token-nuevo' });
 
     render(<SecurityProfile />);
     await abrirFormulario();
@@ -82,6 +87,8 @@ describe('SecurityProfile', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
 
     expect(cambiar).toHaveBeenCalledWith('ustay123', 'nueva12345');
+    // sin el token nuevo la sesion abierta caeria en la siguiente peticion
+    expect(renovarToken).toHaveBeenCalledWith('token-nuevo');
   });
 
   it('muestra el error del servidor', async () => {
@@ -138,9 +145,26 @@ describe('el cambio de correo', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Cambiar correo' }));
     await userEvent.type(screen.getByLabelText('Nuevo correo electrónico'), 'diego.nuevo@ustay.pe');
+    await userEvent.type(screen.getByLabelText('Contraseña actual'), 'ustay123');
     await userEvent.click(screen.getByRole('button', { name: 'Cambiar correo' }));
 
-    await waitFor(() => expect(updateEmail).toHaveBeenCalledWith('diego.nuevo@ustay.pe'));
+    await waitFor(() => expect(updateEmail).toHaveBeenCalledWith('diego.nuevo@ustay.pe', 'ustay123'));
     expect(await screen.findByText(/Correo actualizado/)).toBeInTheDocument();
+  });
+
+  it('un correo sin verificar se confirma con el codigo recibido', async () => {
+    conPerfil({ correo_verificado: false });
+    const pedir = vi.spyOn(servicio, 'enviarCodigoCorreo').mockResolvedValue({});
+    const verificar = vi.spyOn(servicio, 'verificarCorreo').mockResolvedValue({ user: PERFIL });
+    render(<SecurityProfile />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Verificar' }));
+    expect(pedir).toHaveBeenCalledOnce();
+    await userEvent.type(await screen.findByLabelText('Código de seis dígitos'), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar código' }));
+
+    expect(verificar).toHaveBeenCalledWith('123456');
+    expect(await screen.findByText('Verificado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Verificar' })).not.toBeInTheDocument();
   });
 });

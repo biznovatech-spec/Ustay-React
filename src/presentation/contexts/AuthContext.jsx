@@ -1,16 +1,24 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { AuthService } from '@/infrastructure/services/auth.service';
 import { guardarSesion, leerSesion, olvidarSesion } from '@/infrastructure/services/sesion';
-import { ApiError } from '@/infrastructure/http';
+import { ApiError, escucharSesionCaducada } from '@/infrastructure/http';
+import Alert from '@/presentation/components/common/Alert';
 
 const AuthContext = createContext();
 
-// la sesion solo se tira cuando el servidor dice que el token no vale; un corte de red no la borra
-const tokenRechazado = (error) => error instanceof ApiError && [401, 403].includes(error.status);
+// la sesion solo se tira cuando el servidor dice que el token no vale; ni un corte de red ni un permiso negado la borran
+const tokenRechazado = (error) => error instanceof ApiError && error.status === 401;
+
+const ERRORES_GOOGLE = { cuenta_no_enlazable: 'acceso.googleNoEnlazable', google_deshabilitado: 'acceso.googleDeshabilitado' };
 
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const [aviso, setAviso] = useState('');
+  // un token recien renovado no vuelve a comprobarse: la pantalla abierta se perderia
+  const renovado = useRef(null);
   const inicial = leerSesion();
 
   const [user, setUser] = useState(inicial.usuario);
@@ -21,12 +29,24 @@ export function AuthProvider({ children }) {
   // el id de la cuenta sale de la sesion, no de una copia suelta en el navegador
   const usuarioId = user?.usuario_id ?? user?.id ?? null;
 
-  const logout = useCallback(() => {
+  const vaciar = useCallback(() => {
     olvidarSesion();
     setUser(null);
     setToken(null);
+  }, []);
+
+  const logout = useCallback(() => {
+    // el servidor la anula aparte; si no responde, aqui se cierra igual
+    AuthService.logout().catch(() => {});
+    vaciar();
     navigate('/home');
-  }, [navigate]);
+  }, [navigate, vaciar]);
+
+  // vale para cualquier pantalla: vencio, se cerro en otro lado o cambio la contrasena
+  useEffect(() => escucharSesionCaducada(() => {
+    vaciar();
+    setAviso(t('acceso.sesionVencida'));
+  }), [vaciar, t]);
 
   // con un token guardado se confirma contra el servidor quien es antes de pintar nada que dependa del rol
   useEffect(() => {
@@ -35,6 +55,7 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return undefined;
     }
+    if (token === renovado.current) return undefined;
 
     let vigente = true;
     setLoading(true);
@@ -88,6 +109,13 @@ export function AuthProvider({ children }) {
     setToken(nuevo ?? null);
   }, []);
 
+  const renovarToken = useCallback((nuevo) => {
+    if (!nuevo) return;
+    renovado.current = nuevo;
+    guardarSesion({ token: nuevo });
+    setToken(nuevo);
+  }, []);
+
   const login = useCallback(
     async (credenciales) => {
       const respuesta = await AuthService.login(credenciales);
@@ -104,19 +132,18 @@ export function AuthProvider({ children }) {
     return AuthService.register(datos);
   }, []);
 
-  // Google devuelve el token en la url y el perfil se pide con el
   const handleGoogleLogin = useCallback(
     async (alTerminar) => {
       try {
-        aplicarSesion(await AuthService.handleGoogleCallback());
+        const sesion = await AuthService.handleGoogleCallback();
+        if (!sesion) return;
+        aplicarSesion(sesion);
         alTerminar?.();
-      } catch {
-        olvidarSesion();
-        setUser(null);
-        setToken(null);
+      } catch (error) {
+        setAviso(t(ERRORES_GOOGLE[error.message] ?? 'acceso.googleFallo'));
       }
     },
-    [aplicarSesion]
+    [aplicarSesion, t]
   );
 
   return (
@@ -131,13 +158,14 @@ export function AuthProvider({ children }) {
         aplicarSesion,
         register,
         logout,
-        setToken,
+        renovarToken,
         refrescarUsuario,
         loginWithGoogle: AuthService.loginWithGoogle,
         handleGoogleLogin,
       }}
     >
       {children}
+      {aviso && <Alert message={aviso} type="warning" onClose={() => setAviso('')} />}
     </AuthContext.Provider>
   );
 }

@@ -40,6 +40,7 @@ const NotificationsProfile = lazy(() => import('./presentation/components/profil
 const LanguageProfile = lazy(() => import('./presentation/components/profile/LanguageProfile'));
 const RequestPartner = lazy(() => import('./presentation/components/profile/RequestPartner'));
 const StaffIMS = lazy(() => import('./presentation/components/StaffIMS'));
+const AvisoTerminos = lazy(() => import('./presentation/components/AvisoTerminos'));
 const HelpCenter = lazy(() => import('./presentation/components/profile/HelpCenter'));
 
 
@@ -133,7 +134,7 @@ function AppContent() {
       </Suspense>
       {displayHeaderFooter && <Footer className="mt-auto" />}
       {displayHeaderFooter && <BackToTop key={path} />}
-      <Suspense fallback={null}><ChatWidget ocultarBoton={hideHeaderFooterInIMS} /></Suspense>
+      <Suspense fallback={null}><ChatWidget ocultarBoton={hideHeaderFooterInIMS} />{user && <AvisoTerminos />}</Suspense>
     </>
   );
 }

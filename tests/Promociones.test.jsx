@@ -58,3 +58,24 @@ it('finalizar el último resultado recupera la página anterior', async () => {
   expect(points.cancelarPromocion).toHaveBeenCalledWith(4);
   expect(get.mock.calls.map(([, p]) => p.pagina)).toEqual([1,2,2,1]);
 });
+
+it('una recarga por confirmar no cambia el saldo ni se anuncia como depósito', async () => {
+  cargar();
+  HTMLDialogElement.prototype.showModal = vi.fn();
+  HTMLDialogElement.prototype.close = vi.fn();
+  const recargar = vi.spyOn(points, 'recargarPuntos')
+    .mockRejectedValueOnce(new Error('sin red'))
+    .mockResolvedValue({ message: 'Solicitud registrada.', estado: 'Pendiente', fecha_recarga: '2026-12-20T10:00:00Z' });
+  render(<ListPromotion />);
+  await screen.findByText('Suite 1');
+  await userEvent.click(screen.getByRole('button', { name: /Deposite aquí/ }));
+  await userEvent.type(screen.getByLabelText('Monto en soles'), '15');
+  await userEvent.click(screen.getByText('Solicitar 30 puntos'));
+  await screen.findByText('sin red');
+  await userEvent.click(screen.getByText('Solicitar 30 puntos'));
+  expect(await screen.findByText('Solicitud registrada.')).toBeInTheDocument();
+  expect(screen.getByText(/Último depósito · —/)).toBeInTheDocument();
+  // el reintento lleva la misma clave: el servidor no la registra dos veces
+  expect(recargar.mock.calls[0][0]).toMatchObject({ monto_soles: 15, clave: expect.any(String) });
+  expect(recargar.mock.calls[1][0].clave).toBe(recargar.mock.calls[0][0].clave);
+});

@@ -127,6 +127,16 @@ describe('la ventanita de mensajes', () => {
     expect(await screen.findByText('Gracias')).toBeInTheDocument();
   });
 
+  it('si el mensaje no sale lo dice y conserva lo escrito', async () => {
+    chat.enviarMensaje.mockRejectedValue(new Error('Esta conversación no es tuya'));
+    pintar();
+    await userEvent.click(await screen.findByRole('button', { name: /Mensajes/ }));
+    await userEvent.click(await screen.findByText('Lucia Ramos'));
+    await userEvent.type(await screen.findByLabelText('Escribe tu mensaje'), 'Gracias{Enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esta conversación no es tuya');
+    expect(screen.getByLabelText('Escribe tu mensaje')).toHaveValue('Gracias');
+  });
+
   it('sin conversaciones lo dice en vez de dejar un hueco', async () => {
     chat.fetchConversaciones.mockResolvedValue({ conversaciones: [] });
     pintar();

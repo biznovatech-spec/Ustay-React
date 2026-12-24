@@ -312,9 +312,13 @@
     "activaDesde": "Sua conta está ativa desde {{fecha}}.",
     "cambiarCorreo": "Alterar e-mail",
     "nuevoCorreo": "Novo endereço de e-mail",
-    "correoActualizado": "E-mail atualizado. Confira sua caixa de entrada para verificá-lo.",
+    "correoActualizado": "E-mail atualizado. Toque em “Verificar” para confirmá-lo.",
     "correoInvalido": "Digite um e-mail válido.",
-    "correoIgual": "Digite um endereço diferente do atual."
+    "correoIgual": "Digite um endereço diferente do atual.",
+    "verificar": "Verificar",
+    "codigoEnviado": "Enviamos um código de 6 dígitos para o seu e-mail.",
+    "confirmarCodigo": "Confirmar código",
+    "correoVerificado": "E-mail verificado."
   },
   "notificaciones": {
     "titulo": "Notificações por e-mail",
@@ -742,7 +746,11 @@
     "olvidaste": "Esqueceu sua senha?",
     "reenviar": "Reenviar código",
     "reenviarEn": "Reenviar código em {{segundos}} s",
-    "otraForma": "ou entre com"
+    "otraForma": "ou entre com",
+    "sesionVencida": "Sua sessão terminou. Entre novamente para continuar.",
+    "googleFallo": "Não foi possível entrar com o Google. Tente novamente.",
+    "googleNoEnlazable": "Esse e-mail já tem uma conta. Entre com a sua senha.",
+    "googleDeshabilitado": "O acesso com o Google não está disponível. Use seu e-mail."
   },
   "chat": {
     "mensajes": "Mensagens",
@@ -858,7 +866,24 @@
     "resenaRol": "Só os usuários podem publicar avaliações",
     "resenaLarga": "O comentário da avaliação admite até 500 caracteres",
     "calificacion": "A nota vai de 1 a 5",
-    "cuartoNoEncontrado": "Quarto não encontrado"
+    "cuartoNoEncontrado": "Quarto não encontrado",
+    "envioLuego": "O envio de códigos não está disponível. Tente mais tarde.",
+    "envioFallido": "Não foi possível enviar o e-mail. Tente novamente.",
+    "claveIncorrecta": "Senha incorreta",
+    "claveActual": "Senha atual incorreta",
+    "correoOcupado": "Esse e-mail já está cadastrado",
+    "fotoTipo": "Escolha uma foto JPG, PNG ou WebP.",
+    "fotoPeso": "A foto tem mais de 10 MB. Escolha uma menor.",
+    "fotoRed": "Não foi possível enviar a foto. Verifique sua conexão e tente novamente.",
+    "fotoFallo": "Não foi possível enviar a foto. Tente novamente.",
+    "documentoTipo": "Envie uma foto JPG, PNG ou WebP de até 10 MB",
+    "documentosHoy": "Você enviou documentos demais hoje. Tente amanhã.",
+    "documentosCarga": "O envio de documentos não está disponível. Tente mais tarde.",
+    "documentoGuardar": "Não foi possível salvar o documento. Tente novamente.",
+    "documentoRepetir": "Envie novamente as fotos do documento",
+    "cuartoCambio": "Este quarto não pode mais ser solicitado. Atualize a página.",
+    "noAceptar": "Não é possível aceitar: o quarto já está reservado ou o imóvel não está verificado",
+    "legalVigente": "O documento não está em vigor"
   },
   "resenas": {
     "titulo": "Avaliações do quarto",
@@ -875,5 +900,15 @@
     "cargando": "Carregando avaliações…",
     "reintentar": "Recarregar avaliações",
     "vacio": "Ainda não há avaliações deste quarto."
+  },
+  "documentos": {
+    "cargando": "Abrindo…",
+    "error": "Não foi possível abrir"
+  },
+  "terminos": {
+    "titulo": "Há uma nova versão dos termos",
+    "version": "versão {{version}}",
+    "aceptar": "Aceitar os termos",
+    "luego": "Ver mais tarde"
   }
 }

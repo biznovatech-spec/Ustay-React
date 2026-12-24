@@ -5,6 +5,7 @@ import {
   activarPromocion, cancelarPromocion, fetchPlanesPromocion,
   getHistorialPromocionByCuarto, recargarPuntos,
 } from '@/infrastructure/services/puntos.service';
+import { useClaveOperacion } from '@/presentation/hooks/useClaveOperacion';
 import RecargaHistorialModal from '../RecargaHistorialModal';
 import HistoryModal from '../HistoryModal';
 import '../../ims.css';
@@ -14,13 +15,14 @@ const TITULOS = {
   cancelar: 'Finalizar promoción',
   historial: 'Historial de promociones',
   recargas: 'Mis recargas',
-  recargar: 'Depositar puntos',
+  recargar: 'Solicitar recarga',
 };
 
 function Planes({ cuarto, saldo, guardar, ocupado }) {
   const [planes, setPlanes] = useState(null);
   const [plan, elegir] = useState(null);
   const [error, setError] = useState('');
+  const conClave = useClaveOperacion();
 
   useEffect(() => {
     fetchPlanesPromocion().then((r) => setPlanes(r.planes)).catch((e) => setError(e.message));
@@ -52,14 +54,14 @@ function Planes({ cuarto, saldo, guardar, ocupado }) {
       </p>
       {falta && (
         <p className="text-[15px] text-[#9c2f22]">
-          Te faltan {plan.costo_puntos - saldo.puntos} puntos. Deposita para continuar.
+          Te faltan {plan.costo_puntos - saldo.puntos} puntos. Solicita una recarga para continuar.
         </p>
       )}
 
       <Button
         className="ims-modal-principal"
         disabled={ocupado || !plan || saldo.error || saldo.cargando || falta}
-        onClick={() => guardar(() => activarPromocion({ cuarto_id: cuarto.cuarto_id, plan_id: plan.plan_id }))}
+        onClick={() => guardar(() => activarPromocion(conClave({ cuarto_id: cuarto.cuarto_id, plan_id: plan.plan_id })))}
       >
         {renovar ? 'Renovar' : 'Activar'}{plan && ' por ' + plan.costo_puntos + ' puntos'}
       </Button>
@@ -76,16 +78,17 @@ function Planes({ cuarto, saldo, guardar, ocupado }) {
 
 function Recarga({ guardar, ocupado }) {
   const [monto, cambiar] = useState('');
+  const conClave = useClaveOperacion();
   const puntos = Math.max(0, Math.floor(Number(monto) * 2));
   const atajos = [5, 15, 30, 50];
 
   return (
     <form
       className="grid gap-4"
-      onSubmit={(e) => { e.preventDefault(); guardar(() => recargarPuntos({ monto_soles: Number(monto) })); }}
+      onSubmit={(e) => { e.preventDefault(); guardar(() => recargarPuntos(conClave({ monto_soles: Number(monto) }))); }}
     >
       <p className="rounded-2xl bg-[#fff7f1] p-4 text-[15px] text-[#8a3a0c]">
-        Depósito de prueba. Se acreditan puntos en tu cuenta sin realizar un cobro.
+        Aquí no se hace ningún cobro. Los puntos se suman a tu saldo cuando administración confirma el pago.
       </p>
 
       <label className="block text-[15px] font-medium">
@@ -105,9 +108,9 @@ function Recarga({ guardar, ocupado }) {
         ))}
       </div>
 
-      <p className="text-[15px] text-[#676460]">Cada sol equivale a 2 puntos. Solo se acreditan puntos enteros.</p>
+      <p className="text-[15px] text-[#676460]">Cada sol equivale a 2 puntos. Solo cuentan los puntos enteros.</p>
       <button className="ims-modal-principal" disabled={ocupado || Number(monto) < 0.5}>
-        Depositar {puntos} puntos
+        Solicitar {puntos} puntos
       </button>
     </form>
   );

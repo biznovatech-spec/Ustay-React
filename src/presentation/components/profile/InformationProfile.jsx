@@ -3,12 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { MdEdit, MdOutlineVerified } from 'react-icons/md';
 import { updateEmail, updatePartnerData, updateProfile } from '@/infrastructure/services/user.service';
 import { subirImagen } from '@/infrastructure/cloudinary/upload';
+import { MAX_FOTO, TIPOS_FOTO, subirDocumento } from '@/infrastructure/services/documento.service';
+import { traducirError } from '@/shared/errores';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import Alert from '@/presentation/components/common/Alert';
 import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { ROLES, NOMBRE_ROL } from '@/shared/roles';
 import { regionActiva } from '@/i18n';
+import { DocumentoPrivado } from './DocumentoPrivado';
 import { usePerfil } from './usePerfil';
 import { SettingCard, SettingRow, EditForm } from './piezas';
 
@@ -28,18 +31,15 @@ const fechaLarga = (valor) => {
 // una foto de documento: se ve en pequeño y se cambia subiendo otra
 const FotoDni = ({ url, onSubir, subiendo, textos }) => (
   <div className="flex items-center gap-4">
-    {url ? (
-      <img src={url} alt={textos.documento} className="h-16 w-24 rounded border object-cover" />
-    ) : (
-      <div className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-gray-300 text-xs text-gray-400">
-        {textos.sinFoto}
-      </div>
-    )}
+    <DocumentoPrivado valor={url}
+      vacio="flex h-16 w-24 items-center justify-center rounded border border-dashed border-gray-300 text-center text-xs text-gray-500">
+      {(visible) => <img src={visible} alt={textos.documento} className="h-16 w-24 rounded border object-cover" />}
+    </DocumentoPrivado>
     <label className="cursor-pointer text-sm text-primary hover:underline">
       {subiendo ? textos.subiendo : url ? textos.cambiar : textos.subir}
       <input
         type="file"
-        accept="image/*"
+        accept={TIPOS_FOTO.join(',')}
         className="hidden"
         disabled={subiendo}
         onChange={(evento) => evento.target.files?.[0] && onSubir(evento.target.files[0])}
@@ -100,7 +100,7 @@ export default function InformationProfile() {
       setAviso({ mensaje: exito, tipo: 'success' });
       cerrar();
     } catch (fallo) {
-      setAviso({ mensaje: fallo.message || t('comun.errorGuardar'), tipo: 'error' });
+      setAviso({ mensaje: traducirError(fallo.message) || t('comun.errorGuardar'), tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -109,16 +109,16 @@ export default function InformationProfile() {
   const subirFoto = async (archivo, campoDestino) => {
     setSubiendo(campoDestino);
     try {
-      const url = await subirImagen(archivo);
-      const datos =
-        campoDestino === 'foto'
-          ? await updateProfile({ foto: url })
-          : await updatePartnerData({ [campoDestino]: url });
+      const esFoto = campoDestino === 'foto';
+      if (!esFoto && (!TIPOS_FOTO.includes(archivo.type) || archivo.size > MAX_FOTO)) throw new Error(t('partners.invalid'));
+      const datos = esFoto
+        ? await updateProfile({ foto: await subirImagen(archivo) })
+        : await updatePartnerData({ [campoDestino]: await subirDocumento(archivo, campoDestino) });
       setPerfil(datos.user);
       refrescarUsuario();
       setAviso({ mensaje: t('perfil.imagenActualizada'), tipo: 'success' });
     } catch (fallo) {
-      setAviso({ mensaje: fallo.message || t('comun.errorImagen'), tipo: 'error' });
+      setAviso({ mensaje: traducirError(fallo.message) || t('comun.errorImagen'), tipo: 'error' });
     } finally {
       setSubiendo('');
     }

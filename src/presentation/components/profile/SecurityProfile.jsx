@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FcGoogle } from 'react-icons/fc';
 import { MdLockOutline, MdOutlineMailOutline, MdOutlineVerified } from 'react-icons/md';
-import { changePassword, updateEmail } from '@/infrastructure/services/user.service';
+import { changePassword, enviarCodigoCorreo, updateEmail, verificarCorreo } from '@/infrastructure/services/user.service';
 import Alert from '@/presentation/components/common/Alert';
 import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
 import { regionActiva } from '@/i18n';
+import { traducirError } from '@/shared/errores';
+import { useAuth } from '@/presentation/contexts/AuthContext';
 import { usePerfil } from './usePerfil';
 import { SettingCard, EditForm } from './piezas';
 
@@ -38,13 +40,16 @@ const Etiqueta = ({ activa, si, no }) => (
 
 export default function SecurityProfile() {
   const { t } = useTranslation();
-  const { perfil, cargando, error } = usePerfil();
+  const { perfil, setPerfil, cargando, error } = usePerfil();
+  const { renovarToken, refrescarUsuario } = useAuth();
   const [abierto, setAbierto] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState(null);
   const [claves, setClaves] = useState({ actual: '', nueva: '', repetida: '' });
   const [correoAbierto, setCorreoAbierto] = useState(false);
   const [correoNuevo, setCorreoNuevo] = useState('');
+  const [claveCorreo, setClaveCorreo] = useState('');
+  const [codigo, setCodigo] = useState(null);
 
   if (cargando) return <ProfileSkeleton filas={3} />;
   if (error || !perfil) {
@@ -59,6 +64,12 @@ export default function SecurityProfile() {
     setClaves({ actual: '', nueva: '', repetida: '' });
   };
 
+  const cerrarCorreo = () => {
+    setCorreoAbierto(false);
+    setCorreoNuevo('');
+    setClaveCorreo('');
+  };
+
   const guardar = async () => {
     if (claves.nueva.length < MINIMO) {
       return setAviso({ mensaje: t('seguridad.corta', { minimo: MINIMO }), tipo: 'error' });
@@ -69,7 +80,9 @@ export default function SecurityProfile() {
 
     setGuardando(true);
     try {
-      await changePassword(claves.actual, claves.nueva);
+      // el servidor cierra las demas sesiones y entrega un token nuevo para esta
+      const respuesta = await changePassword(claves.actual, claves.nueva);
+      renovarToken(respuesta?.token);
       setAviso({ mensaje: t('seguridad.actualizada'), tipo: 'success' });
       cerrar();
     } catch (fallo) {
@@ -90,12 +103,41 @@ export default function SecurityProfile() {
 
     setGuardando(true);
     try {
-      await updateEmail(direccion);
+      const respuesta = await updateEmail(direccion, claveCorreo);
+      if (respuesta?.user) setPerfil(respuesta.user);
+      refrescarUsuario();
       setAviso({ mensaje: t('seguridad.correoActualizado'), tipo: 'success' });
-      setCorreoAbierto(false);
-      setCorreoNuevo('');
+      cerrarCorreo();
     } catch (fallo) {
-      setAviso({ mensaje: fallo.message || t('seguridad.errorCambiar'), tipo: 'error' });
+      setAviso({ mensaje: traducirError(fallo.message) || t('seguridad.errorCambiar'), tipo: 'error' });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const pedirCodigo = async () => {
+    setGuardando(true);
+    try {
+      const respuesta = await enviarCodigoCorreo();
+      setCodigo('');
+      setAviso({ mensaje: t(respuesta?.local ? 'acceso.modoLocal' : 'seguridad.codigoEnviado'), tipo: 'success' });
+    } catch (fallo) {
+      setAviso({ mensaje: traducirError(fallo.message), tipo: 'error' });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const confirmarCodigo = async () => {
+    setGuardando(true);
+    try {
+      const respuesta = await verificarCorreo(codigo.trim());
+      if (respuesta?.user) setPerfil(respuesta.user);
+      refrescarUsuario();
+      setCodigo(null);
+      setAviso({ mensaje: t('seguridad.correoVerificado'), tipo: 'success' });
+    } catch (fallo) {
+      setAviso({ mensaje: traducirError(fallo.message), tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -118,6 +160,11 @@ export default function SecurityProfile() {
             />
           }
         >
+          {!perfil.correo_verificado && codigo === null && !correoAbierto && (
+            <button type="button" onClick={pedirCodigo} disabled={guardando} className="profile-action">
+              {t('seguridad.verificar')}
+            </button>
+          )}
           {!correoAbierto && (
             <button type="button" onClick={() => setCorreoAbierto(true)} className="profile-action"
               aria-label={t('seguridad.cambiarCorreo')}>
@@ -131,7 +178,7 @@ export default function SecurityProfile() {
             <EditForm
               guardando={guardando}
               onGuardar={guardarCorreo}
-              onCancelar={() => { setCorreoAbierto(false); setCorreoNuevo(''); }}
+              onCancelar={cerrarCorreo}
               textoGuardar={t('seguridad.cambiarCorreo')}
             >
               <input
@@ -141,6 +188,40 @@ export default function SecurityProfile() {
                 onChange={(evento) => setCorreoNuevo(evento.target.value)}
                 placeholder={t('seguridad.nuevoCorreo')}
                 aria-label={t('seguridad.nuevoCorreo')}
+                autoFocus
+              />
+              {perfil.tiene_contrasena && (
+                <input
+                  className={campo}
+                  type="password"
+                  autoComplete="current-password"
+                  value={claveCorreo}
+                  onChange={(evento) => setClaveCorreo(evento.target.value)}
+                  placeholder={t('seguridad.actual')}
+                  aria-label={t('seguridad.actual')}
+                />
+              )}
+            </EditForm>
+          </div>
+        )}
+
+        {codigo !== null && !correoAbierto && (
+          <div className="pt-4">
+            <EditForm
+              guardando={guardando}
+              onGuardar={confirmarCodigo}
+              onCancelar={() => setCodigo(null)}
+              textoGuardar={t('seguridad.confirmarCodigo')}
+            >
+              <input
+                className={campo}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={codigo}
+                onChange={(evento) => setCodigo(evento.target.value)}
+                placeholder={t('acceso.codigo')}
+                aria-label={t('acceso.codigo')}
                 autoFocus
               />
             </EditForm>

@@ -1,0 +1,4 @@
+# el Dockerfile genera el script de arranque: con CRLF el contenedor no arranca
+Dockerfile text eol=lf
+nginx.conf text eol=lf
+*.sh text eol=lf

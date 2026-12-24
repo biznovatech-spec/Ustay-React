@@ -10,6 +10,9 @@ const momento = (valor) =>
     day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'America/Lima',
   });
 
+// sin estado es una recarga anterior a la confirmacion de pagos: ya estaba acreditada
+const SIN_ACREDITAR = { Pendiente: 'Por confirmar', Rechazada: 'Rechazada' };
+
 export default function HistoryModal({ consultar, recargas = false }) {
   const { datos, cargando, error, recargar, paginacion, irAPagina } = usePaginado(consultar, { porPagina: 8, desplazar: false });
 
@@ -38,15 +41,15 @@ export default function HistoryModal({ consultar, recargas = false }) {
       <ul>
         {filas.map((f) => (
           <li key={f.recarga_id ?? f.promocion_id} className="ims-movimiento">
-            <span className={'ims-movimiento-icono ' + (recargas ? 'ims-movimiento-entra' : 'ims-movimiento-sale')} aria-hidden>
+            <span className={'ims-movimiento-icono ' + (recargas && !SIN_ACREDITAR[f.estado] ? 'ims-movimiento-entra' : 'ims-movimiento-sale')} aria-hidden>
               {recargas ? <FiArrowDownLeft size={18} /> : <FiArrowUpRight size={18} />}
             </span>
             <span className="ims-movimiento-texto">
               <strong>{recargas ? 'Depósito de S/ ' + f.monto_soles : f.nombre_plan}</strong>
-              <small>{recargas ? momento(f.fecha_recarga) : dia(f.fecha_inicio) + ' al ' + dia(f.fecha_fin)}</small>
+              <small>{recargas ? [SIN_ACREDITAR[f.estado], momento(f.fecha_recarga)].filter(Boolean).join(' · ') : dia(f.fecha_inicio) + ' al ' + dia(f.fecha_fin)}</small>
             </span>
-            <span className={'ims-movimiento-puntos ' + (recargas ? 'ims-movimiento-mas' : 'ims-movimiento-menos')}>
-              {recargas ? '+' + f.puntos_obtenidos : '−' + f.puntos_utilizados} pts
+            <span className={'ims-movimiento-puntos ' + (recargas && !SIN_ACREDITAR[f.estado] ? 'ims-movimiento-mas' : 'ims-movimiento-menos')}>
+              {recargas ? (SIN_ACREDITAR[f.estado] ? '' : '+') + f.puntos_obtenidos : '−' + f.puntos_utilizados} pts
             </span>
           </li>
         ))}

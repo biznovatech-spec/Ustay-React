@@ -125,8 +125,8 @@ export default function ChatWidget({ ocultarBoton = false }) {
     if (!limpio || enviando) return;
     setEnviando(true);
     try {
-      await enviar(limpio);
-      setTexto('');
+      // si no salio, lo escrito se queda para reintentar
+      if (await enviar(limpio)) setTexto('');
     } finally {
       setEnviando(false);
     }

@@ -312,9 +312,13 @@
     "activaDesde": "Your account has been active since {{fecha}}.",
     "cambiarCorreo": "Change email",
     "nuevoCorreo": "New email address",
-    "correoActualizado": "Email updated. Check your inbox to verify it.",
+    "correoActualizado": "Email updated. Select “Verify” to confirm it.",
     "correoInvalido": "Enter a valid email address.",
-    "correoIgual": "Enter an address different from the current one."
+    "correoIgual": "Enter an address different from the current one.",
+    "verificar": "Verify",
+    "codigoEnviado": "We sent a 6-digit code to your email.",
+    "confirmarCodigo": "Confirm code",
+    "correoVerificado": "Email verified."
   },
   "notificaciones": {
     "titulo": "Email notifications",
@@ -742,7 +746,11 @@
     "olvidaste": "Forgot your password?",
     "reenviar": "Resend code",
     "reenviarEn": "Resend code in {{segundos}} s",
-    "otraForma": "or sign in with"
+    "otraForma": "or sign in with",
+    "sesionVencida": "Your session ended. Sign in again to continue.",
+    "googleFallo": "Google sign-in failed. Try again.",
+    "googleNoEnlazable": "That email already has an account. Sign in with your password.",
+    "googleDeshabilitado": "Google sign-in is unavailable. Use your email."
   },
   "chat": {
     "mensajes": "Messages",
@@ -858,7 +866,24 @@
     "resenaRol": "Only users can post reviews",
     "resenaLarga": "Review comments can have up to 500 characters",
     "calificacion": "The rating goes from 1 to 5",
-    "cuartoNoEncontrado": "Room not found"
+    "cuartoNoEncontrado": "Room not found",
+    "envioLuego": "Codes can’t be sent right now. Try again later.",
+    "envioFallido": "The email couldn’t be sent. Try again.",
+    "claveIncorrecta": "Incorrect password",
+    "claveActual": "Current password is incorrect",
+    "correoOcupado": "That email is already registered",
+    "fotoTipo": "Choose a JPG, PNG or WebP photo.",
+    "fotoPeso": "The photo is over 10 MB. Choose a smaller one.",
+    "fotoRed": "The photo couldn’t be uploaded. Check your connection and try again.",
+    "fotoFallo": "The photo couldn’t be uploaded. Try again.",
+    "documentoTipo": "Upload a JPG, PNG or WebP photo up to 10 MB",
+    "documentosHoy": "You uploaded too many documents today. Try again tomorrow.",
+    "documentosCarga": "Document upload is unavailable. Try again later.",
+    "documentoGuardar": "The document couldn’t be saved. Try again.",
+    "documentoRepetir": "Upload your ID photos again",
+    "cuartoCambio": "This room can no longer be requested. Refresh the page.",
+    "noAceptar": "It can’t be accepted: the room is already booked or its property isn’t verified",
+    "legalVigente": "The document is no longer in force"
   },
   "resenas": {
     "titulo": "Room reviews",
@@ -875,5 +900,15 @@
     "cargando": "Loading reviews…",
     "reintentar": "Reload reviews",
     "vacio": "There are no reviews of this room yet."
+  },
+  "documentos": {
+    "cargando": "Opening…",
+    "error": "Couldn’t open it"
+  },
+  "terminos": {
+    "titulo": "There is a new version of the terms",
+    "version": "version {{version}}",
+    "aceptar": "Accept the terms",
+    "luego": "Review later"
   }
 }

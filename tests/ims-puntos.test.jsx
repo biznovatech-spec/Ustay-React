@@ -29,6 +29,14 @@ describe('el historial de movimientos', () => {
     expect(screen.getByText('Plan Semana')).toBeInTheDocument();
   });
 
+  it('lo que espera confirmacion o se rechazo no aparece como abono', async () => {
+    const recargas = ['Pendiente', 'Rechazada'].map((estado, i) => ({ ...RECARGAS.recargas[0], recarga_id: i + 2, estado }));
+    render(<HistoryModal consultar={() => Promise.resolve({ ...RECARGAS, recargas })} recargas />);
+    expect(await screen.findByText(/Por confirmar ·/)).toBeInTheDocument();
+    expect(screen.getByText(/Rechazada ·/)).toBeInTheDocument();
+    expect(screen.queryByText('+100 pts')).not.toBeInTheDocument();
+  });
+
   it('un historial vacio lo dice con palabras, no con una lista en blanco', async () => {
     const vacio = { recargas: [], paginacion: { pagina: 1, porPagina: 8, total: 0, totalPaginas: 0 } };
     render(<HistoryModal consultar={() => Promise.resolve(vacio)} recargas />);
