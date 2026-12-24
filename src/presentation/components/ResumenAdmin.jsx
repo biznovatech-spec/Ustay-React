@@ -4,6 +4,8 @@ import { FiChevronRight } from 'react-icons/fi';
 import { api } from '@/infrastructure/http';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
 import Medidor from '@/presentation/partner/components/Medidor';
+import Evolucion from './supervision/Evolucion';
+import { comparar } from './supervision/comparar';
 import { FaltaOferta, RecorridoBreve } from './crecimiento/ResumenCrecimiento';
 import '@/presentation/partner/dashboard.css';
 
@@ -19,6 +21,7 @@ const BANDEJAS = [
   ['reportes', 'Comentarios reportados', 'reportes'],
   ['sedes', 'Sedes sugeridas', 'universidades'],
 ];
+const pedirHistorial = () => api.get('/ims/admin/historial', acceso);
 const pedirBandejas = () => api.get('/ims/admin/pendientes', acceso);
 
 function espera(desde) {
@@ -60,10 +63,11 @@ function Parte({ titulo, ruta, cantidad = 0, total = 0, logrado, resto }) {
 
 const ROLES = [['usuarios', 'Usuarios'], ['partners', 'Partners'], ['inspectores', 'Inspectores'], ['administradores', 'Administradores']];
 
-function Comunidad({ datos }) {
+function Comunidad({ datos, antes }) {
+  const cambio = comparar(datos.cuentas, antes, 'cuentas');
   return <Link to="/IMS/admin/usuarios" className="ims-bloque ims-comunidad">
     <h2>Cuentas totales<FiChevronRight aria-hidden="true" /></h2>
-    <p className="ims-cifra"><strong>{cifra(datos.cuentas)}</strong></p>
+    <p className="ims-cifra"><strong>{cifra(datos.cuentas)}</strong>{cambio && <> <span>{cambio}</span></>}</p>
     <div className="ims-reparto" aria-hidden="true">
       {ROLES.map(([clave]) => datos[clave] > 0 && <span key={clave} data-rol={clave} style={{ flexGrow: datos[clave] }} />)}
     </div>
@@ -75,6 +79,7 @@ function Comunidad({ datos }) {
 
 export default function ResumenAdmin() {
   const { datos, error, recargar } = useConsulta(useCallback(() => api.get('/ims/admin/resumen', acceso), []));
+  const { datos: historial } = useConsulta(pedirHistorial);
   if (error) return <button className="underline" onClick={recargar}>No se pudo cargar. Reintentar</button>;
   if (!datos) return <p role="status">Cargando…</p>;
   const { cuartos = 0, cuartos_disponibles: libres = 0 } = datos;
@@ -84,11 +89,12 @@ export default function ResumenAdmin() {
       <p className="ims-cifra ims-cifra-mayor"><strong>{cifra(libres)}</strong> <span>de {cifra(cuartos)}</span></p>
       <Medidor ancho cantidad={libres} total={cuartos} descripcion={libres + ' de ' + cuartos + ' cuartos disponibles'} />
       <p>{cifra(cuartos - libres)} no están disponibles ahora.</p>
+      <Evolucion dias={historial?.dias} actual={libres} />
     </section>
     <Pendientes />
     <RecorridoBreve />
     <FaltaOferta />
-    <Comunidad datos={datos} />
+    <Comunidad datos={datos} antes={historial?.dias?.[0]} />
     <Parte titulo="Propiedades" ruta="propiedades" logrado="verificadas" resto="sin verificar"
       cantidad={datos.propiedades_verificadas} total={datos.propiedades} />
     <Parte titulo="Anuncios" ruta="anuncios" logrado="activos" resto="sin actividad ahora"

@@ -1,10 +1,13 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '@/infrastructure/http';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
 import EstadoCarga from './EstadoCarga';
+import PublicarTexto from './PublicarTexto';
 import { acceso, dia } from './comun';
 
+// los textos pesan: se cargan solo al abrir esta pantalla
+const pedirPaginas = () => import('@/presentation/modelo/paginas.json').then(m => m.default);
 const CLASES = { terminos: 'Hay que aceptarlo', informativo: 'Solo informa', consentimiento: 'Opcional' };
 
 // la mas reciente publicada de cada tipo es la vigente; las demas quedan como historia
@@ -17,9 +20,12 @@ function estadoDe(documento, documentos) {
 
 export default function TextosLegales() {
   const consulta = useConsulta(useCallback(() => api.get('/legal/documentos', acceso), []));
+  const { datos: paginas } = useConsulta(pedirPaginas);
+  const [aviso, avisar] = useState('');
   const documentos = consulta.datos?.documentos;
   if (consulta.cargando || consulta.error || !documentos) return <EstadoCarga consulta={consulta} />;
   return <section className="space-y-5">
+    {aviso && <p role="status">{aviso}</p>}
     {documentos.length > 0 && !documentos.some(d => d.vigente_desde) &&
       <p className="ims-superficie p-5">Todos los textos siguen en borrador, así que todavía no se le exige aceptarlos a nadie.</p>}
     {documentos.length ? <div className="ims-tabla ims-tabla-media"><div className="overflow-x-auto" role="region" aria-label="Textos legales" tabIndex={0}>
@@ -41,5 +47,6 @@ export default function TextosLegales() {
         })}</tbody>
       </table>
     </div></div> : <p role="status">No hay textos legales registrados.</p>}
+    {paginas && <PublicarTexto paginas={paginas} documentos={documentos} alPublicar={mensaje => { avisar(mensaje); consulta.recargar(); }} />}
   </section>;
 }

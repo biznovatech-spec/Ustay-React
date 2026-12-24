@@ -967,6 +967,7 @@
     "faltaToken": "Se requiere un token para la autenticación",
     "token": "Token inválido",
     "credenciales": "Correo o contraseña incorrectos",
+    "suspendida": "Tu cuenta está suspendida. Escríbenos si crees que es un error.",
     "correo": "Revisa el correo electrónico.",
     "envio": "El envío de códigos no está disponible. Si ya tienes contraseña, úsala para entrar.",
     "codigo": "Código incorrecto o vencido. Puedes solicitar otro.",

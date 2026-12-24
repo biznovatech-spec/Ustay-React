@@ -75,7 +75,7 @@ function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver
     <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
       <div className="space-y-4 p-5 sm:p-6">
         <div className="flex items-center justify-between text-sm font-semibold">
-          <span className="text-gray-500">Propiedad #{p.propiedad_id}</span>
+          <span className="text-gray-500">Propiedad #{p.propiedad_id}{p.asignada && ' · Asignada a ti'}</span>
           <span className="flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-orange-800"><span className="size-2 rounded-full bg-primary" />Pendiente</span>
         </div>
         <div>

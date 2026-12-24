@@ -4,6 +4,7 @@ import { Button } from '@/presentation/components/common/Button';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import EstadoCarga from './EstadoCarga';
+import SuspenderCuenta from './SuspenderCuenta';
 import { ROLES, acceso, campo, dia } from './comun';
 
 const roles = Object.entries(ROLES);
@@ -48,21 +49,25 @@ function CambioRol({ cuenta, cerrar, alGuardar }) {
 
 export default function Usuarios() {
   const [filtros, filtrar] = useState({});
-  const [cuenta, elegir] = useState(null);
+  const [abierta, elegir] = useState(null);
   const [aviso, avisar] = useState('');
   const consulta = usePaginado(useCallback(p => api.get('/ims/admin/usuarios' + consultaDe(p), acceso), []), { parametros: filtros });
   const items = consulta.datos?.items ?? [];
-  function abrir(item) { avisar(''); elegir(item); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  const Panel = abierta?.accion === 'rol' ? CambioRol : SuspenderCuenta;
+  function abrir(accion, cuenta) { avisar(''); elegir({ accion, cuenta }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   return <section className="space-y-5">
     <form className="flex flex-wrap items-end gap-3" onSubmit={e => { e.preventDefault(); filtrar(Object.fromEntries(new FormData(e.currentTarget))); }}>
       <label className="grid gap-1 text-sm font-semibold">Buscar<input className={campo} name="buscar" type="search" maxLength={120} placeholder="Nombre o correo" /></label>
       <label className="grid gap-1 text-sm font-semibold">Rol<select className={campo} name="rol_id">
         <option value="">Todos</option>{roles.map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
       </select></label>
+      <label className="grid gap-1 text-sm font-semibold">Estado<select className={campo} name="estado">
+        <option value="">Todas</option><option value="suspendidas">Suspendidas</option>
+      </select></label>
       <Button type="submit">Filtrar</Button>
     </form>
     {aviso && <p role="status">{aviso}</p>}
-    {cuenta && <CambioRol key={cuenta.usuario_id} cuenta={cuenta} cerrar={() => elegir(null)}
+    {abierta && <Panel key={abierta.accion + abierta.cuenta.usuario_id} cuenta={abierta.cuenta} cerrar={() => elegir(null)}
       alGuardar={mensaje => { elegir(null); avisar(mensaje); consulta.recargar(); }} />}
     <EstadoCarga consulta={consulta} />
     {!consulta.cargando && !consulta.error && (items.length ? <>
@@ -77,11 +82,17 @@ export default function Usuarios() {
             <td className="ims-tabla-id">{item.usuario_id}</td>
             <td><span className="font-medium">{item.nombre}</span>
               <small className="block text-[#66666d]">{item.correo}{!item.correo_verificado && ' · sin verificar'}</small></td>
-            <td>{ROLES[item.rol_id] ?? '—'}</td>
+            <td>{ROLES[item.rol_id] ?? '—'}{item.suspendida_desde
+              && <span className="ims-estado ims-estado-no ml-2" title={item.suspension_motivo}>Suspendida</span>}</td>
             <td>{dia(item.fecha_registro)}</td>
             <td className="ims-tabla-cifra">{item.propiedades}</td>
             <td className="ims-tabla-cifra">{item.reservas}</td>
-            <td><Button size="sm" variant="outline" aria-label={'Cambiar el rol de ' + item.nombre} onClick={() => abrir(item)}>Cambiar rol</Button></td>
+            <td><div className="flex gap-2">
+              <Button size="sm" variant="outline" aria-label={'Cambiar el rol de ' + item.nombre} onClick={() => abrir('rol', item)}>Cambiar rol</Button>
+              {(item.rol_id !== 3 || item.suspendida_desde) && <Button size="sm" variant="outline"
+                aria-label={(item.suspendida_desde ? 'Reactivar a ' : 'Suspender a ') + item.nombre}
+                onClick={() => abrir('suspension', item)}>{item.suspendida_desde ? 'Reactivar' : 'Suspender'}</Button>}
+            </div></td>
           </tr>)}</tbody>
         </table>
       </div></div>

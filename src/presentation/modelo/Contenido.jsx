@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FiChevronRight, FiFileText, FiHelpCircle, FiShield } from 'react-icons/fi';
+import { api } from '@/infrastructure/http';
+import { huellaDe } from '@/shared/huella';
 import Formulario from './Formulario';
 import paginas from './paginas.json';
 
@@ -55,8 +57,26 @@ function Bloques({ lineas, ruta }) {
   });
 }
 
+// deja de ser borrador solo si este texto, letra por letra, es el que se publico
+function Vigencia({ ruta }) {
+  const { i18n, t } = useTranslation();
+  const [vigente, setVigente] = useState(null);
+  useEffect(() => {
+    let sigue = true;
+    if (ruta.startsWith('/legal/')) {
+      Promise.all([api.get('/legal/vigentes'), huellaDe(paginas[ruta])])
+        .then(([{ documentos }, huella]) => sigue && setVigente(documentos.find(d => d.ruta === ruta && d.huella === huella) ?? null))
+        .catch(() => {});
+    }
+    return () => { sigue = false; };
+  }, [ruta]);
+  const borrador = { en: 'Spanish draft · For review only', pt: 'Rascunho em espanhol · Somente para revisão' }[i18n.resolvedLanguage] ?? 'Borrador de revisión · Sin vigencia oficial';
+  return <p className="mt-4 text-sm text-orange-200">{vigente
+    ? t('terminos.version', { version: vigente.version }) + ' · ' + new Date(vigente.vigente_desde).toLocaleDateString('es-PE', { timeZone: 'America/Lima' })
+    : borrador + ' · v0.1 · 13/12/2026'}</p>;
+}
+
 export default function Contenido({ ruta }) {
-  const { i18n } = useTranslation();
   const { hash } = useLocation();
   const { titulo, inicio, secciones } = paginas[ruta];
   const Icono = ruta === '/safety' ? FiShield : ruta === '/faq' ? FiHelpCircle : FiFileText;
@@ -75,7 +95,7 @@ export default function Contenido({ ruta }) {
       <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8">
         <nav className="mb-5 flex items-center gap-2 text-sm"><Link to="/home">Inicio</Link><FiChevronRight /><Link to="/sitemap">Mapa del sitio</Link></nav>
         <h1 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Icono className="shrink-0 text-orange-300" />{titulo}</h1>
-        <p className="mt-4 text-sm text-orange-200">{{ en: 'Spanish draft · For review only', pt: 'Rascunho em espanhol · Somente para revisão' }[i18n.resolvedLanguage] ?? 'Borrador de revisión · Sin vigencia oficial'} · v0.1 · 13/12/2026</p>
+        <Vigencia key={ruta} ruta={ruta} />
       </div>
     </div>
     <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8">

@@ -55,6 +55,22 @@ it('muestra el recorrido y las sedes sin oferta de los últimos 30 días', async
   expect(await screen.findByText('Todo está al día.')).toBeInTheDocument();
 });
 
+it('compara con el día más antiguo que haya y no inventa el resto', async () => {
+  const hace = (n) => new Date(Date.now() - n * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
+  const dias = [{ dia: hace(12), cuartos_disponibles: 109, cuentas: 52 }, { dia: hace(1), cuartos_disponibles: 115, cuentas: 50 }];
+  servidor((ruta) => (ruta.includes('/historial') ? { dias } : { ...vacias, sedes: [] }));
+  pintar();
+  expect(await screen.findByText('9 más que hace 12 días')).toBeInTheDocument();
+  expect(screen.getByText('2 menos que hace 12 días')).toBeInTheDocument();
+  expect(screen.getByRole('table', { name: 'Cuartos disponibles por día' }).querySelectorAll('tr')).toHaveLength(3);
+});
+
+it('el primer día avisa que el historial recién empieza', async () => {
+  servidor((ruta) => (ruta.includes('/historial') ? { dias: [] } : { ...vacias, sedes: [] }));
+  pintar();
+  expect(await screen.findByText(/El historial empezó hoy/)).toBeInTheDocument();
+});
+
 it('sin fechas de visita lo dice en vez de mostrar ceros', async () => {
   servidor((ruta) => (ruta.includes('/recorrido') ? { cohorte: null } : { ...vacias, sedes: [] }));
   pintar();

@@ -11,7 +11,7 @@ const AuthContext = createContext();
 // la sesion solo se tira cuando el servidor dice que el token no vale; ni un corte de red ni un permiso negado la borran
 const tokenRechazado = (error) => error instanceof ApiError && error.status === 401;
 
-const ERRORES_GOOGLE = { cuenta_no_enlazable: 'acceso.googleNoEnlazable', google_deshabilitado: 'acceso.googleDeshabilitado' };
+const ERRORES_GOOGLE = { cuenta_no_enlazable: 'acceso.googleNoEnlazable', google_deshabilitado: 'acceso.googleDeshabilitado', cuenta_suspendida: 'errores.suspendida' };
 
 export function AuthProvider({ children }) {
   const navigate = useNavigate();

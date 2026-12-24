@@ -13,6 +13,8 @@ import ResumenAdmin from './ResumenAdmin';
 import AdminUniversidades from './geo/AdminUniversidades';
 import CrecimientoAdmin from './crecimiento/CrecimientoAdmin';
 import EstadoCarga from './supervision/EstadoCarga';
+import Estado from './supervision/Estado';
+import Propiedades from './supervision/Propiedades';
 import Usuarios from './supervision/Usuarios';
 import Reservas from './supervision/Reservas';
 import TextosLegales from './supervision/TextosLegales';
@@ -23,7 +25,6 @@ const admin = '/ims/admin';
 const inspector = '/ims/inspector';
 const columnas = {
   partners: { partner_id: 'ID', nombre: 'Partner', propiedades: 'Propiedades', puntos: 'Saldo de puntos' },
-  propiedades: { propiedad_id: 'ID', nombre: 'Propiedad', zona: 'Zona', n_pisos: 'Pisos', cuartos: 'Cuartos', estado_verificacion: 'Verificación' },
   anuncios: { promocion_id: 'ID', cuarto: 'Cuarto', nombre_plan: 'Plan', fecha_inicio: 'Inicio', fecha_fin: 'Fin', estado: 'Estado' },
   puntos: { ajuste_id: 'ID', partner_id: 'Partner', administrador_id: 'Administrador', puntos: 'Ajuste', motivo: 'Motivo' },
   auditoria: { auditoria_id: 'ID', fecha: 'Fecha', actor: 'Quién', accion: 'Acción', recurso: 'Recurso', recurso_id: 'ID del recurso', detalle: 'Detalle' },
@@ -34,10 +35,10 @@ const navAdmin = [
   ['resumen', 'Resumen', 'Lo que falta atender y cómo está Viveaca hoy.'],
   ['crecimiento', 'Crecimiento', 'Qué buscan los estudiantes y dónde falta oferta.'],
   ['reservas', 'Reservas', 'En qué va cada reserva y su acuerdo. Las responde el partner desde el chat.'],
-  ['usuarios', 'Usuarios', 'Todas las cuentas, con su rol.', 'Personas'],
+  ['usuarios', 'Usuarios', 'Todas las cuentas, con su rol. Desde aquí también se suspenden y se reactivan.', 'Personas'],
   ['partners', 'Partners', 'Propietarios registrados, con sus propiedades y su saldo de puntos.', 'Personas'],
   ['solicitudes', 'Solicitudes de partner', 'Revisa los datos y documentos antes de aprobar.', 'Personas'],
-  ['propiedades', 'Propiedades', 'Todas las propiedades registradas y su verificación.', 'Catálogo'],
+  ['propiedades', 'Propiedades', 'Las que esperan inspección salen primero. Puedes elegir quién las revisa o dejarlas abiertas.', 'Catálogo'],
   ['anuncios', 'Anuncios', 'Cuartos destacados, con su plan y sus fechas.', 'Catálogo'],
   ['universidades', 'Universidades', 'Sedes, accesos y tiempos de traslado.', 'Catálogo'],
   ['testimonios', 'Testimonios', 'Los que salen en la portada. Ocultar uno no lo borra.', 'Catálogo'],
@@ -54,19 +55,16 @@ const navInspector = [
   ['historial', 'Mi historial', 'Los informes que has registrado.'],
 ];
 // las cifras se alinean a la derecha y los textos largos bajan de linea
-const cifras = ['propiedades', 'puntos', 'cuartos', 'n_pisos'];
+const cifras = ['propiedades', 'puntos'];
 const largos = ['motivo', 'detalle', 'observaciones'];
-const tonos = {
-  Verificado: 'si', Activa: 'si', Aprobado: 'si', Pendiente: 'espera', Rechazado: 'no', 'No verificado': 'no',
-};
 const claseDe = clave => cifras.includes(clave) ? 'ims-tabla-cifra' : largos.includes(clave) ? 'ims-tabla-texto'
   : clave.endsWith('_id') ? 'ims-tabla-id' : undefined;
-const conEstado = valor => valor && <span className={'ims-estado ims-estado-' + (tonos[valor] ?? 'neutro')}>{valor}</span>;
+const conEstado = valor => valor && <Estado valor={valor} />;
 const numero = new Intl.NumberFormat('es-PE');
 const cifra = valor => valor == null ? undefined : numero.format(valor);
 const formatos = {
-  propiedades: cifra, puntos: cifra, cuartos: cifra, n_pisos: cifra,
-  estado: conEstado, estado_verificacion: conEstado, resultado: conEstado,
+  propiedades: cifra, puntos: cifra,
+  estado: conEstado, resultado: conEstado,
   fecha: momento,
   detalle: valor => Object.entries(valor ?? {}).map(([clave, dato]) => clave + ': ' + dato).join(' · ') || '—',
 };
@@ -333,7 +331,7 @@ export default function StaffIMS({ esAdmin }) {
           <Route path="resumen" element={<ResumenAdmin />} />
           <Route path="partners" element={<Tabla key="partners" recurso="partners" />} />
           <Route path="solicitudes" element={<PartnerRequests />} />
-          <Route path="propiedades" element={<Tabla key="propiedades" recurso="propiedades" />} />
+          <Route path="propiedades" element={<Propiedades />} />
           <Route path="anuncios" element={<Tabla key="anuncios" recurso="anuncios" />} />
           <Route path="puntos" element={<AjustesPuntos />} />
           <Route path="descuento" element={<Descuento />} />

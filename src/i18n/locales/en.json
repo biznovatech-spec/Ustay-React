@@ -967,6 +967,7 @@
     "faltaToken": "You need to sign in",
     "token": "Your session is not valid. Sign in again",
     "credenciales": "Incorrect email or password",
+    "suspendida": "Your account is suspended. Write to us if you think this is a mistake.",
     "correo": "Check the email address.",
     "envio": "Codes can’t be sent right now. If you already have a password, use it to sign in.",
     "codigo": "Incorrect or expired code. You can request another one.",

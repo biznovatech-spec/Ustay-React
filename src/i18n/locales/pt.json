@@ -967,6 +967,7 @@
     "faltaToken": "Você precisa entrar na sua conta",
     "token": "Sua sessão não é válida. Entre novamente",
     "credenciales": "E-mail ou senha incorretos",
+    "suspendida": "Sua conta está suspensa. Escreva para nós se achar que é um engano.",
     "correo": "Confira o endereço de e-mail.",
     "envio": "O envio de códigos não está disponível. Se você já tem uma senha, use-a para entrar.",
     "codigo": "Código incorreto ou vencido. Você pode solicitar outro.",
