@@ -6,7 +6,7 @@ import { proponerCondiciones, responderCondiciones } from '@/infrastructure/serv
 import AcuerdoConfirmado from './AcuerdoConfirmado';
 
 const campo = 'grid gap-1';
-const entrada = 'w-full rounded border border-gray-300 p-2';
+const entrada = 'w-full rounded-lg border border-gray-300 p-2';
 const boton = 'chat-reserva-no';
 
 export default function CondicionesContrato({ borrador, actualizar, recargar, cargando, pagoDirecto }) {

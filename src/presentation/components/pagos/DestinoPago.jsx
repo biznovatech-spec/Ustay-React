@@ -13,7 +13,7 @@ export function FichaCobro({ datos, metodo }) {
     {yape ? <div className="rounded-2xl bg-[#6b197c] p-4 text-center text-white">
       <strong className="text-xl">Yape</strong>
       <img alt={t('cobro.qr')} src={datos.qr} className="mx-auto mt-2 w-52 max-w-full rounded-xl bg-white p-2" />
-    </div> : <div className="space-y-3 rounded-2xl bg-linear-to-br from-slate-800 to-blue-950 p-4 text-white shadow-sm wrap-anywhere">
+    </div> : <div className="space-y-3 rounded-2xl bg-tinta p-4 text-white shadow-sm wrap-anywhere">
       <div className="flex items-center justify-between gap-3"><strong>{datos.banco}</strong><FiCreditCard size={28} aria-hidden /></div>
       <div className="text-sm">{t('cobro.' + datos.tipo)}
         <div className="select-all font-mono text-lg tracking-wide">{datos.cuenta}</div>

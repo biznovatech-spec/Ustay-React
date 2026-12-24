@@ -6,9 +6,22 @@
 - Escribe títulos que indiquen qué encontrará o hará la persona. En el formulario, «Solicitud de partner» funciona como título y basta para nombrar la sección.
 - Conserva el texto que ayuda a decidir o actuar. Da prioridad a información concreta de Viveaca, como la zona, el tipo de alojamiento o los documentos necesarios. Elimina eslóganes intercambiables, beneficios repetidos y cifras de adorno.
 
+## La marca
+
+Los valores viven en `src/presentation/assets/marca.css`. Las clases de Tailwind (`text-suave`, `border-linea`, `bg-arena`, también `gray-*` y `orange-*`) apuntan a ellos desde `src/index.css`. `tests/marca.test.js` avisa si aparece un color o una familia de iconos fuera de esta guía.
+
+- **Color.** Textos en `--tinta`, `--carbon` y `--suave`. Líneas en `--linea` y `--borde`. Fondos en `--papel`, `--arena` y blanco. Todos son cálidos: no entran grises azulados. Para enlaces, foco y selección, `--teja`. Verde y rojo solo indican estados.
+- **Degradado.** `--marca` queda para la acción principal de cada vista, con letra tinta. Nunca con letra blanca, que no se lee bien.
+- **Letra.** Una sola, Outfit, en seis tamaños: `--t-nota`, `--t-texto`, `--t-lectura`, `--t-subtitulo`, `--t-titulo` y `--t-portada`.
+- **Esquinas.** `--r1` en botones y campos, `--r2` en piezas interiores y `--r3` en tarjetas y ventanas.
+- **Botones.** `<Button>` o la clase `ui-button`, con `data-variant`: sin variante, el degradado; `outline`, con borde; `ghost`, solo texto; `danger`, para borrar. Sobre fotos, `inverse`. Una sola acción principal por vista.
+- **Iconos.** Los de `assets/icons/marca.jsx` son propios y van en lo que es de Viveaca: tipos de cuarto, servicios, universidad, verificación y acuerdos. Llevan un detalle con el degradado; sobre naranja, `--icono-detalle: white`. Para lo demás, `react-icons/fi`. Los logos de Google y WhatsApp conservan su dibujo.
+- **Cabecera.** Transparente solo sobre la foto de portada; al bajar, o sin foto, es sólida. Mensajes y avisos viven ahí.
+- **Botón flotante.** Uno como máximo: el asistente si está disponible y, si no, «Volver arriba».
+
 ## Composición y componentes
 
-- Usa Inicio como referencia para los heroes públicos. Reutiliza la tipografía y los botones existentes. Sobre fotos, usa el botón rectangular de borde blanco para la acción principal y la variante blanca sin borde para la secundaria.
+- Usa Inicio como referencia para los heroes públicos. Reutiliza la tipografía y los botones existentes. Sobre fotos, usa el botón de borde blanco (`outline` con `inverse`) para la acción principal y el de solo texto (`ghost`) para la secundaria.
 - Elige la estructura según el contenido. Reserva las tarjetas para elementos que se comparan, se eligen o se abren. Evita la fila automática de tres tarjetas idénticas con iconos, radios y sombras que duplican la jerarquía del título.
 - Usa el naranja de Viveaca con intención. Evita halos, manchas de degradado, vidrio y sombras superpuestas como decoración por defecto. Mantén contraste suficiente sobre cada fondo.
 - La fotografía tiene que aportar contexto. Revisa el encuadre real en horizontal, casi cuadrado y móvil. En partners, las dos personas y la llave son el centro de la escena.

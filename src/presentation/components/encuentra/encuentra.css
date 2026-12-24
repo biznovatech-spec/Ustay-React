@@ -1,34 +1,34 @@
 /* mismos neutros y medidas que el perfil y la ficha del cuarto */
 .encuentra {
-  --ink: #211f1c;
-  --muted: #676460;
-  --line: #d9d5d0;
+  --ink: var(--tinta);
+  --muted: var(--suave);
+  --line: var(--linea);
   width: min(var(--site-content-width), 960px);
   margin: 32px auto 96px;
   color: var(--ink);
-  font: 400 16px/1.55 var(--font-text);
+  font: 400 var(--t-texto)/1.55 var(--font-text);
   overflow-wrap: anywhere;
 }
-.encuentra-cabecera h1 { font-size: clamp(28px, 3vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
+.encuentra-cabecera h1 { font-size: var(--t-titulo); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
 .encuentra :is(h1, h2):focus { outline: none; }
 .encuentra-cabecera p { max-width: 62ch; margin-top: 10px; color: var(--muted); }
-.encuentra h2 { font-size: clamp(21px, 1.75vw, 26px); font-weight: 600; line-height: 1.2; letter-spacing: -.03em; }
+.encuentra h2 { font-size: var(--t-subtitulo); font-weight: 600; line-height: 1.2; letter-spacing: -.03em; }
 .encuentra-seccion { margin-top: 40px; }
-.encuentra-aviso { display: flex; gap: 10px; margin: 20px 0; padding: 14px 16px; border-radius: 14px; background: var(--panel-bg); font-size: 15px; }
-.encuentra-aviso svg { flex: none; margin-top: 4px; color: #b84609; }
+.encuentra-aviso { display: flex; gap: 10px; margin: 20px 0; padding: 14px 16px; border-radius: var(--r2); background: var(--panel-bg); font-size: var(--t-texto); }
+.encuentra-aviso svg { flex: none; margin-top: 4px; color: var(--teja); }
 .encuentra-vacio { display: grid; justify-items: start; gap: 14px; margin-top: 20px; padding: 24px 0; border-top: 1px solid var(--line); color: var(--muted); }
-.encuentra-volver { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; font-size: 15px; font-weight: 500; color: #b84609; text-decoration: underline; text-underline-offset: 4px; }
+.encuentra-volver { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; font-size: var(--t-texto); font-weight: 500; color: var(--teja); text-decoration: underline; text-underline-offset: 4px; }
 .encuentra-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
-.encuentra-error { color: #9c2f22; font-size: 14px; }
+.encuentra-error { color: var(--rojo); font-size: var(--t-texto); }
 .encuentra-error button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .encuentra-form { display: grid; gap: 20px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
 .encuentra-form h2, .encuentra-ancho { grid-column: 1 / -1; }
 .encuentra-campo { display: grid; align-content: start; gap: 6px; }
 .encuentra-campo label { font-weight: 500; }
-.encuentra-campo small { color: var(--muted); font-size: 14px; }
-.encuentra-campo :is(input, select, textarea) { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #b9b4ae; border-radius: 12px; background: var(--surface-bg); font-size: 16px; font-weight: 400; }
-.encuentra-campo [aria-invalid] { border-color: #9c2f22; }
+.encuentra-campo small { color: var(--muted); font-size: var(--t-texto); }
+.encuentra-campo :is(input, select, textarea) { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: var(--r1); background: var(--surface-bg); font-size: var(--t-texto); font-weight: 400; }
+.encuentra-campo [aria-invalid] { border-color: var(--rojo); }
 .encuentra-importe { display: flex; gap: 8px; }
 .encuentra-importe select { flex: none; width: 82px; }
 .encuentra-envio { display: grid; gap: 12px; }
@@ -42,34 +42,34 @@
 .encuentra-lista li { border-bottom: 1px solid var(--line); }
 .encuentra-lista a { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 10px; }
 .encuentra-lista a:hover { background: var(--panel-bg); }
-.encuentra-lista strong { display: block; font-size: 17px; font-weight: 600; }
-.encuentra-fila-texto > span, .encuentra-fila-estado { color: var(--muted); font-size: 15px; }
+.encuentra-lista strong { display: block; font-size: var(--t-lectura); font-weight: 600; }
+.encuentra-fila-texto > span, .encuentra-fila-estado { color: var(--muted); font-size: var(--t-texto); }
 .encuentra-fila-estado { flex: none; display: grid; justify-items: end; gap: 6px; }
-.encuentra-estado { display: inline-block; padding: 4px 11px; border-radius: 999px; background: #f3f1ee; color: #514d48; font-size: 13px; font-weight: 500; }
-.encuentra-estado[data-estado='Abierta'] { background: #eaf5ee; color: #216137; }
+.encuentra-estado { display: inline-block; padding: 4px 11px; border-radius: 999px; background: var(--arena); color: var(--suave); font-size: var(--t-nota); font-weight: 500; }
+.encuentra-estado[data-estado='Abierta'] { background: var(--arena); color: var(--verde); }
 
 .encuentra-datos { display: grid; gap: 18px 24px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 24px; padding: 20px 0; border-block: 1px solid var(--line); }
-.encuentra-datos dt { color: var(--muted); font-size: 14px; }
+.encuentra-datos dt { color: var(--muted); font-size: var(--t-texto); }
 .encuentra-datos dd { margin-top: 2px; font-weight: 500; white-space: pre-line; }
 .encuentra-cierre { margin-top: 18px; }
-.encuentra-cierre > div { display: grid; gap: 12px; margin-top: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; }
+.encuentra-cierre > div { display: grid; gap: 12px; margin-top: 12px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r2); }
 
 .encuentra-ofertas { display: grid; gap: 16px; }
-.encuentra-oferta { display: grid; grid-template-columns: 240px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 18px; }
-.encuentra-oferta > img { width: 100%; height: 100%; min-height: 200px; object-fit: cover; background: #f3f1ee; }
+.encuentra-oferta { display: grid; grid-template-columns: 240px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r3); }
+.encuentra-oferta > img { width: 100%; height: 100%; min-height: 200px; object-fit: cover; background: var(--arena); }
 .encuentra-oferta[data-estado='fuera'] > img { filter: grayscale(1); opacity: .6; }
 .encuentra-oferta-datos { display: grid; align-content: start; gap: 8px; padding: 18px 20px 20px; }
-.encuentra-oferta h3 { font-size: 18px; font-weight: 600; line-height: 1.25; }
-.encuentra-precio { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.encuentra-cambio { color: #8a5312; font-size: 15px; font-weight: 500; }
-.encuentra-meta { color: var(--muted); font-size: 15px; }
-.encuentra-partner { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+.encuentra-oferta h3 { font-size: var(--t-lectura); font-weight: 600; line-height: 1.25; }
+.encuentra-precio { font-size: var(--t-lectura); font-weight: 600; letter-spacing: -.02em; }
+.encuentra-cambio { color: var(--teja); font-size: var(--t-texto); font-weight: 500; }
+.encuentra-meta { color: var(--muted); font-size: var(--t-texto); }
+.encuentra-partner { display: flex; align-items: center; gap: 10px; font-size: var(--t-texto); font-weight: 500; }
 .encuentra-oferta blockquote { padding-left: 12px; border-left: 3px solid var(--line); white-space: pre-line; }
-.encuentra-motivo { color: #9c2f22; font-size: 15px; font-weight: 500; }
-.encuentra-oferta[data-estado='tuya'] .encuentra-motivo { color: #216137; }
+.encuentra-motivo { color: var(--rojo); font-size: var(--t-texto); font-weight: 500; }
+.encuentra-oferta[data-estado='tuya'] .encuentra-motivo { color: var(--verde); }
 .encuentra-oferta .encuentra-acciones { margin-top: 6px; }
 
-.encuentra :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #d9551a; outline-offset: 3px; }
+.encuentra :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--teja); outline-offset: 3px; }
 
 @media (max-width: 640px) {
   .encuentra-form { grid-template-columns: minmax(0, 1fr); }

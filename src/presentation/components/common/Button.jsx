@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import './button.css'
 
 export function Button({
   to, href, type = 'button', variant = 'primary', size = 'md',

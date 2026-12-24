@@ -7,16 +7,16 @@
   gap: 16px;
   min-height: 42px;
   padding: 9px 14px;
-  border: 1px solid #26252a0d;
-  border-radius: 12px;
+  border: 1px solid rgb(29 26 23 / 0.05);
+  border-radius: var(--r1);
   background: var(--ims-suave, var(--panel-bg));
-  font: 500 14px/1.35 var(--font-text);
-  color: #26252a;
+  font: 500 var(--t-texto)/1.35 var(--font-text);
+  color: var(--tinta);
   text-align: left;
 }
 .va-select button span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-.va-select button:hover { border-color: #26252a38; }
-.va-select button[aria-expanded=true] { border-color: #e07a37; }
+.va-select button:hover { border-color: rgb(29 26 23 / 0.22); }
+.va-select button[aria-expanded=true] { border-color: var(--naranja); }
 .va-select svg, .va-options svg { flex: none; width: 17px; height: 17px; }
 .va-select [aria-expanded=true] svg { transform: rotate(180deg); }
 .va-options {
@@ -26,15 +26,15 @@
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--surface-bg);
-  box-shadow: 0 10px 36px #18192824;
-  border: 1px solid #26252a14;
-  border-radius: 15px;
-  color: #26252a;
-  font: 400 14px/1.35 var(--font-text);
+  box-shadow: 0 10px 36px rgb(29 26 23 / 0.14);
+  border: 1px solid rgb(29 26 23 / 0.08);
+  border-radius: var(--r2);
+  color: var(--tinta);
+  font: 400 var(--t-texto)/1.35 var(--font-text);
 }
-.va-options li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.va-options li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px; border-radius: var(--r1); cursor: pointer; overflow-wrap: anywhere; }
 .va-options li:is(:hover, [data-active=true]) { background: var(--panel-bg); }
-.va-options li[aria-selected=true] { background: #26252a; color: white; }
+.va-options li[aria-selected=true] { background: var(--tinta); color: white; }
 .ims-filtros .va-select, .ims-registro label .va-select { margin-top: 8px; }
 .ims-catalogo .va-select { max-width: 18rem; }
 .ims-actividad .va-select { min-width: 102px; }

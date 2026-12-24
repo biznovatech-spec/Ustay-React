@@ -30,11 +30,11 @@ export default function PointsHeader({ saldo, abrir }) {
       <div className="ims-puntos-fila">
         <div className="ims-puntos-saldo">
           {saldo.error ? (
-            <button className="ims-boton-fantasma" onClick={saldo.recargar}>Reintentar saldo</button>
+            <button data-variant="outline" className="ui-button" onClick={saldo.recargar}>Reintentar saldo</button>
           ) : (
             <p>Tus puntos<strong>{saldo.cargando ? '…' : saldo.puntos}<small>ptos.</small></strong></p>
           )}
-          <button className="ims-boton-fantasma" onClick={() => abrir('recargas')}>
+          <button data-variant="outline" className="ui-button" onClick={() => abrir('recargas')}>
             <FiList size={16} />Ver historial
           </button>
         </div>
@@ -58,7 +58,7 @@ export default function PointsHeader({ saldo, abrir }) {
         </div>
 
         <div className="ims-puntos-depositar">
-          <button className="ims-modal-principal" onClick={() => abrir('recargar')}>
+          <button className="ui-button" onClick={() => abrir('recargar')}>
             <FiCreditCard size={16} />Deposite aquí
           </button>
           <small>Último depósito · {fecha(saldo.ultimaRecarga)}</small>

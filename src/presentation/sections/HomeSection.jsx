@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FiArrowRight, FiMessageCircle, FiPlus, FiSearch, FiSliders, FiKey } from 'react-icons/fi';
-import { PiGraduationCapLight, PiHouseLineLight, PiMapPinLineLight, PiChatCircleDotsLight } from 'react-icons/pi';
+import {
+  IconoCamino, IconoCasa, IconoComparar, IconoDueno, IconoEncuentra, IconoMudanza, IconoUniversidad,
+} from '@/presentation/assets/icons/marca';
+import { FiArrowRight, FiPlus } from 'react-icons/fi';
 import { fetchFiltrosCuarto } from '@/infrastructure/services/room.service';
 import Hero from '../components/Hero';
 import Quarters from '../components/Quarters';
@@ -10,10 +12,10 @@ import Testimonials from '../components/Testimonials';
 import './home.css';
 import './home-motion.css';
 
-const stepIcons = [FiSearch, FiSliders, FiMessageCircle, FiKey];
+const stepIcons = [IconoEncuentra, IconoComparar, IconoDueno, IconoMudanza];
 const spaces = [['Simple', 'bedroom'], ['Minidepartamento', 'studio'], ['Compartido', 'twin']];
 
-const introIcons = [PiHouseLineLight, PiGraduationCapLight, PiMapPinLineLight, PiChatCircleDotsLight];
+const introIcons = [IconoCasa, IconoUniversidad, IconoCamino, IconoDueno];
 
 function useEntrance(ready = true, onEnter, threshold = 0) {
   const ref = useRef(null);
@@ -71,7 +73,7 @@ function Zones({ copy }) {
       <div className="stay-zone-copy">
         <h2><em>{copy.near[0]}</em> {copy.near[1]}</h2>
         <p>{copy.zones}</p>
-        <Link className="stay-link" to="/room">{copy.explore}<FiArrowRight aria-hidden/></Link>
+        <Link data-variant="outline" className="ui-button stay-link" to="/room">{copy.explore}<FiArrowRight aria-hidden/></Link>
       </div>
     </div>
   </section>;
@@ -125,7 +127,7 @@ export default function HomeSection() {
         <div className="stay-intro-copy">
           <h2 id="stay-intro-title">{copy.intro[0]} <em>{copy.intro[1]}</em></h2>
           <p>{copy.about}</p>
-          <Link className="stay-link" to="/room">
+          <Link className="ui-button stay-link" to="/room">
             {copy.introAction}<FiArrowRight aria-hidden />
           </Link>
         </div>
@@ -153,7 +155,7 @@ export default function HomeSection() {
           </h2>
           <div className="stay-listings-action">
             <p>{copy.galleryDescription}</p>
-            <Link to="/room">{copy.galleryAction}<FiArrowRight aria-hidden /></Link>
+            <Link data-variant="outline" className="ui-button" to="/room">{copy.galleryAction}<FiArrowRight aria-hidden /></Link>
           </div>
         </div>
         <div ref={listings} className="stay-gallery-entry"><Quarters onTotal={setTotal}/></div>
@@ -163,7 +165,7 @@ export default function HomeSection() {
         <div className="stay-choice-copy">
           <h2>{copy.space.join(' ')}</h2>
           <p>{copy.choose}</p>
-          <Link className="stay-link" to="/room">{copy.introAction}<FiArrowRight aria-hidden /></Link>
+          <Link data-variant="outline" data-inverse className="ui-button stay-link" to="/room">{copy.introAction}<FiArrowRight aria-hidden /></Link>
         </div>
         <div className="stay-tiles" ref={tiles}>
           {spaces.map(([type, photo], i) => (
@@ -184,7 +186,7 @@ export default function HomeSection() {
         <div className="stay-steps" ref={steps}>
           <svg className="stay-route" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
             <path d="M-2000 0 H-250 C0 0 250 210 500 210 S1000 0 1250 0 H3000"
-              fill="none" stroke="#dfdbd6" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
+              fill="none" stroke="var(--borde)" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
             <g fill="currentColor" stroke="white" strokeWidth="4">
               <circle cx="235" cy="150" r="6"/>
               <circle cx="500" cy="210" r="6"/>
@@ -210,8 +212,8 @@ export default function HomeSection() {
             <h2>{copy.study}</h2>
             <p>{copy.overview}</p>
             <div className="stay-banner-actions">
-              <Link className="stay-link" to="/room">{copy.browse}<FiArrowRight aria-hidden/></Link>
-              <Link className="stay-link" to="/ascendPartner">{copy.listProperty}</Link>
+              <Link data-variant="outline" className="ui-button" to="/room">{copy.browse}<FiArrowRight aria-hidden/></Link>
+              <Link data-variant="ghost" className="ui-button" to="/ascendPartner">{copy.listProperty}</Link>
             </div>
           </div>
           <div className="stay-banner-photo">

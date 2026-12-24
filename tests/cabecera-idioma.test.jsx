@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Header from '@/presentation/components/Header';
@@ -7,6 +7,7 @@ import { CLAVE_IDIOMA, cambiarIdioma } from '@/i18n';
 
 const sesion = { user: { nombre: 'Lucia', apellido_pa: 'Ramos', foto: null }, isAuthenticated: true, logout: vi.fn() };
 vi.mock('@/presentation/contexts/AuthContext', () => ({ useAuth: () => sesion }));
+vi.mock('@/presentation/contexts/ChatContext', () => ({ useChat: () => ({ abierto: false, setAbierto: vi.fn(), sinLeer: 3 }) }));
 vi.mock('@/presentation/components/ModalLogin', () => ({ default: () => null }));
 
 const pintar = () => render(<MemoryRouter initialEntries={['/room']}><Header /></MemoryRouter>);
@@ -38,5 +39,20 @@ describe('el idioma en la cabecera', () => {
     expect(screen.queryByText('Mi Perfil')).not.toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('button', { name: 'English' })).not.toBeInTheDocument();
+  });
+
+  it('con sesion muestra los mensajes con lo que falta leer', () => {
+    pintar();
+    expect(screen.getByRole('button', { name: /^Mensajes: .*3/ })).toHaveTextContent('3');
+  });
+
+  it('es transparente sobre la foto y solida al bajar', () => {
+    pintar();
+    const barra = screen.getByRole('banner');
+    expect(barra).toHaveAttribute('data-sobre-foto');
+    window.scrollY = 200;
+    fireEvent.scroll(window);
+    expect(barra).not.toHaveAttribute('data-sobre-foto');
+    window.scrollY = 0;
   });
 });

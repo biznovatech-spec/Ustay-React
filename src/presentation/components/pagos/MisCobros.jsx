@@ -47,7 +47,7 @@ export default function MisCobros() {
     });
   }
   return <section className="my-4">
-    <button type="button" className="rounded-xl border px-4 py-2 font-semibold" aria-expanded={!!datos}
+    <button type="button" data-variant="outline" className="ui-button" aria-expanded={!!datos}
       disabled={ocupado} onClick={() => ejecutar(async () => cambiar(datos ? null : (await leerCobro()).cobro))}>
       {texto('titulo')}
     </button>
@@ -88,7 +88,7 @@ export default function MisCobros() {
           <button type="button" className="underline" onClick={() => editar({ banco:null, titular:null, cuenta:null, tipo:null, cci:null })}>{texto('quitarBanco')}</button>
         </div>
       </fieldset>
-      <button disabled={ocupado} className="rounded-xl bg-stone-900 px-5 py-3 text-white">{texto('guardar')}</button>
+      <button disabled={ocupado} className="ui-button">{texto('guardar')}</button>
       {guardado && <p role="status">{texto('guardado')}</p>}
     </form>}
   </section>;

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiArrowDown, FiArrowLeft, FiArrowRight, FiHome, FiMessageCircle, FiPlus, FiSliders } from 'react-icons/fi';
+import { IconoCasa, IconoDueno } from '@/presentation/assets/icons/marca';
+import { FiArrowDown, FiArrowLeft, FiArrowRight, FiPlus, FiSliders } from 'react-icons/fi';
 import { useLocation } from 'react-router-dom';
 import { fetchMiSolicitud } from '@/infrastructure/services/partner.service';
 import { useAuth } from '../contexts/AuthContext';
@@ -11,8 +12,8 @@ import { Button } from '../components/common/Button';
 import './become-partner.css';
 
 const scenes = [
-  ['single', FiHome],
-  ['study', FiMessageCircle],
+  ['single', IconoCasa],
+  ['study', IconoDueno],
   ['studio', FiSliders],
 ];
 

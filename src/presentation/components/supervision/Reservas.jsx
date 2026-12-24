@@ -25,12 +25,12 @@ export default function Reservas() {
           <thead><tr>{['ID', 'Cuarto', 'Estudiante', 'Partner', 'Pedida', 'Estado', 'Acuerdo'].map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>{items.map(r => <tr key={r.reserva_id}>
             <td className="ims-tabla-id">{r.reserva_id}</td>
-            <td><span className="font-medium">{r.cuarto || 'Sin nombre'}</span>{r.propiedad && <small className="block text-[#66666d]">{r.propiedad}</small>}</td>
+            <td><span className="font-medium">{r.cuarto || 'Sin nombre'}</span>{r.propiedad && <small className="block text-suave">{r.propiedad}</small>}</td>
             <td>{r.estudiante}</td>
             <td>{r.partner}</td>
             <td>{momento(r.fecha_solicitud)}</td>
             <td><span className={'ims-estado ims-estado-' + (ESTADOS[r.estado]?.[1] ?? 'neutro')}>{ESTADOS[r.estado]?.[0] ?? r.estado}</span></td>
-            <td>{acuerdo(r)}{r.confirmada_en && <small className="block text-[#66666d]">{momento(r.confirmada_en)}</small>}</td>
+            <td>{acuerdo(r)}{r.confirmada_en && <small className="block text-suave">{momento(r.confirmada_en)}</small>}</td>
           </tr>)}</tbody>
         </table>
       </div></div>

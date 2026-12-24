@@ -76,7 +76,7 @@ export function AdjuntarComprobante({ reservaId, alquiler, moneda, alEnviar, liq
     </label>
     {imagen && <img className="mx-auto max-h-56 max-w-full" src={imagen} alt={t('recibo.foto')} />}
     {error && <p role="alert">{error}</p>}
-    <button className="rounded-xl bg-stone-900 px-4 py-3 text-white disabled:opacity-50" disabled={!imagen || ocupado}>{t('recibo.enviar')}</button>
+    <button className="ui-button" disabled={!imagen || ocupado}>{t('recibo.enviar')}</button>
   </form>;
 }
 

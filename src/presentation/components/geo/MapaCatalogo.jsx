@@ -10,6 +10,6 @@ export default function MapaCatalogo({cuartos}){
  const grupos=new Map();for(const c of sitios){const k=c.propiedad_id;const grupo=grupos.get(k)||[];grupo.push(c);grupos.set(k,grupo)}
  const puntos=[...grupos.values()].map(g=>[Number(g[0].latitud),Number(g[0].longitud)]);
  return <div className="isolate"><MapContainer key={JSON.stringify(puntos)} bounds={puntos} boundsOptions={{padding:[30,30],maxZoom:15}} style={{height:430,width:'100%'}}><TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors"/>
- {[...grupos.values()].map(g=><CircleMarker key={g[0].propiedad_id} center={[Number(g[0].latitud),Number(g[0].longitud)]} radius={8} pathOptions={{color:'#c55016',fillOpacity:.8}}><Popup><ul>{g.map(c=><li key={c.cuarto_id}><Link to={rutaCuarto(c)}>{c.nombre} · {c.moneda||'PEN'} {c.precio}</Link></li>)}</ul></Popup></CircleMarker>)}
+ {[...grupos.values()].map(g=><CircleMarker key={g[0].propiedad_id} center={[Number(g[0].latitud),Number(g[0].longitud)]} radius={8} pathOptions={{color:'var(--teja)',fillOpacity:.8}}><Popup><ul>{g.map(c=><li key={c.cuarto_id}><Link to={rutaCuarto(c)}>{c.nombre} · {c.moneda||'PEN'} {c.precio}</Link></li>)}</ul></Popup></CircleMarker>)}
  </MapContainer></div>
 }

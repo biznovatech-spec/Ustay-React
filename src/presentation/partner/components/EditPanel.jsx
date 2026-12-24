@@ -32,7 +32,7 @@ export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, gu
         <div className="ims-editor-portada">
           {portada ? <img className="absolute inset-0 size-full object-cover" alt="Portada" src={portada} />
             : <div className="text-center"><FiImage size={28} className="mx-auto mb-2" />Sin fotografía</div>}
-          {fotos.length > 0 && <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-lg bg-[#211f1cd9] px-2.5 py-1 text-xs text-white"><FiImage />{fotos.length}</span>}
+          {fotos.length > 0 && <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-lg bg-tinta/85 px-2.5 py-1 text-xs text-white"><FiImage />{fotos.length}</span>}
         </div>
         <div className="ims-editor-resumen">
           <h3 className="line-clamp-2 break-words">{titulo || (propiedad ? 'Dirección de la propiedad' : 'Nombre del cuarto')}</h3>
@@ -43,17 +43,17 @@ export function EditPanel({ propiedad, datos, tipo, fotos, servicios, estado, gu
             <p className="flex flex-wrap items-center gap-2 text-gray-600"><FiGrid />{tipo} · {servicios} {servicios === 1 ? 'servicio' : 'servicios'}</p>
             <p className="flex flex-wrap items-baseline gap-2"><strong className="text-xl">{simbolo(datos.moneda)} {precio}</strong><span className="text-gray-600">{datos.periodo}</span></p>
           </>}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eae8e5] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linea pt-4">
             <span className="text-gray-600">{propiedad ? 'Verificación' : 'Disponibilidad'}</span>
-            <strong className={'flex items-center gap-1.5 rounded-full bg-[#f3f1ee] px-3 py-1 text-xs ' + color}>
+            <strong className={'flex items-center gap-1.5 rounded-full bg-arena px-3 py-1 text-xs ' + color}>
               {['Verificado','Disponible'].includes(estado) ? <FiCheckCircle /> : <span className="size-1.5 rounded-full bg-current" />}{estado}
             </strong>
           </div>
         </div>
         <div className="ims-editor-pie">
           {feedback && <div className="col-span-2">{feedback}</div>}
-          <Button variant="outline" disabled={guardando} onClick={cancelar} className="ims-editor-cancelar flex items-center justify-center gap-2 px-2"><FiArrowLeft />Cancelar</Button>
-          <Button type="submit" form={id} disabled={guardando} className="ims-editor-guardar flex items-center justify-center gap-2 px-2"><FiSave />{guardando ? 'Guardando…' : 'Actualizar'}</Button>
+          <Button variant="outline" disabled={guardando} onClick={cancelar} className="px-2"><FiArrowLeft />Cancelar</Button>
+          <Button type="submit" form={id} disabled={guardando} className="px-2"><FiSave />{guardando ? 'Guardando…' : 'Actualizar'}</Button>
         </div>
       </aside>
     </main>
@@ -79,8 +79,8 @@ function Foto({ archivo, quitar, numero }) {
   return <div className="ims-foto-tile">
     <button type="button" aria-label={'Ver foto ' + numero} className="size-full" onClick={() => visor.current.showModal()}>
       {url && <img className="size-full object-cover" alt="" src={url} />}
-      {numero === 1 && <span className="absolute left-2 top-2 rounded-lg bg-[#211f1cd9] px-2.5 py-1 text-xs font-semibold text-white">Portada</span>}
-      <FiMaximize2 className="absolute bottom-2 left-2 size-7 rounded-lg bg-[#211f1cb3] p-1.5 text-white" />
+      {numero === 1 && <span className="absolute left-2 top-2 rounded-lg bg-tinta/85 px-2.5 py-1 text-xs font-semibold text-white">Portada</span>}
+      <FiMaximize2 className="absolute bottom-2 left-2 size-7 rounded-lg bg-tinta/70 p-1.5 text-white" />
     </button>
     <button type="button" aria-label={'Quitar foto ' + numero} className="ims-foto-quitar" onClick={quitar}><FiX /></button>
     <dialog ref={visor} className="m-auto max-w-[92vw] rounded-xl bg-white p-3 backdrop:bg-black/60" aria-label={'Foto ' + numero}>
@@ -103,8 +103,8 @@ export function FotosEditor({ imagenes, nuevas, agregar, quitar, limite }) {
     avisar('');
     agregar(prev => [...prev, ...archivos]);
   }
-  return <section className="my-6 border-t border-[#eae8e5] pt-6">
-    <h2 className="mb-4"><FiImage />Fotografías {limite && <span className="text-sm font-normal text-[#676460]">{fotos.length}/{limite}</span>}</h2>
+  return <section className="my-6 border-t border-linea pt-6">
+    <h2 className="mb-4"><FiImage />Fotografías {limite && <span className="text-sm font-normal text-suave">{fotos.length}/{limite}</span>}</h2>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {fotos.map((archivo, i) => <Foto key={(archivo.name || archivo) + i} archivo={archivo} numero={i+1} quitar={() => { quitar(i); avisar(''); }} />)}
       {(!limite || fotos.length < limite) && <label className="ims-foto-subir">

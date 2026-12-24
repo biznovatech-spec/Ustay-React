@@ -172,13 +172,13 @@ function Acceso({ cerrar, soloCorreo, mensaje }) {
             }} /></span>
           </label>}
           {error && <p role="alert">{error}</p>}
-          <button disabled={ocupado} className="acceso-accion">{t('acceso.' + (ocupado ? 'espera' :
+          <button disabled={ocupado} className="ui-button acceso-accion">{t('acceso.' + (ocupado ? 'espera' :
             ({ clave: 'ingresar', registro: 'crear', nueva: 'guardarIngresar' })[paso] || 'continuar'))}<FiArrowRight /></button>
           {paso === 'clave' && <button type="button" disabled={ocupado} onClick={() => ejecutar(() => enviar(true))}>{t('acceso.olvidaste')}</button>}
           {confirmar && <button type="button" disabled={ocupado || espera > 0} onClick={() => ejecutar(() => enviar(paso === 'recuperar'))}>
             {espera > 0 ? t('acceso.reenviarEn', { segundos: espera }) : t('acceso.reenviar')}</button>}
         </form>
-        {paso === 'correo' && !soloCorreo && <><div className="acceso-separador">{t('acceso.otraForma')}</div><button type="button" className="acceso-google" disabled={ocupado} onClick={() => ejecutar(loginWithGoogle)}><FcGoogle />Google</button></>}
+        {paso === 'correo' && !soloCorreo && <><div className="acceso-separador">{t('acceso.otraForma')}</div><button type="button" data-variant="outline" className="ui-button acceso-google" disabled={ocupado} onClick={() => ejecutar(loginWithGoogle)}><FcGoogle />Google</button></>}
       </div>
     </div>
   </dialog>;

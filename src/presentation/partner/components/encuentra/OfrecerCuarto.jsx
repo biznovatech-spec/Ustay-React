@@ -66,7 +66,7 @@ function Formulario({ solicitud, cuartos, alOfrecer }) {
           </label>
           {error && <p role="alert" className="ims-verifica-error">{error}</p>}
           <div className="ims-verifica-acciones">
-            <button type="submit" className="ims-filtrar" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar oferta'}</button>
+            <button type="submit" className="ui-button" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar oferta'}</button>
           </div>
           <p className="ims-ofrecer-nota">
             El estudiante verá el precio publicado hoy. El cuarto sigue disponible para los demás hasta que aceptes una reserva.

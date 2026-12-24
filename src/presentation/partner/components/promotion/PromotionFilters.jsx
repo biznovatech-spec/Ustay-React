@@ -37,8 +37,8 @@ export function PromotionFilters({ aplicar }) {
         </SelectUI>
       </label>)}
       <div className="ims-filtros-botones">
-        <button className="ims-filtrar"><FiEye />Filtrar</button>
-        <button type="reset" className="ims-limpiar" aria-label="Limpiar filtros" title="Limpiar filtros"><FiRotateCcw /></button>
+        <button data-variant="outline" className="ui-button flex-1"><FiEye />Filtrar</button>
+        <button type="reset" data-variant="outline" data-size="icon" className="ui-button" aria-label="Limpiar filtros" title="Limpiar filtros"><FiRotateCcw /></button>
       </div>
     </form>
     {!listas && <button className="mb-4 underline" onClick={() => repetir(i => i + 1)}>Reintentar carga de filtros</button>}

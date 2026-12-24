@@ -4,7 +4,8 @@ import { simbolo } from '@/shared/moneda';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiHome, FiCalendar } from 'react-icons/fi';
+import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiCalendar } from 'react-icons/fi';
+import { ICONO_TIPO, IconoCasa } from '@/presentation/assets/icons/marca';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import { Rating } from '@/presentation/components/common/Rating';
@@ -55,7 +56,7 @@ export function Precio({ cuarto }) {
     {visibles.length > 0 ? (
       <ul className="room-price-summary" aria-label={t('cuartos.servicios')}>
         {visibles.map(servicio => {
-          const Icono = buscarServicio(servicio)?.Icono ?? FiHome;
+          const Icono = buscarServicio(servicio)?.Icono ?? IconoCasa;
           return <li key={servicio}><Icono aria-hidden="true" />{traducirServicio(servicio)}</li>;
         })}
         {restantes > 0 && <li>
@@ -63,21 +64,21 @@ export function Precio({ cuarto }) {
         </li>}
       </ul>
     ) : cuarto.tipo_cuarto && <p className="room-price-summary">
-      <span><FiHome aria-hidden="true" />{traducirTipo(cuarto.tipo_cuarto)}</span>
+      <span><IconoCasa />{traducirTipo(cuarto.tipo_cuarto)}</span>
     </p>}
     {esMio
-      ? <a className="room-cta" href="#propietario">{t('detalle.propietario')} <FiArrowRight /></a>
+      ? <a data-variant="outline" className="ui-button room-cta" href="#propietario">{t('detalle.propietario')} <FiArrowRight /></a>
       : isAuthenticated
         ? <button
             type="button"
-            className="room-cta"
+            className="ui-button room-cta"
             onClick={() => abrirReserva(true)}
             aria-haspopup="dialog" disabled={soyPropietario || !cuarto.disponibilidad}
             title={soyPropietario ? t('detalle.propietarioNoEscribe') : undefined}
           >
             <FiCalendar />{t('reservaModal.abrir')}
           </button>
-        : <Link className="room-cta" to="/home?acceder=1" state={{ volverA: window.location.pathname }}>
+        : <Link className="ui-button room-cta" to="/home?acceder=1" state={{ volverA: window.location.pathname }}>
             <FiCalendar />{t('reservaModal.abrir')}
           </Link>}
     {reservando && <ReservaModal key={cuarto.cuarto_id} cuarto={cuarto} cerrar={() => abrirReserva(false)} />}
@@ -96,19 +97,19 @@ export function Propietario({ partner, propiedadId }) {
     <h2>{nombre || t('cuartos.sinEspecificar')}</h2>
     {partner?.uuid && <Link className="room-link" to={'/partner/' + partner.uuid}>{t('detalle.perfil')} <FiArrowRight /></Link>}
     {propiedadId ? <Link className="room-link" to={'/casa/' + propiedadId}
-      state={{ cuarto: location.pathname + location.search }}><FiHome />{t('cuartos.infoCasa')}</Link> :
+      state={{ cuarto: location.pathname + location.search }}><IconoCasa />{t('cuartos.infoCasa')}</Link> :
     <Link className="room-link" to="#informacion-casa" replace
       onClick={event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         document.getElementById('informacion-casa')?.scrollIntoView({ block: 'start' });
-      }}><FiHome />{t('cuartos.infoCasa')}</Link>}
+      }}><IconoCasa />{t('cuartos.infoCasa')}</Link>}
   </aside>;
 }
 
 export function Specs({ cuarto }) {
   const { t } = useTranslation();
   const valores = [
-    [FiHome, 'tipo', traducirTipo(cuarto.tipo_cuarto)],
+    [ICONO_TIPO[cuarto.tipo_cuarto] ?? IconoCasa, 'tipo', traducirTipo(cuarto.tipo_cuarto)],
     [FiMaximize, 'dimensiones', cuarto.dimensiones],
     [FiLayers, 'piso', cuarto.n_piso],
     [FiHash, 'numero', cuarto.n_cuarto],

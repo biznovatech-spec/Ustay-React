@@ -12,7 +12,7 @@ const campo = 'mt-2 block w-full rounded-lg border border-gray-300 bg-white px-4
 function Titulo({ titulo, children }) {
   return <>
     <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{titulo}</h2>
-    <p className="mt-2 mb-6 max-w-2xl text-[15px] leading-6 text-slate-600">{children}</p>
+    <p className="mt-2 mb-6 max-w-2xl text-sm leading-6 text-slate-600">{children}</p>
   </>;
 }
 
@@ -21,14 +21,14 @@ export function Intro({ aceptado, onAceptar }) {
     <div className="grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
       <div>
         <Titulo titulo="Registra tu propiedad">Prepara la información de tu vivienda. Podrás registrar cuartos cuando un inspector apruebe la propiedad.</Titulo>
-        <ul className="space-y-3 text-[15px] font-medium">
+        <ul className="space-y-3 text-sm font-medium">
           {[[FiMapPin, 'Dirección y un punto de referencia'], [FiCamera, 'De 1 a 3 fotos recientes'], [FiHome, 'Número de pisos y reglas de la casa']].map(([Icono, texto]) =>
             <li key={texto} className="flex items-center gap-3"><span className="rounded-lg bg-orange-50 p-2.5 text-orange-700"><Icono size={18} /></span>{texto}</li>
           )}
         </ul>
         <Terminos aceptado={aceptado} onAceptar={onAceptar} />
       </div>
-      <aside className="hidden self-stretch rounded-2xl bg-[#fff8f2] px-6 py-5 text-center md:flex md:flex-col md:justify-center">
+      <aside className="hidden self-stretch rounded-2xl bg-papel px-6 py-5 text-center md:flex md:flex-col md:justify-center">
         <Vivienda />
         <h3 className="mt-3 font-bold">Después del registro</h3>
         <p className="mx-auto mt-1 max-w-64 text-sm leading-5 text-slate-600">En Propiedades, selecciona <strong>Verificar</strong> para solicitar la revisión.</p>

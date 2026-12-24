@@ -77,7 +77,7 @@ export const RoomFilters = ({ filtros, onFilterChange, opciones }) => {
               <div className="explore-price-fill" style={{
                 background: getTrackBackground({
                   min: limites.minimo, max: limites.maximo, values: valores,
-                  colors: ['#e6e1db', '#f77921', '#e6e1db'],
+                  colors: ['var(--linea)', 'var(--naranja)', 'var(--linea)'],
                 }),
               }} />
               {children}

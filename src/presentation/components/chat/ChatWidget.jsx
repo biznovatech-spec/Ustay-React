@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiMessageCircle, FiX, FiArrowLeft, FiSend, FiInbox } from 'react-icons/fi';
+import { FiX, FiArrowLeft, FiSend, FiInbox } from 'react-icons/fi';
 import { useChat } from '@/presentation/contexts/ChatContext';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { Avatar } from '@/presentation/components/common/Avatar';
@@ -132,16 +132,22 @@ function Hilo({ mensajes, usuarioId, responder, retirar, cambiarReserva }) {
   );
 }
 
-export default function ChatWidget({ ocultarBoton = false }) {
+// se abre desde la cabecera (BotonMensajes) o desde la ficha de un cuarto
+export default function ChatWidget() {
   const { t } = useTranslation();
   const { isAuthenticated, usuarioId } = useAuth();
-  const { abierto, setAbierto, conversaciones, activa, mensajes, sinLeer, estado, error, preparando, cargandoHilo, reservar, responder, retirar, cambiarReserva, verConversacion, enviar, volver } = useChat();
+  const { abierto, setAbierto, conversaciones, activa, mensajes, estado, error, preparando, cargandoHilo, reservar, responder, retirar, cambiarReserva, verConversacion, enviar, volver } = useChat();
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  if (!isAuthenticated) return null;
+  if (!isAuthenticated || !abierto) return null;
 
   const conversacion = conversaciones.find((c) => c.conversacion_id === activa);
+
+  const cerrar = () => {
+    setAbierto(false);
+    document.querySelector('[data-abre-mensajes]')?.focus();
+  };
 
   const mandar = async () => {
     const limpio = texto.trim();
@@ -154,17 +160,6 @@ export default function ChatWidget({ ocultarBoton = false }) {
       setEnviando(false);
     }
   };
-
-  if (!abierto) {
-    if (ocultarBoton) return null;
-    return (
-      <button type="button" className="chat-burbuja" onClick={() => setAbierto(true)}>
-        <FiMessageCircle size={20} aria-hidden />
-        {t('chat.mensajes')}
-        {sinLeer > 0 && <span className="chat-marca">{sinLeer}</span>}
-      </button>
-    );
-  }
 
   return (
     <section className="chat-panel" aria-label={t('chat.mensajes')}>
@@ -184,7 +179,7 @@ export default function ChatWidget({ ocultarBoton = false }) {
                 : t('chat.conversaciones', { count: conversaciones.length })}
           </small>
         </div>
-        <button type="button" className="chat-icono" onClick={() => setAbierto(false)} aria-label={t('chat.cerrar')}>
+        <button type="button" className="chat-icono" onClick={cerrar} aria-label={t('chat.cerrar')}>
           <FiX size={18} />
         </button>
       </header>

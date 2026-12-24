@@ -15,7 +15,7 @@ function Progreso({ paso, etapas }) {
               : numero < paso ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-500')}>
               {numero < paso ? <FiCheck aria-label="Completado" /> : numero}
             </span>
-            <span className={(etapas.length > 5 ? 'hidden md:block ' : '') + 'text-[11px] sm:text-sm ' + (paso === numero ? 'font-bold text-orange-800' : 'font-medium text-slate-600')}>{titulo}</span>
+            <span className={(etapas.length > 5 ? 'hidden md:block ' : '') + 'text-xs sm:text-sm ' + (paso === numero ? 'font-bold text-orange-800' : 'font-medium text-slate-600')}>{titulo}</span>
           </li>
         );
       })}
@@ -44,11 +44,11 @@ export default function PanelRegistro({ titulo, paso, etapas, actual, error, reg
           {error && <p role="alert" className="mt-4 text-sm font-semibold text-red-700">{error}</p>}
         </div>
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 px-4 py-5 text-sm font-bold sm:px-10">
-          <button type="button" disabled={registrando} onClick={atras} className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-3 hover:bg-gray-50 sm:px-5">
+          <button type="button" disabled={registrando} onClick={atras} data-variant="outline" className="ui-button">
             <FiArrowLeft /> {actual.textoAtras || 'Atrás'}
           </button>
           <button type="button" disabled={!actual.listo || registrando} onClick={actual.alEnviar || siguiente}
-            className="flex items-center gap-2 rounded-lg bg-secondary px-4 py-3 text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-600 sm:px-6">
+            className="ui-button">
             {actual.textoSiguiente || 'Continuar'} <FiArrowRight />
           </button>
         </footer>

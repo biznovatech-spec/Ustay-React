@@ -4,12 +4,12 @@
 .favoritos-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: clamp(32px, 4vw, 56px) 0 24px; }
 .favoritos-barra p { font-weight: 500; }
 .favoritos-barra > div { display: flex; flex-wrap: wrap; gap: 10px; }
-.favoritos-barra select { min-height: 44px; padding: 0 14px; border: 1px solid #aaa6a1; border-radius: 2px; background: var(--surface-bg); font-size: 15px; cursor: pointer; }
+.favoritos-barra select { min-height: 44px; padding: 0 14px; border: 1px solid var(--borde); border-radius: var(--r1); background: var(--surface-bg); font-size: var(--t-texto); cursor: pointer; }
 
 .favorito { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .favorito .explore-card { flex: 1; height: auto; }
-.favorito-elegir { position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 4px; box-shadow: 0 0 0 5px #fffffff0; accent-color: #b84609; cursor: pointer; }
-.favorito-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px 0; color: var(--muted); font-size: 14px; }
+.favorito-elegir { position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: var(--r1); box-shadow: 0 0 0 5px #fffffff0; accent-color: var(--teja); cursor: pointer; }
+.favorito-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px 0; color: var(--muted); font-size: var(--t-texto); }
 .favorito-pie button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ember); font-weight: 500; }
 .favorito-pie button:hover { text-decoration: underline; text-underline-offset: 4px; }
 

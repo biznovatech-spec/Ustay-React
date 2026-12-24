@@ -71,8 +71,10 @@ export default function RoomContent() {
         descripcion='Selecciona una propiedad verificada para registrar nuevos cuartos.'
       />
 
-      <MisCobros />
-      <ComisionesDirectas />
+      <div className="ims-cobros">
+        <MisCobros />
+        <ComisionesDirectas />
+      </div>
       {aviso && <Alert type={aviso.tipo} message={aviso.mensaje} onClose={() => avisar(null)} />}
       <div className="ims-catalogo">
       {!mostrarRegistro && (
@@ -109,10 +111,9 @@ export default function RoomContent() {
             <option value="no_publicado">No publicados</option>
           </SelectUI>
           <div className="ml-auto">
-            <Button variant="outline"
+            <Button
               aria-label="Registrar cuarto"
               title={seleccion?.verificada ? 'Registrar cuarto' : 'Selecciona una propiedad verificada'}
-              className="ims-alta inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary text-sm font-semibold transition-colors enabled:hover:bg-secondary enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
               disabled={!seleccion?.verificada}
               onClick={() => {
                 if (!propiedadId) {

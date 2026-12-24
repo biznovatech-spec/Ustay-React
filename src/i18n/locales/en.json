@@ -744,7 +744,7 @@
     "p7": "What is “Find it for me”?",
     "r7": "You post what room you want, near which campus and how much you would pay. Owners who have one like it send you an offer. Receiving an offer doesn’t book the room.",
     "p8": "How do I book a room?",
-    "r8": "On the room page, press “Reserve” and send your request. Some rooms first ask you to choose the rate, your move-in date and how you will pay. If you choose Yape or a bank transfer, the room is booked once the owner approves your payment receipt. We email you if they accept or decline. Until they answer, you can withdraw the request from the chat.",
+    "r8": "On the room page, press “Reserve” and send your request. Some rooms first ask you to choose the rate, your move-in date and how you will pay. If you choose Yape or a bank transfer, you have 24 hours to send your payment receipt; otherwise the request expires. The room is booked once the owner approves it. We email you if they accept or decline. Until they answer, you can withdraw the request from the chat.",
     "p9": "Do I pay rent through Viveaca?",
     "r9": "Viveaca doesn’t collect rent: you pay the owner directly. Before paying, visit the room and confirm in Messages that it is available, the amount and whose name the payment goes to.",
     "p10": "What does it mean that a property is verified?",

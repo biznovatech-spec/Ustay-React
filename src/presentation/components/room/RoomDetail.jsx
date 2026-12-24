@@ -69,7 +69,7 @@ function FichaCuarto({ referencia }) {
     return <div className="room-fallo" role="status">
       <p>{t(fallo === 'servidor' ? 'cuartos.noDisponible' : 'cuartos.noEncontrado')}</p>
       <div className="room-fallo-acciones">
-        {fallo === 'servidor' && <button type="button" className="room-cta" onClick={reintentar}>{t('cuartos.reintentar')}</button>}
+        {fallo === 'servidor' && <button type="button" data-variant="outline" className="ui-button" onClick={reintentar}>{t('cuartos.reintentar')}</button>}
         <Link className="room-link" to="/room">{t('cuartos.volverAlCatalogo')}</Link>
       </div>
     </div>;

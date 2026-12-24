@@ -2,8 +2,7 @@ import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { simbolo } from '@/shared/moneda';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaStar } from 'react-icons/fa6';
-import { FiArrowUpRight, FiArrowRight, FiChevronRight } from 'react-icons/fi';
+import { FiArrowRight, FiArrowUpRight, FiChevronRight, FiStar } from 'react-icons/fi';
 import { fetchDashboard } from '@/infrastructure/services/partner.service';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import Medidor from '../components/Medidor';
@@ -154,15 +153,15 @@ function Ranking({ cuartos }) {
                       </td>
                       <td>
                         {simbolo(c.moneda)} {precio.format(c.precio)}
-                        <small className="block text-[#676460]">{c.periodo}</small>
+                        <small className="block text-suave">{c.periodo}</small>
                       </td>
                       <td>
                         {c.resenas
                           ? <span className="inline-flex items-center gap-1.5" title="Valoración media y cantidad de reseñas">
-                              {c.promedio}<FaStar className="text-[#e8661f]" size={12} />
-                              <small className="text-[#676460]">({c.resenas})</small>
+                              {c.promedio}<FiStar fill="currentColor" className="text-naranja" size={12} />
+                              <small className="text-suave">({c.resenas})</small>
                             </span>
-                          : <span className="text-[#676460]">Sin reseñas</span>}
+                          : <span className="text-suave">Sin reseñas</span>}
                       </td>
                       <td>{c.vistas ?? 0}</td>
                       <td>
@@ -191,10 +190,10 @@ function Ranking({ cuartos }) {
           {cuartos.length ? (
             <>
               <p>No hay anuncios con estos filtros.</p>
-              <button className="font-medium text-[#b84609] underline underline-offset-4" onClick={limpiar}>Limpiar filtros</button>
+              <button className="font-medium text-teja underline underline-offset-4" onClick={limpiar}>Limpiar filtros</button>
             </>
           ) : (
-            <p>Aún no tienes anuncios. <Link to="/IMS/room" className="font-medium text-[#b84609] underline underline-offset-4">Ir a Cuartos</Link></p>
+            <p>Aún no tienes anuncios. <Link to="/IMS/room" className="font-medium text-teja underline underline-offset-4">Ir a Cuartos</Link></p>
           )}
         </div>
       )}
@@ -206,7 +205,7 @@ function Empezar({ propiedades }) {
   return <section className="ims-bloque ims-empezar">
     <h2>{propiedades ? 'Registra tu primer cuarto' : 'Registra tu primera propiedad'}</h2>
     <p>{propiedades ? 'Aquí verás su disponibilidad, visitas y reseñas.' : 'Cuando esté verificada, podrás publicar tus cuartos.'}</p>
-    <Link to={propiedades ? '/IMS/room' : '/IMS/property'}>Empezar <FiArrowRight /></Link>
+    <Link className="ui-button" to={propiedades ? '/IMS/room' : '/IMS/property'}>Empezar <FiArrowRight /></Link>
     <img src={habitacion} alt="" />
   </section>;
 }
@@ -245,7 +244,7 @@ export default function Dashboard() {
         ) : (
           <div className="ims-verifica-vacio col-span-full" role="status">
             {error
-              ? <>No se pudo cargar el panel. <button type="button" className="font-medium text-[#b84609] underline underline-offset-4" onClick={() => { setError(false); setIntento((i) => i + 1); }}>Reintentar</button></>
+              ? <>No se pudo cargar el panel. <button type="button" className="font-medium text-teja underline underline-offset-4" onClick={() => { setError(false); setIntento((i) => i + 1); }}>Reintentar</button></>
               : 'Cargando panel…'}
           </div>
         )}

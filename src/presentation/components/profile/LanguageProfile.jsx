@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { MdCheck } from 'react-icons/md';
+import { FiCheck } from 'react-icons/fi';
 import { IDIOMAS, cambiarIdioma } from '@/i18n';
 import { SettingCard } from './piezas';
 
@@ -28,7 +28,7 @@ export default function LanguageProfile() {
                     {t(`idioma.${codigo}Detalle`)}
                   </small>
                 </span>
-                {elegido && <MdCheck />}
+                {elegido && <FiCheck />}
               </button>
             );
           })}

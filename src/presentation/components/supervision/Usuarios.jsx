@@ -81,7 +81,7 @@ export default function Usuarios() {
           <tbody>{items.map(item => <tr key={item.usuario_id}>
             <td className="ims-tabla-id">{item.usuario_id}</td>
             <td><span className="font-medium">{item.nombre}</span>
-              <small className="block text-[#66666d]">{item.correo}{!item.correo_verificado && ' · sin verificar'}</small></td>
+              <small className="block text-suave">{item.correo}{!item.correo_verificado && ' · sin verificar'}</small></td>
             <td>{ROLES[item.rol_id] ?? '—'}{item.suspendida_desde
               && <span className="ims-estado ims-estado-no ml-2" title={item.suspension_motivo}>Suspendida</span>}</td>
             <td>{dia(item.fecha_registro)}</td>

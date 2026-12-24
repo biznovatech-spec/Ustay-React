@@ -21,7 +21,7 @@ export default function HistoryModal({ consultar, recargas = false }) {
     return (
       <div className="ims-modal-vacio">
         <p>No se pudo consultar el historial.</p>
-        <button onClick={recargar} className="font-medium text-[#b84609] underline underline-offset-4">Reintentar</button>
+        <button onClick={recargar} className="font-medium text-teja underline underline-offset-4">Reintentar</button>
       </div>
     );
   }

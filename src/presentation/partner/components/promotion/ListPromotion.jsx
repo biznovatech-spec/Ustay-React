@@ -25,9 +25,9 @@ export default function ListPromotion() {
     if (modal.tipo !== 'recargar') recargar();
   }
 
-  return <main className="mx-auto w-[var(--ims-ancho)] space-y-5 pb-16 text-[#211f1c]">
+  return <main className="mx-auto w-[var(--ims-ancho)] space-y-5 pb-16 text-tinta">
     <PointsHeader saldo={saldo} abrir={abrir} />
-    {aviso && <p role="status" className={'rounded-2xl p-4 ' + (aviso.pendiente ? 'bg-[#fff7f1] text-[#8a3a0c]' : 'bg-[#eaf5ee] text-[#216137]')}>{aviso.mensaje}</p>}
+    {aviso && <p role="status" className={'rounded-2xl p-4 ' + (aviso.pendiente ? 'bg-papel text-teja-oscura' : 'bg-arena text-verde')}>{aviso.mensaje}</p>}
     <section className="ims-superficie overflow-hidden px-4 pb-4 sm:px-7">
       <PromotionFilters aplicar={aplicar} />
       {cargando ? <p role="status" className="p-10 text-center">Cargando anuncios…</p>

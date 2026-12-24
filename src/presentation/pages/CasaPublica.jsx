@@ -32,7 +32,7 @@ export default function CasaPublica() {
   if (error || !datos?.propiedad) return <main className="room-page casa-publica">
     {volver}
     <p role="alert">{t(error?.status === 404 ? 'casa.noDisponible' : 'casa.error')}</p>
-    {error?.status !== 404 && <button className="room-cta mt-4" onClick={recargar}>{t('cuartos.reintentar')}</button>}
+    {error?.status !== 404 && <button data-variant="outline" className="ui-button mt-4" onClick={recargar}>{t('cuartos.reintentar')}</button>}
   </main>;
 
   const { propiedad, cuartos } = datos;

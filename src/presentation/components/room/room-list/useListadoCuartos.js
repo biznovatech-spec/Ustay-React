@@ -1,16 +1,16 @@
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
-import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
+import { FiArrowDown, FiArrowUp } from 'react-icons/fi';
 import { fetchFiltrosCuarto, fetchRooms } from '@/infrastructure/services/room.service';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { useDebounce } from '@/presentation/hooks/useDebounce';
 
 export const ORDENES = [
-  { clave: 'cercania', orden: 'cercania', direccion: 'asc', Icono: FaArrowUp },
-  { clave: 'precioAlto', orden: 'precio', direccion: 'desc', Icono: FaArrowDown },
-  { clave: 'precioBajo', orden: 'precio', direccion: 'asc', Icono: FaArrowUp },
-  { clave: 'valoracionAlta', orden: 'valoracion', direccion: 'desc', Icono: FaArrowDown },
-  { clave: 'valoracionBaja', orden: 'valoracion', direccion: 'asc', Icono: FaArrowUp },
+  { clave: 'cercania', orden: 'cercania', direccion: 'asc', Icono: FiArrowUp },
+  { clave: 'precioAlto', orden: 'precio', direccion: 'desc', Icono: FiArrowDown },
+  { clave: 'precioBajo', orden: 'precio', direccion: 'asc', Icono: FiArrowUp },
+  { clave: 'valoracionAlta', orden: 'valoracion', direccion: 'desc', Icono: FiArrowDown },
+  { clave: 'valoracionBaja', orden: 'valoracion', direccion: 'asc', Icono: FiArrowUp },
 ];
 
 const SIN_FILTROS = { tipo: '', periodo: '', precio: null, zonas: [], valoraciones: [], servicios: [], universidadId:'', sedeId:'', distanciaMax:'', minutosMax:'', modoRuta:'peatonal' };

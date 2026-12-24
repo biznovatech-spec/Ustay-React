@@ -1,7 +1,7 @@
 import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { Field } from './Field';
 
-const CLASES = 'w-full border rounded px-3 py-2';
+const CLASES = 'w-full border rounded-lg px-3 py-2';
 
 export const TextInput = ({ label, className = '', ...props }) => (
   <Field label={label}>

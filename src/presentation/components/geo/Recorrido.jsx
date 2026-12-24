@@ -24,7 +24,7 @@ export default function Recorrido({casa}){
    {sedes.map(s=><option key={s.sede_id} value={s.sede_id}>{s.sigla} · {s.sede}</option>)}
   </select></label>
   <label className="grid gap-1">{t('geo.modo')}<select className="border rounded-lg p-2" value={modo} onChange={e=>{setModo(e.target.value);limpiar()}}><option value="peatonal">{t('geo.pie')}</option><option value="vehicular">{t('geo.auto')}</option></select></label>
-  <button type="button" className="room-cta" disabled={estado.cargando} onClick={calcular}>{t(estado.cargando?'geo.cargando':'geo.calcular')}</button>
+  <button type="button" data-variant="outline" className="ui-button w-full" disabled={estado.cargando} onClick={calcular}>{t(estado.cargando?'geo.cargando':'geo.calcular')}</button>
   {estado.error&&<p role="alert">{t('geo.rutaNoDisponible')} <a className="underline" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&origin='+casa.latitud+','+casa.longitud+'&destination='+elegida.latitud+','+elegida.longitud+'&travelmode='+(modo==='peatonal'?'walking':'driving')}>{t('geo.abrirMapa')}</a></p>}
   {estado.ruta&&<>
    <p role="status" className="font-semibold">{formato(estado.ruta.metros/1000)} km · {formato(estado.ruta.segundos/60)} min</p>

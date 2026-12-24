@@ -3,7 +3,7 @@ import {api} from '@/infrastructure/http';
 const auth={auth:true};
 const base='/geo/admin';
 const campo='block w-full rounded-lg border border-gray-300 px-3 py-2';
-const boton='ims-filtrar px-5 disabled:opacity-60';
+const boton='ui-button';
 const datos=(e)=>Object.fromEntries(new FormData(e.currentTarget));
 function Campo({nombre,titulo,valor,numero=false}){return <label className="grid gap-1 text-sm">{titulo}<input className={campo} name={nombre} defaultValue={valor??''} required type={numero?'number':'text'} step={numero?'any':undefined}/></label>}
 export default function AdminUniversidades(){

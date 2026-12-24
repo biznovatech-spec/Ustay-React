@@ -2,10 +2,8 @@ import { Espacio, Condiciones, Conexion, Casa, Campus } from '@/presentation/com
 import { useParams, Link } from 'react-router-dom';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiArrowLeft, FiEdit2, FiHome } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
-import { MdOutlinePhone } from 'react-icons/md';
-import { CiAt } from 'react-icons/ci';
+import { FiArrowLeft, FiEdit2, FiHome, FiMail, FiPhone } from 'react-icons/fi';
 import { fetchRoomById, fetchRooms } from '@/infrastructure/services/room.service';
 import { addFavorite, getFavoriteOfRoom } from '@/infrastructure/services/favorite.service';
 import Alert from '@/presentation/components/common/Alert';
@@ -127,7 +125,7 @@ const RoomDetail = () => {
           <div className="ims-contacto">
             {cuarto.partner?.telefono && (
               <a href={'tel:' + cuarto.partner.telefono} aria-label="Llamar al partner" title="Llamar">
-                <MdOutlinePhone />
+                <FiPhone />
               </a>
             )}
             {enlaceWhatsApp(cuarto.partner?.telefono) && (
@@ -137,13 +135,13 @@ const RoomDetail = () => {
             )}
             {cuarto.partner?.correo && (
               <a href={'mailto:' + cuarto.partner.correo} aria-label="Escribir al correo del partner" title="Correo">
-                <CiAt />
+                <FiMail />
               </a>
             )}
           </div>
 
           {/* el dueno no resena su cuarto: desde aqui lo que hace es editarlo */}
-          <Link className="room-cta" to={'/IMS/room/editar-cuarto/' + cuarto.cuarto_id}>
+          <Link className="ui-button w-full" to={'/IMS/room/editar-cuarto/' + cuarto.cuarto_id}>
             <FiEdit2 />Editar este cuarto
           </Link>
         </div>

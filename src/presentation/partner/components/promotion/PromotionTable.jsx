@@ -1,5 +1,4 @@
-import { FiEye, FiHome, FiMinusCircle, FiPlusSquare, FiRotateCcw } from 'react-icons/fi';
-import { FaHourglassHalf } from 'react-icons/fa';
+import { FiClock, FiEye, FiHome, FiMinusCircle, FiPlusSquare, FiRotateCcw } from 'react-icons/fi';
 import { fotoPublica } from '@/shared/fotos';
 import '../../ims.css';
 
@@ -13,7 +12,7 @@ function Estado({ positivo, children }) {
 export function PromotionTable({ cuartos, abrir }) {
   return <div className="ims-tabla">
     <h2>Inmuebles</h2>
-    <p className="px-5 pb-3 text-sm text-[#676460] lg:hidden">Desliza para ver las opciones →</p>
+    <p className="px-5 pb-3 text-sm text-suave lg:hidden">Desliza para ver las opciones →</p>
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de inmuebles">
     <table>
       <caption className="sr-only">Inmuebles</caption>
@@ -38,7 +37,7 @@ export function PromotionTable({ cuartos, abrir }) {
             <td><Estado positivo={c.disponibilidad}>{c.disponibilidad ? 'Disponible' : 'Ocupado'}</Estado></td>
             <td><Estado positivo={activa}>{c.estado || 'Inactiva'}</Estado></td>
             <td>{c.nombre_plan || '—'}</td><td>{fecha(c.fecha_inicio)}</td><td>{fecha(c.fecha_fin)}</td>
-            <td><span className="inline-flex items-center gap-2"><FaHourglassHalf className={activa ? 'text-[#b84609]' : 'text-[#c9c4bd]'} />{activa ? c.dias : 0} {activa && c.dias === 1 ? 'día' : 'días'}</span></td>
+            <td><span className="inline-flex items-center gap-2"><FiClock className={activa ? 'text-teja' : 'text-borde'} />{activa ? c.dias : 0} {activa && c.dias === 1 ? 'día' : 'días'}</span></td>
             <td><div className="flex">
               {acciones.map(([nombre, Icono, tipo, desactivado]) => <button key={nombre} title={nombre} disabled={desactivado}
                 className="ims-accion"

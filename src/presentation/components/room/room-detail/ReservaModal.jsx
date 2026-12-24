@@ -51,7 +51,7 @@ export default function ReservaModal({ cuarto, cerrar }) {
   const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Lima' });
   const politica = tipo => tipo === 'reembolsable'
     ? t('directos.plazoTarifa', { dias: tarifas.dias_reembolso }) : texto('fijo');
-  const boton = 'rounded-xl bg-stone-900 px-5 py-3 font-semibold text-white disabled:opacity-50';
+  const boton = 'ui-button';
 
   async function continuar(evento) {
     evento.preventDefault();

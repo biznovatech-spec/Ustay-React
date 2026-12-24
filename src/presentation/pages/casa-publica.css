@@ -4,8 +4,8 @@
 .casa-cuartos { text-align: left; }
 .casa-cuartos h2 { margin-bottom: 18px; }
 .casa-cuartos li + li { margin-top: 8px; }
-.casa-cuartos a { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 12px; align-items: center; border-radius: 12px; padding: 8px; background: var(--panel-bg); }
+.casa-cuartos a { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 12px; align-items: center; border-radius: var(--r2); padding: 8px; background: var(--panel-bg); }
 .casa-cuartos a:hover { background: var(--band-bg); }
-.casa-cuartos img { width: 66px; height: 56px; object-fit: cover; border-radius: 8px; }
+.casa-cuartos img { width: 66px; height: 56px; object-fit: cover; border-radius: var(--r1); }
 .casa-cuartos small { display: block; }
-.casa-cuartos svg { color: #a8430b; }
+.casa-cuartos svg { color: var(--teja); }

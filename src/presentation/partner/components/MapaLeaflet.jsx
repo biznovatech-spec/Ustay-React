@@ -1,24 +1,22 @@
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import { useMemo, useEffect } from 'react';
-import { FaMapMarkerAlt } from 'react-icons/fa';
 import L from 'leaflet';
-import ReactDOMServer from 'react-dom/server';
 import 'leaflet/dist/leaflet.css';
 
 // Ñaña por defecto
 const defaultCenter = { lat: -11.9887986, lng: -76.8399675 };
 
-// Ícono desde React
+// El pin de la marca: gota naranja con borde blanco para que se lea sobre cualquier mapa
+const PIN = `<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+  <path d="M12 22.2c-4.4-4.1-7.4-7.9-7.4-12a7.4 7.4 0 0 1 14.8 0c0 4.1-3 7.9-7.4 12z" fill="var(--naranja)" stroke="white" stroke-width="1.6"/>
+  <circle cx="12" cy="10.2" r="2.7" fill="white"/></svg>`;
+
 const createReactIcon = () =>
   L.divIcon({
-    html: ReactDOMServer.renderToString(
-      <div style={{ fontSize: '30px', color: '#ff3b3b' }}>
-        <FaMapMarkerAlt />
-      </div>
-    ),
+    html: PIN,
     className: '',
-    iconSize: [30, 30],
-    iconAnchor: [15, 30],
+    iconSize: [38, 38],
+    iconAnchor: [19, 36],
   });
 
 // Centra el mapa si cambia la coordenada seleccionada
@@ -47,7 +45,7 @@ export default function MapaLeaflet({ selectedCoords, onSelect, readOnly = false
   const customIcon = useMemo(() => createReactIcon(), []);
 
   return (
-    <div className="w-full h-[400px] rounded overflow-hidden">
+    <div className="w-full h-[400px] rounded-lg overflow-hidden">
       <MapContainer
         center={center}
         zoom={16}

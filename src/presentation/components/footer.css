@@ -1,8 +1,8 @@
 .vive-footer {
   --rule: #ffffff24;
-  background: #1c1c1b;
-  color: #d4d3d1;
-  font: 400 15px/1.55 var(--font-text), sans-serif;
+  background: var(--tinta);
+  color: var(--linea);
+  font: 400 var(--t-texto)/1.55 var(--font-text), sans-serif;
 }
 .vive-footer-inner { width: var(--site-content-width); margin: auto; }
 .vive-footer-main {
@@ -11,7 +11,7 @@
   align-items: center;
   padding-block: clamp(48px, 5vw, 84px);
 }
-.vive-footer h2 { color: white; font-size: 19px; font-weight: 600; margin-bottom: 18px; }
+.vive-footer h2 { color: white; font-size: var(--t-lectura); font-weight: 600; margin-bottom: 18px; }
 .vive-footer-main nav { justify-self: center; }
 .vive-footer ul { display: grid; gap: 10px; }
 .vive-footer a, .vive-footer summary, .vive-footer-credit strong {
@@ -20,8 +20,8 @@
   gap: 10px;
 }
 .vive-footer :is(a, summary) { cursor: pointer; transition: color .2s, background-color .2s; }
-.vive-footer :is(a, summary):hover { color: #ffa24c; }
-.vive-footer :focus-visible { outline: 2px solid #ffa24c; outline-offset: 4px; }
+.vive-footer :is(a, summary):hover { color: var(--ambar); }
+.vive-footer :focus-visible { outline: 2px solid var(--ambar); outline-offset: 4px; }
 .vive-footer-brand {
   border-inline: 1px solid var(--rule);
   display: grid;
@@ -38,7 +38,7 @@
   justify-content: center;
   border: 1px solid var(--rule);
   border-radius: 50%;
-  font-size: 17px;
+  font-size: var(--t-lectura);
   color: white;
 }
 .vive-footer-shortcuts a:hover { background: #ffffff0d; }
@@ -56,7 +56,7 @@
   border-top: 1px solid var(--rule);
   padding-block: 24px;
   gap: 18px;
-  font-size: 13px;
+  font-size: var(--t-nota);
 }
 .vive-footer-credit { display: flex; align-items: center; gap: 8px; }
 .vive-footer-credit strong { color: white; gap: 5px; }
@@ -72,12 +72,12 @@
   max-width: 85vw;
   max-height: 60svh;
   overflow: auto;
-  background: #282827;
+  background: var(--carbon);
   padding: 20px 24px;
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: var(--r2);
   box-shadow: 0 12px 40px #0004;
-  font-size: 14px;
+  font-size: var(--t-texto);
 }
 @media (max-width: 1100px) {
   .vive-footer-main { grid-template-columns: 1fr 1.2fr 1.2fr; }

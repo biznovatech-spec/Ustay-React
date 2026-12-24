@@ -29,7 +29,7 @@ export default class RecuperacionAplicacion extends Component {
     return (
       <main className="mx-auto grid min-h-screen max-w-xl content-center gap-4 px-6 text-center">
         <h1 className="text-3xl font-semibold">No pudimos cargar esta página</h1>
-        <button type="button" className="mx-auto rounded-xl bg-[#26252a] px-5 py-3 text-white"
+        <button type="button" className="ui-button mx-auto"
           onClick={() => window.location.reload()}>
           Recargar página
         </button>

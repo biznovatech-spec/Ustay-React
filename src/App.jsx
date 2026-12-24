@@ -142,7 +142,7 @@ function AppContent() {
       </Suspense>
       {displayHeaderFooter && <Footer className="mt-auto" />}
       {displayHeaderFooter && <BackToTop key={path} />}
-      <Suspense fallback={null}><ChatWidget ocultarBoton={hideHeaderFooterInIMS} />{user && <AvisoTerminos />}</Suspense>
+      <Suspense fallback={null}><ChatWidget />{user && <AvisoTerminos />}</Suspense>
       <Suspense fallback={null}><Asistente enPanel={hideHeaderFooterInIMS} /></Suspense>
     </>
   );

@@ -5,7 +5,7 @@ export default function RutaMapa({geometria}) {
  if(puntos.length<2)return null;
  return <div className="isolate"><MapContainer key={JSON.stringify([puntos[0],puntos.at(-1)])} bounds={puntos} boundsOptions={{padding:[24,24]}} style={{height:320,width:'100%'}}>
   <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors"/>
-  <Polyline positions={puntos} pathOptions={{color:'#c55016',weight:5}}/>
+  <Polyline positions={puntos} pathOptions={{color:'var(--teja)',weight:5}}/>
   {[puntos[0],puntos.at(-1)].map((p,i)=><CircleMarker key={i} center={p} radius={7}/>)}
  </MapContainer></div>
 }

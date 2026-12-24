@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FcGoogle } from 'react-icons/fc';
-import { MdLockOutline, MdOutlineMailOutline, MdOutlineVerified } from 'react-icons/md';
+import { FiCheckCircle, FiLock, FiMail } from 'react-icons/fi';
 import { changePassword, enviarCodigoCorreo, updateEmail, verificarCorreo } from '@/infrastructure/services/user.service';
 import Alert from '@/presentation/components/common/Alert';
 import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
@@ -149,7 +149,7 @@ export default function SecurityProfile() {
 
       <SettingCard titulo={t('seguridad.titulo')} descripcion={t('seguridad.nota')}>
         <Metodo
-          Icono={MdOutlineMailOutline}
+          Icono={FiMail}
           titulo={t('seguridad.correo')}
           detalle={perfil.correo_electronico}
           estado={
@@ -229,7 +229,7 @@ export default function SecurityProfile() {
         )}
 
         <Metodo
-          Icono={MdLockOutline}
+          Icono={FiLock}
           titulo={t('seguridad.contrasena')}
           detalle={
             perfil.tiene_contrasena
@@ -310,7 +310,7 @@ export default function SecurityProfile() {
 
       <SettingCard titulo={t('seguridad.estado')}>
         <div className="flex items-center gap-2 text-sm text-gray-600">
-          <MdOutlineVerified className="text-lg text-primary" />
+          <FiCheckCircle className="text-lg text-primary" />
           {t('seguridad.activaDesde', {
             fecha: new Date(perfil.fecha_registro).toLocaleDateString(
               regionActiva(),

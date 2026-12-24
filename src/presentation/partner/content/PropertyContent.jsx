@@ -52,8 +52,7 @@ export default function PropertyContent() {
       <div className="ims-catalogo">
       {!mostrarRegistro && propiedades.length > 0 && (
         <div className="flex justify-end mb-[18px]">
-          <Button variant="outline"
-            className="ims-alta inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary bg-white text-sm font-semibold text-black transition-colors hover:bg-gray-100"
+          <Button
             onClick={() => setMostrarRegistro(true)}
           >
             Registrar <FiPlus size={16} aria-hidden="true" />

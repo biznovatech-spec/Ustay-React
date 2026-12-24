@@ -19,43 +19,75 @@
 
 @import "tailwindcss";
 @import "./presentation/assets/fonts/outfit.css";
+@import "./presentation/assets/marca.css";
+@import "./presentation/components/common/button.css";
 @import "leaflet/dist/leaflet.css";
-/* @custom-variant dark (&:where(.dark, .dark *)); */
 
-
+/* las clases de Tailwind hablan con los valores de la marca: ver assets/marca.css */
 @theme {
-    /* Colores Personalizados */
-    --color-secondary: #111827;
-    --color-secondary-dark: #070A13;
-    --color-background: var(--page-bg, white);
-    --color-primary: #F05B20;
-    
-    /* Texto Personaliado */
-    --font-logo: "KadwaR";
+    --color-tinta: var(--tinta);
+    --color-carbon: var(--carbon);
+    --color-suave: var(--suave);
+    --color-tenue: var(--tenue);
+    --color-borde: var(--borde);
+    --color-linea: var(--linea);
+    --color-arena: var(--arena);
+    --color-papel: var(--papel);
+    --color-teja: var(--teja);
+    --color-teja-oscura: var(--teja-oscura);
+    --color-naranja: var(--naranja);
+    --color-melocoton: var(--melocoton);
+    --color-verde: var(--verde);
+    --color-verde-claro: var(--verde-claro);
+    --color-rojo: var(--rojo);
+    --color-rojo-claro: var(--rojo-claro);
+
+    --color-secondary: var(--tinta);
+    --color-secondary-dark: var(--tinta);
+    --color-background: var(--page-bg);
+    --color-primary: var(--teja);
+
+    /* las paletas de fabrica llevan a la misma escala */
+    --color-gray-50: var(--papel); --color-gray-100: var(--arena); --color-gray-200: var(--linea); --color-gray-300: var(--borde); --color-gray-400: var(--tenue); --color-gray-500: var(--suave); --color-gray-600: var(--suave); --color-gray-700: var(--carbon); --color-gray-800: var(--carbon); --color-gray-900: var(--tinta); --color-gray-950: var(--tinta);
+    --color-slate-50: var(--papel); --color-slate-100: var(--arena); --color-slate-200: var(--linea); --color-slate-300: var(--borde); --color-slate-400: var(--tenue); --color-slate-500: var(--suave); --color-slate-600: var(--suave); --color-slate-700: var(--carbon); --color-slate-800: var(--carbon); --color-slate-900: var(--tinta); --color-slate-950: var(--tinta);
+    --color-stone-50: var(--papel); --color-stone-100: var(--arena); --color-stone-200: var(--linea); --color-stone-300: var(--borde); --color-stone-400: var(--tenue); --color-stone-500: var(--suave); --color-stone-600: var(--suave); --color-stone-700: var(--carbon); --color-stone-800: var(--carbon); --color-stone-900: var(--tinta); --color-stone-950: var(--tinta);
+    --color-zinc-50: var(--papel); --color-zinc-100: var(--arena); --color-zinc-200: var(--linea); --color-zinc-300: var(--borde); --color-zinc-400: var(--tenue); --color-zinc-500: var(--suave); --color-zinc-600: var(--suave); --color-zinc-700: var(--carbon); --color-zinc-800: var(--carbon); --color-zinc-900: var(--tinta); --color-zinc-950: var(--tinta);
+    --color-neutral-50: var(--papel); --color-neutral-100: var(--arena); --color-neutral-200: var(--linea); --color-neutral-300: var(--borde); --color-neutral-400: var(--tenue); --color-neutral-500: var(--suave); --color-neutral-600: var(--suave); --color-neutral-700: var(--carbon); --color-neutral-800: var(--carbon); --color-neutral-900: var(--tinta); --color-neutral-950: var(--tinta);
+    --color-orange-50: var(--melocoton); --color-orange-100: #fbdfca; --color-orange-200: #f6cfb3; --color-orange-300: #f0b48c; --color-orange-400: var(--ambar); --color-orange-500: var(--naranja); --color-orange-600: var(--teja); --color-orange-700: var(--teja); --color-orange-800: var(--teja-oscura); --color-orange-900: var(--teja-oscura); --color-orange-950: var(--teja-oscura);
+    --color-amber-50: var(--melocoton); --color-amber-100: #fbdfca; --color-amber-200: #f6cfb3; --color-amber-300: #f0b48c; --color-amber-400: var(--ambar); --color-amber-500: var(--naranja); --color-amber-600: var(--teja); --color-amber-700: var(--teja); --color-amber-800: var(--teja-oscura); --color-amber-900: var(--teja-oscura); --color-amber-950: var(--teja-oscura);
+    --color-yellow-400: var(--ambar); --color-yellow-500: var(--ambar);
+    --color-red-50: var(--rojo-claro); --color-red-100: #f9dcd8; --color-red-200: #efc0b9; --color-red-300: #e3a79e; --color-red-400: var(--rojo); --color-red-500: var(--rojo); --color-red-600: var(--rojo); --color-red-700: var(--rojo); --color-red-800: var(--rojo-oscuro); --color-red-900: var(--rojo-oscuro);
+    --color-green-50: var(--verde-claro); --color-green-100: #d3e8db; --color-green-200: #b4d6c2; --color-green-500: var(--verde); --color-green-600: var(--verde); --color-green-700: var(--verde); --color-green-800: #17523a; --color-green-900: #17523a;
+    --color-emerald-50: var(--verde-claro); --color-emerald-100: #d3e8db; --color-emerald-200: #b4d6c2; --color-emerald-500: var(--verde); --color-emerald-600: var(--verde); --color-emerald-700: var(--verde); --color-emerald-800: #17523a; --color-emerald-900: #17523a;
+
+    --radius-xs: 4px;
+    --radius-sm: var(--r1);
+    --radius-md: var(--r1);
+    --radius-lg: var(--r1);
+    --radius-xl: var(--r2);
+    --radius-2xl: var(--r2);
+    --radius-3xl: var(--r3);
+
+    --text-xs: var(--t-nota);
+    --text-sm: var(--t-texto);
+    --text-base: var(--t-texto);
+    --text-lg: var(--t-lectura);
+    --text-xl: var(--t-subtitulo);
+    --text-2xl: var(--t-subtitulo);
+    --text-3xl: var(--t-titulo);
+    --text-4xl: var(--t-titulo);
+
     --font-text: Outfit, Arial, sans-serif;
 }
 
- @font-face {
-  font-family : KadwaR;
-  font-style  : regular;
-  font-weight : 200 700;
-  font-display: swap;
-  src         : url('@/presentation/assets/fonts/Kadwa-Regular.woff2') format("woff2");
-}
 @layer base {
-  :root {
-    --page-bg: white;
-    --surface-bg: white;
-    --panel-bg: #f6f5f3;
-    --band-bg: #efeeeb;
-  }
   html {
-      /* @apply transition-colors duration-300; */
-      background-color:  var(--color-background);
-
+      background-color: var(--color-background);
+      color: var(--tinta);
       font-family: var(--font-text);
-
   }
+  /* un borde sin color toma el de la marca, no el del texto */
+  *, ::before, ::after { border-color: var(--borde); }
 }
 
 @layer utilities {

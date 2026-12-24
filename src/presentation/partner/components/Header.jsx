@@ -2,16 +2,12 @@ import Avisos from '@/presentation/components/pagos/Avisos';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  FiArrowUpRight, FiLogOut, FiMail, FiMenu, FiSearch, FiUser, FiX,
+  FiArrowUpRight, FiAward, FiClipboard, FiClock, FiCreditCard, FiFileText, FiFlag, FiHeadphones, FiList, FiLogOut,
+  FiMail, FiMenu, FiMessageSquare, FiPercent, FiPieChart, FiSearch, FiStar, FiTrendingUp, FiUser, FiUsers, FiX, FiZap,
 } from 'react-icons/fi';
 import {
-  PiSquaresFourDuotone, PiHouseLineDuotone, PiDoorOpenDuotone, PiRocketLaunchDuotone,
-  PiHeadsetDuotone, PiUsersThreeDuotone, PiClipboardTextDuotone,
-  PiBuildingsDuotone, PiMegaphoneDuotone, PiCoinsDuotone,
-  PiReceiptDuotone, PiChatCircleTextDuotone, PiListChecksDuotone,
-  PiFlagDuotone, PiClockCounterClockwiseDuotone, PiChartPieSliceDuotone, PiBinocularsDuotone, PiChartLineUpDuotone, PiGraduationCapDuotone,
-  PiUserCircleDuotone, PiCalendarCheckDuotone, PiQuotesDuotone, PiScalesDuotone,
-} from 'react-icons/pi';
+  IconoCasa, IconoCuarto, IconoEncuentra, IconoMinidepa, IconoTodos, IconoUniversidad, IconoAcuerdo,
+} from '@/presentation/assets/icons/marca';
 import { useChat } from '@/presentation/contexts/ChatContext';
 import { IconLogo } from '@/presentation/assets/icons/icon-logo';
 import { Avatar } from '@/presentation/components/common/Avatar';
@@ -30,14 +26,12 @@ const DEL_PARTNER = [
 
 
 const iconos = {
-  dashboard: PiSquaresFourDuotone, property: PiHouseLineDuotone, room: PiDoorOpenDuotone,
-  encuentra: PiBinocularsDuotone, promotion: PiRocketLaunchDuotone, support: PiHeadsetDuotone,
-  resumen: PiChartPieSliceDuotone, partners: PiUsersThreeDuotone, solicitudes: PiClipboardTextDuotone,
-  propiedades: PiBuildingsDuotone, anuncios: PiMegaphoneDuotone, puntos: PiCoinsDuotone,
-  reportes: PiFlagDuotone, pendientes: PiClipboardTextDuotone,
-  historial: PiClockCounterClockwiseDuotone, recargas: PiReceiptDuotone,
-  reclamaciones: PiChatCircleTextDuotone, auditoria: PiListChecksDuotone, crecimiento: PiChartLineUpDuotone, universidades: PiGraduationCapDuotone,
-  usuarios: PiUserCircleDuotone, reservas: PiCalendarCheckDuotone, testimonios: PiQuotesDuotone, legales: PiScalesDuotone,
+  dashboard: FiPieChart, property: IconoCasa, room: IconoCuarto, encuentra: IconoEncuentra, promotion: FiZap,
+  support: FiHeadphones, resumen: FiPieChart, partners: FiUsers, solicitudes: FiClipboard, propiedades: IconoMinidepa,
+  anuncios: FiZap, puntos: FiAward, reportes: FiFlag, pendientes: FiClipboard, historial: FiClock,
+  recargas: FiCreditCard, comisiones: FiPercent, reclamaciones: FiMessageSquare, auditoria: FiList,
+  crecimiento: FiTrendingUp, universidades: IconoUniversidad, usuarios: FiUser, reservas: IconoAcuerdo,
+  testimonios: FiStar, legales: FiFileText,
 };
 
 const normalizar = texto => texto.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -84,7 +78,7 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
   return (
     <header className="ims-barra" ref={barra} onKeyDown={escapar}>
       <Link to={inicio} className="ims-barra-marca" onClick={cerrar}>
-        <IconLogo className="ims-barra-logo" color="#211f1c" /> IMS
+        <IconLogo className="ims-barra-logo" color="var(--tinta)" /> IMS
       </Link>
       <button type="button" ref={lateral} className="ims-hamburguesa" aria-expanded={menu === 'lateral'}
         aria-label={menu === 'lateral' ? 'Cerrar menú' : 'Abrir menú'}
@@ -93,7 +87,7 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
       </button>
       <nav className={'ims-lateral' + (menu === 'lateral' ? ' ims-abierto' : '')} aria-label="Navegación del IMS">
         {enlaces.map(([ruta, titulo, grupo], i) => {
-          const Icono = iconos[ruta.split('/').pop()] || PiSquaresFourDuotone;
+          const Icono = iconos[ruta.split('/').pop()] || IconoTodos;
           return <Fragment key={ruta}>
           {grupo && grupo !== enlaces[i - 1]?.[2] && <p>{grupo}</p>}
           <NavLink to={ruta} onClick={cerrar}
@@ -129,7 +123,7 @@ export default function ImsHeader({ rol = 'Partner', inicio = '/IMS/dashboard', 
         </div>}
       </form>
       {(user?.usuario_id || user?.id) && [1,2,3].includes(user.rol_id) && <Avisos key={user.usuario_id || user.id} />}
-      <button type="button" className="ims-correo" aria-label="Mensajes" aria-expanded={abierto}
+      <button type="button" className="ims-correo" data-abre-mensajes aria-label="Mensajes" aria-expanded={abierto}
         onClick={() => { cerrar(); setAbierto(!abierto); }}>
         <FiMail aria-hidden />
         {sinLeer > 0 && <span>{sinLeer}</span>}

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import BotonMensajes from '@/presentation/components/chat/BotonMensajes';
 import ChatWidget from '@/presentation/components/chat/ChatWidget';
 import { ChatProvider, useChat } from '@/presentation/contexts/ChatContext';
 import * as chat from '@/infrastructure/services/chat.service';
@@ -32,7 +33,7 @@ function Disparador() {
   return <button type="button" onClick={() => escribirSobreCuarto(7)}>escribir</button>;
 }
 
-const pintar = () => render(<MemoryRouter><ChatProvider><ChatWidget /></ChatProvider></MemoryRouter>);
+const pintar = () => render(<MemoryRouter><ChatProvider>{sesion.isAuthenticated && <BotonMensajes />}<ChatWidget /></ChatProvider></MemoryRouter>);
 
 beforeEach(() => {
   sesion = { isAuthenticated: true, usuarioId: 5 };

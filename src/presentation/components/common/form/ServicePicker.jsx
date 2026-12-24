@@ -9,7 +9,7 @@ export const ServicePicker = ({ seleccionados = [], onAlternar }) => (
         type="button"
         onClick={() => onAlternar(id)}
         aria-pressed={seleccionados.includes(id)}
-        className={`border rounded px-4 py-2 flex items-center justify-center gap-2 ${
+        className={`border rounded-lg px-4 py-2 flex items-center justify-center gap-2 ${
           seleccionados.includes(id) ? 'bg-orange-200 border-orange-400' : 'bg-white'
         }`}
       >

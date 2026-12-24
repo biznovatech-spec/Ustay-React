@@ -1,8 +1,7 @@
 import { simbolo } from '@/shared/moneda';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiEdit2, FiImage, FiTrash2 } from 'react-icons/fi';
-import { FaStar } from 'react-icons/fa';
+import { FiEdit2, FiImage, FiStar, FiTrash2 } from 'react-icons/fi';
 import { deleteRoom } from '@/infrastructure/services/room.service';
 import { liberarReserva } from '@/infrastructure/services/chat.service';
 import { fotoPublica } from '@/shared/fotos';
@@ -105,7 +104,7 @@ export default function RoomCard({ cuarto, avisar, onDeleted }) {
             <FiTrash2 size={15} />
           </button>
           <span className="ims-nota">
-            <span className="sr-only">Valoración </span>{nota > 0 ? nota : '—'}<FaStar />
+            <span className="sr-only">Valoración </span>{nota > 0 ? nota : '—'}<FiStar fill="currentColor" />
           </span>
         </div>
       </div>

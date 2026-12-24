@@ -10,10 +10,10 @@ export const PropertyCardSkeleton = () => (
       <Skeleton className='h-4 w-24 mb-3' />
       <div className='flex justify-between items-center'>
         <div className='flex gap-3'>
-          <Skeleton className='h-8 w-9 rounded' />
-          <Skeleton className='h-8 w-9 rounded' />
+          <Skeleton className='h-8 w-9 rounded-lg' />
+          <Skeleton className='h-8 w-9 rounded-lg' />
         </div>
-        <Skeleton className='h-8 w-24 rounded' />
+        <Skeleton className='h-8 w-24 rounded-lg' />
       </div>
     </div>
   </div>

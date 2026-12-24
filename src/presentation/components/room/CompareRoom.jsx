@@ -69,7 +69,7 @@ const CompareRoom = ({ rooms = [] }) => {
                     <img
                       src={primeraFoto(cuarto)}
                       alt={cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}
-                      className="h-40 w-full rounded object-cover transition hover:opacity-90"
+                      className="h-40 w-full rounded-lg object-cover transition hover:opacity-90"
                     />
                   </button>
                 </Celda>

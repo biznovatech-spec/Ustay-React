@@ -98,7 +98,7 @@ export default function Formulario({ libro = false }) {
     <Campo nombre="mensaje" label={libro ? 'Detalle de lo sucedido' : 'Mensaje'} tipo="area" />
     {libro && <Campo nombre="pedido" label="Solución solicitada" tipo="area" />}
     <a href="/legal/privacy" target="_blank" rel="noreferrer" className="self-center text-sm underline">Política de privacidad</a>
-    <button disabled={enviando} className="rounded-lg bg-secondary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{enviando ? 'Guardando…' : libro ? 'Registrar reclamación' : 'Guardar prueba local'}</button>
+    <button disabled={enviando} className="ui-button">{enviando ? 'Guardando…' : libro ? 'Registrar reclamación' : 'Guardar prueba local'}</button>
     {error && <p role="alert" className="text-red-700 sm:col-span-2">{error}</p>}
   </form>;
 }

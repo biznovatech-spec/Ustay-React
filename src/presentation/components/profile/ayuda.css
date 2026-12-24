@@ -1,6 +1,6 @@
 .ayuda > header { margin-bottom: clamp(36px, 4vw, 64px); }
 .ayuda .pagina-buscar { margin-top: 32px; }
-.ayuda-estado { min-height: 26px; margin-top: 12px; color: var(--muted); font-size: 16px; }
+.ayuda-estado { min-height: 26px; margin-top: 12px; color: var(--muted); font-size: var(--t-texto); }
 .ayuda > .pagina-tramo { padding-bottom: clamp(36px, 4vw, 64px); }
 
 .ayuda details { border-bottom: 1px solid var(--line); }
@@ -10,7 +10,7 @@
   justify-content: space-between;
   gap: 24px;
   padding: 20px 0;
-  font-size: 18px;
+  font-size: var(--t-lectura);
   font-weight: 500;
   cursor: pointer;
   list-style: none;
@@ -21,10 +21,10 @@
 .ayuda summary svg { flex: none; font-size: 20px; color: var(--ember); }
 .ayuda details[open] summary svg { transform: rotate(45deg); }
 .ayuda details > div { display: grid; justify-items: start; gap: 14px; padding-bottom: 24px; }
-.ayuda details p { max-width: 64ch; color: #514d48; text-wrap: pretty; }
+.ayuda details p { max-width: 64ch; color: var(--suave); text-wrap: pretty; }
 
 /* dentro del perfil hay menos ancho y el titulo ya lo pone el apartado */
-.ayuda[data-apartado] h2 { font-size: clamp(24px, 2vw, 32px); }
+.ayuda[data-apartado] h2 { font-size: var(--t-titulo); }
 .ayuda[data-apartado] .pagina-tramo { grid-template-columns: minmax(0, 1fr); }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { IconoComparar } from '@/presentation/assets/icons/marca';
 import { FiHeart, FiLink } from 'react-icons/fi';
-import { MdCompare } from 'react-icons/md';
 import { getFavorites } from '@/infrastructure/services/favorite.service';
 import Alert from '@/presentation/components/common/Alert';
 import { Button } from '@/presentation/components/common/Button';
@@ -120,7 +120,7 @@ function Guardados({ usuarioId }) {
               <option value="desc">{t('favoritos.ordenMayor')}</option>
             </select>
             {comparables.length >= A_COMPARAR && (
-              <Button variant="outline" onClick={() => setElegidos([])}><MdCompare size={18} aria-hidden />{t('favoritos.comparar')}</Button>
+              <Button variant="outline" onClick={() => setElegidos([])}><IconoComparar size={18} aria-hidden />{t('favoritos.comparar')}</Button>
             )}
           </div>
         )}

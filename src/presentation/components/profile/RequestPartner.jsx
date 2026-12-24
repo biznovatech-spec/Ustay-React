@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { FiArrowRight, FiUpload, FiX } from 'react-icons/fi';
+import { FiArrowRight, FiCheckCircle, FiClock, FiUpload, FiX, FiXCircle } from 'react-icons/fi';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
 import './solicitud.css';
 import { useTranslation } from 'react-i18next';
-import { MdHourglassTop, MdOutlineCancel, MdOutlineVerified } from 'react-icons/md';
 import { crearSolicitudPartner, fetchMiSolicitud } from '@/infrastructure/services/partner.service';
 import { MAX_FOTO, TIPOS_FOTO, subirDocumento } from '@/infrastructure/services/documento.service';
 import { traducirError } from '@/shared/errores';
@@ -14,9 +13,9 @@ import { estiloDe } from './estadoSolicitud';
 
 
 const ICONOS = {
-  Pendiente: MdHourglassTop,
-  Aprobada: MdOutlineVerified,
-  Rechazada: MdOutlineCancel,
+  Pendiente: FiClock,
+  Aprobada: FiCheckCircle,
+  Rechazada: FiXCircle,
 };
 
 const CLAVES = { Pendiente: 'pendiente', Aprobada: 'aprobada', Rechazada: 'rechazada' };
@@ -140,7 +139,7 @@ export function Solicitud({ consulta, invitado = false, abrirAcceso, validando =
   const anterior = invitado ? null : datos.solicitud;
   if (!invitado && (datos.ya_es_partner || anterior?.estado === 'Aprobada')) return <>
     <Estado solicitud={{ ...anterior, estado: 'Aprobada' }} />
-    <a className="partner-send" href="/IMS">{t('partners.panel')} <FiArrowRight /></a>
+    <a className="ui-button partner-send" href="/IMS">{t('partners.panel')} <FiArrowRight /></a>
   </>;
   if (anterior?.estado === 'Pendiente') return <div role="status"><Estado solicitud={anterior} /></div>;
 
@@ -170,7 +169,7 @@ export function Solicitud({ consulta, invitado = false, abrirAcceso, validando =
       </div>
       {aviso && <p role="alert">{aviso}</p>}
       {(invitado || registrado) && <small role="status">{t(invitado ? 'partners.guest' : 'partners.ready')}</small>}
-      <button className="partner-send" type="submit">
+      <button className="ui-button partner-send" type="submit">
         {t(enviando ? 'comun.enviando' : invitado ? 'partners.continue' : 'solicitud.enviar')}
         <FiArrowRight aria-hidden="true" />
       </button>

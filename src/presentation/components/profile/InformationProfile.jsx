@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdEdit, MdOutlineVerified } from 'react-icons/md';
+import { FiCheckCircle, FiEdit2 } from 'react-icons/fi';
 import { updateEmail, updatePartnerData, updateProfile } from '@/infrastructure/services/user.service';
 import { subirImagen } from '@/infrastructure/cloudinary/upload';
 import { MAX_FOTO, TIPOS_FOTO, subirDocumento } from '@/infrastructure/services/documento.service';
@@ -33,8 +33,8 @@ const fechaLarga = (valor) => {
 const FotoDni = ({ url, onSubir, subiendo, textos }) => (
   <div className="flex items-center gap-4">
     <DocumentoPrivado valor={url}
-      vacio="flex h-16 w-24 items-center justify-center rounded border border-dashed border-gray-300 text-center text-xs text-gray-500">
-      {(visible) => <img src={visible} alt={textos.documento} className="h-16 w-24 rounded border object-cover" />}
+      vacio="flex h-16 w-24 items-center justify-center rounded-lg border border-dashed border-gray-300 text-center text-xs text-gray-500">
+      {(visible) => <img src={visible} alt={textos.documento} className="h-16 w-24 rounded-lg border object-cover" />}
     </DocumentoPrivado>
     <label className="cursor-pointer text-sm text-primary hover:underline">
       {subiendo ? textos.subiendo : url ? textos.cambiar : textos.subir}
@@ -156,7 +156,7 @@ export default function InformationProfile() {
               disabled={subiendo === 'foto'}
               className="profile-action disabled:opacity-60"
             >
-              <MdEdit />
+              <FiEdit2 />
               {subiendo === 'foto' ? t('comun.subiendo') : t('comun.cambiarFoto')}
             </button>
             {(perfil.foto || perfil.google_foto) && (
@@ -263,7 +263,7 @@ export default function InformationProfile() {
               {perfil.correo_electronico}
               {perfil.correo_verificado && (
                 <span className="flex items-center gap-1 text-xs text-secondary/70">
-                  <MdOutlineVerified /> {t('comun.verificado')}
+                  <FiCheckCircle /> {t('comun.verificado')}
                 </span>
               )}
             </span>

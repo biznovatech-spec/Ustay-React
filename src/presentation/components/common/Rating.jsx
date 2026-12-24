@@ -1,4 +1,4 @@
-import { FaStar, FaRegStar } from 'react-icons/fa';
+import { FiStar } from 'react-icons/fi';
 
 // valoracion de 0 a 5: con numero al lado o con las cinco estrellas
 export const Rating = ({ valor = 0, estrellas = false, className = '' }) => {
@@ -8,7 +8,7 @@ export const Rating = ({ valor = 0, estrellas = false, className = '' }) => {
     return (
       <span className={`flex items-center gap-1 ${className}`}>
         <span>{valor}</span>
-        <FaStar className="text-yellow-400" />
+        <FiStar fill="currentColor" className="text-yellow-400" />
       </span>
     );
   }
@@ -16,7 +16,7 @@ export const Rating = ({ valor = 0, estrellas = false, className = '' }) => {
   return (
     <span className={`flex items-center text-yellow-400 ${className}`} aria-label={`${puntaje} de 5`}>
       {Array.from({ length: 5 }).map((_, i) =>
-        i < puntaje ? <FaStar key={i} /> : <FaRegStar key={i} />
+        i < puntaje ? <FiStar fill="currentColor" key={i} /> : <FiStar key={i} />
       )}
     </span>
   );

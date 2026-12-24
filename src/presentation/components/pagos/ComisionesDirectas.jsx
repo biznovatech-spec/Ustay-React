@@ -7,12 +7,12 @@ import { AdjuntarComprobante } from './Comprobante';
 
 const estados = ['revision','vencida','pendiente','curso','pagada'];
 const colores = {
-  curso:'bg-sky-100 text-sky-900', pendiente:'bg-amber-100 text-amber-900',
-  vencida:'bg-red-100 text-red-900', revision:'bg-indigo-100 text-indigo-900', pagada:'bg-emerald-100 text-emerald-900',
+  curso:'bg-stone-100 text-stone-700', pendiente:'bg-amber-100 text-amber-900',
+  vencida:'bg-red-100 text-red-900', revision:'bg-stone-200 text-stone-900', pagada:'bg-emerald-100 text-emerald-900',
 };
 const dinero = (valor, moneda) => new Intl.NumberFormat(regionActiva(), { style:'currency', currency:moneda }).format(valor);
 const fecha = valor => new Date(valor).toLocaleDateString(regionActiva(), { timeZone:'America/Lima' });
-const boton = 'rounded-xl bg-stone-900 px-4 py-2 font-semibold text-white disabled:opacity-50';
+const boton = 'ui-button';
 
 function Periodo({ fila, admin, destino, actualizar }) {
   const { t } = useTranslation();
@@ -86,7 +86,7 @@ function Periodo({ fila, admin, destino, actualizar }) {
           <label className="grid gap-1">{t('recibo.motivo')}
             <textarea className="rounded-xl border p-2" name="motivo" maxLength={300} required />
           </label>
-          <button className="justify-self-start rounded-xl border px-4 py-2" disabled={ocupado}>{t('recibo.rechazar')}</button>
+          <button data-variant="outline" className="ui-button justify-self-start" disabled={ocupado}>{t('recibo.rechazar')}</button>
         </form>
       </>}
       {error && <p role="alert">{error}</p>}
@@ -122,7 +122,7 @@ export default function ComisionesDirectas({ admin = false }) {
     (m.partner+' '+m.partner_id).toLowerCase().includes(busqueda.toLowerCase().trim()));
   const visibles = filas.filter(m => !estado || m.estado === estado);
   return <section id="comisiones" aria-label={t('directos.comisiones')} className="my-4 space-y-4">
-    {!admin && <button type="button" className={boton} aria-expanded={abierto} onClick={() => abrir(!abierto)}>{t('directos.comisiones')}</button>}
+    {!admin && <button type="button" data-variant="outline" className={boton} aria-expanded={abierto} onClick={() => abrir(!abierto)}>{t('directos.comisiones')}</button>}
     {abierto && <>
       <div className="flex flex-wrap gap-3">
         {admin && <input className="rounded-lg border p-2" type="search" placeholder={t('mensual.buscar')} aria-label={t('mensual.buscar')}

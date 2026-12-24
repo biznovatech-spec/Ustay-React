@@ -31,7 +31,7 @@ export default function TerminosRegistro({ aceptado, onAceptar, clausulas }) {
           </div>
           <footer className="flex items-center justify-between gap-3 border-t border-gray-200 p-5 text-sm font-bold">
             <button type="button" onClick={() => dialogo.current.close()}>Volver</button>
-            <button type="button" className="rounded-lg bg-secondary px-5 py-3 text-white"
+            <button type="button" className="ui-button"
               onClick={() => { onAceptar(true); dialogo.current.close(); }}>Aceptar términos</button>
           </footer>
         </div>

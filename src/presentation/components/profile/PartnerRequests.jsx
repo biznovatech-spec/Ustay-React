@@ -1,12 +1,7 @@
 import { Button } from '@/presentation/components/common/Button'
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  MdOutlineBadge,
-  MdOutlineCalendarToday,
-  MdOutlinePhone,
-  MdOutlinePlace,
-} from 'react-icons/md';
+import { FiCalendar, FiCreditCard, FiMapPin, FiPhone } from 'react-icons/fi';
 import { fetchSolicitudes, responderSolicitud } from '@/infrastructure/services/partner.service';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Avatar } from '@/presentation/components/common/Avatar';
@@ -46,7 +41,7 @@ const Documento = ({ valor, etiqueta, verTexto }) => (
           alt={etiqueta}
           className="h-20 w-28 object-cover transition-transform group-hover:scale-105"
         />
-        <span className="absolute inset-x-0 bottom-0 bg-secondary/70 px-2 py-0.5 text-[11px] text-white">
+        <span className="absolute inset-x-0 bottom-0 bg-secondary/70 px-2 py-0.5 text-xs text-white">
           {etiqueta}
         </span>
       </a>
@@ -155,23 +150,23 @@ export default function PartnerRequests() {
                 <div className="space-y-5 px-5 py-4">
                   <dl className="grid gap-4 sm:grid-cols-3">
                     <Dato
-                      Icono={MdOutlineBadge}
+                      Icono={FiCreditCard}
                       etiqueta={t('solicitudes.dni')}
                       valor={solicitud.n_dni}
                     />
                     <Dato
-                      Icono={MdOutlinePhone}
+                      Icono={FiPhone}
                       etiqueta={t('solicitudes.telefono')}
                       valor={solicitud.telefono}
                     />
                     <Dato
-                      Icono={MdOutlineCalendarToday}
+                      Icono={FiCalendar}
                       etiqueta={t('solicitudes.enviada')}
                       valor={formatearFecha(solicitud.fecha_solicitud)}
                     />
                     <div className="sm:col-span-3">
                       <Dato
-                        Icono={MdOutlinePlace}
+                        Icono={FiMapPin}
                         etiqueta={t('solicitudes.direccion')}
                         valor={solicitud.direccion}
                       />

@@ -69,7 +69,7 @@ export default function ComentariosPropiedad({ id, puedeComentar }) {
       <Opinion item={item} />
       {puedeComentar && propio !== item.comentario_id && <button type="button" className="mt-2 text-sm underline" onClick={() => reportar(item.comentario_id)}>{t('comentarios.reportar')}</button>}
       {puedeComentar && reporte === item.comentario_id && <form onSubmit={e => enviar(e, item.comentario_id)} className="mt-2 space-y-2">
-        <label className="block">{t('comentarios.motivo')}<textarea name="motivo" className="block w-full rounded border p-2" required maxLength={500} /></label>
+        <label className="block">{t('comentarios.motivo')}<textarea name="motivo" className="block w-full rounded-lg border p-2" required maxLength={500} /></label>
         <Button type="submit" disabled={estado.cargando}>{t('comentarios.enviarReporte')}</Button>
         <button type="button" className="ml-3 underline" onClick={() => reportar(null)}>{t('comun.cancelar')}</button>
       </form>}

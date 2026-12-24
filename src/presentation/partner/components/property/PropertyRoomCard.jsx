@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MdOutlineHome } from 'react-icons/md';
+import { IconoCasa } from '@/presentation/assets/icons/marca';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { deleteProperty, solicitarVerificacion } from '@/infrastructure/services/property.service';
 import { fotoPublica } from '@/shared/fotos';
@@ -54,7 +54,7 @@ export default function PropertyRoomCard({ propiedad, numero, onCambio }) {
           {foto && !sinFoto ? (
             <img src={imagen} alt="" loading="lazy" onError={() => setSinFoto(true)}
               className="transition-transform group-hover:scale-105" />
-          ) : <MdOutlineHome size={44} />}
+          ) : <IconoCasa size={44} />}
           <span className="ims-marca">{numero}</span>
         </div>
       </Link>
@@ -72,7 +72,7 @@ export default function PropertyRoomCard({ propiedad, numero, onCambio }) {
           {(solicitar || estado === 'Verificado') && <Link aria-label="Editar" title="Editar" className={icono} to={'/IMS/property/editar-propiedad/' + id}><FiEdit2 /></Link>}
           {solicitar && <>
             <button aria-label="Eliminar" title="Eliminar" className={icono + ' hover:text-red-700'} disabled={ocupado} onClick={() => setConfirmar(1)}><FiTrash2 /></button>
-            <button disabled={ocupado} onClick={() => ejecutar(false)} className="ims-boton">
+            <button disabled={ocupado} onClick={() => ejecutar(false)} data-variant="outline" className="ui-button ml-auto">
               {ocupado ? 'Procesando…' : estado === 'Rechazado' ? 'Reenviar' : 'Verificar'}
             </button>
           </>}

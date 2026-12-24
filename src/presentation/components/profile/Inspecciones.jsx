@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { FiCheck, FiChevronLeft, FiChevronRight, FiLayers, FiMapPin, FiMaximize2, FiRefreshCw, FiSearch, FiX } from 'react-icons/fi';
 import { pendientes, resolver } from '@/infrastructure/services/property.service';
 
-const control = 'inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed';
 const normalizar = texto => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 function Foto({ src, numero }) {
@@ -106,8 +105,8 @@ function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-gray-600">Para rechazar, indica el motivo.</p>
           <div className="flex flex-wrap gap-2">
-            <button disabled={ocupado} onClick={() => responder('Rechazado')} className={control + ' border-red-200 text-red-700 hover:bg-red-50'}><FiX />Rechazar</button>
-            <button disabled={ocupado} onClick={() => responder('Aprobado')} className={control + ' border-secondary bg-secondary text-white hover:bg-gray-700'}><FiCheck />Aprobar</button>
+            <button disabled={ocupado} onClick={() => responder('Rechazado')} data-variant="outline" className="ui-button text-rojo"><FiX />Rechazar</button>
+            <button disabled={ocupado} onClick={() => responder('Aprobado')} className="ui-button"><FiCheck />Aprobar</button>
           </div>
         </div>
       </div>
@@ -147,7 +146,7 @@ export default function Inspecciones() {
   return (
     <section className="space-y-4 break-words text-secondary">
       <div className="flex justify-end">
-        <button disabled={ocupado || cargando} className={control + ' border-gray-300 bg-white hover:bg-gray-50'} onClick={() => {
+        <button disabled={ocupado || cargando} data-variant="outline" className="ui-button" onClick={() => {
           setLista(null); setError(''); setAviso(''); ir(0); setVersion(v => v + 1);
         }}><FiRefreshCw className={cargando ? 'animate-spin' : ''} />Actualizar</button>
       </div>

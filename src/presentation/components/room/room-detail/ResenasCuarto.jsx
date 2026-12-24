@@ -67,12 +67,12 @@ export default function ResenasCuarto({ id, puedeResenar = false, alGuardar }) {
               aria-label={t('cuartos.puntuar', { valor: n })} required
               checked={Number(form.calificacion) === n}
               onChange={e => editar({ ...form, calificacion: e.target.value })} />
-            <FiStar aria-hidden color={n <= Number(form.calificacion) ? '#f48320' : '#89847d'}
-              fill={n <= Number(form.calificacion) ? '#ffad2e' : 'none'} />
+            <FiStar aria-hidden color={n <= Number(form.calificacion) ? 'var(--naranja)' : 'var(--tenue)'}
+              fill={n <= Number(form.calificacion) ? 'var(--ambar)' : 'none'} />
           </label>
         )}</div>
       </fieldset>
-      <label className="block">{t('resenas.comentario')}<textarea className="block w-full rounded border p-2" maxLength={500}
+      <label className="block">{t('resenas.comentario')}<textarea className="block w-full rounded-lg border p-2" maxLength={500}
         value={form.comentario} onChange={e => editar({ ...form, comentario: e.target.value })} /></label>
       <Button type="submit" disabled={estado.cargando}>{t(propia ? 'resenas.actualizar' : 'resenas.guardar')}</Button>
       <button type="button" className="ml-3 underline" disabled={estado.cargando} onClick={() => abrir(false)}>{t('comun.cancelar')}</button>

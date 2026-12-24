@@ -24,7 +24,7 @@ const condiciones = [
 function Titulo({ titulo, children }) {
   return <>
     <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{titulo}</h2>
-    <p className="mt-2 mb-6 max-w-2xl text-[15px] leading-6 text-slate-600">{children}</p>
+    <p className="mt-2 mb-6 max-w-2xl text-sm leading-6 text-slate-600">{children}</p>
   </>;
 }
 
@@ -50,14 +50,14 @@ export function Intro({ aceptado, onAceptar, direccion }) {
   return <div className="grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
     <div>
       <Titulo titulo="Registra tu cuarto">Crea un anuncio para que los interesados conozcan el espacio, el precio y lo que incluye el alquiler.</Titulo>
-      <ul className="space-y-3 text-[15px] font-medium">
+      <ul className="space-y-3 text-sm font-medium">
         {[[FiCamera, 'Fotos recientes y medidas del cuarto'], [FiDollarSign, 'Precio y periodo de pago'], [FiWifi, 'Servicios disponibles y costos adicionales']].map(([Icono, texto]) =>
           <li key={texto} className="flex items-center gap-3"><span className="rounded-lg bg-orange-50 p-2.5 text-orange-700"><Icono size={18} /></span>{texto}</li>
         )}
       </ul>
       <Terminos aceptado={aceptado} onAceptar={onAceptar} clausulas={condiciones} />
     </div>
-    <aside className="flex min-w-0 flex-col justify-center self-stretch rounded-2xl bg-[#fff8f2] p-5 text-center">
+    <aside className="flex min-w-0 flex-col justify-center self-stretch rounded-2xl bg-papel p-5 text-center">
       <div className="hidden md:block"><Habitacion /></div>
       <h3 className="flex items-center justify-center gap-2 font-bold md:mt-3"><FiMapPin /> Propiedad verificada</h3>
       <p className="mt-1 break-words text-sm text-slate-600">{direccion}</p>

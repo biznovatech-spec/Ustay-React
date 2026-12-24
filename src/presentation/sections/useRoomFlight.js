@@ -60,7 +60,6 @@ function fly(trip, reverse) {
     layer.remove();
     root.style.overflow = oldOverflow;
     root.style.scrollbarGutter = oldGutter;
-    document.dispatchEvent(new Event('room-flight-end'));
     window.removeEventListener('resize', finish);
   }
   window.addEventListener('resize', finish);

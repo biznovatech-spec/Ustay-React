@@ -69,10 +69,10 @@ function Formulario({ cerrar, alGuardar }) {
       </div>
       {error && <p role="alert" className="ims-verifica-error">{error}</p>}
       <div className="ims-verifica-acciones">
-        <button type="submit" className="ims-filtrar" disabled={ocupado}>
+        <button type="submit" className="ui-button" disabled={ocupado}>
           {ocupado ? 'Enviando…' : 'Enviar consulta'}
         </button>
-        <button type="button" className="ims-editor-cancelar px-5" onClick={cerrar}>Cancelar</button>
+        <button type="button" data-variant="outline" className="ui-button" onClick={cerrar}>Cancelar</button>
       </div>
     </form>
   );
@@ -118,7 +118,7 @@ export default function SecurityContent() {
           </p>
         </div>
         {!formulario && (
-          <button className="ims-filtrar ims-verifica-nueva" onClick={() => abrirFormulario(true)}>
+          <button className="ui-button ims-verifica-nueva" onClick={() => abrirFormulario(true)}>
             <FiPlus />Nueva consulta
           </button>
         )}

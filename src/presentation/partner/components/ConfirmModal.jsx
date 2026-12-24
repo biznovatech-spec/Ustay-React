@@ -1,6 +1,6 @@
 import { Button } from '@/presentation/components/common/Button'
 // components/ConfirmModal.jsx
-import { FaShieldAlt } from 'react-icons/fa'
+import { FiShield } from 'react-icons/fi';
 import { CAPAS } from '@/shared/capas';
 
 const ConfirmModal = ({ visible, onClose, onConfirm, title, message, confirmLabel = 'Confirmar' }) => {
@@ -14,7 +14,7 @@ const ConfirmModal = ({ visible, onClose, onConfirm, title, message, confirmLabe
         </div>
         <div className="flex justify-center mb-4">
           <div className="bg-red-100 text-red-600 p-3 rounded-full">
-            <FaShieldAlt className="text-xl" />
+            <FiShield className="text-xl" />
           </div>
         </div>
         <h2 className="text-base font-semibold mb-2">{title}</h2>

@@ -1,10 +1,8 @@
 import { simbolo } from '@/shared/moneda';
-import { FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowUpRight, FiHeart, FiTag } from 'react-icons/fi';
 import { rutaCuarto } from '@/shared/rutasCuarto';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PiTag, PiLightning, PiDrop, PiWifiHigh, PiLock, PiFlame, PiBroom, PiCar } from 'react-icons/pi';
-import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
 import { SERVICIOS, normalizarServicio } from '@/shared/servicios';
 import { primeraFoto, segundaFoto } from '@/shared/fotos';
@@ -12,16 +10,6 @@ import { Avatar } from '@/presentation/components/common/Avatar';
 import { Rating } from '@/presentation/components/common/Rating';
 import { useFavorites } from '@/presentation/contexts/FavoritesContext';
 import { CAPAS } from '@/shared/capas';
-
-const iconosPortada = {
-  luz: PiLightning,
-  agua: PiDrop,
-  wifi: PiWifiHigh,
-  seguridad: PiLock,
-  calefaccion: PiFlame,
-  limpieza: PiBroom,
-  garage: PiCar,
-};
 
 const entero = (precio) => Math.round(Number(precio) || 0);
 
@@ -94,7 +82,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
         </Marco>
         <button onClick={marcar} aria-pressed={guardado}
           aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}>
-          {guardado ? <FaHeart /> : <FaRegHeart />}
+          {guardado ? <FiHeart fill="currentColor" /> : <FiHeart />}
         </button>
       </article>
     );
@@ -108,14 +96,13 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
           <h3>{cuarto.zona || cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}</h3>
           <div className="stay-card-meta">
             <span className="stay-card-rate">
-              <PiTag aria-hidden="true" />
+              <FiTag aria-hidden="true" />
               <strong>{simbolo(cuarto.moneda)} {entero(cuarto.precio)}</strong>
               / {traducirPeriodo(cuarto.periodo)}
             </span>
-            {servicios.slice(0, 3).map(({ id, Icono }) => {
-              const IconoServicio = iconosPortada[id] || Icono;
-              return <span key={id}><IconoServicio aria-hidden="true" />{traducirServicio(id)}</span>;
-            })}
+            {servicios.slice(0, 3).map(({ id, Icono }) => (
+              <span key={id}><Icono aria-hidden="true" />{traducirServicio(id)}</span>
+            ))}
           </div>
           <div className="stay-card-detail">
             <span>{cuarto.nombre}</span>
@@ -125,7 +112,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
         </Link>
         <button onClick={marcar} aria-pressed={guardado}
           aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}>
-          {guardado ? <FaHeart/> : <FaRegHeart/>}
+          {guardado ? <FiHeart fill="currentColor"/> : <FiHeart/>}
         </button>
       </article>
     );
@@ -148,9 +135,9 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
         className={`absolute top-4 left-4 ${CAPAS.tarjeta} flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-md transition hover:bg-white`}
       >
         {guardado ? (
-          <FaHeart className="h-4 w-4 text-primary" />
+          <FiHeart fill="currentColor" className="h-4 w-4 text-primary" />
         ) : (
-          <FaRegHeart className="h-4 w-4 text-secondary" />
+          <FiHeart className="h-4 w-4 text-secondary" />
         )}
       </button>
 
@@ -161,7 +148,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
       </div>
 
       {ejemplo ? (
-        <small className="absolute right-3 top-3 rounded bg-black/60 px-2 py-1 text-white">{t('portada.example')}</small>
+        <small className="absolute right-3 top-3 rounded-lg bg-black/60 px-2 py-1 text-white">{t('portada.example')}</small>
       ) : adelanto ? (
         <img
           src={adelanto}
@@ -184,7 +171,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
     <div className={`flex flex-1 flex-col p-5 ${enFila ? 'w-2/3' : ''}`}>
       <div className="mb-3 min-h-6">
         {cuarto.destacado && (
-          <span className="rounded bg-primary px-3 py-1 text-xs font-bold tracking-wide text-white">
+          <span className="rounded-lg bg-primary px-3 py-1 text-xs font-bold tracking-wide text-white">
             {t('cuartos.destacado')}
           </span>
         )}

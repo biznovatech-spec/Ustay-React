@@ -2,14 +2,14 @@ import { muestraDe } from '@/shared/fotos';
 import { SERVICIOS } from '@/shared/servicios';
 import { ChoiceField } from '@/presentation/components/common/ChoiceField';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
-import { FiMapPin } from 'react-icons/fi';
+import { ICONO_TIPO, IconoCasa, IconoComparar, IconoTodos } from '@/presentation/assets/icons/marca';
+import {
+  FiCheck, FiChevronLeft, FiChevronRight, FiGrid, FiMapPin, FiMenu, FiSearch, FiSliders, FiX,
+} from 'react-icons/fi';
 const MapaCatalogo=lazy(()=>import('@/presentation/components/geo/MapaCatalogo'));
-import { FiSearch, FiChevronLeft, FiChevronRight, FiX, FiCheck } from 'react-icons/fi';
-import { PiSquaresFour, PiBed, PiUsers, PiBuildings, PiHouse, PiArmchair } from 'react-icons/pi';
 import { traducirTipo, traducirPeriodo, traducirServicio } from '@/shared/catalogo';
 import './explore.css';
 import { useTranslation } from 'react-i18next';
-import { MdCompare, MdOutlineGridView, MdOutlineMenu, MdTune } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { RoomCard } from './RoomCard';
 import { RoomFilters } from './RoomFilters/RoomFilters';
@@ -20,8 +20,8 @@ import { CAPAS } from '@/shared/capas';
 const POR_PAGINA = 24;
 
 const VISTAS = [
-  { clave: 'reja', Icono: MdOutlineGridView },
-  { clave: 'fila', Icono: MdOutlineMenu },
+  { clave: 'reja', Icono: FiGrid },
+  { clave: 'fila', Icono: FiMenu },
 ];
 
 const RoomList = () => {
@@ -73,7 +73,6 @@ const RoomList = () => {
   return (
     <div className="explore">
       <div className="explore-banner">
-        <span>{t('cabecera.cuartos')}</span>
         <h1>{t('explore.title')}</h1>
         <form role="search" onSubmit={e => {
           e.preventDefault();
@@ -111,7 +110,7 @@ const RoomList = () => {
       <div ref={resultados} tabIndex={-1} className="explore-tools">
         <div className="explore-types">
           {['', ...(opciones?.tipos || [])].map(tipo => {
-            const Icon = iconos[tipo] || PiHouse;
+            const Icon = iconos[tipo] || IconoCasa;
             return <button key={tipo} aria-pressed={filtros.tipo === tipo}
               onClick={() => aplicarFiltros({ ...filtros, tipo: filtros.tipo === tipo ? '' : tipo })}>
               <Icon aria-hidden />{tipo ? traducirTipo(tipo) : t('explore.all')}
@@ -123,12 +122,12 @@ const RoomList = () => {
           {VISTAS.map(({ clave, Icono }) => <button key={clave} onClick={() => setVista(clave)}
             aria-pressed={vista === clave} aria-label={t('cuartos.vista.' + clave)}><Icono /></button>)}
           <button onClick={comparar} disabled={modoComparar && seleccionados.length !== 2}>
-            <MdCompare />{t('cuartos.comparar')} {modoComparar && seleccionados.length + '/2'}
+            <IconoComparar />{t('cuartos.comparar')} {modoComparar && seleccionados.length + '/2'}
           </button>
           {modoComparar && <button aria-label={t('comun.cancelar')} onClick={() => setModoComparar(false)}><FiX /></button>}
           <button className="explore-toggle" aria-expanded={filtrosAbiertos}
             aria-controls={filtrosAbiertos ? 'explore-filter-panel' : undefined} onClick={() => setFiltrosAbiertos(!filtrosAbiertos)}>
-            <MdTune />{t('cuartos.filtrar')}
+            <FiSliders />{t('cuartos.filtrar')}
           </button>
         </div>
       </div>
@@ -188,7 +187,7 @@ const RoomList = () => {
   );
 };
 
-const iconos = { '': PiSquaresFour, Simple: PiBed, Compartido: PiUsers, Suite: PiArmchair, Minidepartamento: PiBuildings };
+const iconos = { '': IconoTodos, ...ICONO_TIPO };
 
 function Collection({ rail, lista, title, children }) {
   const { t } = useTranslation();

@@ -1,60 +1,55 @@
+/* Los botones de toda la web. Tres estilos: principal con el degradado (la accion de la pantalla),
+   borde y texto. Los de peligro van en rojo; sobre fotos, data-inverse los pasa a blanco. */
 @layer components {
-  .ui-button {
-    --button-ink: #182131;
-    --button-fill: var(--surface-bg);
-    --button-line: #18213166;
-    --button-hover: #1821310d;
-    --button-solid-hover: #354157;
+  .ui-button, .chat-reservar, .chat-reserva-acciones button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .65em;
+    gap: .6em;
     min-height: 44px;
-    padding: .65em 1.35em;
+    padding: .65em 1.4em;
     border: 1px solid transparent;
-    border-radius: 2px;
-    color: var(--button-ink);
-    background: transparent;
-    font: 600 .875rem/1.2 var(--font-text, sans-serif);
-    letter-spacing: .035em;
+    border-radius: var(--r1);
+    color: var(--tinta);
+    font: 600 var(--t-texto)/1.25 var(--font-text, sans-serif);
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color .18s, border-color .18s;
+    transition: background-color .18s, border-color .18s, filter .18s, transform .16s;
   }
 
-  .ui-button[data-inverse] {
-    --button-ink: #fff;
-    --button-fill: #182131;
-    --button-line: #ffffff99;
-    --button-hover: #ffffff20;
-    --button-solid-hover: #dce5ee;
+  /* la letra va en tinta: el blanco no se lee sobre la parte clara del degradado */
+  .ui-button:is([data-variant="primary"], :not([data-variant])), .chat-reservar, .chat-reserva-si {
+    border: 0;
+    background: var(--marca);
   }
+  .ui-button:is([data-variant="primary"], :not([data-variant])):is(:enabled, a):hover,
+  :is(.chat-reservar, .chat-reserva-si):enabled:hover { filter: brightness(1.05) saturate(1.05); }
 
-  .ui-button[data-variant="primary"],
-  .ui-button[data-variant="danger"] {
-    background-color: var(--button-ink);
-    color: var(--button-fill);
+  .ui-button[data-variant="outline"], .chat-reserva-no {
+    border-color: var(--borde);
+    background-color: var(--surface-bg);
   }
-  .ui-button[data-variant="danger"] {
-    --button-ink: #a62c24;
-    --button-fill: var(--surface-bg);
-    --button-solid-hover: #842019;
-  }
-  .ui-button[data-variant="outline"] { border-color: var(--button-line); }
-  .ui-button[data-inverse][data-variant="outline"] { background-color: #11182733; }
+  .ui-button[data-variant="ghost"] { background-color: transparent; }
+  .ui-button:is([data-variant="outline"], [data-variant="ghost"]):is(:enabled, a):hover,
+  .chat-reserva-no:enabled:hover { background-color: var(--panel-bg); }
 
-  .ui-button:enabled:hover,
-  a.ui-button:hover { background-color: var(--button-hover); }
-  .ui-button:is([data-variant="primary"], [data-variant="danger"]):is(:enabled, a):hover {
-    background-color: var(--button-solid-hover);
-  }
-  .ui-button:is(:enabled, a):active { filter: brightness(.88); }
-  .ui-button:focus-visible { outline: 2px solid #ed9c43; outline-offset: 3px; }
-  .ui-button:is(:disabled, [aria-disabled="true"]) { opacity: .55; cursor: not-allowed; }
+  .ui-button[data-variant="danger"] { background-color: var(--rojo); color: white; }
+  .ui-button[data-variant="danger"]:is(:enabled, a):hover { background-color: var(--rojo-oscuro); }
+
+  .ui-button[data-inverse]:is([data-variant="outline"], [data-variant="ghost"]) { color: white; }
+  .ui-button[data-inverse][data-variant="outline"] { border-color: #ffffffb3; background-color: #1d1a1733; }
+  .ui-button[data-inverse]:is([data-variant="outline"], [data-variant="ghost"]):is(:enabled, a):hover { background-color: #ffffff24; }
+
+  .ui-button:is(:enabled, a):active { transform: scale(.98); }
+  .ui-button:focus-visible { outline: 2px solid var(--teja); outline-offset: 3px; }
+  .ui-button[data-inverse]:focus-visible { outline-color: var(--miel); }
+  .ui-button:is(:disabled, [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
+  :is(.chat-reservar, .chat-reserva-acciones button):disabled { opacity: .5; cursor: not-allowed; }
   .ui-button[aria-busy="true"] { cursor: progress; }
-  .ui-button[data-size="sm"] { font-size: .8125rem; padding-inline: 1em; }
-  .ui-button[data-size="lg"] { min-height: 50px; padding-inline: 1.65em; }
+  .ui-button[data-size="sm"] { padding-inline: 1em; }
+  .ui-button[data-size="lg"] { min-height: 50px; padding-inline: 1.7em; }
   .ui-button[data-size="icon"] { width: 44px; padding: 0; }
   .ui-button svg { flex-shrink: 0; }
 }
+@media (prefers-reduced-motion: reduce) { .ui-button:active { transform: none !important; } }

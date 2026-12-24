@@ -122,7 +122,7 @@ const PropertyRoomDetail = () => {
           </aside>
 
           {['Verificado', 'No verificado', 'Rechazado'].includes(estado) && (
-            <Link className="room-cta" to={'/IMS/property/editar-propiedad/' + propiedad.propiedad_id}>
+            <Link className="ui-button w-full" to={'/IMS/property/editar-propiedad/' + propiedad.propiedad_id}>
               <FiEdit2 />Editar esta propiedad
             </Link>
           )}
