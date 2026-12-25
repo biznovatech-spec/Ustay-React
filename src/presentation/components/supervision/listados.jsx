@@ -49,6 +49,7 @@ const ACCIONES = {
   'comentario.resolver_reporte': 'Resolvió un reporte', 'descuento.guardar': 'Cambió el descuento',
   'documento.consultar': 'Consultó un documento', 'legal.crear': 'Registró un texto legal', 'legal.publicar': 'Publicó un texto legal',
   'partner.aprobar': 'Aprobó una solicitud de partner', 'partner.rechazar': 'Rechazó una solicitud de partner',
+  'premium.activar': 'Activó un plan Premium', 'premium.terminar': 'Terminó un plan Premium',
   'propiedad.asignar_inspector': 'Eligió quién revisa una propiedad', 'propiedad.verificacion': 'Revisó una propiedad',
   'puntos.ajustar': 'Ajustó puntos', 'recarga.acreditar': 'Acreditó una recarga', 'recarga.rechazar': 'Rechazó una recarga',
   'reclamacion.actuar': 'Atendió una reclamación', 'usuario.cambiar_rol': 'Cambió un rol',

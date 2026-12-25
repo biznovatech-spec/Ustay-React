@@ -3,7 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiArrowUpRight, FiAward, FiClipboard, FiClock, FiCreditCard, FiFileText, FiFlag, FiHeadphones, FiHome, FiList, FiLogOut,
-  FiMail, FiMenu, FiMessageSquare, FiPercent, FiPieChart, FiSearch, FiStar, FiTrendingUp, FiUser, FiUsers, FiX, FiZap,
+  FiMail, FiMenu, FiMessageSquare, FiPercent, FiPieChart, FiSearch, FiStar, FiTrendingUp, FiUser, FiUsers, FiX, FiZap, FiKey
 } from 'react-icons/fi';
 import {
   IconoCasa, IconoCuarto, IconoEncuentra, IconoMinidepa, IconoTodos, IconoUniversidad, IconoAcuerdo,
@@ -21,6 +21,7 @@ const DEL_PARTNER = [
   ['/IMS/property', 'Propiedades'],
   ['/IMS/room', 'Cuartos'],
   ['/IMS/encuentra', 'Solicitudes'],
+  ['/IMS/premium', 'Premium'],
   ['/IMS/promotion', 'Promociones'],
   ['/IMS/support', 'Soporte'],
 ];
@@ -32,7 +33,7 @@ const iconos = {
   anuncios: FiZap, puntos: FiAward, reportes: FiFlag, pendientes: FiClipboard, historial: FiClock,
   recargas: FiCreditCard, comisiones: FiPercent, reclamaciones: FiMessageSquare, auditoria: FiList,
   crecimiento: FiTrendingUp, universidades: IconoUniversidad, usuarios: FiUser, reservas: IconoAcuerdo,
-  testimonios: FiStar, legales: FiFileText,
+  testimonios: FiStar, legales: FiFileText, premium: FiKey,
 };
 
 const normalizar = texto => texto.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

@@ -1,0 +1,109 @@
+/* Partner Premium, sobre las superficies del panel */
+.premium-nav { display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: thin; }
+.premium-nav a, .premium-vistas button { flex: none; display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: var(--r1); color: var(--suave); font-size: var(--t-texto); font-weight: 500; }
+.premium-nav a:hover, .premium-vistas button:hover { color: var(--tinta); }
+.premium-nav a[aria-current='page'], .premium-vistas button[aria-pressed='true'] { background: var(--tinta); color: white; }
+.premium-vistas { display: flex; flex-wrap: wrap; gap: 6px; }
+.premium-vistas button { background: var(--ims-suave); }
+.premium-pila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.premium-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.premium-fila > div { min-width: 0; }
+.premium-caja { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: clamp(18px, 2.4vw, 28px); }
+.premium-caja h2, .premium-titulo { font-size: var(--t-subtitulo); font-weight: 600; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.premium-caja h3 { font-size: var(--t-lectura); font-weight: 600; overflow-wrap: anywhere; }
+.premium-suave, .premium-campo small, .premium-lista small, .premium-cuota small { color: var(--suave); font-size: var(--t-texto); }
+.premium-texto { white-space: pre-line; overflow-wrap: anywhere; }
+.premium-enlace, .premium-atajos button, .premium-atajos label, .premium-cifras a { justify-self: start; color: var(--teja); font-size: var(--t-texto); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.premium-atajos { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.premium-atajos :is(button, label) { min-height: 32px; display: inline-flex; align-items: center; }
+.premium-atajos label { position: relative; }
+.ims-staff .premium-atajos label input { width: 1px; min-height: 0; }
+.premium-atajos label:focus-within { outline: 2px solid var(--teja); outline-offset: 3px; }
+.premium-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.premium-aviso { padding: 8px 14px; border-radius: var(--r1); background: var(--melocoton); color: var(--teja-oscura); font-size: var(--t-texto); }
+.premium-banda { margin-bottom: 20px; padding: 14px 18px; border-radius: var(--r2); }
+.premium-banda a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.premium-error { color: var(--rojo); font-size: var(--t-texto); font-weight: 500; }
+.premium-ok { color: var(--verde); font-size: var(--t-texto); font-weight: 500; }
+
+.premium-filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.premium-campo { display: grid; align-content: start; gap: 6px; min-width: 0; font-size: var(--t-texto); }
+.premium-campo > span { font-weight: 600; }
+.premium-campo :is(input, select, textarea) { padding: 9px 12px; }
+.premium-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 860px; padding: clamp(18px, 2.4vw, 28px); }
+.premium-form fieldset, .premium-campos { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+.premium-form legend { margin-bottom: 14px; font-size: var(--t-lectura); font-weight: 600; overflow-wrap: anywhere; }
+.premium-campos { max-width: 760px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.premium-ancho { grid-column: 1 / -1; }
+
+.premium-oferta { display: grid; align-items: center; gap: 28px 48px; padding: clamp(24px, 4vw, 48px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.premium-oferta > div { display: grid; justify-items: start; gap: 14px; }
+.premium-oferta h2 { font-size: var(--t-titulo); font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
+.premium-oferta small { color: var(--suave); font-size: var(--t-texto); }
+.premium-oferta ul { display: grid; gap: 14px; }
+.premium-oferta li { display: flex; gap: 12px; }
+.premium-oferta li svg { flex: none; margin-top: 4px; color: var(--teja); }
+
+.premium-lista li + li { border-top: 1px solid var(--linea); }
+.premium-lista a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-inline: -12px; padding: 13px 12px; border-radius: var(--r1); }
+.premium-lista a:hover { background: var(--ims-suave); }
+.premium-lista a > span:first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.premium-lista :is(strong, small), .premium-cuota :is(strong, small) { display: block; }
+.premium-lista :is(strong, b), .premium-cuota :is(strong, b) { font-weight: 600; font-variant-numeric: tabular-nums; }
+.premium-cifras { display: grid; gap: 28px 40px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); padding: 8px 4px; }
+.premium-cifras > div { display: grid; align-content: start; gap: 8px; }
+.premium-cifras dt, .premium-datos dt { color: var(--suave); font-size: var(--t-texto); }
+.premium-cifras dd { font-size: var(--t-titulo); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.premium-cifras small { color: var(--suave); font-size: var(--t-texto); font-weight: 400; letter-spacing: 0; }
+.premium-cifras p { font-size: var(--t-texto); }
+.premium-datos { display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.premium-datos dd { margin-top: 2px; font-weight: 500; white-space: pre-line; overflow-wrap: anywhere; }
+.premium-fila-enlace strong { text-decoration: underline; text-decoration-color: var(--borde); text-underline-offset: 4px; }
+.premium-fila-enlace:hover strong { color: var(--teja); }
+
+.premium-cuota { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 0; scroll-margin-top: calc(var(--barra) + 16px); }
+.premium-cuota + .premium-cuota { border-top: 1px solid var(--linea); }
+.premium-cuota-elegida { margin-inline: -12px; padding-inline: 12px; border-radius: var(--r1); background: var(--papel); }
+.premium-cuota-datos { display: grid; align-items: center; gap: 8px 20px; grid-template-columns: minmax(0, 1fr) auto 140px 140px; }
+.premium-cuota-datos .ims-estado { justify-self: start; }
+.premium-cuota-monto { text-align: right; }
+.premium-abonos { display: grid; gap: 10px; padding: 12px 16px; border-radius: var(--r2); background: var(--arena); font-size: var(--t-texto); }
+.premium-anulado .premium-fila { color: var(--suave); text-decoration: line-through; }
+.premium-foto { max-width: min(100%, 420px); margin-top: 8px; border-radius: var(--r2); }
+
+.premium-mes { display: flex; align-items: center; gap: 10px; }
+.premium-mes h2 { min-width: 190px; font-size: var(--t-subtitulo); font-weight: 600; text-align: center; }
+.premium-mes h2::first-letter { text-transform: uppercase; }
+.premium-mes button:not(.premium-enlace) { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--borde); border-radius: var(--r1); background: var(--surface-bg); }
+.premium-calendario { overflow: hidden; padding: 0; }
+.premium-calendario, .premium-calendario ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.premium-calendario ol { grid-column: 1 / -1; }
+.premium-semana { padding: 12px; color: var(--suave); font-size: var(--t-nota); }
+.premium-calendario li { display: grid; align-content: start; gap: 6px; min-height: 104px; min-width: 0; padding: 8px; border-top: 1px solid var(--linea); }
+.premium-calendario time { padding-left: 4px; color: var(--suave); font-size: var(--t-nota); }
+.premium-calendario li[aria-current] time { color: var(--teja); font-weight: 600; }
+.premium-dia-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.premium-calendario a { display: block; padding: 6px 9px; border-radius: var(--r1); background: var(--arena); font-size: var(--t-nota); overflow-wrap: anywhere; }
+.premium-calendario a:hover { background: var(--melocoton); }
+.premium-calendario a strong { display: block; font-weight: 600; }
+.premium-calendario a[data-estado='vencida'] { background: var(--rojo-claro); color: var(--rojo-oscuro); }
+.premium-calendario a[data-estado='pagada'] { background: var(--verde-claro); color: var(--verde); }
+.premium-ocupacion { display: grid; gap: 12px; }
+.premium-ocupacion li { display: grid; align-items: center; gap: 16px; grid-template-columns: 150px minmax(0, 1fr); font-size: var(--t-texto); }
+.premium-ocupacion li > span::first-letter { text-transform: uppercase; }
+
+@media (max-width: 760px) {
+  .premium-form fieldset, .premium-campos { grid-template-columns: minmax(0, 1fr); }
+  .premium-filtros, .premium-filtros .premium-campo { width: 100%; }
+  .premium-cuota-datos { grid-template-columns: minmax(0, 1fr) auto; }
+  .premium-cuota-datos > .ui-button { justify-self: end; }
+  .premium-semana, .premium-dia-libre { display: none; }
+  .premium-calendario, .premium-calendario ol { grid-template-columns: minmax(0, 1fr); }
+  .premium-calendario li { grid-column: auto !important; min-height: 0; padding: 14px 16px; }
+  .premium-calendario .premium-dia-libre { display: none; }
+  .premium-dia-largo { position: static; width: auto; height: auto; clip-path: none; }
+  .premium-dia-corto { display: none; }
+  .premium-calendario a { padding: 10px 12px; font-size: var(--t-texto); }
+  .premium-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .premium-ocupacion li { gap: 6px; grid-template-columns: minmax(0, 1fr); }
+}

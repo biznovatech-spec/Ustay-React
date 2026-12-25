@@ -18,6 +18,7 @@ import Propiedades from './supervision/Propiedades';
 import Usuarios from './supervision/Usuarios';
 import Puntos from './supervision/Puntos';
 import Recargas from './supervision/Recargas';
+import Premium from './supervision/Premium';
 import { Anuncios, Auditoria, Historial, Partners } from './supervision/listados';
 import Reservas from './supervision/Reservas';
 import TextosLegales from './supervision/TextosLegales';
@@ -41,6 +42,7 @@ const navAdmin = [
   ['puntos', 'Puntos', 'Ajusta el saldo de un partner y revisa los ajustes anteriores.', 'Pagos'],
   ['comisiones', 'Comisiones', 'Revisa los pagos mensuales de los partners y su historial.', 'Pagos'],
   ['recargas', 'Recargas', 'Acredita una recarga solo cuando compruebes que el pago llegó. Los puntos se suman en ese momento.', 'Pagos'],
+  ['premium', 'Premium', 'Activa o termina el plan de un partner. Hoy se hace a mano, después de comprobar el pago.', 'Pagos'],
   ['reportes', 'Reportes', 'Comentarios que otras personas reportaron.', 'Revisión'],
   ['reclamaciones', 'Reclamaciones', 'El libro de reclamaciones y lo que se hizo en cada caso.', 'Revisión'],
   ['legales', 'Textos legales', 'Qué versión está vigente y cuántas personas la aceptaron.', 'Revisión'],
@@ -194,6 +196,7 @@ export default function StaffIMS({ esAdmin }) {
           <Route path="reportes" element={<Reportes />} />
           <Route path="comisiones" element={<ComisionesDirectas admin />} />
           <Route path="recargas" element={<Recargas />} />
+          <Route path="premium" element={<Premium />} />
           <Route path="reclamaciones" element={<Reclamaciones />} />
           <Route path="auditoria" element={<Auditoria />} />
           <Route path="universidades" element={<AdminUniversidades />} />

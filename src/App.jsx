@@ -45,6 +45,7 @@ const ProfilePage = lazy(() => import('./presentation/pages/ProfilePage'));
 const EncuentraPage = lazy(() => import('./presentation/pages/EncuentraPage'));
 const SolicitudPage = lazy(() => import('./presentation/pages/SolicitudPage'));
 const Compatibles = delPanel(() => import('@/presentation/partner/content/EncuentraContent'));
+const Premium = delPanel(() => import('@/presentation/partner/content/PremiumContent'));
 const OfrecerCuarto = delPanel(() => import('@/presentation/partner/components/encuentra/OfrecerCuarto'));
 
 const InformationProfile = lazy(() => import('./presentation/components/profile/InformationProfile'));
@@ -147,6 +148,7 @@ function AppContent() {
             <Route path="/IMS/room" element={<Room />} />
             <Route path="/IMS/encuentra" element={<Compatibles />} />
             <Route path="/IMS/encuentra/:id" element={<OfrecerCuarto />} />
+            <Route path="/IMS/premium/*" element={<Premium />} />
             <Route path="/IMS/promotion" element={<Promotion />} />
             {/* SecurityContent, la consulta de antecedentes, espera revision legal: no tiene ruta ni menu */}
             <Route path="/IMS/support" element={<Support />} />
