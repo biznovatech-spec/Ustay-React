@@ -107,3 +107,37 @@
   .premium-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .premium-ocupacion li { gap: 6px; grid-template-columns: minmax(0, 1fr); }
 }
+
+/* inventario de entrega y devolucion */
+.premium-parte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.premium-caja > .premium-parte { padding-top: 20px; border-top: 1px solid var(--linea); }
+.premium-parte h4 { font-weight: 600; overflow-wrap: anywhere; }
+.premium-parte > .premium-campo { max-width: 260px; }
+.premium-parte article { scroll-margin-top: calc(var(--barra) + 16px); }
+#inventario { scroll-margin-top: calc(var(--barra) + 16px); }
+.premium-estados, .premium-diferencias { display: flex; flex-wrap: wrap; gap: 6px; }
+.premium-lado, .premium-reparacion { display: grid; justify-items: start; gap: 6px; }
+.premium-lado small { color: var(--suave); font-size: var(--t-nota); }
+.premium-lado .premium-enlace { text-align: left; }
+.ims-layout .ims-tabla td.premium-nota { white-space: normal; overflow-wrap: anywhere; }
+.premium-fotos > .premium-atajos { gap: 4px 14px; }
+.premium-fotos span { display: inline-flex; align-items: center; gap: 2px; }
+.premium-atajos .premium-quitar { justify-content: center; min-width: 32px; color: var(--suave); }
+.premium-visor { max-width: 92vw; margin: auto; padding: 12px; border-radius: var(--r2); background: white; }
+.premium-visor::backdrop { background: rgb(0 0 0 / .6); }
+.premium-visor button { display: block; margin: 0 0 8px auto; padding: 8px; }
+.premium-visor img { max-height: 75vh; border-radius: var(--r1); object-fit: contain; }
+
+.premium-articulos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.premium-articulo { display: flex; flex-wrap: wrap; gap: 14px; padding: 16px; border-radius: var(--r2); background: var(--arena); }
+.premium-articulo > * { flex: 1 1 100%; min-width: 0; }
+.premium-articulo > .premium-campo { flex: 1 1 200px; }
+.premium-articulo > .premium-campo:has(select) { flex: 1 1 150px; }
+.premium-articulo > .premium-campo:has([type='number']) { flex: 0 1 104px; }
+.premium-partes { display: grid; align-items: end; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.premium-partes legend { margin-bottom: 10px; font-size: var(--t-texto); font-weight: 600; }
+.premium-partes .premium-campo > span { font-weight: 500; }
+.premium-partes p { font-size: var(--t-texto); }
+.premium-articulo-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+.premium-articulo-pie > .premium-enlace { min-height: 32px; margin-left: auto; color: var(--suave); }
+.premium-subida { display: flex; flex-wrap: wrap; flex: 1 1 100%; align-items: center; gap: 4px 14px; font-size: var(--t-texto); overflow-wrap: anywhere; }

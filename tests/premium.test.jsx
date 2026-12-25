@@ -21,7 +21,7 @@ const abrir = (ruta = '/IMS/premium') => render(<MemoryRouter initialEntries={[r
 
 beforeEach(() => {
   vi.resetAllMocks();
-  rutas = { '/premium/plan': plan() };
+  rutas = { '/premium/plan': plan(), '/premium/alquileres/3/inventario': { entregas: [], devoluciones: [], reparaciones: [] } };
   api.get.mockImplementation(async (ruta) => {
     const dato = rutas[ruta.split('?')[0]];
     if (!dato) throw new Error('sin respuesta para ' + ruta);

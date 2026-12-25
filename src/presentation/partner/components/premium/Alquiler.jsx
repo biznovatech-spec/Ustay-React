@@ -9,6 +9,7 @@ import { anularAlquiler, cerrarAlquiler, consultarAlquiler, renovarAlquiler } fr
 import { importe } from '@/shared/busqueda';
 import { listarEquipamiento } from '@/shared/equipamiento';
 import { diaDePeru } from '@/shared/fechas';
+import Inventario from './Inventario';
 import Mensualidad from './Mensualidad';
 import { finDe } from './NuevoAlquiler';
 import { Campo, EstadoPremium, Fallo } from './piezas';
@@ -73,7 +74,7 @@ export default function Alquiler() {
     a.garantia_devuelta != null && Number(a.garantia) > 0 && [tp('Garantía devuelta'), importe(a.garantia_devuelta, a.moneda)],
     a.telefono && [tp('Teléfono'), a.telefono],
     a.correo && [tp('Correo'), a.correo],
-    inventario.length > 0 && [tp('Entregado con el cuarto'), inventario.join(', ')],
+    inventario.length > 0 && [tp('Equipamiento del anuncio'), inventario.join(', ')],
     a.condiciones && [tp('Acuerdos'), a.condiciones],
     a.motivo && [tp(a.estado === 'anulado' ? 'Motivo' : 'Cómo quedó el cuarto'), a.motivo],
   ].filter(Boolean);
@@ -91,6 +92,7 @@ export default function Alquiler() {
       <dl className="premium-datos">{datos.map(([titulo, valor]) => <div key={titulo}><dt>{titulo}</dt><dd>{valor}</dd></div>)}</dl>
     </section>
     {activo && !['cerrado', 'anulado'].includes(a.estado) && <Acciones key={a.fin} alquiler={a} actualizar={consulta.recargar} />}
+    <Inventario alquiler={a} />
     <section className="ims-superficie premium-caja">
       <div className="premium-fila"><h2>{tp('Mensualidades')}</h2>{Number(a.vencido) > 0 && <span className="premium-aviso">{tp('{{importe}} vencidos', { importe: importe(a.vencido, a.moneda) })}</span>}</div>
       <ol className="premium-cuotas">{mensualidades.map((c) => <Mensualidad key={c.cuota_id} cuota={c} moneda={a.moneda} actualizar={consulta.recargar} abierta={hash === '#cuota-' + c.cuota_id} />)}</ol>

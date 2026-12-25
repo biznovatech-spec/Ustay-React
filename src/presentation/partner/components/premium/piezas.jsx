@@ -4,9 +4,11 @@ const ESTADOS = {
   prueba: ['si', 'Mes gratis'], activo: ['si', 'Activo'], cancelado: ['espera', 'Cancelado'], vencido: ['no', 'Vencido'], sin_plan: ['neutro', 'Sin plan'],
   vigente: ['si', 'Vigente'], proximo: ['espera', 'Por empezar'], por_cerrar: ['no', 'Por cerrar'], cerrado: ['neutro', 'Cerrado'], anulado: ['neutro', 'Anulado'],
   pagada: ['si', 'Pagada'], parcial: ['espera', 'Pago parcial'], pendiente: ['neutro', 'Pendiente'], vencida: ['no', 'Vencida'], anulada: ['neutro', 'Anulada'],
+  sin_registrar: ['neutro', 'Sin registrar'], borrador: ['espera', 'Borrador'], confirmada: ['si', 'Confirmada'],
   abierta: ['no', 'Abierta'], en_curso: ['espera', 'En curso'], resuelta: ['si', 'Resuelta'],
 };
 export const MEDIOS = { yape: 'Yape', transferencia: 'Transferencia', efectivo: 'Efectivo', otro: 'Otro medio' };
+export const ESTADOS_ARTICULO = { bueno: 'Bueno', desgaste: 'Con desgaste', danado: 'Dañado' };
 export const PRIORIDADES = { alta: 'Alta', media: 'Media', baja: 'Baja' };
 export const nombreEstado = (valor) => tp(ESTADOS[valor]?.[1] ?? valor);
 

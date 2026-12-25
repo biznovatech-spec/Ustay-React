@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react';
+import { MAX_FOTO, TIPOS_FOTO } from '@/infrastructure/services/documento.service';
 import { tp } from '@/i18n/panel';
 
 export const Premium = createContext({ plan: null, activo: false });
@@ -23,6 +24,10 @@ export const useEnvio = () => {
     }
   };
   return { ocupado, error, enviar };
+};
+
+export const revisarFoto = (foto) => {
+  if (!TIPOS_FOTO.includes(foto.type) || foto.size > MAX_FOTO) throw new Error(tp('Sube una foto JPG, PNG o WebP de hasta 10 MB.'));
 };
 
 export const datosDe = (evento) => {

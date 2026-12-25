@@ -3,17 +3,13 @@ import { Button } from '@/presentation/components/common/Button';
 import { fecha } from '@/presentation/components/supervision/comun';
 import { useClaveOperacion } from '@/presentation/hooks/useClaveOperacion';
 import { abonar, abrirComprobanteAbono, ajustarMensualidad, anularAbono, subirComprobanteAbono } from '@/infrastructure/services/premium.service';
-import { MAX_FOTO, TIPOS_FOTO } from '@/infrastructure/services/documento.service';
+import { TIPOS_FOTO } from '@/infrastructure/services/documento.service';
 import { importe } from '@/shared/busqueda';
 import { diaDePeru } from '@/shared/fechas';
 import ConfirmModal from '../ConfirmModal';
 import { Campo, EstadoPremium, Fallo, MEDIOS, Opciones } from './piezas';
-import { datosDe, useEnvio, usePremium } from './contexto';
+import { datosDe, revisarFoto, useEnvio, usePremium } from './contexto';
 import { tp } from '@/i18n/panel';
-
-const revisarFoto = (foto) => {
-  if (!TIPOS_FOTO.includes(foto.type) || foto.size > MAX_FOTO) throw new Error(tp('Sube una foto JPG, PNG o WebP de hasta 10 MB.'));
-};
 
 function Abono({ abono: a, moneda, actualizar }) {
   const { activo } = usePremium();

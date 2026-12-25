@@ -30,6 +30,18 @@ export const renovarAlquiler = (id, datos) => crear(`/alquileres/${id}/renovar`,
 export const cerrarAlquiler = (id, datos) => crear(`/alquileres/${id}/cerrar`, datos);
 export const anularAlquiler = (id, datos) => crear(`/alquileres/${id}/anular`, datos);
 
+// que se entrego con el cuarto y como volvio. tipo: 'entrega' o 'devolucion'
+const inventario = (id, tipo = '') => `/alquileres/${id}/inventario${tipo && '/' + tipo}`;
+export const consultarInventario = (id) => api.get(RUTA + inventario(id), AUTH);
+export const abrirInventario = (id, tipo, datos) => crear(inventario(id, tipo), datos);
+export const guardarInventario = (id, tipo, datos) => api.put(RUTA + inventario(id, tipo), datos, AUTH);
+export const confirmarInventario = (id, tipo, datos) => crear(inventario(id, tipo) + '/confirmar', datos);
+export const descartarInventario = (id, tipo) => api.delete(RUTA + inventario(id, tipo), AUTH);
+export const subirFotoInventario = (id, tipo, linea, clave, archivo) =>
+  api.post(`${RUTA + inventario(id, tipo)}/articulos/${linea}/fotos${consultaDe({ clave })}`, archivo, AUTH);
+export const abrirFotoInventario = (id) => api.get(`${RUTA}/inventario/fotos/${id}`, { ...AUTH, como: 'blob' });
+export const quitarFotoInventario = (id) => api.delete(`${RUTA}/inventario/fotos/${id}`, AUTH);
+
 // lo que paga el inquilino al partner: se anota aqui, no pasa por Viveaca
 export const listarMensualidades = leer('/mensualidades');
 export const ajustarMensualidad = (id, importe) => api.put(`${RUTA}/mensualidades/${id}`, { importe }, AUTH);

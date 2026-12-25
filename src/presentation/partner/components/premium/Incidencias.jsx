@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/presentation/components/common/Button';
 import { Paginator } from '@/presentation/components/common/Paginator';
 import EstadoCarga from '@/presentation/components/supervision/EstadoCarga';
@@ -14,31 +15,33 @@ import { tp } from '@/i18n/panel';
 
 const ESTADOS = { abierta: 'Abierta', en_curso: 'En curso', resuelta: 'Resuelta' };
 
-function Nueva({ alGuardar, cerrar }) {
-  const consulta = useConsulta(useCallback(() => todos(listarOcupacion), []));
+// desde: el articulo de una devolucion. Trae sugerencias que se pueden cambiar y el cuarto ya puesto
+export function Nueva({ alGuardar, cerrar, desde }) {
+  const consulta = useConsulta(useCallback(() => todos(listarOcupacion), []), { activo: !desde });
   const conClave = useClaveOperacion();
   const { ocupado, error, enviar } = useEnvio();
-  if (!consulta.datos) return <EstadoCarga consulta={consulta} />;
+  if (!desde && !consulta.datos) return <EstadoCarga consulta={consulta} />;
   return <form className="ims-superficie premium-form" onSubmit={(e) => {
     const d = datosDe(e);
-    enviar(async () => { await crearIncidencia(conClave({ ...d, cuarto_id: Number(d.cuarto_id) })); await alGuardar(); });
+    enviar(async () => { await crearIncidencia(conClave(desde ? { ...d, devolucion: desde.devolucion } : { ...d, cuarto_id: Number(d.cuarto_id) })); await alGuardar(); });
   }}>
     <fieldset><legend>{tp('Nueva reparación')}</legend>
-      <Campo titulo={tp('Qué pasa')} ancho><input name="titulo" required maxLength={120} placeholder={tp('Por ejemplo, gotea el caño')} /></Campo>
-      <Campo titulo={tp('Cuarto')}><select name="cuarto_id" required>{consulta.datos.map((c) => <option key={c.cuarto_id} value={c.cuarto_id}>{c.nombre} · {c.propiedad}</option>)}</select></Campo>
+      <Campo titulo={tp('Qué pasa')} ancho><input name="titulo" required maxLength={120} placeholder={tp('Por ejemplo, gotea el caño')} defaultValue={desde?.titulo} autoFocus={Boolean(desde)} /></Campo>
+      {desde ? <div className="premium-campo"><span>{tp('Cuarto')}</span><p>{desde.cuarto}</p></div>
+        : <Campo titulo={tp('Cuarto')}><select name="cuarto_id" required>{consulta.datos.map((c) => <option key={c.cuarto_id} value={c.cuarto_id}>{c.nombre} · {c.propiedad}</option>)}</select></Campo>}
       <Campo titulo={tp('Prioridad')}><select name="prioridad" defaultValue="media"><Opciones valores={PRIORIDADES} /></select></Campo>
-      <Campo titulo={tp('Detalle (opcional)')} ancho><textarea name="detalle" rows={2} maxLength={1000} /></Campo>
+      <Campo titulo={tp('Detalle (opcional)')} ancho><textarea name="detalle" rows={2} maxLength={1000} defaultValue={desde?.detalle} /></Campo>
     </fieldset>
     <Fallo>{error}</Fallo>
     <div className="premium-botones"><Button type="submit" busy={ocupado}>{tp('Guardar reparación')}</Button><Button variant="ghost" onClick={cerrar}>{tp('Volver')}</Button></div>
   </form>;
 }
 
-function Incidencia({ incidencia: n, actualizar }) {
+export function Incidencia({ incidencia: n, actualizar, enAlquiler }) {
   const { activo } = usePremium();
   const [editando, editar] = useState(false);
   const { ocupado, error, enviar } = useEnvio();
-  return <article className="premium-caja">
+  return <article id={'reparacion-' + n.incidencia_id} className="premium-caja">
     <div className="premium-fila">
       <div><h3>{n.titulo}</h3><p className="premium-suave">{n.cuarto} · {n.propiedad}</p></div>
       <EstadoPremium valor={n.estado} />
@@ -46,6 +49,7 @@ function Incidencia({ incidencia: n, actualizar }) {
     <p className="premium-suave">{tp('Prioridad {{prioridad}}', { prioridad: tp(PRIORIDADES[n.prioridad]).toLowerCase() })} · {tp('anotada el {{fecha}}', { fecha: dia(n.creada_en) })}
       {n.resuelta_en && ' · ' + tp('resuelta el {{fecha}}', { fecha: dia(n.resuelta_en) })}{n.costo != null && ' · ' + importe(n.costo, n.moneda)}</p>
     {n.detalle && <p className="premium-texto">{n.detalle}</p>}
+    {n.alquiler_id && !enAlquiler && <Link className="premium-enlace" to={`/IMS/premium/alquileres/${n.alquiler_id}#inventario`}>{tp('Ver la devolución de {{nombre}}', { nombre: n.inquilino })}</Link>}
     {n.solucion && <p className="premium-texto"><strong>{tp('Qué se hizo')}</strong> · {n.solucion}</p>}
     {activo && !editando && <div className="premium-atajos"><button type="button" aria-label={tp('Actualizar {{nombre}}', { nombre: n.titulo })} onClick={() => editar(true)}>{tp('Actualizar')}</button></div>}
     {editando && <form className="premium-campos" onSubmit={(e) => { const d = datosDe(e); enviar(async () => { await avanzarIncidencia(n.incidencia_id, d); editar(false); await actualizar(); }); }}>
