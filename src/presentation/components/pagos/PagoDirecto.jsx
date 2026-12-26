@@ -1,12 +1,13 @@
 import { AdjuntarComprobante, RevisarComprobante } from './Comprobante';
 import { FichaCobro } from './DestinoPago';
 import { responderReserva } from '@/infrastructure/services/chat.service';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { regionActiva } from '@/i18n';
+import { diaCompleto } from '@/shared/busqueda';
 import { cambiarPagoDirecto, cerrarPagoDirecto, verPagoDirecto } from '@/infrastructure/services/pago-directo.service';
 
-export default function PagoDirecto({ reservaId, alCerrar }) {
+export default function PagoDirecto({ reservaId, alCerrar, paso, accion }) {
   const { t } = useTranslation();
   const [pago, setPago] = useState(null);
   const [ocupado, setOcupado] = useState(false);
@@ -50,6 +51,13 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
 
   const cargar = () => ejecutar(() => verPagoDirecto(reservaId));
   const actuar = (accion, datos = {}) => ejecutar(() => cambiarPagoDirecto(reservaId, { accion, ...datos }));
+  // si la otra persona hace algo con la ficha abierta, se vuelve a pedir
+  const visto = useRef(paso);
+  useEffect(() => {
+    if (!paso || visto.current === paso) return;
+    visto.current = paso;
+    if (pago) cargar();
+  });
   function enviar(evento, accion) {
     evento.preventDefault();
     const datos = Object.fromEntries(new FormData(evento.currentTarget));
@@ -85,14 +93,14 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
   const botones = 'chat-reserva-acciones';
 
   return <div className="space-y-2 border-t border-gray-200 pt-2">
-    <div className={botones}><button type="button" className="chat-reserva-no" disabled={ocupado} onClick={cargar}>
-      {t(pago ? 'directos.actualizar' : 'directos.verPago')}
+    <div className={botones}><button type="button" className={accion && !pago ? 'chat-reserva-si' : 'chat-reserva-no'} disabled={ocupado} onClick={cargar}>
+      {t(pago ? 'directos.actualizar' : accion || 'directos.verPago')}
     </button></div>
     {ocupado && <p role="status">{t('directos.cargando')}</p>}
     {error && <p role="alert">{error}</p>}
     {pago && <>
       <p>{t('directos.' + pago.tarifa)} · {dinero(pago.alquiler)}</p>
-      <p>{t('directos.fechaMudanza')} {pago.inicio || pago.mudanza_solicitada}</p>
+      <p>{t('directos.fechaMudanza')}: {diaCompleto(pago.inicio || pago.mudanza_solicitada, regionActiva())}</p>
       {pago.limite_reembolso && <p>{t('directos.finReembolso')} {fecha(pago.limite_reembolso)}</p>}
       {aceptada && !pago.version && <p>{t('directos.faltaAcuerdo')}</p>}
       {pago.version && <>
@@ -103,7 +111,7 @@ export default function PagoDirecto({ reservaId, alCerrar }) {
       {pago.metodo && <p>{t('directos.metodo')} {t('directos.' + pago.metodo)}</p>}
       {pago.cita_en && <p>{t(pago.cita_confirmada ? 'directos.citaConfirmada' : 'directos.citaPropuesta')} {fecha(pago.cita_en)}</p>}
       {pago.informado_en && !pago.primer_pago_en && <p>{t('directos.pagoInformado')}</p>}
-      {vencida && <p role="status">{t('plazo.vencida')}</p>}
+      {vencida && <p role="status">{t(partner ? 'plazo.vencidaPartner' : 'plazo.vencida')}</p>}
       {pendiente && pago.vence_en && <p className="font-semibold">{t('plazo.hasta')} {fecha(pago.vence_en)} (Perú)</p>}
       {pendiente && efectivo && <p>{t('reservaModal.visita')}</p>}
       {digital && (pago.comprobante?.estado === 'aprobado' || (pendiente && (partner || pago.comprobante))) &&

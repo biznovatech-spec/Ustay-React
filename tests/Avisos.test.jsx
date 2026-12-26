@@ -43,3 +43,8 @@ it.each([['comision','/IMS/room#comisiones'],['revisionMensual','/IMS/admin/comi
   await userEvent.click(screen.getByText('#12'));
   await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent(ruta));
 });
+
+it.each(['es','en','pt'])('todos los avisos que manda el servidor tienen texto en %s', async (idioma) => {
+  const { avisos } = (await import(`../src/i18n/locales/${idioma}.json`)).default;
+  for (const tipo of ['condiciones','cambios','acuerdo','rechazada','aceptada','retirada','cancelada','canceladaDevolucion']) expect(avisos[tipo]).toBeTruthy();
+});

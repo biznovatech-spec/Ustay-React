@@ -24,7 +24,7 @@ describe('orden de pago de prueba', () => {
     await usuario.click(await screen.findByRole('button', { name: 'Generar orden de prueba' }));
     expect(generarOrdenPrueba).toHaveBeenCalledWith(8);
     expect(await screen.findByText('Total simulado')).toBeVisible();
-    expect(screen.getByText('Comisión de VIVeACA')).toBeVisible();
+    expect(screen.getByText('Comisión de Viveaca')).toBeVisible();
     expect(screen.getByText('Depósito')).toBeVisible();
     expect(screen.getByText('Simulación sin cobro ni transferencia.')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Generar orden de prueba' })).not.toBeInTheDocument();

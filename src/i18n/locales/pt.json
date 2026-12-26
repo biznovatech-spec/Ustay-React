@@ -24,7 +24,15 @@
     "atrasada": "Comissão vencida",
     "vence": "Comissão próxima do vencimento",
     "cerrada": "Extrato mensal disponível",
-    "comision": "Comissão registrada"
+    "comision": "Comissão registrada",
+    "condiciones": "O proprietário enviou as condições do aluguel",
+    "cambios": "O estudante pediu alterações nas condições",
+    "acuerdo": "O estudante confirmou as condições",
+    "rechazada": "O proprietário não aceitou sua solicitação",
+    "aceptada": "O proprietário aceitou sua reserva",
+    "retirada": "O estudante retirou a solicitação",
+    "cancelada": "A reserva foi cancelada",
+    "canceladaDevolucion": "A reserva foi cancelada · Valor a devolver"
   },
   "mensual": {
     "curso": "Mês atual",
@@ -34,10 +42,10 @@
     "pagada": "Paga",
     "deuda": "A pagar",
     "vence": "Vencimento",
-    "ayuda": "Anexe o comprovante do total mensal pago à VIVeACA. Oculte saldos e outros movimentos.",
+    "ayuda": "Anexe o comprovante do total mensal pago à Viveaca. Oculte saldos e outros movimentos.",
     "sinDestino": "Não há instruções de pagamento para esta moeda. Consulte a administração antes de pagar.",
     "revisado": "Analisado em",
-    "verifique": "Verifiquei o recebimento de {{importe}} na conta da VIVeACA e o número da operação.",
+    "verifique": "Verifiquei o recebimento de {{importe}} na conta da Viveaca e o número da operação.",
     "aprobar": "Marcar como paga",
     "buscar": "Buscar parceiro por nome ou ID",
     "todos": "Todos os estados",
@@ -45,7 +53,8 @@
   },
   "plazo": {
     "vencida": "Solicitação expirada. Solicite novamente se o quarto ainda estiver disponível.",
-    "hasta": "Prazo até"
+    "hasta": "Prazo até",
+    "vencidaPartner": "A solicitação expirou porque não foi concluída a tempo. O quarto continua como estava."
   },
   "recibo": {
     "rechazarSolicitud": "Recusar solicitação inteira",
@@ -118,7 +127,7 @@
     "faltaAcuerdo": "Confirmem as condições do aluguel para continuar.",
     "alquilerRecibido": "Aluguel recebido",
     "depositoRecibido": "Caução recebida",
-    "mudada": "Mudança confirmada pelo parceiro",
+    "mudada": "Mudança confirmada",
     "mudanzaPendiente": "Mudança aguardando confirmação",
     "metodo": "Forma de pagamento",
     "elegirMetodo": "Escolher forma de pagamento",
@@ -127,12 +136,12 @@
     "efectivo": "Dinheiro na visita",
     "citaPeru": "Propor visita (hora do Peru)",
     "guardarMetodo": "Salvar forma de pagamento",
-    "citaConfirmada": "Visita confirmada pelo parceiro",
+    "citaConfirmada": "Visita confirmada",
     "citaPropuesta": "Visita proposta pelo estudante",
     "pagoInformado": "Pagamento informado pelo estudante",
     "yaPague": "Já paguei",
     "confirmarCita": "Confirmar visita",
-    "coordinar": "Combinem os dados do pagamento pelo chat. O parceiro verifica o recebimento na conta.",
+    "coordinar": "Combinem os dados do pagamento pelo chat. O proprietário verifica o recebimento na conta.",
     "confirmarMudanza": "O estudante já se mudou",
     "confirmarRecepcion": "Salvar recebimento e mudança",
     "cancelar": "Cancelar e liberar quarto",
@@ -164,7 +173,7 @@
     "periodo": "Primeiro período: {{periodo}}",
     "alquiler": "Aluguel",
     "deposito": "Depósito de garantia",
-    "comision": "Comissão da VIVeACA",
+    "comision": "Comissão da Viveaca",
     "total": "Total simulado em teste",
     "importe_partner": "Valor simulado para o parceiro",
     "generar": "Gerar ordem de teste",
@@ -189,7 +198,7 @@
     "fin": "Data final",
     "deposito": "Depósito",
     "cambios": "Alterações solicitadas:",
-    "sinPropuesta": "O parceiro ainda não enviou as condições.",
+    "sinPropuesta": "O proprietário ainda não enviou as condições.",
     "errorPropuesta": "Não foi possível salvar. Revise os dados ou atualize as condições.",
     "condiciones": "Condições do aluguel",
     "enviarPropuesta": "Enviar proposta",
@@ -210,7 +219,7 @@
     "reserva": "Reserva",
     "fecha": "Data de aceitação",
     "estudiante": "Estudante",
-    "partner": "Parceiro",
+    "partner": "Proprietário",
     "cuarto": "Quarto",
     "propiedad": "Propriedade",
     "direccion": "Endereço",
@@ -598,7 +607,7 @@
     "codigosNota": "Para verificar seu e-mail ou recuperar sua senha.",
     "reservas": "Resposta à sua reserva",
     "reservasNota": "Quando o proprietário aceita ou recusa o seu pedido.",
-    "pendiente": "As mensagens do chat, os pedidos de reserva e as ofertas ainda não chegam por e-mail. Confira na Viveaca."
+    "pendiente": "As mensagens do chat, os pedidos de reserva e as ofertas ainda não chegam por e-mail. As mudanças nas suas reservas e pagamentos também aparecem no sino; as ofertas, em Encontre para mim."
   },
   "idioma": {
     "titulo": "Idioma",
@@ -875,7 +884,7 @@
     "ubicacion": "Localização",
     "sinUbicacion": "Localização não informada",
     "reglas": "Regras da casa",
-    "sinReglas": "O parceiro ainda não publicou as regras.",
+    "sinReglas": "O proprietário ainda não publicou as regras.",
     "tipo": "Tipo",
     "dimensiones": "Dimensões",
     "piso": "Andar",
@@ -1085,7 +1094,98 @@
     "reservar": "Reservar quarto",
     "noDisponible": "Este quarto não está mais disponível.",
     "escribe": "Escreva sua mensagem",
-    "enviar": "Enviar"
+    "enviar": "Enviar",
+    "turno": {
+      "tu": "É a sua vez",
+      "propietario": "É a vez do proprietário",
+      "estudiante": "É a vez do estudante"
+    },
+    "vacioPartner": "Você ainda não tem conversas. Quando alguém escrever sobre um quarto, aparecerá aqui.",
+    "accion": {
+      "responder": "Responder à solicitação",
+      "confirmar_cita": "Confirmar a visita",
+      "registrar_efectivo": "Registrar o dinheiro",
+      "enviar_comprobante": "Pagar e enviar comprovante",
+      "corregir_comprobante": "Corrigir o comprovante",
+      "revisar_comprobante": "Conferir o comprovante",
+      "proponer_condiciones": "Enviar condições",
+      "corregir_condiciones": "Ver as alterações",
+      "responder_condiciones": "Ver as condições",
+      "elegir_metodo": "Escolher como pagar",
+      "registrar_mudanza": "Registrar pagamento e mudança",
+      "completar_pago": "Registrar o pagamento restante",
+      "devolver": "Registrar a devolução"
+    },
+    "paso": {
+      "responder": {
+        "mio": "Você pediu para reservar este quarto. Falta a resposta do proprietário.",
+        "suyo": "Quer reservar este quarto. Aceite ou recuse a solicitação."
+      },
+      "confirmar_cita": {
+        "mio": "Você propôs uma visita. Falta o proprietário confirmar.",
+        "suyo": "Quer visitar o quarto e pagar em dinheiro. Confirme a visita."
+      },
+      "visita": {
+        "mio": "A visita está confirmada. Nesse dia você paga em dinheiro e o quarto fica reservado.",
+        "suyo": "A visita está confirmada. Nesse dia, registre aqui o dinheiro que receber."
+      },
+      "registrar_efectivo": {
+        "mio": "É hora da visita. O proprietário registra o dinheiro que você entregar.",
+        "suyo": "É hora da visita. Registre o dinheiro para reservar o quarto."
+      },
+      "enviar_comprobante": {
+        "mio": "Pague e envie seu comprovante. O quarto é reservado quando o proprietário aprovar.",
+        "suyo": "Quer reservar este quarto. Falta pagar e enviar o comprovante."
+      },
+      "corregir_comprobante": {
+        "mio": "O proprietário rejeitou seu comprovante. Veja o motivo e envie outro.",
+        "suyo": "Você rejeitou o comprovante. Falta o envio de outro."
+      },
+      "revisar_comprobante": {
+        "mio": "Você enviou seu comprovante. Falta o proprietário conferir.",
+        "suyo": "Enviou o comprovante. Confira se o dinheiro chegou e aprove."
+      },
+      "proponer_condiciones": {
+        "mio": "O quarto está reservado para você. Falta o proprietário enviar as condições.",
+        "suyo": "O quarto está reservado. Envie as condições do aluguel."
+      },
+      "corregir_condiciones": {
+        "mio": "Você pediu alterações. Falta o proprietário enviar outra versão.",
+        "suyo": "Pediu alterações nas condições. Confira e envie outra versão."
+      },
+      "responder_condiciones": {
+        "mio": "O proprietário enviou as condições. Confirme ou peça alterações.",
+        "suyo": "Você enviou as condições. Falta a resposta do estudante."
+      },
+      "elegir_metodo": {
+        "mio": "As condições estão confirmadas. Escolha como vai pagar.",
+        "suyo": "As condições estão confirmadas. Falta escolher como pagar."
+      },
+      "acordada": {
+        "mio": "As condições estão confirmadas. Combine a mudança por este chat.",
+        "suyo": "As condições estão confirmadas. Combine a mudança por este chat."
+      },
+      "esperar_mudanza": {
+        "mio": "Tudo está combinado. No dia da mudança, o proprietário registra sua entrada.",
+        "suyo": "Tudo está combinado. No dia da mudança, registre aqui o pagamento e a entrada."
+      },
+      "registrar_mudanza": {
+        "mio": "Chegou a data da mudança. O proprietário registra o pagamento e sua entrada.",
+        "suyo": "Chegou a data da mudança. Após a entrada, registre o pagamento e a mudança."
+      },
+      "completar_pago": {
+        "mio": "Sua mudança está confirmada. Falta o proprietário registrar o restante do pagamento.",
+        "suyo": "A mudança está confirmada. Registre o restante do pagamento quando receber."
+      },
+      "completa": {
+        "mio": "Pronto: sua mudança e seu pagamento estão confirmados.",
+        "suyo": "Pronto: a mudança e o pagamento estão confirmados."
+      },
+      "devolver": {
+        "mio": "A reserva foi cancelada. Falta o proprietário devolver seu dinheiro.",
+        "suyo": "A reserva foi cancelada. Devolva o dinheiro e registre aqui."
+      }
+    }
   },
   "asistente": {
     "boton": "Assistente",

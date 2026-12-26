@@ -84,7 +84,7 @@ it('dice cuántos días le quedan a un destacado', async () => {
 
 it('pone arriba lo más urgente, abre el chat de la reserva y deja lo demás a un toque', async () => {
   fetchConversaciones.mockResolvedValue({ conversaciones: [
-    { conversacion_id: 8, cuarto_id: 1, cuarto_nombre: 'Vista', otro_nombre: 'Diego', soy_dueno: true, reserva_estado: 'Pendiente', sin_leer: 2 },
+    { conversacion_id: 8, cuarto_id: 1, cuarto_nombre: 'Vista', otro_nombre: 'Diego', soy_dueno: true, reserva_estado: 'Pendiente', reserva_paso: 'responder', sin_leer: 2 },
     { conversacion_id: 9, cuarto_id: 1, soy_dueno: true, reserva_estado: null, sin_leer: 1 },
   ] });
   solicitudesCompatibles.mockResolvedValue({ solicitudes: [{ ofrecidos: 0 }, { ofrecidos: 1 }], paginacion: { total: 2 } });
@@ -97,6 +97,19 @@ it('pone arriba lo más urgente, abre el chat de la reserva y deja lo demás a u
   expect(chat.setAbierto).toHaveBeenCalledWith(true);
   expect(screen.getByRole('button', { name: /Tienes 3 mensajes sin leer/ })).toBeVisible();
   expect(await screen.findByRole('link', { name: /Un estudiante busca un cuarto como el tuyo/ })).toHaveAttribute('href', '/IMS/encuentra');
+});
+
+it('no pide responder cuando le toca al estudiante, y dice que hacer cuando le toca al partner', async () => {
+  const hilo = { conversacion_id: 8, cuarto_id: 1, cuarto_nombre: 'Vista', otro_nombre: 'Diego', soy_dueno: true, sin_leer: 0 };
+  fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...hilo, reserva_estado: 'Pendiente', reserva_paso: 'enviar_comprobante' }] });
+  abrir([cuarto()]);
+  expect(await screen.findByText('Todo está al día.')).toBeVisible();
+  cleanup();
+
+  fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...hilo, reserva_estado: 'Pendiente', reserva_paso: 'revisar_comprobante' }] });
+  abrir([cuarto()]);
+  expect(await screen.findByText('Diego envió su comprobante de pago por Vista.')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Revisar' })).toBeVisible();
 });
 
 it('sin nada pendiente lo dice; si el chat no responde, no', async () => {

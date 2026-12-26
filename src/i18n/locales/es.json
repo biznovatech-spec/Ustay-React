@@ -24,7 +24,15 @@
     "atrasada": "Comisión vencida",
     "vence": "La comisión está por vencer",
     "cerrada": "Liquidación mensual disponible",
-    "comision": "Se registró una comisión"
+    "comision": "Se registró una comisión",
+    "condiciones": "El propietario envió las condiciones del alquiler",
+    "cambios": "El estudiante pidió cambios en las condiciones",
+    "acuerdo": "El estudiante confirmó las condiciones",
+    "rechazada": "El propietario no aceptó tu solicitud",
+    "aceptada": "El propietario aceptó tu reserva",
+    "retirada": "El estudiante retiró su solicitud",
+    "cancelada": "Se canceló la reserva",
+    "canceladaDevolucion": "Se canceló la reserva · Dinero por devolver"
   },
   "mensual": {
     "curso": "Mes en curso",
@@ -34,10 +42,10 @@
     "pagada": "Pagada",
     "deuda": "Por pagar",
     "vence": "Vence el",
-    "ayuda": "Adjunta el comprobante del total mensual pagado a VIVeACA. Oculta los saldos y otros movimientos.",
+    "ayuda": "Adjunta el comprobante del total mensual pagado a Viveaca. Oculta los saldos y otros movimientos.",
     "sinDestino": "No hay instrucciones de cobro configuradas para esta moneda. Consulta con administración antes de pagar.",
     "revisado": "Revisado el",
-    "verifique": "Verifiqué el ingreso de {{importe}} en la cuenta de VIVeACA y el número de operación.",
+    "verifique": "Verifiqué el ingreso de {{importe}} en la cuenta de Viveaca y el número de operación.",
     "aprobar": "Marcar como pagada",
     "buscar": "Buscar partner por nombre o ID",
     "todos": "Todos los estados",
@@ -45,7 +53,8 @@
   },
   "plazo": {
     "vencida": "Solicitud vencida. Si el cuarto sigue disponible, puedes solicitarlo de nuevo.",
-    "hasta": "Plazo hasta"
+    "hasta": "Plazo hasta",
+    "vencidaPartner": "La solicitud venció porque no se completó a tiempo. El cuarto sigue como estaba."
   },
   "recibo": {
     "rechazarSolicitud": "Rechazar solicitud completa",
@@ -132,7 +141,7 @@
     "pagoInformado": "Pago informado por el estudiante",
     "yaPague": "Ya pagué",
     "confirmarCita": "Confirmar cita",
-    "coordinar": "Coordinen los datos del pago por el chat. El partner verifica el abono en su cuenta.",
+    "coordinar": "Coordinen los datos del pago por el chat. El propietario verifica el abono en su cuenta.",
     "confirmarMudanza": "El estudiante ya se mudó",
     "confirmarRecepcion": "Guardar recepción y mudanza",
     "cancelar": "Cancelar y liberar cuarto",
@@ -164,7 +173,7 @@
     "periodo": "Primer periodo: {{periodo}}",
     "alquiler": "Alquiler",
     "deposito": "Depósito",
-    "comision": "Comisión de VIVeACA",
+    "comision": "Comisión de Viveaca",
     "total": "Total simulado",
     "importe_partner": "Importe simulado para el partner",
     "generar": "Generar orden de prueba",
@@ -189,7 +198,7 @@
     "fin": "Fin",
     "deposito": "Depósito",
     "cambios": "Cambios solicitados:",
-    "sinPropuesta": "El partner aún no ha enviado las condiciones.",
+    "sinPropuesta": "El propietario aún no ha enviado las condiciones.",
     "errorPropuesta": "No se pudo guardar. Revisa los datos o actualiza las condiciones.",
     "condiciones": "Condiciones del alquiler",
     "enviarPropuesta": "Enviar propuesta",
@@ -210,7 +219,7 @@
     "reserva": "Reserva",
     "fecha": "Fecha de aceptación",
     "estudiante": "Estudiante",
-    "partner": "Partner",
+    "partner": "Propietario",
     "cuarto": "Cuarto",
     "propiedad": "Propiedad",
     "direccion": "Dirección",
@@ -598,7 +607,7 @@
     "codigosNota": "Para verificar tu correo o recuperar tu contraseña.",
     "reservas": "Respuesta a tu reserva",
     "reservasNota": "Cuando el propietario acepta o rechaza tu solicitud.",
-    "pendiente": "Los mensajes del chat, las solicitudes de reserva y las ofertas todavía no llegan por correo. Revísalos en Viveaca."
+    "pendiente": "Los mensajes del chat, las solicitudes de reserva y las ofertas todavía no llegan por correo. Los cambios de tus reservas y pagos también salen en la campana; las ofertas, en Encuentra por mí."
   },
   "idioma": {
     "titulo": "Idioma",
@@ -875,7 +884,7 @@
     "ubicacion": "Ubicación",
     "sinUbicacion": "No se especificó ubicación",
     "reglas": "Reglas de la casa",
-    "sinReglas": "El partner aún no publicó las reglas.",
+    "sinReglas": "El propietario aún no publicó las reglas.",
     "tipo": "Tipo",
     "dimensiones": "Dimensiones",
     "piso": "Piso",
@@ -1085,7 +1094,98 @@
     "reservar": "Reservar cuarto",
     "noDisponible": "Este cuarto ya no está disponible.",
     "escribe": "Escribe tu mensaje",
-    "enviar": "Enviar"
+    "enviar": "Enviar",
+    "turno": {
+      "tu": "Te toca a ti",
+      "propietario": "Le toca al propietario",
+      "estudiante": "Le toca al estudiante"
+    },
+    "vacioPartner": "Todavía no tienes conversaciones. Cuando alguien te escriba por un cuarto, lo verás aquí.",
+    "accion": {
+      "responder": "Responder la solicitud",
+      "confirmar_cita": "Confirmar la visita",
+      "registrar_efectivo": "Registrar el efectivo",
+      "enviar_comprobante": "Pagar y enviar comprobante",
+      "corregir_comprobante": "Corregir el comprobante",
+      "revisar_comprobante": "Revisar el comprobante",
+      "proponer_condiciones": "Enviar condiciones",
+      "corregir_condiciones": "Revisar los cambios",
+      "responder_condiciones": "Revisar las condiciones",
+      "elegir_metodo": "Elegir cómo pagar",
+      "registrar_mudanza": "Registrar pago y mudanza",
+      "completar_pago": "Registrar el pago que falta",
+      "devolver": "Registrar la devolución"
+    },
+    "paso": {
+      "responder": {
+        "mio": "Pediste reservar este cuarto. Falta que el propietario responda.",
+        "suyo": "Quiere reservar este cuarto. Acepta o rechaza la solicitud."
+      },
+      "confirmar_cita": {
+        "mio": "Propusiste una visita. Falta que el propietario la confirme.",
+        "suyo": "Quiere visitar el cuarto y pagar en efectivo. Confirma la cita."
+      },
+      "visita": {
+        "mio": "La visita está confirmada. Ese día pagas en efectivo y el cuarto queda reservado.",
+        "suyo": "La visita está confirmada. Ese día registra aquí el efectivo que recibas."
+      },
+      "registrar_efectivo": {
+        "mio": "Es el momento de la visita. El propietario registra el efectivo que le entregues.",
+        "suyo": "Es el momento de la visita. Registra el efectivo para reservar el cuarto."
+      },
+      "enviar_comprobante": {
+        "mio": "Paga y envía tu comprobante. El cuarto se reserva cuando el propietario lo apruebe.",
+        "suyo": "Quiere reservar este cuarto. Falta que pague y envíe su comprobante."
+      },
+      "corregir_comprobante": {
+        "mio": "El propietario rechazó tu comprobante. Revisa el motivo y envía otro.",
+        "suyo": "Rechazaste el comprobante. Falta que envíe otro."
+      },
+      "revisar_comprobante": {
+        "mio": "Enviaste tu comprobante. Falta que el propietario lo revise.",
+        "suyo": "Envió su comprobante. Comprueba que el dinero llegó y apruébalo."
+      },
+      "proponer_condiciones": {
+        "mio": "El cuarto está reservado para ti. Falta que el propietario envíe las condiciones.",
+        "suyo": "El cuarto está reservado. Envía las condiciones del alquiler."
+      },
+      "corregir_condiciones": {
+        "mio": "Pediste cambios. Falta que el propietario envíe otra versión.",
+        "suyo": "Pidió cambios en las condiciones. Revísalos y envía otra versión."
+      },
+      "responder_condiciones": {
+        "mio": "El propietario envió las condiciones. Confírmalas o pide cambios.",
+        "suyo": "Enviaste las condiciones. Falta que el estudiante responda."
+      },
+      "elegir_metodo": {
+        "mio": "Las condiciones están confirmadas. Elige cómo vas a pagar.",
+        "suyo": "Las condiciones están confirmadas. Falta que elija cómo pagar."
+      },
+      "acordada": {
+        "mio": "Las condiciones están confirmadas. Coordina la mudanza por este chat.",
+        "suyo": "Las condiciones están confirmadas. Coordina la mudanza por este chat."
+      },
+      "esperar_mudanza": {
+        "mio": "Todo está acordado. El día de la mudanza, el propietario registra tu ingreso.",
+        "suyo": "Todo está acordado. El día de la mudanza, registra aquí el pago y el ingreso."
+      },
+      "registrar_mudanza": {
+        "mio": "Ya llegó la fecha de mudanza. El propietario registra el pago y tu ingreso.",
+        "suyo": "Ya llegó la fecha de mudanza. Cuando ingrese, registra el pago y la mudanza."
+      },
+      "completar_pago": {
+        "mio": "Tu mudanza está confirmada. Falta que el propietario registre el resto del pago.",
+        "suyo": "La mudanza está confirmada. Registra el resto del pago cuando lo recibas."
+      },
+      "completa": {
+        "mio": "Listo: tu mudanza y tu pago están confirmados.",
+        "suyo": "Listo: la mudanza y el pago están confirmados."
+      },
+      "devolver": {
+        "mio": "La reserva se canceló. Falta que el propietario te devuelva el dinero.",
+        "suyo": "La reserva se canceló. Devuelve el dinero y regístralo aquí."
+      }
+    }
   },
   "asistente": {
     "boton": "Asistente",

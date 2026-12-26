@@ -83,7 +83,7 @@ it('muestra el plazo en hora peruana y oculta el cobro al vencer la visita', asy
   expect(await screen.findByText(/Plazo hasta.*Perú/)).toBeInTheDocument();
   expect(screen.getByText('Confirmar efectivo y reservar')).toBeEnabled();
   await usuario.click(screen.getByRole('button', { name:/Actualizar/ }));
-  expect(await screen.findByText(/Solicitud vencida/)).toBeInTheDocument();
+  expect(await screen.findByText(/La solicitud venció/)).toBeInTheDocument();
   expect(screen.queryByText('Confirmar efectivo y reservar')).toBeNull();
 });
 

@@ -1,10 +1,10 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { abrirBorradorContrato } from '@/infrastructure/services/chat.service';
 import { regionActiva } from '@/i18n';
 import CondicionesContrato from './CondicionesContrato';
 
-export default function BorradorContrato({ reservaId, pagoDirecto }) {
+export default function BorradorContrato({ reservaId, pagoDirecto, paso, accion }) {
   const { t } = useTranslation();
   const id = useId();
   const [borrador, setBorrador] = useState(null);
@@ -34,6 +34,14 @@ export default function BorradorContrato({ reservaId, pagoDirecto }) {
     }
   }
 
+  // si la otra persona responde con el borrador abierto, se vuelve a pedir
+  const visto = useRef(paso);
+  useEffect(() => {
+    if (!paso || visto.current === paso) return;
+    visto.current = paso;
+    if (abierto) cargar();
+  });
+
   const datos = borrador?.datos;
   const precio = datos?.precio == null ? null : new Intl.NumberFormat(regionActiva(), {
     style: 'currency',
@@ -58,9 +66,9 @@ export default function BorradorContrato({ reservaId, pagoDirecto }) {
   return (
     <>
       <div className="chat-reserva-acciones">
-        <button type="button" className="chat-reserva-no" disabled={cargando}
+        <button type="button" className={accion && !abierto ? 'chat-reserva-si' : 'chat-reserva-no'} disabled={cargando}
           aria-expanded={abierto} aria-controls={id} onClick={alternar}>
-          {t(abierto ? 'contrato.cerrar' : 'contrato.abrir')}
+          {t(abierto ? 'contrato.cerrar' : accion || 'contrato.abrir')}
         </button>
       </div>
       {cargando && <p role="status">{t('contrato.cargando')}</p>}

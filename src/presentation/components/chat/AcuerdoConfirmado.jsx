@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { consultarAcuerdo, descargarAcuerdo } from '@/infrastructure/services/chat.service';
 import { regionActiva } from '@/i18n';
+import { diaCompleto } from '@/shared/busqueda';
 import OrdenPagoPrueba from '@/presentation/components/pagos/OrdenPagoPrueba';
 
 export default function AcuerdoConfirmado({ reservaId, pagoDirecto }) {
@@ -67,8 +68,8 @@ export default function AcuerdoConfirmado({ reservaId, pagoDirecto }) {
     ['autorConfirmacion', acuerdo.datos.estudiante],
     ['cuarto', [acuerdo.datos.cuarto, acuerdo.datos.numero].filter(Boolean).join(' · ')],
     ['direccion', acuerdo.datos.direccion],
-    ['inicio', acuerdo.inicio],
-    ['fin', acuerdo.fin],
+    ['inicio', diaCompleto(acuerdo.inicio, regionActiva())],
+    ['fin', diaCompleto(acuerdo.fin, regionActiva())],
     ['precio', dinero(acuerdo.datos.precio)],
     ['periodo', acuerdo.datos.periodo],
     ['deposito', dinero(acuerdo.deposito)],

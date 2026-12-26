@@ -71,17 +71,34 @@ export function ChatProvider({ children }) {
     }
   }, [recargarLista, verConversacion]);
 
+  // a quien le toca lo sabe el servidor: tras cualquier cambio se le vuelve a preguntar
+  const refrescarPasos = useCallback(async () => {
+    const id = activaRef.current;
+    if (!id) return;
+    try {
+      const { mensajes: hilo } = await fetchMensajes(id);
+      if (activaRef.current !== id) return;
+      const pasos = new Map(hilo.filter((m) => m.reserva_id).map((m) => [m.reserva_id, m.reserva_paso]));
+      setMensajes((previos) => previos.map((m) =>
+        (pasos.has(m.reserva_id) ? { ...m, reserva_paso: pasos.get(m.reserva_id) } : m)));
+    } catch {
+      // la tarjeta sigue diciendo su estado; el paso vuelve en el proximo cambio
+    }
+  }, []);
+
   // la tarjeta de la reserva se queda en el hilo y cambia de estado donde esta
   const cambiarReserva = useCallback((reserva) => {
     setMensajes((previos) => previos.map((m) =>
       (m.reserva_id === reserva.reserva_id ? {
         ...m,
         reserva_estado: reserva.estado,
+        reserva_paso: reserva.estado === m.reserva_estado ? m.reserva_paso : null,
         vencida_en: reserva.vencida_en ?? m.vencida_en,
         contrato_confirmado: reserva.contrato_confirmado ?? m.contrato_confirmado,
       } : m)));
     recargarLista();
-  }, [recargarLista]);
+    refrescarPasos();
+  }, [recargarLista, refrescarPasos]);
 
   const reservar = useCallback(async (pagoDirecto) => {
     const id = activaRef.current;
@@ -91,10 +108,11 @@ export function ChatProvider({ children }) {
       const { mensaje } = await (pagoDirecto ? pedirReserva(id, pagoDirecto) : pedirReserva(id));
       setMensajes((previos) => [...previos, mensaje]);
       recargarLista();
+      refrescarPasos();
     } catch (fallo) {
       setError(fallo.message);
     }
-  }, [recargarLista]);
+  }, [recargarLista, refrescarPasos]);
 
   const retirar = useCallback(async (reservaId) => {
     setError('');
@@ -148,6 +166,7 @@ export function ChatProvider({ children }) {
           marcarLeidos(datos.conversacion_id).catch(() => {});
         }
         recargarLista();
+        if (datos.tipo === 'reserva') refrescarPasos();
       }
       if (tipo === 'reserva') {
         cambiarReserva(datos);
@@ -156,7 +175,7 @@ export function ChatProvider({ children }) {
         setMensajes((previos) => previos.map((m) => ({ ...m, leido: true })));
       }
     }, setEstado);
-  }, [isAuthenticated, usuarioId, recargarLista, cambiarActiva, cambiarReserva]);
+  }, [isAuthenticated, usuarioId, recargarLista, cambiarActiva, cambiarReserva, refrescarPasos]);
 
   const sinLeer = useMemo(
     () => conversaciones.reduce((total, c) => total + (c.sin_leer || 0), 0),

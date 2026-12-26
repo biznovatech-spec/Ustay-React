@@ -20,6 +20,7 @@ const BANDEJAS = [
   ['solicitudes', 'Solicitudes de partner', 'solicitudes'],
   ['verificaciones', 'Propiedades por verificar', 'propiedades'],
   ['recargas', 'Recargas por confirmar', 'recargas'],
+  ['comisiones', 'Comisiones por revisar', 'comisiones'],
   ['reclamaciones', 'Reclamaciones nuevas', 'reclamaciones'],
   ['reportes', 'Comentarios reportados', 'reportes'],
   ['sedes', 'Sedes sugeridas', 'universidades'],

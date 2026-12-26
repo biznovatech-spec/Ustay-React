@@ -12,6 +12,8 @@ import BorradorContrato from './BorradorContrato';
 import TarifasReserva from '@/presentation/components/pagos/TarifasReserva';
 import PagoDirecto from '@/presentation/components/pagos/PagoDirecto';
 import AcuerdoConfirmado from './AcuerdoConfirmado';
+import { ROLES } from '@/shared/roles';
+import { accionDe, leToca, tocaAlguien } from './pasos';
 import './chat.css';
 
 const hora = (valor) =>
@@ -20,13 +22,13 @@ const hora = (valor) =>
 const dia = (valor) =>
   new Date(valor).toLocaleDateString(regionActiva(), { day: 'numeric', month: 'long', timeZone: 'America/Lima' });
 
-function Lista({ conversaciones, verConversacion }) {
+function Lista({ conversaciones, verConversacion, esPartner }) {
   const { t } = useTranslation();
   if (!conversaciones.length) {
     return (
       <div className="chat-vacio">
         <FiInbox size={30} aria-hidden />
-        <p>{t('chat.vacio')}</p>
+        <p>{t(esPartner ? 'chat.vacioPartner' : 'chat.vacio')}</p>
       </div>
     );
   }
@@ -42,7 +44,9 @@ function Lista({ conversaciones, verConversacion }) {
             <span className="chat-fila-texto">
               <strong>{[c.otro_nombre, c.otro_apellido].filter(Boolean).join(' ')}</strong>
               <small>{c.cuarto_nombre || t('chat.cuarto', { numero: c.n_cuarto })}</small>
-              {c.ultimo_texto && <span>{c.ultimo_texto}</span>}
+              {leToca(c.reserva_paso, c.soy_dueno)
+                ? <span className="chat-turno">{t('chat.turno.tu')} · {t('chat.accion.' + c.reserva_paso)}</span>
+                : c.ultimo_texto && <span>{c.ultimo_tipo === 'reserva' ? t('chat.solicitud') : c.ultimo_texto}</span>}
             </span>
             <span className="chat-fila-cuando">
               {c.fecha_ultimo && <time dateTime={c.fecha_ultimo}>{momentoCorto(c.fecha_ultimo, regionActiva())}</time>}
@@ -64,6 +68,8 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar, cambiarReserva }) 
   const copia = ESTADOS_RESERVA.includes(estado) ? estado : 'Pendiente';
   // el dueno es quien no pidio la reserva: a el le toca decidir
   const decido = !esMio && estado === 'Pendiente';
+  const paso = mensaje.reserva_paso;
+  const meToca = leToca(paso, !esMio);
   async function retirarPendiente() {
     setRetirando(true);
     try {
@@ -75,7 +81,16 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar, cambiarReserva }) 
   return (
     <div className={'chat-reserva chat-reserva-' + estado.toLowerCase()}>
       <p className="chat-reserva-titulo">{t('chat.solicitud')}</p>
-      <p className="chat-reserva-texto">{mensaje.vencida_en ? t('plazo.vencida') : t(`chat.reserva.${copia}.${esMio ? 'mio' : 'suyo'}`)}</p>
+      {tocaAlguien(paso) && <p className={meToca ? 'chat-turno' : 'chat-turno chat-turno-otro'}>
+        {t(meToca ? 'chat.turno.tu' : esMio ? 'chat.turno.propietario' : 'chat.turno.estudiante')}
+      </p>}
+      <p className="chat-reserva-texto">{mensaje.vencida_en
+        ? t(esMio ? 'plazo.vencida' : 'plazo.vencidaPartner')
+        : t(`chat.${paso ? 'paso.' + paso : 'reserva.' + copia}.${esMio ? 'mio' : 'suyo'}`)}</p>
+      {estado === 'Aceptada' && <BorradorContrato reservaId={mensaje.reserva_id} pagoDirecto={mensaje.reserva_directa}
+        paso={paso} accion={accionDe(paso, 'contrato', !esMio)} />}
+      {mensaje.reserva_directa && <PagoDirecto key={estado} reservaId={mensaje.reserva_id} alCerrar={cambiarReserva}
+        paso={paso} accion={accionDe(paso, 'pago', !esMio)} />}
       {decido && (
         <div className="chat-reserva-acciones">
           {!mensaje.reserva_directa && <button type="button" className="chat-reserva-si" onClick={() => responder(mensaje.reserva_id, true)}>
@@ -93,8 +108,6 @@ function TarjetaReserva({ mensaje, esMio, responder, retirar, cambiarReserva }) 
           </button>
         </div>
       )}
-      {estado === 'Aceptada' && <BorradorContrato reservaId={mensaje.reserva_id} pagoDirecto={mensaje.reserva_directa} />}
-      {mensaje.reserva_directa && <PagoDirecto key={estado} reservaId={mensaje.reserva_id} alCerrar={cambiarReserva} />}
       {estado === 'Cancelada' && mensaje.contrato_confirmado && <AcuerdoConfirmado reservaId={mensaje.reserva_id} pagoDirecto={mensaje.reserva_directa} />}
       <time dateTime={mensaje.fecha_envio}>{hora(mensaje.fecha_envio)}</time>
     </div>
@@ -139,7 +152,7 @@ function Hilo({ mensajes, usuarioId, responder, retirar, cambiarReserva }) {
 // se abre desde la cabecera (BotonMensajes) o desde la ficha de un cuarto
 export default function ChatWidget() {
   const { t } = useTranslation();
-  const { isAuthenticated, usuarioId } = useAuth();
+  const { isAuthenticated, usuarioId, user } = useAuth();
   const { abierto, setAbierto, conversaciones, activa, mensajes, estado, error, preparando, cargandoHilo, reservar, responder, retirar, cambiarReserva, verConversacion, enviar, volver } = useChat();
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -196,7 +209,7 @@ export default function ChatWidget() {
           ? <div className="chat-espera" role="status" aria-label={t('chat.abriendoHilo')}><span /><span /><span /></div>
           : activa
             ? <Hilo mensajes={mensajes} usuarioId={usuarioId} responder={responder} retirar={retirar} cambiarReserva={cambiarReserva} />
-            : <Lista conversaciones={conversaciones} verConversacion={verConversacion} />}
+            : <Lista conversaciones={conversaciones} verConversacion={verConversacion} esPartner={user?.rol_id === ROLES.PARTNER} />}
       </div>
 
       {activa && conversacion && !conversacion.soy_dueno && (

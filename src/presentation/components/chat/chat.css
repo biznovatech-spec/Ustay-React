@@ -168,6 +168,9 @@
 .chat-reserva { align-self: stretch; margin: 4px 0; padding: 12px 14px; border: 1px solid var(--linea);
   border-radius: var(--r2); background: var(--panel-bg); }
 .chat-reserva-titulo { margin: 0 0 4px; font-size: var(--t-nota); font-weight: 600; color: var(--tinta); }
+.chat-turno { margin: 0 0 2px; font-size: var(--t-nota); font-weight: 600; color: var(--tinta); }
+.chat-fila-texto .chat-turno { color: var(--tinta); }
+.chat-turno-otro { font-weight: 400; color: var(--suave); }
 .chat-reserva-texto { margin: 0; font-size: var(--t-nota); line-height: 1.45; color: var(--suave); }
 .chat-reserva time { display: block; margin-top: 6px; font-size: var(--t-nota); color: var(--tenue); }
 .chat-reserva-acciones { display: flex; gap: 8px; margin-top: 10px; }

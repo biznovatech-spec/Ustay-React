@@ -418,6 +418,47 @@ describe('reservar el cuarto desde el chat', () => {
     }
   });
 
+  it.each([
+    [5, 'enviar_comprobante', 'Te toca a ti', /Paga y envía tu comprobante/, 'Pagar y enviar comprobante'],
+    [2, 'enviar_comprobante', 'Le toca al estudiante', /Falta que pague y envíe/, 'Ver tarifa y pago directo'],
+    [5, 'revisar_comprobante', 'Le toca al propietario', /Falta que el propietario lo revise/, 'Ver tarifa y pago directo'],
+    [2, 'revisar_comprobante', 'Te toca a ti', /Comprueba que el dinero llegó/, 'Revisar el comprobante'],
+  ])('a la persona %s, con el paso %s, le dice «%s»', async (usuarioId, paso, turno, texto, boton) => {
+    sesion = { isAuthenticated: true, usuarioId };
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, { ...TARJETA, reserva_directa: true, reserva_paso: paso }] });
+    pintar();
+    await abrirHilo(userEvent.setup());
+    expect(screen.getByText(turno)).toBeInTheDocument();
+    expect(screen.getByText(texto)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: boton })).toBeInTheDocument();
+  });
+
+  it('cuando la otra persona avanza, el paso cambia sin recargar', async () => {
+    const tarjeta = { ...TARJETA, reserva_directa: true, reserva_paso: 'enviar_comprobante' };
+    sesion = { isAuthenticated: true, usuarioId: 2 };
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, tarjeta] });
+    pintar();
+    await abrirHilo(userEvent.setup());
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, { ...tarjeta, reserva_paso: 'revisar_comprobante' }] });
+    empujar('reserva', { reserva_id: 8, estado: 'Pendiente' });
+    expect(await screen.findByText('Te toca a ti')).toBeInTheDocument();
+  });
+
+  it('la lista dice qué falta y le habla a cada quien según su cuenta', async () => {
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, reserva_paso: 'responder_condiciones' }] });
+    pintar();
+    await userEvent.click(await screen.findByRole('button', { name: /Mensajes/ }));
+    expect(await screen.findByText('Te toca a ti · Revisar las condiciones')).toBeInTheDocument();
+  });
+
+  it('a un partner sin mensajes no le pide que reserve', async () => {
+    sesion = { isAuthenticated: true, usuarioId: 2, user: { rol_id: 2 } };
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [] });
+    pintar();
+    await userEvent.click(await screen.findByRole('button', { name: /Mensajes/ }));
+    expect(await screen.findByText(/Cuando alguien te escriba por un cuarto/)).toBeInTheDocument();
+  });
+
   it('la respuesta del dueno llega sin recargar', async () => {
     chat.fetchMensajes.mockResolvedValue({ mensajes: [TARJETA] });
     const usuario = userEvent.setup();

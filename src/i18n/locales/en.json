@@ -24,7 +24,15 @@
     "atrasada": "Overdue commission",
     "vence": "Commission due soon",
     "cerrada": "Monthly statement available",
-    "comision": "Commission recorded"
+    "comision": "Commission recorded",
+    "condiciones": "The owner sent the rental terms",
+    "cambios": "The student asked for changes to the terms",
+    "acuerdo": "The student confirmed the terms",
+    "rechazada": "The owner did not accept your request",
+    "aceptada": "The owner accepted your booking",
+    "retirada": "The student withdrew their request",
+    "cancelada": "The booking was cancelled",
+    "canceladaDevolucion": "The booking was cancelled · Refund due"
   },
   "mensual": {
     "curso": "Current month",
@@ -34,10 +42,10 @@
     "pagada": "Paid",
     "deuda": "Amount due",
     "vence": "Due date",
-    "ayuda": "Attach the receipt for the full monthly fee paid to VIVeACA. Hide balances and unrelated transactions.",
+    "ayuda": "Attach the receipt for the full monthly fee paid to Viveaca. Hide balances and unrelated transactions.",
     "sinDestino": "Payment instructions for this currency are missing. Contact administration before paying.",
     "revisado": "Reviewed on",
-    "verifique": "I verified receipt of {{importe}} in the VIVeACA account and the transaction number.",
+    "verifique": "I verified receipt of {{importe}} in the Viveaca account and the transaction number.",
     "aprobar": "Mark paid",
     "buscar": "Find partner by name or ID",
     "todos": "All statuses",
@@ -45,7 +53,8 @@
   },
   "plazo": {
     "vencida": "Request expired. You can reapply if the room is still available.",
-    "hasta": "Deadline"
+    "hasta": "Deadline",
+    "vencidaPartner": "The request expired because it was not completed in time. The room stays as it was."
   },
   "recibo": {
     "rechazarSolicitud": "Decline entire request",
@@ -132,7 +141,7 @@
     "pagoInformado": "Payment reported by the student",
     "yaPague": "I've paid",
     "confirmarCita": "Confirm visit",
-    "coordinar": "Use the chat to arrange payment. The partner checks receipt in their account.",
+    "coordinar": "Use the chat to arrange payment. The owner checks receipt in their account.",
     "confirmarMudanza": "The student has moved in",
     "confirmarRecepcion": "Save receipt and move-in",
     "cancelar": "Cancel and release room",
@@ -164,7 +173,7 @@
     "periodo": "First billing period: {{periodo}}",
     "alquiler": "Rent",
     "deposito": "Deposit",
-    "comision": "VIVeACA fee",
+    "comision": "Viveaca fee",
     "total": "Simulated total",
     "importe_partner": "Simulated amount for the property partner",
     "generar": "Create test order",
@@ -189,7 +198,7 @@
     "fin": "End date",
     "deposito": "Deposit",
     "cambios": "Changes requested:",
-    "sinPropuesta": "The property partner has not sent the terms yet.",
+    "sinPropuesta": "The owner has not sent the terms yet.",
     "errorPropuesta": "Could not save. Check your input or refresh the terms.",
     "condiciones": "Rental terms",
     "enviarPropuesta": "Send proposal",
@@ -210,7 +219,7 @@
     "reserva": "Booking",
     "fecha": "Accepted on",
     "estudiante": "Student",
-    "partner": "Property partner",
+    "partner": "Owner",
     "cuarto": "Room",
     "propiedad": "Property",
     "direccion": "Address",
@@ -598,7 +607,7 @@
     "codigosNota": "To verify your email or recover your password.",
     "reservas": "Answer to your booking",
     "reservasNota": "When the owner accepts or declines your request.",
-    "pendiente": "Chat messages, booking requests and offers don’t arrive by email yet. Check them on Viveaca."
+    "pendiente": "Chat messages, booking requests and offers don’t arrive by email yet. Changes to your bookings and payments also show in the bell; offers show in Find it for me."
   },
   "idioma": {
     "titulo": "Language",
@@ -875,7 +884,7 @@
     "ubicacion": "Location",
     "sinUbicacion": "No location given",
     "reglas": "House rules",
-    "sinReglas": "The partner has not published the rules yet.",
+    "sinReglas": "The owner has not published the rules yet.",
     "tipo": "Type",
     "dimensiones": "Size",
     "piso": "Floor",
@@ -1085,7 +1094,98 @@
     "reservar": "Book room",
     "noDisponible": "This room is no longer available.",
     "escribe": "Write your message",
-    "enviar": "Send"
+    "enviar": "Send",
+    "turno": {
+      "tu": "Your turn",
+      "propietario": "Owner's turn",
+      "estudiante": "Student's turn"
+    },
+    "vacioPartner": "You have no conversations yet. When someone writes to you about a room, you will see it here.",
+    "accion": {
+      "responder": "Answer the request",
+      "confirmar_cita": "Confirm the visit",
+      "registrar_efectivo": "Record the cash",
+      "enviar_comprobante": "Pay and send receipt",
+      "corregir_comprobante": "Correct the receipt",
+      "revisar_comprobante": "Review the receipt",
+      "proponer_condiciones": "Send terms",
+      "corregir_condiciones": "Review the changes",
+      "responder_condiciones": "Review the terms",
+      "elegir_metodo": "Choose how to pay",
+      "registrar_mudanza": "Record payment and move-in",
+      "completar_pago": "Record the remaining payment",
+      "devolver": "Record the refund"
+    },
+    "paso": {
+      "responder": {
+        "mio": "You asked to book this room. The owner still needs to reply.",
+        "suyo": "They want to book this room. Accept or decline the request."
+      },
+      "confirmar_cita": {
+        "mio": "You proposed a visit. The owner still needs to confirm it.",
+        "suyo": "They want to visit the room and pay in cash. Confirm the visit."
+      },
+      "visita": {
+        "mio": "The visit is confirmed. You pay in cash that day and the room is booked.",
+        "suyo": "The visit is confirmed. Record the cash you receive here that day."
+      },
+      "registrar_efectivo": {
+        "mio": "It is time for the visit. The owner records the cash you hand over.",
+        "suyo": "It is time for the visit. Record the cash to book the room."
+      },
+      "enviar_comprobante": {
+        "mio": "Pay and send your receipt. The room is booked once the owner approves it.",
+        "suyo": "They want to book this room. They still need to pay and send their receipt."
+      },
+      "corregir_comprobante": {
+        "mio": "The owner rejected your receipt. Check the reason and send another one.",
+        "suyo": "You rejected the receipt. They still need to send another one."
+      },
+      "revisar_comprobante": {
+        "mio": "You sent your receipt. The owner still needs to review it.",
+        "suyo": "They sent their receipt. Check that the money arrived and approve it."
+      },
+      "proponer_condiciones": {
+        "mio": "The room is booked for you. The owner still needs to send the terms.",
+        "suyo": "The room is booked. Send the rental terms."
+      },
+      "corregir_condiciones": {
+        "mio": "You asked for changes. The owner still needs to send another version.",
+        "suyo": "They asked for changes to the terms. Review them and send another version."
+      },
+      "responder_condiciones": {
+        "mio": "The owner sent the terms. Confirm them or ask for changes.",
+        "suyo": "You sent the terms. The student still needs to reply."
+      },
+      "elegir_metodo": {
+        "mio": "The terms are confirmed. Choose how you will pay.",
+        "suyo": "The terms are confirmed. They still need to choose how to pay."
+      },
+      "acordada": {
+        "mio": "The terms are confirmed. Arrange the move-in through this chat.",
+        "suyo": "The terms are confirmed. Arrange the move-in through this chat."
+      },
+      "esperar_mudanza": {
+        "mio": "Everything is agreed. The owner records your arrival on the move-in day.",
+        "suyo": "Everything is agreed. Record the payment and arrival here on the move-in day."
+      },
+      "registrar_mudanza": {
+        "mio": "The move-in date is here. The owner records the payment and your arrival.",
+        "suyo": "The move-in date is here. Once they arrive, record the payment and move-in."
+      },
+      "completar_pago": {
+        "mio": "Your move-in is confirmed. The owner still needs to record the rest of the payment.",
+        "suyo": "The move-in is confirmed. Record the rest of the payment when you receive it."
+      },
+      "completa": {
+        "mio": "Done: your move-in and payment are confirmed.",
+        "suyo": "Done: the move-in and payment are confirmed."
+      },
+      "devolver": {
+        "mio": "The booking was cancelled. The owner still needs to refund you.",
+        "suyo": "The booking was cancelled. Refund the money and record it here."
+      }
+    }
   },
   "asistente": {
     "boton": "Assistant",

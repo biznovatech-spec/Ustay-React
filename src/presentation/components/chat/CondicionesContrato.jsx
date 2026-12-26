@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { regionActiva } from '@/i18n';
+import { diaCompleto } from '@/shared/busqueda';
 import { proponerCondiciones, responderCondiciones } from '@/infrastructure/services/chat.service';
 
 import AcuerdoConfirmado from './AcuerdoConfirmado';
@@ -70,7 +71,8 @@ export default function CondicionesContrato({ borrador, actualizar, recargar, ca
           <p role="status" className="font-semibold">
             {t('contrato.version', { version })} · {t('contrato.estado.' + propuesta.estado)}
           </p>
-          <p>{t('contrato.inicio')} {propuesta.inicio} · {t('contrato.fin')} {propuesta.fin}</p>
+          <p>{t('contrato.inicio')}: {diaCompleto(propuesta.inicio, regionActiva())}</p>
+          <p>{t('contrato.fin')}: {diaCompleto(propuesta.fin, regionActiva())}</p>
           <p>{t('contrato.deposito')} {new Intl.NumberFormat(regionActiva(), {
             style: 'currency', currency: moneda,
           }).format(propuesta.deposito)}</p>

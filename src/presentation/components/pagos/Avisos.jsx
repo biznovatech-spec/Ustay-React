@@ -62,7 +62,7 @@ function Bandeja({ datos, cerrar, cargar, fallo }) {
         <span>
           <span className="block font-semibold">{t('avisos.'+a.tipo)}</span>
           <span className="block text-sm">{a.detalle}</span>
-          <time dateTime={a.creado_en} className="text-xs text-stone-600">{new Date(a.creado_en).toLocaleString(regionActiva(),{dateStyle:'medium',timeStyle:'short'})}</time>
+          <time dateTime={a.creado_en} className="text-xs text-stone-600">{new Date(a.creado_en).toLocaleString(regionActiva(),{dateStyle:'medium',timeStyle:'short',timeZone:'America/Lima'})}</time>
         </span>
       </button></li>)}</ul>
   </dialog>, document.body);
