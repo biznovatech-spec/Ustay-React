@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import BotonMensajes from '@/presentation/components/chat/BotonMensajes';
 import ChatWidget from '@/presentation/components/chat/ChatWidget';
 import { ChatProvider, useChat } from '@/presentation/contexts/ChatContext';
 import * as chat from '@/infrastructure/services/chat.service';
@@ -32,7 +33,7 @@ function Disparador() {
   return <button type="button" onClick={() => escribirSobreCuarto(7)}>escribir</button>;
 }
 
-const pintar = () => render(<MemoryRouter><ChatProvider><ChatWidget /></ChatProvider></MemoryRouter>);
+const pintar = () => render(<MemoryRouter><ChatProvider>{sesion.isAuthenticated && <BotonMensajes />}<ChatWidget /></ChatProvider></MemoryRouter>);
 
 beforeEach(() => {
   sesion = { isAuthenticated: true, usuarioId: 5 };
@@ -127,11 +128,21 @@ describe('la ventanita de mensajes', () => {
     expect(await screen.findByText('Gracias')).toBeInTheDocument();
   });
 
+  it('si el mensaje no sale lo dice y conserva lo escrito', async () => {
+    chat.enviarMensaje.mockRejectedValue(new Error('Esta conversación no es tuya'));
+    pintar();
+    await userEvent.click(await screen.findByRole('button', { name: /Mensajes/ }));
+    await userEvent.click(await screen.findByText('Lucia Ramos'));
+    await userEvent.type(await screen.findByLabelText('Escribe tu mensaje'), 'Gracias{Enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esta conversación no es tuya');
+    expect(screen.getByLabelText('Escribe tu mensaje')).toHaveValue('Gracias');
+  });
+
   it('sin conversaciones lo dice en vez de dejar un hueco', async () => {
     chat.fetchConversaciones.mockResolvedValue({ conversaciones: [] });
     pintar();
     await userEvent.click(await screen.findByRole('button', { name: /Mensajes/ }));
-    expect(await screen.findByText(/Todavía no has escrito a nadie/)).toBeInTheDocument();
+    expect(await screen.findByText(/Todavía no tienes conversaciones/)).toBeInTheDocument();
   });
 
   it('avisa cuando se cae la conexion', async () => {
@@ -237,7 +248,7 @@ describe('reservar el cuarto desde el chat', () => {
     pintar();
     await abrirHilo(usuario);
     expect(screen.queryByRole('button', { name: 'Reservar cuarto' })).not.toBeInTheDocument();
-    expect(screen.getByText(/ya no esta disponible/i)).toBeInTheDocument();
+    expect(screen.getByText(/ya no está disponible/i)).toBeInTheDocument();
   });
 
   it('pedida una vez, no se vuelve a ofrecer', async () => {
@@ -261,6 +272,24 @@ describe('reservar el cuarto desde el chat', () => {
     expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
   });
 
+  it('permite retirar una solicitud propia y volver a solicitar el cuarto', async () => {
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, reserva_estado: 'Pendiente' }] });
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, TARJETA] });
+    chat.retirarSolicitud.mockImplementation(async () => {
+      chat.fetchConversaciones.mockResolvedValue({ conversaciones: [CONVERSACION] });
+      return { reserva: { reserva_id: 8, estado: 'Cancelada' } };
+    });
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+
+    await usuario.click(screen.getByRole('button', { name: 'Retirar solicitud' }));
+    expect(chat.retirarSolicitud).toHaveBeenCalledWith(8);
+    expect(await screen.findByText('La solicitud o reserva fue cancelada.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Reservar cuarto' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retirar solicitud' })).not.toBeInTheDocument();
+  });
+
   it('el dueno acepta desde la tarjeta y el cuarto queda reservado', async () => {
     sesion = { isAuthenticated: true, usuarioId: 2 };
     chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, soy_dueno: true, reserva_estado: 'Pendiente' }] });
@@ -272,10 +301,162 @@ describe('reservar el cuarto desde el chat', () => {
     await usuario.click(await screen.findByRole('button', { name: /Lucia Ramos/ }));
     await screen.findByText('Solicitud de reserva');
 
+    expect(screen.queryByRole('button', { name: 'Retirar solicitud' })).not.toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Aceptar' }));
     await waitFor(() => expect(chat.responderReserva).toHaveBeenCalledWith(8, true));
-    await waitFor(() => expect(screen.getByText(/salio del catalogo/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/salió del catálogo/i)).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
+  });
+
+  it.each([5, 2])('la parte %s puede revisar el borrador de la reserva aceptada', async (usuarioId) => {
+    sesion = { isAuthenticated: true, usuarioId };
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, { ...TARJETA, reserva_estado: 'Aceptada' }] });
+    chat.abrirBorradorContrato.mockResolvedValue({
+      borrador: {
+        reserva_id: 8,
+        datos: { estudiante: 'Diego Prueba', partner: 'Lucía Prueba', cuarto: 'Suite de prueba',
+          precio: 700, moneda: 'PEN', periodo: 'Mensual', aceptada_en: '2026-12-15T16:00:00Z' },
+      },
+    });
+    const usuario = userEvent.setup();
+    pintar();
+    await abrirHilo(usuario);
+
+    await usuario.click(screen.getByRole('button', { name: 'Ver borrador de contrato' }));
+    expect(chat.abrirBorradorContrato).toHaveBeenCalledWith(8);
+    expect(await screen.findByText('Diego Prueba')).toBeVisible();
+    expect(screen.getByText('Lucía Prueba')).toBeVisible();
+    await usuario.click(screen.getByRole('button', { name: 'Ocultar borrador' }));
+    expect(screen.getByText('Diego Prueba')).not.toBeVisible();
+  });
+
+  const PROPUESTA = {
+    version: 1, inicio: '2027-02-01', fin: '2027-08-01',
+    deposito: '500.00', condiciones: 'Incluye agua e internet.', estado: 'pendiente', comentario: null,
+  };
+
+  async function abrirCondiciones(usuario, rol, propuesta) {
+    sesion = { isAuthenticated: true, usuarioId: rol === 'partner' ? 2 : 5 };
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, { ...TARJETA, reserva_estado: 'Aceptada' }] });
+    chat.abrirBorradorContrato.mockResolvedValue({
+      borrador: { reserva_id: 8, rol, propuesta, datos: { moneda: 'PEN' } },
+    });
+    pintar();
+    await abrirHilo(usuario);
+    await usuario.click(screen.getByRole('button', { name: 'Ver borrador de contrato' }));
+  }
+
+  it('envía fechas, depósito y condiciones como partner', async () => {
+    const usuario = userEvent.setup();
+    chat.proponerCondiciones.mockResolvedValue({ propuesta: PROPUESTA });
+    await abrirCondiciones(usuario, 'partner', null);
+    await usuario.type(await screen.findByLabelText('Inicio'), PROPUESTA.inicio);
+    await usuario.type(screen.getByLabelText('Fin'), PROPUESTA.fin);
+    const deposito = screen.getByLabelText(/Depósito/);
+    await usuario.clear(deposito);
+    await usuario.type(deposito, '500');
+    await usuario.type(screen.getByLabelText('Condiciones del alquiler'), PROPUESTA.condiciones);
+    await usuario.click(screen.getByRole('button', { name: 'Enviar propuesta' }));
+    expect(chat.proponerCondiciones).toHaveBeenCalledWith(8, {
+      version: 0, inicio: PROPUESTA.inicio, fin: PROPUESTA.fin,
+      deposito: '500', condiciones: PROPUESTA.condiciones,
+    });
+    expect(await screen.findByText(/Versión 1/)).toBeVisible();
+  });
+
+  it.each([
+    ['Pedir cambios', 'pedir_cambios', 'Cambiar la fecha de inicio.', 'cambios_solicitados'],
+    ['Confirmar esta versión', 'confirmar', '', 'confirmada'],
+  ])('permite al estudiante %s sobre la versión visible', async (boton, accion, comentario, estado) => {
+    const usuario = userEvent.setup();
+    chat.responderCondiciones.mockResolvedValue({ propuesta: { ...PROPUESTA, estado, comentario } });
+    await abrirCondiciones(usuario, 'estudiante', PROPUESTA);
+    await screen.findByText(PROPUESTA.condiciones);
+    if (comentario) await usuario.type(screen.getByLabelText('¿Qué debe cambiar?'), comentario);
+    await usuario.click(screen.getByRole('button', { name: boton }));
+    expect(chat.responderCondiciones).toHaveBeenCalledWith(8, { version: 1, accion, comentario });
+    await waitFor(() => expect(screen.queryByRole('button', { name: boton })).not.toBeInTheDocument());
+  });
+
+  it('permite consultar y descargar un acuerdo confirmado después de liberar el cuarto', async () => {
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [
+      ...MENSAJES, { ...TARJETA, reserva_estado: 'Cancelada', contrato_confirmado: true },
+    ] });
+    chat.consultarAcuerdo.mockResolvedValue({ acuerdo: {
+      reserva_id: 8, version: 2, estado_reserva: 'Cancelada',
+      datos: { partner: 'Lucía Prueba', estudiante: 'Diego Prueba', moneda: 'PEN' },
+      propuesta_en: '2026-12-23T10:00:00Z', confirmada_en: '2026-12-24T10:00:00Z',
+      deposito: '100.00', inicio: '2027-02-01', fin: '2027-08-01', condiciones: 'Incluye internet.',
+    } });
+    chat.descargarAcuerdo.mockResolvedValue(new Blob(['Constancia'], { type: 'text/plain' }));
+    const crearURL = vi.fn(() => 'blob:acuerdo-prueba');
+    const revocarURL = vi.fn();
+    const urlOriginal = URL;
+    class URLPrueba extends urlOriginal {}
+    URLPrueba.createObjectURL = crearURL;
+    URLPrueba.revokeObjectURL = revocarURL;
+    vi.stubGlobal('URL', URLPrueba);
+    const abrirArchivo = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function abrir() {
+      expect(this.download).toBe('viveaca-reserva-8-v2.txt');
+    });
+    try {
+      const usuario = userEvent.setup();
+      pintar();
+      await abrirHilo(usuario);
+      await usuario.click(screen.getByRole('button', { name: 'Consultar versión confirmada' }));
+      expect(await screen.findByText('Lucía Prueba')).toBeVisible();
+      expect(screen.getByText('Diego Prueba')).toBeVisible();
+      expect(screen.getByText('Fecha de confirmación')).toBeVisible();
+      expect(screen.getByText('Consulta histórica de una reserva cancelada.')).toBeVisible();
+      await usuario.click(screen.getByRole('button', { name: 'Descargar constancia (.txt)' }));
+      expect(chat.descargarAcuerdo).toHaveBeenCalledWith(8);
+      await waitFor(() => expect(abrirArchivo).toHaveBeenCalledOnce());
+      await waitFor(() => expect(revocarURL).toHaveBeenCalledWith('blob:acuerdo-prueba'), { timeout: 2000 });
+    } finally {
+      abrirArchivo.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each([
+    [5, 'enviar_comprobante', 'Te toca a ti', /Paga y envía tu comprobante/, 'Pagar y enviar comprobante'],
+    [2, 'enviar_comprobante', 'Le toca al estudiante', /Falta que pague y envíe/, 'Ver tarifa y pago directo'],
+    [5, 'revisar_comprobante', 'Le toca al propietario', /Falta que el propietario lo revise/, 'Ver tarifa y pago directo'],
+    [2, 'revisar_comprobante', 'Te toca a ti', /Comprueba que el dinero llegó/, 'Revisar el comprobante'],
+  ])('a la persona %s, con el paso %s, le dice «%s»', async (usuarioId, paso, turno, texto, boton) => {
+    sesion = { isAuthenticated: true, usuarioId };
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, { ...TARJETA, reserva_directa: true, reserva_paso: paso }] });
+    pintar();
+    await abrirHilo(userEvent.setup());
+    expect(screen.getByText(turno)).toBeInTheDocument();
+    expect(screen.getByText(texto)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: boton })).toBeInTheDocument();
+  });
+
+  it('cuando la otra persona avanza, el paso cambia sin recargar', async () => {
+    const tarjeta = { ...TARJETA, reserva_directa: true, reserva_paso: 'enviar_comprobante' };
+    sesion = { isAuthenticated: true, usuarioId: 2 };
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, tarjeta] });
+    pintar();
+    await abrirHilo(userEvent.setup());
+    chat.fetchMensajes.mockResolvedValue({ mensajes: [...MENSAJES, { ...tarjeta, reserva_paso: 'revisar_comprobante' }] });
+    empujar('reserva', { reserva_id: 8, estado: 'Pendiente' });
+    expect(await screen.findByText('Te toca a ti')).toBeInTheDocument();
+  });
+
+  it('la lista dice qué falta y le habla a cada quien según su cuenta', async () => {
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [{ ...CONVERSACION, reserva_paso: 'responder_condiciones' }] });
+    pintar();
+    await userEvent.click(await screen.findByRole('button', { name: /Mensajes/ }));
+    expect(await screen.findByText('Te toca a ti · Revisar las condiciones')).toBeInTheDocument();
+  });
+
+  it('a un partner sin mensajes no le pide que reserve', async () => {
+    sesion = { isAuthenticated: true, usuarioId: 2, user: { rol_id: 2 } };
+    chat.fetchConversaciones.mockResolvedValue({ conversaciones: [] });
+    pintar();
+    await userEvent.click(await screen.findByRole('button', { name: /Mensajes/ }));
+    expect(await screen.findByText(/Cuando alguien te escriba por un cuarto/)).toBeInTheDocument();
   });
 
   it('la respuesta del dueno llega sin recargar', async () => {
@@ -287,6 +468,6 @@ describe('reservar el cuarto desde el chat', () => {
     await screen.findByText('Solicitud de reserva');
 
     empujar('reserva', { reserva_id: 8, estado: 'Aceptada' });
-    await waitFor(() => expect(screen.getByText(/ya no aparece en el catalogo/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/ya no aparece en el catálogo/i)).toBeInTheDocument());
   });
 });

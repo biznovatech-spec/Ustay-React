@@ -1,25 +1,18 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/presentation/contexts/AuthContext';
-import { FavoriteSection } from '@/presentation/sections/FavoriteSection';
+import Favorite from '@/presentation/components/favorite/Favorite';
 
 export default function FavoritePage() {
-  const { handleGoogleLogin, user } = useAuth();
+  const { handleGoogleLogin } = useAuth();
   const location = useLocation();
 
   useEffect(() => {
-    if (location.search.includes('token=')) {
+    if (/[?&](google|error)=/.test(location.search)) {
       handleGoogleLogin();
-      // Opcional: limpiar la URL para no mostrar el token
       window.history.replaceState(null, '', '/favorite');
     }
   }, [location.search, handleGoogleLogin]);
 
-  return (
-    <div className="min-h-screen flex flex-col">
-      <main className="flex-1">
-        <FavoriteSection user={user || null} />
-      </main>
-    </div>
-  );
+  return <Favorite />;
 }

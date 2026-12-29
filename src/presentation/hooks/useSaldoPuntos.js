@@ -29,9 +29,11 @@ export const useSaldoPuntos = () => {
   useEffect(() => {
     cargar();
     let vigente = true;
-    if (usuarioId) fetchRecargas(usuarioId, { pagina: 1, porPagina: 1 })
+    if (usuarioId) fetchRecargas(usuarioId, { pagina: 1, porPagina: 10 })
       .then(({ recargas }) => {
-        if (vigente) setUltimaRecarga(prev => prev || recargas[0]?.fecha_recarga || '');
+        // una recarga por confirmar todavia no es un deposito
+        const hecha = recargas.find((r) => !r.estado || r.estado === 'Acreditada');
+        if (vigente) setUltimaRecarga(prev => prev || hecha?.fecha_recarga || '');
       })
       .catch(() => {});
     return () => { vigente = false; };

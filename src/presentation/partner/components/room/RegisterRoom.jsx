@@ -15,6 +15,7 @@ import {
   DetalleServicios,
   Listo,
 } from './register-room/pasos';
+import { tp } from '@/i18n/panel';
 
 const etapas = ['Inicio', 'Anuncio', 'Fotos', 'Detalles', 'Precio', 'Condiciones', 'Servicios', 'Resumen'];
 const PASOS = etapas.length;
@@ -35,8 +36,8 @@ const RegisterRoom = ({ propiedadId, direccion, pisos, onClose }) => {
     1: {
       contenido: <Intro direccion={direccion} aceptado={aceptado} onAceptar={setAceptado} />,
       listo: aceptado,
-      textoSiguiente: 'Iniciar registro',
-      textoAtras: 'Volver',
+      textoSiguiente: tp('Iniciar registro'),
+      textoAtras: tp('Volver'),
     },
     2: {
       contenido: <TituloDescripcion datos={datos} onCambio={formulario.cambiar} />,
@@ -80,14 +81,14 @@ const RegisterRoom = ({ propiedadId, direccion, pisos, onClose }) => {
         </>
       ),
       listo: !formulario.registrando,
-      textoSiguiente: formulario.registrando ? 'Registrando...' : 'Finalizar registro',
+      textoSiguiente: formulario.registrando ? 'Registrando...' : tp('Finalizar registro'),
       alEnviar: formulario.registrar,
     },
   };
 
   return (
     <div className="px-3 py-6 sm:px-8">
-      <PanelRegistro titulo="Registro de cuarto" paso={paso} etapas={etapas} actual={pasos[paso]}
+      <PanelRegistro titulo={tp('Registro de cuarto')} paso={paso} etapas={etapas} actual={pasos[paso]}
         error={paso === PASOS && formulario.error} registrando={formulario.registrando} atras={atras} siguiente={siguiente}>
         <Listo titulo={datos.title} onVolver={onClose} />
       </PanelRegistro>

@@ -3,6 +3,7 @@ import { createRoom } from '@/infrastructure/services/room.service';
 import { subirImagen } from '@/infrastructure/cloudinary/upload';
 
 import { extrasCuarto } from '../../DatosFicha';
+import { tp } from '@/i18n/panel';
 
 const INICIAL = {
   title: '',
@@ -50,7 +51,7 @@ export const useRegistroCuarto = (propiedadId, onListo) => {
       for (const archivo of imagenes) {
         if (!subidas.current.has(archivo)) {
           const url = await subirImagen(archivo);
-          if (!url) throw new Error('No se recibió la URL de la foto');
+          if (!url) throw new Error(tp('No se recibió la URL de la foto'));
           subidas.current.set(archivo, url);
         }
         fotos.push(subidas.current.get(archivo));
@@ -82,7 +83,7 @@ export const useRegistroCuarto = (propiedadId, onListo) => {
 
       onListo();
     } catch (err) {
-      setError(err.message || 'No se pudo registrar el cuarto');
+      setError(err.message || tp('No se pudo registrar el cuarto'));
     } finally {
       setRegistrando(false);
     }

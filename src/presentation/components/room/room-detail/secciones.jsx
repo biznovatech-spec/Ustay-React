@@ -1,26 +1,33 @@
+import { useState } from 'react';
+import ReservaModal from './ReservaModal';
 import { simbolo } from '@/shared/moneda';
-import { enlaceWhatsApp } from '@/shared/contacto';
-import { useChat } from '@/presentation/contexts/ChatContext';
 import { useAuth } from '@/presentation/contexts/AuthContext';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FiArrowRight, FiMapPin, FiHeart, FiShare2, FiMaximize, FiLayers, FiHash, FiHome, FiMessageCircle, FiMail } from 'react-icons/fi';
-import { FaWhatsapp } from 'react-icons/fa';
+import { FiArrowRight, FiCheck, FiMapPin, FiShare2, FiMaximize, FiLayers, FiHash, FiCalendar } from 'react-icons/fi';
+import { ICONO_TIPO, IconoCasa } from '@/presentation/assets/icons/marca';
 import MapSelector from '@/presentation/partner/components/MapSelector';
 import { Avatar } from '@/presentation/components/common/Avatar';
+import BotonFavorito from '@/presentation/components/common/BotonFavorito';
+import { useHecho } from '@/presentation/hooks/useHecho';
 import { Rating } from '@/presentation/components/common/Rating';
 import { buscarServicio, normalizarServicio } from '@/shared/servicios';
 import { ROLES } from '@/shared/roles';
 import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
+import { DatosPropietario, Guardados } from './Confianza';
 
 export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
   const { t } = useTranslation();
   const favorito = t(esFavorito ? 'cuartos.enFavoritos' : 'cuartos.anadirFavoritos');
+  const [copiado, celebrar] = useHecho();
+  const compartir = async () => { if (await onCompartir()) celebrar(); };
   return <>
     <div className="room-tools">
       {cuarto.destacado && <span>{t('cuartos.destacado')}</span>}
-      <button type="button" onClick={onCompartir} aria-label={t('cuartos.compartir')} title={t('cuartos.compartir')}><FiShare2 /></button>
-      <button type="button" onClick={onFavorito} aria-label={favorito} title={favorito} aria-pressed={esFavorito}><FiHeart /></button>
+      <button type="button" onClick={compartir} aria-label={t('cuartos.compartir')} title={t('cuartos.compartir')}>
+        {copiado ? <span className="ui-hecho"><FiCheck /></span> : <FiShare2 />}
+      </button>
+      <BotonFavorito guardado={esFavorito} etiqueta={favorito} title={favorito} onAlternar={onFavorito} />
     </div>
     <div className="room-caption">
       <h1>{cuarto.nombre || [traducirTipo(cuarto.tipo_cuarto), cuarto.zona].filter(Boolean).join(' · ')}</h1>
@@ -31,7 +38,7 @@ export const Encabezado = ({ cuarto, esFavorito, onFavorito, onCompartir }) => {
 
 export function Precio({ cuarto }) {
   const { t } = useTranslation();
-  const { escribirSobreCuarto } = useChat();
+  const [reservando, abrirReserva] = useState(false);
   const { isAuthenticated, usuarioId, user } = useAuth();
   const esMio = usuarioId && cuarto.partner?.usuario_id === usuarioId;
   // un propietario no escribe a otro: el boton se queda a la vista, pero apagado
@@ -50,13 +57,13 @@ export function Precio({ cuarto }) {
       <div className="room-price-status">
         <span className={cuarto.disponibilidad ? 'available' : ''}>{t(cuarto.disponibilidad ? 'cuartos.disponible' : 'cuartos.noDisponible')}</span>
         <a href="#resenas">{cuarto.tiene_resenas !== false && Number(cuarto.valoracion) > 0
-          ? <Rating valor={cuarto.valoracion} /> : t('detalle.sinResenas')}</a>
+          ? <Rating valor={cuarto.valoracion} total={cuarto.resenas} /> : t('detalle.sinResenas')}</a>
       </div>
     </div>
     {visibles.length > 0 ? (
       <ul className="room-price-summary" aria-label={t('cuartos.servicios')}>
         {visibles.map(servicio => {
-          const Icono = buscarServicio(servicio)?.Icono ?? FiHome;
+          const Icono = buscarServicio(servicio)?.Icono ?? IconoCasa;
           return <li key={servicio}><Icono aria-hidden="true" />{traducirServicio(servicio)}</li>;
         })}
         {restantes > 0 && <li>
@@ -64,57 +71,54 @@ export function Precio({ cuarto }) {
         </li>}
       </ul>
     ) : cuarto.tipo_cuarto && <p className="room-price-summary">
-      <span><FiHome aria-hidden="true" />{traducirTipo(cuarto.tipo_cuarto)}</span>
+      <span><IconoCasa />{traducirTipo(cuarto.tipo_cuarto)}</span>
     </p>}
     {esMio
-      ? <a className="room-cta" href="#propietario">{t('detalle.propietario')} <FiArrowRight /></a>
+      ? <a data-variant="outline" className="ui-button room-cta" href="#propietario">{t('detalle.propietario')} <FiArrowRight /></a>
       : isAuthenticated
         ? <button
             type="button"
-            className="room-cta"
-            onClick={() => escribirSobreCuarto(cuarto.cuarto_id)}
-            disabled={soyPropietario}
+            className="ui-button room-cta"
+            onClick={() => abrirReserva(true)}
+            aria-haspopup="dialog" disabled={soyPropietario || !cuarto.disponibilidad}
             title={soyPropietario ? t('detalle.propietarioNoEscribe') : undefined}
           >
-            <FiMessageCircle />{t('detalle.contactarPropietario')}
+            <FiCalendar />{t('reservaModal.abrir')}
           </button>
-        : <Link className="room-cta" to="/home?acceder=1" state={{ volverA: window.location.pathname }}>
-            <FiMessageCircle />{t('detalle.contactarPropietario')}
+        : <Link className="ui-button room-cta" to="/home?acceder=1" state={{ volverA: window.location.pathname }}>
+            <FiCalendar />{t('reservaModal.abrir')}
           </Link>}
+    {reservando && <ReservaModal key={cuarto.cuarto_id} cuarto={cuarto} cerrar={() => abrirReserva(false)} />}
     {!esMio && isAuthenticated && soyPropietario &&
       <p className="room-cta-nota">{t('detalle.propietarioNoEscribe')}</p>}
+    <Guardados total={cuarto.guardados} />
   </div>;
 }
 
-export function Propietario({ partner }) {
+export function Propietario({ partner, propiedadId }) {
+  const location = useLocation();
   const { t } = useTranslation();
-  const whatsapp = enlaceWhatsApp(partner?.telefono);
   const nombre = [partner?.nombre, partner?.apellido].filter(Boolean).join(' ');
   return <aside className="room-host" id="propietario">
     <Avatar nombre={partner?.nombre || ''} apellido={partner?.apellido || ''} foto={partner?.foto} tamano="lg" />
     <p>{t('detalle.propietario')}</p>
     <h2>{nombre || t('cuartos.sinEspecificar')}</h2>
+    <DatosPropietario partner={partner} />
     {partner?.uuid && <Link className="room-link" to={'/partner/' + partner.uuid}>{t('detalle.perfil')} <FiArrowRight /></Link>}
-    <div className="room-social">
-      {partner?.instagram && <a href={partner.instagram} target="_blank" rel="noreferrer">Instagram</a>}
-      {partner?.facebook && <a href={partner.facebook} target="_blank" rel="noreferrer">Facebook</a>}
-    </div>
-    <div className="room-host-contacto">
-      {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp />WhatsApp</a>}
-      {partner?.correo_contacto && <a href={'mailto:' + partner.correo_contacto}><FiMail />{t('detalle.correo')}</a>}
-    </div>
+    {propiedadId ? <Link className="room-link" to={'/casa/' + propiedadId}
+      state={{ cuarto: location.pathname + location.search }}><IconoCasa />{t('cuartos.infoCasa')}</Link> :
     <Link className="room-link" to="#informacion-casa" replace
       onClick={event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         document.getElementById('informacion-casa')?.scrollIntoView({ block: 'start' });
-      }}><FiHome />{t('cuartos.infoCasa')}</Link>
+      }}><IconoCasa />{t('cuartos.infoCasa')}</Link>}
   </aside>;
 }
 
 export function Specs({ cuarto }) {
   const { t } = useTranslation();
   const valores = [
-    [FiHome, 'tipo', traducirTipo(cuarto.tipo_cuarto)],
+    [ICONO_TIPO[cuarto.tipo_cuarto] ?? IconoCasa, 'tipo', traducirTipo(cuarto.tipo_cuarto)],
     [FiMaximize, 'dimensiones', cuarto.dimensiones],
     [FiLayers, 'piso', cuarto.n_piso],
     [FiHash, 'numero', cuarto.n_cuarto],

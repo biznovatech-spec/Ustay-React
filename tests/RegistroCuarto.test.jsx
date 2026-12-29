@@ -32,11 +32,13 @@ it('registra un cuarto, conserva datos y reintenta sin repetir fotos', async () 
   await user.upload(campo('Seleccionar fotos'), fotos);
   await click('Quitar foto 1');
   await click();
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo de cuarto' }), '1');
+  await user.click(screen.getByRole('combobox', { name: 'Tipo de cuarto' }));
+  await user.click(screen.getByRole('option', { name: 'Simple' }));
   await user.type(campo('Dimensiones'), '12 m²');
   const piso = screen.getByRole('combobox', { name: 'Piso' });
-  expect(piso.options).toHaveLength(3);
-  await user.selectOptions(piso, '2');
+  await user.click(piso);
+  expect(screen.getAllByRole('option')).toHaveLength(3);
+  await user.click(screen.getByRole('option', { name: '2' }));
   await user.type(campo('Número de cuarto'), '201');
   await click();
   await user.type(campo('Precio en soles'), '-2');

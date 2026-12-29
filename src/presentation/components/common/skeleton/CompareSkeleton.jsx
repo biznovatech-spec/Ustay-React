@@ -4,7 +4,7 @@ import { Skeleton, SkeletonArea } from './Skeleton';
 const FILAS = 10;
 
 export const CompareSkeleton = ({ columnas = 2 }) => (
-  <SkeletonArea label="Cargando comparación">
+  <SkeletonArea>
     <div className="mx-auto max-w-6xl">
       <Skeleton className="mb-6 h-8 w-56" />
       <div className="overflow-hidden rounded-lg border border-gray-200">
@@ -18,7 +18,7 @@ export const CompareSkeleton = ({ columnas = 2 }) => (
                 {Array.from({ length: columnas }).map((_, c) => (
                   <td key={c} className="px-4 py-3">
                     {i === 0 ? (
-                      <Skeleton className="h-40 w-full rounded" />
+                      <Skeleton className="h-40 w-full rounded-lg" />
                     ) : (
                       <Skeleton className="h-4 w-3/4" />
                     )}

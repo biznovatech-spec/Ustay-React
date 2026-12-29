@@ -1,3 +1,4 @@
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { useCallback, useState } from 'react';
 import { FiAlertTriangle, FiCheckCircle, FiClock, FiFileText, FiPlus, FiSearch, FiShield, FiTrash2, FiUser, FiX } from 'react-icons/fi';
 import Alert from '@/presentation/components/common/Alert';
@@ -68,10 +69,10 @@ function Formulario({ cerrar, alGuardar }) {
       </div>
       {error && <p role="alert" className="ims-verifica-error">{error}</p>}
       <div className="ims-verifica-acciones">
-        <button type="submit" className="ims-filtrar" disabled={ocupado}>
+        <button type="submit" className="ui-button" disabled={ocupado}>
           {ocupado ? 'Enviando…' : 'Enviar consulta'}
         </button>
-        <button type="button" className="ims-editor-cancelar px-5" onClick={cerrar}>Cancelar</button>
+        <button type="button" data-variant="outline" className="ui-button" onClick={cerrar}>Cancelar</button>
       </div>
     </form>
   );
@@ -111,14 +112,13 @@ export default function SecurityContent() {
 
       <header className="ims-verifica-cabecera">
         <div>
-          <p><FiShield />Antecedentes del inquilino</p>
-          <h1>Mira con quién vas a firmar</h1>
+          <h1>Antecedentes del inquilino</h1>
           <p className="ims-verifica-bajada">
             Consulta los antecedentes de quien quiere alquilar tu cuarto antes de entregarle la llave.
           </p>
         </div>
         {!formulario && (
-          <button className="ims-filtrar ims-verifica-nueva" onClick={() => abrirFormulario(true)}>
+          <button className="ui-button ims-verifica-nueva" onClick={() => abrirFormulario(true)}>
             <FiPlus />Nueva consulta
           </button>
         )}
@@ -143,12 +143,12 @@ export default function SecurityContent() {
           <h2>Consultas realizadas</h2>
           <label>
             <span className="sr-only">Filtrar por estado</span>
-            <select value={estado} onChange={(evento) => { setEstado(evento.target.value); irAPagina(1); }}>
+            <SelectUI aria-label="Filtrar por estado" value={estado} onChange={(evento) => { setEstado(evento.target.value); irAPagina(1); }}>
               <option value="">Todos los estados</option>
               <option value="pendiente">En revisión</option>
               <option value="sin_hallazgos">Sin hallazgos</option>
               <option value="con_hallazgos">Con hallazgos</option>
-            </select>
+            </SelectUI>
           </label>
         </div>
 

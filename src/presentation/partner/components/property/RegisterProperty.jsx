@@ -6,6 +6,7 @@ import { subirImagenes } from '@/infrastructure/cloudinary/upload';
 import PanelRegistro from '../PanelRegistro';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { Intro, Direccion, Ubicacion, Imagenes, InformacionExtra, Listo } from './register-property/pasos';
+import { tp } from '@/i18n/panel';
 
 const etapas = ['Inicio', 'Dirección', 'Mapa', 'Fotos', 'Detalles'];
 const PASOS = etapas.length;
@@ -57,7 +58,7 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
       });
       setPaso(PASOS + 1);
     } catch (err) {
-      setError(err.message || 'Error al registrar la propiedad. Intenta de nuevo.');
+      setError(err.message || tp('Error al registrar la propiedad. Intenta de nuevo.'));
     } finally {
       setRegistrando(false);
     }
@@ -67,8 +68,8 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
     1: {
       contenido: <Intro aceptado={aceptado} onAceptar={setAceptado} />,
       listo: aceptado,
-      textoAtras: 'Volver',
-      textoSiguiente: 'Iniciar registro',
+      textoAtras: tp('Volver'),
+      textoSiguiente: tp('Iniciar registro'),
     },
     2: {
       contenido: <Direccion datos={datos} onCambio={cambiar} />,
@@ -91,13 +92,13 @@ const RegisterProperty = ({ onClose, hasProperties }) => {
     5: {
       contenido: <><InformacionExtra cantidad={imagenes.length} coords={coords} datos={datos} onCambio={cambiar} /><DatosFicha grupo="casa" datos={datos} cambiar={cambiar} /></>,
       listo: Boolean(datos.pisos) && !registrando,
-      textoSiguiente: registrando ? 'Registrando...' : 'Finalizar registro',
+      textoSiguiente: registrando ? 'Registrando...' : tp('Finalizar registro'),
       alEnviar: registrar,
     },
   };
 
   return (
-    <PanelRegistro titulo="Registro de propiedad" paso={paso} etapas={etapas} actual={pasos[paso]}
+    <PanelRegistro titulo={tp('Registro de propiedad')} paso={paso} etapas={etapas} actual={pasos[paso]}
       error={error} registrando={registrando} atras={atras} siguiente={siguiente}>
       <div className="px-5"><Listo nombre={user?.nombre} onVolver={onClose} /></div>
     </PanelRegistro>

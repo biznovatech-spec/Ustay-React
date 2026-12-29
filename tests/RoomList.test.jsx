@@ -14,6 +14,10 @@ vi.mock('@/presentation/contexts/FavoritesContext', () => ({
   useFavorites: () => ({ esFavorito: () => false, alternar: vi.fn() }),
 }));
 
+// quien mira el catalogo; la sede de su perfil se pide aparte
+const sesion = vi.hoisted(() => ({ user: null }));
+vi.mock('@/presentation/contexts/AuthContext', () => ({ useAuth: () => sesion }));
+
 const cuartos = [1, 2].map((id) => ({
   cuarto_id: id,
   nombre: `Cuarto ${id}`,

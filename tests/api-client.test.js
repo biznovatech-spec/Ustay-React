@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { api, obtenerToken } from '@/infrastructure/http/api-client';
+import { api, escucharSesionCaducada, obtenerToken } from '@/infrastructure/http/api-client';
 import { ApiError } from '@/infrastructure/http/api-error';
 
 const respuesta = (cuerpo, { ok = true, status = 200 } = {}) => ({
@@ -79,6 +79,45 @@ describe('api', () => {
     });
 
     await expect(api.get('/cuarto')).rejects.toMatchObject({ status: 502 });
+  });
+
+  test('un corte de red llega con un mensaje entendible y sin codigo', async () => {
+    global.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    await expect(api.get('/cuarto')).rejects.toMatchObject({ name: 'ApiError', status: 0, message: expect.stringContaining('conectar') });
+  });
+
+  test('un archivo viaja tal cual, con su propio tipo', async () => {
+    localStorage.setItem('token', 'abc');
+    const foto = new File(['x'], 'dni.png', { type: 'image/png' });
+    await api.post('/documentos/dni_frontal', foto, { auth: true });
+    const [, opciones] = global.fetch.mock.calls[0];
+    expect(opciones.body).toBe(foto);
+    expect(opciones.headers['Content-Type']).toBe('image/png');
+  });
+
+  test('solo una sesion invalida del token actual cierra la sesion', async () => {
+    const cerrar = vi.fn();
+    const dejar = escucharSesionCaducada(cerrar);
+    localStorage.setItem('token', 'abc');
+    const rechazo = (status, cuerpo) => global.fetch.mockResolvedValueOnce(respuesta(cuerpo, { ok: false, status }));
+
+    rechazo(403, { message: 'Acceso denegado' });
+    await api.get('/x', { auth: true }).catch(() => {});
+    rechazo(401, { message: 'Contraseña incorrecta' });
+    await api.get('/x', { auth: true }).catch(() => {});
+    expect(cerrar).not.toHaveBeenCalled();
+
+    // el token cambio mientras la peticion viajaba
+    rechazo(401, { codigo: 'sesion_invalida' });
+    const vieja = api.get('/x', { auth: true }).catch(() => {});
+    localStorage.setItem('token', 'nuevo');
+    await vieja;
+    expect(cerrar).not.toHaveBeenCalled();
+
+    rechazo(401, { codigo: 'sesion_invalida' });
+    await api.get('/x', { auth: true }).catch(() => {});
+    expect(cerrar).toHaveBeenCalledOnce();
+    dejar();
   });
 
   test('obtenerToken lee el token guardado', () => {

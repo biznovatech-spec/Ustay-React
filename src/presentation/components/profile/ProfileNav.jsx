@@ -1,18 +1,14 @@
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CiLocationArrow1 } from 'react-icons/ci';
-import { FaRegUser } from 'react-icons/fa';
-import { GoShieldCheck } from 'react-icons/go';
-import { IoIosHelpCircleOutline, IoIosNotificationsOutline } from 'react-icons/io';
-import { TbWorld } from 'react-icons/tb';
+import { FiBell, FiGlobe, FiHelpCircle, FiSend, FiShield, FiUser } from 'react-icons/fi';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { ROLES } from '@/shared/roles';
 
 const CUENTA = [
-  { icono: FaRegUser, clave: 'informacion', to: 'information' },
-  { icono: GoShieldCheck, clave: 'seguridad', to: 'security' },
-  { icono: IoIosNotificationsOutline, clave: 'notificaciones', to: 'notifications' },
-  { icono: TbWorld, clave: 'idioma', to: 'language' },
+  { icono: FiUser, clave: 'informacion', to: 'information' },
+  { icono: FiShield, clave: 'seguridad', to: 'security' },
+  { icono: FiBell, clave: 'notificaciones', to: 'notifications' },
+  { icono: FiGlobe, clave: 'idioma', to: 'language' },
 ];
 
 // el estilo vive en profile.css: aqui solo se marca cual esta abierto
@@ -35,11 +31,11 @@ export default function ProfileNav() {
   // quien ya publica o quien revisa no necesita pedirlo
   const ayuda = [
     rol === ROLES.USUARIO && {
-        icono: CiLocationArrow1,
+        icono: FiSend,
         clave: 'solicitarPartner',
         to: 'request-partner',
       },
-    { icono: IoIosHelpCircleOutline, clave: 'ayuda', to: 'help-center' },
+    { icono: FiHelpCircle, clave: 'ayuda', to: 'help-center' },
   ].filter(Boolean);
 
   return (

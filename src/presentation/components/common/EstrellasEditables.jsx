@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaStar } from 'react-icons/fa';
+import { FiStar } from 'react-icons/fi';
 
 const NOTAS = [1, 2, 3, 4, 5];
 
@@ -22,7 +22,7 @@ export const EstrellasEditables = ({ valor = 0, onCambio }) => {
           aria-pressed={valor === nota}
           className="transition-transform hover:scale-110"
         >
-          <FaStar className={nota <= marcadas ? 'text-primary' : 'text-gray-300'} />
+          <FiStar fill="currentColor" className={nota <= marcadas ? 'text-primary' : 'text-gray-300'} />
         </button>
       ))}
     </div>

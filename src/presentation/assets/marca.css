@@ -1,0 +1,58 @@
+/* La marca de Viveaca en un solo sitio: colores, letra, esquinas.
+   Las demas hojas solo escriben sombras y velos transparentes. La guia: docs/diseno-viveaca.md */
+:root {
+  /* el degradado de la marca: va en la accion principal, con letra tinta */
+  --marca: linear-gradient(115deg, #f86b24 0%, #ff9522 58%, #ffbd35 100%);
+  --naranja: #f86b24;
+  --ambar: #ff9522;
+  --miel: #ffbd35;
+
+  /* textos y lineas */
+  --tinta: #1d1a17;
+  --carbon: #3a3530;
+  --suave: #655e57;
+  --tenue: #7a7168;
+  --borde: #cdc4b9;
+  --linea: #e6e0d8;
+
+  /* fondos */
+  --papel: #fbf9f6;
+  --arena: #f4efe8;
+
+  /* enlaces, foco y estados */
+  --teja: #b83a08;
+  --teja-oscura: #8a2c06;
+  --melocoton: #fdeee3;
+  --verde: #1f6b45;
+  --verde-claro: #e6f2ea;
+  --rojo: #9c2f22;
+  --rojo-claro: #fdeeec;
+  --rojo-oscuro: #7d2319;
+
+  /* esquinas: controles, piezas interiores y tarjetas */
+  --r1: 8px;
+  --r2: 14px;
+  --r3: 24px;
+
+  /* seis tamaños de letra */
+  --t-nota: 13px;
+  --t-texto: 15px;
+  --t-lectura: 18px;
+  --t-subtitulo: 22px;
+  --t-titulo: clamp(28px, 2.6vw, 42px);
+  --t-portada: clamp(34px, 4.6vw, 76px);
+
+  /* cambian con la hora del dia: surface-light.js */
+  --page-bg: var(--papel);
+  --surface-bg: white;
+  --panel-bg: var(--arena);
+  --band-bg: #efe8de;
+}
+
+/* con menos de 16px el iPhone acerca la pagina al tocar un campo */
+@media (pointer: coarse) {
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) { font-size: 16px !important; }
+}
+
+/* react-icons/fi viene un punto mas grueso que los iconos propios */
+svg[stroke="currentColor"][stroke-width="2"] { stroke-width: 1.75; }

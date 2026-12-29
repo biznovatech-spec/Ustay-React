@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { ventanaDePaginas, rangoVisible } from '@/shared/paginas';
 
 const BOTON = 'min-w-9 h-9 px-2 rounded-lg text-sm transition-colors';
@@ -12,7 +12,7 @@ const Flecha = ({ hacia, onClick, deshabilitada, etiqueta }) => (
     aria-label={etiqueta}
     className={`${BOTON} flex items-center justify-center text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent`}
   >
-    {hacia === 'atras' ? <FaChevronLeft size={12} /> : <FaChevronRight size={12} />}
+    {hacia === 'atras' ? <FiChevronLeft size={12} /> : <FiChevronRight size={12} />}
   </button>
 );
 
@@ -33,7 +33,7 @@ export const Paginator = ({ paginacion, onPageChange, mostrarTotal = true }) => 
   const { desde, hasta } = rangoVisible(paginacion);
 
   return (
-    <nav className="flex flex-wrap items-center justify-center gap-3 mt-8" aria-label="Paginación">
+    <nav className="flex flex-wrap items-center justify-center gap-3 mt-8" aria-label={t('comun.paginacion')}>
       {mostrarTotal && (
         <span className="text-sm text-gray-500">
           {t('comun.rango', { desde, hasta, total })}

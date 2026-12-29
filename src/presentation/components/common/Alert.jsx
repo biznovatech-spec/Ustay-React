@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdCheckCircle, MdClose, MdErrorOutline, MdWarningAmber } from 'react-icons/md';
+import { FiAlertCircle, FiAlertTriangle, FiCheckCircle, FiX } from 'react-icons/fi';
 import { CAPAS } from '@/shared/capas';
 
 const SEGUNDOS = 4000;
 
 const ESTILOS = {
-  success: { fondo: 'bg-secondary', Icono: MdCheckCircle },
-  warning: { fondo: 'bg-amber-500', Icono: MdWarningAmber },
-  error: { fondo: 'bg-red-600', Icono: MdErrorOutline },
+  success: { fondo: 'bg-secondary', Icono: FiCheckCircle },
+  warning: { fondo: 'bg-amber-500', Icono: FiAlertTriangle },
+  error: { fondo: 'bg-red-600', Icono: FiAlertCircle },
 };
 
 // aviso flotante: aparece bajo la cabecera, por delante de todo, y se va solo
@@ -34,9 +34,9 @@ const Alert = ({ message, onClose, type = 'success' }) => {
         type="button"
         onClick={onClose}
         aria-label={t('comun.cerrarAviso')}
-        className="-mr-1 shrink-0 rounded p-0.5 text-white/80 hover:bg-white/15 hover:text-white"
+        className="-mr-1 shrink-0 rounded-lg p-0.5 text-white/80 hover:bg-white/15 hover:text-white"
       >
-        <MdClose />
+        <FiX />
       </button>
     </div>
   );

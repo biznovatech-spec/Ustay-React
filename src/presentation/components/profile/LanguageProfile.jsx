@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { MdCheck } from 'react-icons/md';
+import { FiCheck } from 'react-icons/fi';
 import { IDIOMAS, cambiarIdioma } from '@/i18n';
 import { SettingCard } from './piezas';
 
@@ -12,7 +12,7 @@ export default function LanguageProfile() {
       <SettingCard titulo={t('idioma.titulo')} descripcion={t('idioma.nota')}>
         <div className="space-y-2">
           {IDIOMAS.map(({ codigo }) => {
-            const elegido = i18n.language === codigo;
+            const elegido = i18n.resolvedLanguage === codigo;
 
             return (
               <button
@@ -28,7 +28,7 @@ export default function LanguageProfile() {
                     {t(`idioma.${codigo}Detalle`)}
                   </small>
                 </span>
-                {elegido && <MdCheck />}
+                {elegido && <FiCheck />}
               </button>
             );
           })}

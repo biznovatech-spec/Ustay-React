@@ -1,8 +1,9 @@
 import { api, obtenerToken } from '@/infrastructure/http';
 import { API_URL } from '@/infrastructure/config/api.config';
 
-export const abrirConversacion = (cuartoId) =>
-  api.post('/chat/conversaciones', { cuarto_id: cuartoId }, { auth: true });
+// la oferta, si la hay, solo dice de donde viene el contacto
+export const abrirConversacion = (cuartoId, ofertaId) =>
+  api.post('/chat/conversaciones', { cuarto_id: cuartoId, oferta_id: ofertaId }, { auth: true });
 
 export const fetchConversaciones = () => api.get('/chat/conversaciones', { auth: true });
 
@@ -15,11 +16,17 @@ export const marcarLeidos = (id) => api.post('/chat/conversaciones/' + id + '/le
 
 export const fetchSinLeer = () => api.get('/chat/sin-leer', { auth: true });
 
-export const pedirReserva = (conversacionId) =>
-  api.post('/chat/conversaciones/' + conversacionId + '/reserva', {}, { auth: true });
+export const pedirReserva = (conversacionId, pagoDirecto) =>
+  api.post('/chat/conversaciones/' + conversacionId + '/reserva',
+    pagoDirecto ? { pago_directo: pagoDirecto } : {}, { auth: true });
 
-export const responderReserva = (reservaId, acepta) =>
-  api.post('/chat/reservas/' + reservaId + '/respuesta', { acepta }, { auth: true });
+export const responderReserva = (reservaId, acepta, efectivo, comprobanteId) =>
+  api.post('/chat/reservas/' + reservaId + '/respuesta', {
+    acepta, ...(comprobanteId !== undefined ? { comprobante_id: comprobanteId } : {}),
+    ...(efectivo !== undefined ? { efectivo } : {}) }, { auth: true });
+
+export const retirarSolicitud = (reservaId) =>
+  api.post('/chat/reservas/' + reservaId + '/retirar', {}, { auth: true });
 
 export const liberarReserva = (reservaId) =>
   api.post('/chat/reservas/' + reservaId + '/liberar', {}, { auth: true });
@@ -81,3 +88,20 @@ export const escucharChat = (alLlegar, alCambiarEstado) => {
   leer();
   return () => { vivo = false; control.abort(); };
 };
+
+export const abrirBorradorContrato = (reservaId) =>
+  api.post('/chat/reservas/' + reservaId + '/contrato', {}, { auth: true });
+
+export const proponerCondiciones = (reservaId, propuesta) =>
+  api.post('/chat/reservas/' + reservaId + '/contrato/propuestas', propuesta, { auth: true });
+
+export const responderCondiciones = (reservaId, respuesta) =>
+  api.post('/chat/reservas/' + reservaId + '/contrato/respuesta', respuesta, { auth: true });
+
+const rutaAcuerdo = (reservaId) => '/chat/reservas/' + reservaId + '/contrato/confirmado';
+
+export const consultarAcuerdo = (reservaId) =>
+  api.get(rutaAcuerdo(reservaId), { auth: true });
+
+export const descargarAcuerdo = (reservaId) =>
+  api.get(rutaAcuerdo(reservaId) + '/descarga', { auth: true, como: 'blob' });

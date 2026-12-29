@@ -1,25 +1,29 @@
 import { muestraDe } from '@/shared/fotos';
 import { SERVICIOS } from '@/shared/servicios';
+import { Skeleton, SkeletonArea } from '@/presentation/components/common/skeleton';
 import { ChoiceField } from '@/presentation/components/common/ChoiceField';
-import { useState, useRef, useEffect } from 'react';
-import { FiSearch, FiChevronLeft, FiChevronRight, FiX, FiCheck } from 'react-icons/fi';
-import { PiSquaresFour, PiBed, PiUsers, PiBuildings, PiHouse, PiArmchair } from 'react-icons/pi';
+import { useState, useRef, useEffect, lazy, Suspense } from 'react';
+import { ICONO_TIPO, IconoCasa, IconoComparar, IconoTodos } from '@/presentation/assets/icons/marca';
+import {
+  FiCheck, FiChevronLeft, FiChevronRight, FiGrid, FiMapPin, FiMenu, FiSearch, FiSliders, FiX,
+} from 'react-icons/fi';
+const MapaCatalogo=lazy(()=>import('@/presentation/components/geo/MapaCatalogo'));
 import { traducirTipo, traducirPeriodo, traducirServicio } from '@/shared/catalogo';
 import './explore.css';
 import { useTranslation } from 'react-i18next';
-import { MdCompare, MdOutlineGridView, MdOutlineMenu, MdTune } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { RoomCard } from './RoomCard';
 import { RoomFilters } from './RoomFilters/RoomFilters';
 import { ORDENES, useListadoCuartos } from './room-list/useListadoCuartos';
 import { Paginator } from '@/presentation/components/common/Paginator';
+import { useSedePreferida } from '@/presentation/hooks/useSedePreferida';
 import { CAPAS } from '@/shared/capas';
 
 const POR_PAGINA = 24;
 
 const VISTAS = [
-  { clave: 'reja', Icono: MdOutlineGridView },
-  { clave: 'fila', Icono: MdOutlineMenu },
+  { clave: 'reja', Icono: FiGrid },
+  { clave: 'fila', Icono: FiMenu },
 ];
 
 const RoomList = () => {
@@ -40,6 +44,8 @@ const RoomList = () => {
     opciones,
   } = useListadoCuartos(POR_PAGINA);
 
+  const preferida = useSedePreferida();
+  const donde = { sedeId: filtros.sedeId, universidadId: filtros.universidadId, preferida };
   const [vista, setVista] = useState('reja');
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const resultados = useRef(null);
@@ -62,7 +68,7 @@ const RoomList = () => {
     if (seleccionados.length === 2) navigate(`/room/compare?ids=${seleccionados.join(',')}`);
   };
 
-  const filtrado = !!(texto.trim() || filtros.tipo || filtros.periodo || filtros.zonas.length ||
+  const filtrado = !!(filtros.universidadId || filtros.sedeId || filtros.distanciaMax || filtros.minutosMax || texto.trim() || filtros.tipo || filtros.periodo || filtros.zonas.length ||
     filtros.precio || filtros.valoraciones.length || filtros.servicios.length);
   const agrupar = !filtrado && !orden.orden && vista === 'reja';
   const grupos = agrupar ? Object.groupBy(cuartos, c => c.tipo_cuarto || '') : { '': cuartos };
@@ -71,7 +77,6 @@ const RoomList = () => {
   return (
     <div className="explore">
       <div className="explore-banner">
-        <span>{t('cabecera.cuartos')}</span>
         <h1>{t('explore.title')}</h1>
         <form role="search" onSubmit={e => {
           e.preventDefault();
@@ -109,7 +114,7 @@ const RoomList = () => {
       <div ref={resultados} tabIndex={-1} className="explore-tools">
         <div className="explore-types">
           {['', ...(opciones?.tipos || [])].map(tipo => {
-            const Icon = iconos[tipo] || PiHouse;
+            const Icon = iconos[tipo] || IconoCasa;
             return <button key={tipo} aria-pressed={filtros.tipo === tipo}
               onClick={() => aplicarFiltros({ ...filtros, tipo: filtros.tipo === tipo ? '' : tipo })}>
               <Icon aria-hidden />{tipo ? traducirTipo(tipo) : t('explore.all')}
@@ -117,15 +122,16 @@ const RoomList = () => {
           })}
         </div>
         <div className="explore-actions">
+          <button type="button" aria-pressed={vista==='mapa'} aria-label={t('geo.mapa')} onClick={()=>setVista('mapa')}><FiMapPin/></button>
           {VISTAS.map(({ clave, Icono }) => <button key={clave} onClick={() => setVista(clave)}
             aria-pressed={vista === clave} aria-label={t('cuartos.vista.' + clave)}><Icono /></button>)}
           <button onClick={comparar} disabled={modoComparar && seleccionados.length !== 2}>
-            <MdCompare />{t('cuartos.comparar')} {modoComparar && seleccionados.length + '/2'}
+            <IconoComparar />{t('cuartos.comparar')} {modoComparar && seleccionados.length + '/2'}
           </button>
           {modoComparar && <button aria-label={t('comun.cancelar')} onClick={() => setModoComparar(false)}><FiX /></button>}
           <button className="explore-toggle" aria-expanded={filtrosAbiertos}
             aria-controls={filtrosAbiertos ? 'explore-filter-panel' : undefined} onClick={() => setFiltrosAbiertos(!filtrosAbiertos)}>
-            <MdTune />{t('cuartos.filtrar')}
+            <FiSliders />{t('cuartos.filtrar')}
           </button>
         </div>
       </div>
@@ -160,10 +166,10 @@ const RoomList = () => {
 
       <div aria-busy={cargando}>
         {error ? <p role="alert">{t('cuartos.error')} <button onClick={recargar}>{t('explore.retry')}</button></p>
-          : cargando ? <div className="explore-grid" aria-label={t('comun.cargando')}>
-            {[1,2,3,4].map(n => <div key={n} className="aspect-square rounded-xl bg-stone-100 motion-safe:animate-pulse" />)}
-          </div> : !cuartos.length ? <p role="status">{t('cuartos.vacio')}</p> :
-          Object.entries(grupos).map(([tipo, items]) => (
+          : cargando ? <SkeletonArea label={t('comun.cargando')}><div className="explore-grid">
+            {[1,2,3,4].map(n => <Skeleton key={n} className="aspect-[4/5] w-full !rounded-xl" />)}
+          </div></SkeletonArea> : !cuartos.length ? <p role="status">{t('cuartos.vacio')}</p> :
+          vista==='mapa' ? <Suspense fallback={<SkeletonArea label={t('geo.cargando')}><Skeleton className="h-[60vh] w-full" /></SkeletonArea>}><MapaCatalogo cuartos={cuartos}/></Suspense> : Object.entries(grupos).map(([tipo, items]) => (
             <Collection key={tipo} rail={agrupar} lista={vista === 'fila'}
               title={tipo ? t('explore.' + tipo, { defaultValue: traducirTipo(tipo) }) : t('explore.results')}>
               {items.map((cuarto, i) => (
@@ -174,7 +180,7 @@ const RoomList = () => {
                     className={`absolute top-3 right-3 ${CAPAS.tarjeta} h-6 w-6 accent-primary`}
                     disabled={!seleccionados.includes(cuarto.cuarto_id) && seleccionados.length === 2} />}
                   <RoomCard cuarto={cuarto} variante={vista === 'fila' ? 'fila' : 'explorar'}
-                    muestra={muestraDe(cuarto.cuarto_id || i)} />
+                    muestra={muestraDe(cuarto.cuarto_id || i)} donde={donde} />
                 </div>
               ))}
             </Collection>
@@ -185,7 +191,7 @@ const RoomList = () => {
   );
 };
 
-const iconos = { '': PiSquaresFour, Simple: PiBed, Compartido: PiUsers, Suite: PiArmchair, Minidepartamento: PiBuildings };
+const iconos = { '': IconoTodos, ...ICONO_TIPO };
 
 function Collection({ rail, lista, title, children }) {
   const { t } = useTranslation();
@@ -202,7 +208,7 @@ function Collection({ rail, lista, title, children }) {
     return () => { observer?.disconnect(); el.removeEventListener('scroll', update); };
   }, [rail, children.length]);
   const move = dir => track.current.scrollBy({ left: dir * track.current.clientWidth });
-  return <section className="explore-collection" aria-label={title}>
+  return <section className="explore-collection entra" aria-label={title}>
     <div className="explore-heading">
       <h2>{title}</h2>
       {rail && !(limits.start && limits.end) && <>

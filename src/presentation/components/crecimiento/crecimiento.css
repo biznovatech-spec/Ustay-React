@@ -1,0 +1,62 @@
+/* usa las tablas y superficies del panel; aqui solo va lo propio de esta pantalla */
+.crecimiento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; color: var(--tinta); }
+.crecimiento-filtros { display: grid; align-items: end; gap: 16px; padding: 20px; font-size: var(--t-texto); font-weight: 500; }
+.crecimiento-filtros > div { grid-auto-columns: minmax(0, 1fr); }
+.crecimiento :is(input, select) { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: var(--r1); background: white; font-size: var(--t-texto); font-weight: 400; }
+.crecimiento-fallo { grid-column: 1 / -1; color: var(--rojo); }
+@media (min-width: 700px) {
+  .crecimiento-filtros { grid-template-columns: 170px 170px minmax(0, 1fr) auto; }
+  .crecimiento-filtros > div { grid-auto-flow: column; }
+}
+@media (min-width: 700px) and (max-width: 1250px) {
+  .crecimiento-filtros { grid-template-columns: 1fr 1fr auto; }
+  .crecimiento-filtros > div { grid-row: 2; grid-column: 1 / -1; }
+}
+.crecimiento-rango { font-weight: 600; }
+
+.crecimiento-bloque { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 20px; }
+.crecimiento-bloque h2 { font-size: var(--t-subtitulo); font-weight: 600; letter-spacing: -.02em; }
+.crecimiento-intro { max-width: 75ch; margin-top: -8px; color: var(--suave); }
+.crecimiento-nota { max-width: 90ch; color: var(--suave); font-size: var(--t-texto); }
+.crecimiento-aviso { display: grid; justify-items: start; gap: 10px; padding: 12px 16px; border-radius: var(--r2); background: var(--melocoton); color: var(--teja-oscura); font-size: var(--t-texto); }
+
+.crecimiento-tabla h3 { padding: 18px 20px 4px; font-size: var(--t-lectura); font-weight: 600; }
+.crecimiento-tabla .crecimiento-nota { padding: 0 20px 14px; }
+.crecimiento-tabla[aria-busy] table { opacity: .5; }
+.crecimiento-tabla table { min-width: 0; white-space: normal; font-variant-numeric: tabular-nums; }
+.crecimiento .crecimiento-tabla :is(th, td) { padding: 11px 12px; text-align: right; vertical-align: middle; }
+.crecimiento .crecimiento-tabla :is(th:first-child, .crecimiento-texto) { text-align: left; }
+.crecimiento .crecimiento-tabla thead tr + tr th:first-child { text-align: right; }
+.crecimiento .crecimiento-tabla thead th[colspan] { text-align: center; border-left: 1px solid rgb(29 26 23 / 0.08); }
+.crecimiento-tabla tbody th { min-width: 150px; font-weight: 500; }
+.crecimiento-tabla tbody th .ims-estado { display: flex; width: fit-content; margin-top: 6px; }
+.crecimiento-tabla .crecimiento-texto { min-width: 230px; color: var(--suave); }
+.crecimiento-falta { color: var(--teja-oscura); font-size: var(--t-nota); }
+
+/* el embudo: la cifra va escrita y la barra deja ver donde se angosta */
+.crecimiento-salto { padding: 2px 24px 6px; font-size: var(--t-lectura); letter-spacing: -.01em; }
+.ims-layout .crecimiento-tabla :is(h3, .crecimiento-nota) { padding-inline: 24px; }
+.crecimiento .crecimiento-embudo tbody :is(th, td) { padding-block: 14px; vertical-align: bottom; }
+.crecimiento .crecimiento-embudo tbody th { width: 72%; }
+.crecimiento-embudo tbody td { font-weight: 600; }
+.crecimiento-embudo tbody td:last-child { color: var(--suave); font-weight: 400; }
+.crecimiento-barra { display: block; height: 14px; margin-top: 10px; border-radius: 0 4px 4px 0; background: var(--arena); overflow: hidden; }
+.crecimiento-barra > span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--naranja); transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+.crecimiento-embudo [data-salto] th { color: var(--teja); font-weight: 600; }
+
+.crecimiento-general { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); padding: 16px 0; border-block: 1px solid rgb(29 26 23 / 0.08); }
+.crecimiento-general dt { color: var(--suave); font-size: var(--t-texto); }
+.crecimiento-general strong { display: block; font-size: var(--t-subtitulo); font-weight: 600; letter-spacing: -.02em; }
+.crecimiento-general small { color: var(--suave); font-size: var(--t-nota); }
+.crecimiento-orden { display: grid; gap: 4px; width: min(100%, 320px); font-size: var(--t-texto); font-weight: 500; }
+
+.crecimiento-tabla .ims-estado::before { flex: none; }
+@media (max-width: 640px) {
+  .crecimiento .crecimiento-embudo tbody th { position: static; width: 56%; }
+  .crecimiento-salto, .ims-layout .crecimiento-tabla :is(h3, .crecimiento-nota) { padding-inline: 18px; }
+  .crecimiento .crecimiento-tabla :is(th, td) { padding: 10px 8px; }
+  .crecimiento-tabla tbody th { min-width: 112px; }
+  /* el nombre se queda a la vista mientras se recorren las columnas */
+  .crecimiento-tabla tbody th { position: sticky; left: 0; z-index: 1; background: white; }
+}
+@media (prefers-reduced-motion: reduce) { .crecimiento-barra > span { transition: none; } }

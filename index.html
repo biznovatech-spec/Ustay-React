@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="/surface-light.js"></script>
     <link rel="icon" type="image/svg+xml" href="/viveaca-icon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Viveaca</title>
+    <title>Viveaca · Cuartos para estudiantes</title>
+    <meta name="description" content="Encuentra tu cuarto cerca de la universidad, en casas verificadas y tratando directo con el propietario." />
+    <meta name="theme-color" content="#fffaf5" />
+    <style>
+      /* lo que se ve mientras baja la aplicacion */
+      .arranque { position: fixed; inset: 0; width: 64px; height: 64px; margin: auto; animation: arranque .4s .25s ease-out backwards; }
+      @keyframes arranque { from { opacity: 0; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><img class="arranque" src="data:image/webp;base64,UklGRt4HAABXRUJQVlA4WAoAAAAwAAAAfwAAfwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZBTFBI5QEAAA2QRtu2qTc7tnVjm7Vt27Zt27Zt27Ztu41tO+/LePtXFRETAEmN6vnYCiGMIZ/hgYGBvx6fiECh9KtX1wOyayyEsAyo/erEiecKq7RIBfKtUrZevcTRFxQSsEgJcl98dsboB5K5zHIGw+qzPo1/K029OSCp1HzC+KNSdK8Pnho7D+ws2DAPMFXd/GxOQXq7gKvSrM+r81e2Negu3XMjPzbLwVdt74DveentBGOzDS0T85gGzkUaTc7NvAkpDNodlMtUsNYcMymHQ3Va6H7hE4DZ4K0yfgogKhJDx3O/0BjMlWqeQW1qqH1arTy5C9XA3aB4aXIoLdgJfg7sHOgJA3aGYK9B77////v/t+AoA3JRgYLcZ3qBnx3YBQp2jwPIPT5ZXZ1a8tnoB1WoXQION6Z2GDjSUIlYxmHg17WWxPYCwOgZKrTSxub4fL47rfXIdeJYTVLR83IL3jWI1CLkOblREUqPT+eV2HKDGaGQrsjn9wF71eiktEC+b+xZSmcgCrj68VJ1Ksl9UeA1uw6YEAlrAglv9V9fhMaTLpD0S7tqo7QpxM87A4nj5++Y0E5J9jJ2ToUCv495t6SUzN0ZBAXfHRhXr15ZFZlKu3XyBArh8xMnXtUOsBRCGMtIWGBg4PfnpyEpAFZQOCACBAAA8BkAnQEqgACAAD6dRptIpaQioTF2aACwE4lmANMhpf492q14e7/yn0kK//g/5tu/B++tqcN5gH67fi12GfMp0Zd5t9HbpV/8LktnmK0YFv/fQcuTTZIeMO1o9g5VvV2c0weZdHpZfgH1tCfP2vefk7Z3ehbOcPqSNN9kYMMSy/lU5uICNTs0Vc8IFBwDRBY8GP39VGkUJGDRR2yZ1zr8IoIbFgPHrC6J2g/GAyu6je67yJxTp4NEQOgJbbhBbiQbAGE9kz2Yw0Dle236Peie9CwwOsSFi7AAAP7iH//3yf/7+n//31vJw3SOkKnLTJ0eK63rFaLZy3Drl1JOdzyxCq2mEvd0ILmy3ACa/Xt8rRQtTsFdaFRfq6i3gpVfgebq/7Bsjnsb4YjKZu2FuF2Qy3CZnWHMEj2EEcuTZqKgiYnwsLbO2DyUA+DcPkc5stiG6Oi937lfoNtb/YaAE5F8YsMDrhGOJbZB6AGSEO1sb7zs5TRITgPW8Ct/20nnTxZ88Axzm7TiAmtbhxQmlgz+/pvSQMPUgqNiXELT+2hP5IwaSCq45HpuzfW3oohZDvgq2w+kK36I8UYCV9v9pXYuqWw4IVg8MYwMa2jvMrgXbiKVIRj8zD5IZkwoOU3VIzZrP5trjsAPC1jYGDFypk1HgcD2+HQ3s3LEDnN04sbxYU2GhwBEi/ALQpN1+PrStSMvzHY9EH5X/YBbZdhdKmJEyottFsFP7bYO1Fz0yXpSmkVr79GEgZ4M+++zJIxwFMdCzQ1EcqmmOK6byAI1EpqJ7cxDCZKXcufiIH/m8hPaTNT68bP6qmaZIGBqaD4/JuCR5wf6Rp1F5QkLTF94ybcXsxzfBa9rPTC6r2tSBIN+CBvOpVgO+6pAxp+YlNGoUOuOdQSJkvAsf8Mtf7GlImU82mbWha/BrxpTg4ralSe30DmfH3/lzMgScQHJOH8qtaYva1ZFOhtbZzo7s0AELMJh/dNlcjYE2PR8MRrz8TinBXe8d0QoxHpn/FNT/s/LhndJQMMfLLHwLBNGpPONJx4hZQkk5PvwafJgSAuTRQmwMQqQ41aQgHbb7lFkuvjJ0GMiEGCXHT4jcYGuyPVRcU1RNr09kdVEBPOVcAP58cHBrHNoWpNFPtOVm4Xgy/tZhgyhqoXwr96WeHZd8QjFTmu+hFR+Y5cYCPs7Yf39vWGeVuqaiYwCJ+bXwzgAqtJuz97R20OTx0KbBsOMHAFakj6H84FjK6mWPdj/m0+KbmC4vrwekaCywNt4OoAARtkxYy6YGiVH6o8wGd0XZ2Y8L1L796q15CIk9oVvk9p5U+vwxWWAGp+fopHYE7Zl64c+bm3+/MK5YvdOqur5okvXadHUQAAA" alt="" /></div>
 
     <script src="/runtime-config.js"></script>
     <script>
@@ -20,6 +27,17 @@
         enlace.href = globalThis.USTAY_API_URL;
         enlace.crossOrigin = '';
         document.head.appendChild(enlace);
+
+        // quien abre el enlace de un cuarto espera ese cuarto: se pide ya, sin aguardar a la aplicacion
+        var cuarto = /^\/room\/([^/]+)\/?$/.exec(location.pathname);
+        if (cuarto && cuarto[1] !== 'compare') {
+          var ruta = '/cuarto/publico/' + cuarto[1];
+          globalThis.viveacaAdelanto = {
+            ruta: ruta,
+            datos: fetch(globalThis.USTAY_API_URL + ruta, { headers: { Accept: 'application/json' } })
+              .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+          };
+        }
       }
     </script>
     <script type="module" src="/src/main.jsx"></script>

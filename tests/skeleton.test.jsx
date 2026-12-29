@@ -5,7 +5,6 @@ import {
   SkeletonArea,
   RoomCardSkeleton,
   RoomListSkeleton,
-  TableSkeleton,
   TestimonialsSkeleton,
 } from '@/presentation/components/common/skeleton';
 
@@ -41,28 +40,6 @@ describe('esqueletos', () => {
     const { container } = render(<RoomListSkeleton tarjetas={9} />);
 
     expect(container.querySelectorAll(LATIDO).length).toBeGreaterThan(9);
-  });
-
-  test('la tabla respeta las filas y las columnas pedidas', () => {
-    const { container } = render(
-      <TableSkeleton filas={5} columnas={['Cuarto', 'Precio', 'Partner', 'Opciones']} />
-    );
-
-    expect(container.querySelectorAll('tbody tr')).toHaveLength(5);
-    expect(container.querySelectorAll('tbody tr')[0].querySelectorAll('td')).toHaveLength(4);
-  });
-
-  test('la tabla muestra los titulos de las columnas', () => {
-    render(<TableSkeleton columnas={['Cuarto', 'Precio']} />);
-
-    expect(screen.getByText('Cuarto')).toBeInTheDocument();
-    expect(screen.getByText('Precio')).toBeInTheDocument();
-  });
-
-  test('sin columnas la tabla no revienta', () => {
-    const { container } = render(<TableSkeleton />);
-
-    expect(container.querySelectorAll('tbody tr')).toHaveLength(5);
   });
 
   test('los testimonios cargan con varias tarjetas', () => {

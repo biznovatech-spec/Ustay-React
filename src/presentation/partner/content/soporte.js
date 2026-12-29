@@ -1,17 +1,10 @@
-export const canales = {
-  correo: 'soporte@ustay.pe',
-  whatsapp: 'https://wa.me/51999888777',
-};
-
 export const temas = [
   { nombre: 'Todos' },
   { nombre: 'Propiedades', ruta: '/IMS/property', accion: 'Ir a Propiedades' },
   { nombre: 'Cuartos', ruta: '/IMS/room', accion: 'Ir a Cuartos' },
   { nombre: 'Promociones', ruta: '/IMS/promotion', accion: 'Ir a Promociones' },
-  { nombre: 'Mi cuenta', ruta: '/IMS/security', accion: 'Abrir seguridad de mi cuenta' },
+  { nombre: 'Mi cuenta', ruta: '/profile/security', accion: 'Abrir formas de inicio de sesión' },
 ];
-
-export const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 export const preguntas = [
   {
@@ -47,7 +40,7 @@ export const preguntas = [
   {
     id: 'cambiar', grupo: 4, claves: 'contraseña clave correo electrónico acceso seguridad',
     titulo: '¿Cómo cambio mi contraseña o mi correo?',
-    respuesta: 'En Seguridad, elige Cambiar contraseña o Cambiar correo y confirma tu contraseña actual. Si solo accedes con Google, consulta el estado de la vinculación en esa misma pantalla.',
+    respuesta: 'En tu perfil, abre Formas de inicio de sesión, elige cambiar la contraseña o el correo y confirma tu contraseña actual. Si solo accedes con Google, consulta el estado de la vinculación en esa misma pantalla.',
   },
   {
     id: 'editar', grupo: 1, claves: 'dirección mapa ubicación piso verificada',

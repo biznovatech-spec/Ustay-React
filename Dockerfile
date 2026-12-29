@@ -17,6 +17,7 @@ RUN pnpm run build
 FROM nginxinc/nginx-unprivileged:1.29-alpine
 COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
+COPY --chmod=755 vista-previa.sh /docker-entrypoint.d/50-vista-previa.sh
 COPY --chmod=755 <<'EOF' /docker-entrypoint.d/40-ustay.sh
 #!/bin/sh
 set -eu

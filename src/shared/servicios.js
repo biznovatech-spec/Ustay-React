@@ -1,14 +1,16 @@
-import { FaBolt, FaTint, FaWifi, FaLock, FaFire, FaBroom, FaCar } from 'react-icons/fa';
+import {
+  IconoLuz, IconoAgua, IconoWifi, IconoSeguridad, IconoCalefaccion, IconoLimpieza, IconoGaraje,
+} from '@/presentation/assets/icons/marca';
 
 // los ids coinciden con la tabla servicio del backend
 export const SERVICIOS = [
-  { id: 'luz', label: 'Luz', Icono: FaBolt },
-  { id: 'agua', label: 'Agua', Icono: FaTint },
-  { id: 'wifi', label: 'WiFi', Icono: FaWifi },
-  { id: 'seguridad', label: 'Seguridad', Icono: FaLock },
-  { id: 'calefaccion', label: 'Calefacción', Icono: FaFire },
-  { id: 'limpieza', label: 'Limpieza', Icono: FaBroom },
-  { id: 'garage', label: 'Garage', Icono: FaCar },
+  { id: 'luz', label: 'Luz', Icono: IconoLuz },
+  { id: 'agua', label: 'Agua', Icono: IconoAgua },
+  { id: 'wifi', label: 'WiFi', Icono: IconoWifi },
+  { id: 'seguridad', label: 'Seguridad', Icono: IconoSeguridad },
+  { id: 'calefaccion', label: 'Calefacción', Icono: IconoCalefaccion },
+  { id: 'limpieza', label: 'Limpieza', Icono: IconoLimpieza },
+  { id: 'garage', label: 'Garage', Icono: IconoGaraje },
 ];
 
 // la API devuelve los nombres en minuscula y sin tildes

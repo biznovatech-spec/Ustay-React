@@ -1,12 +1,7 @@
 import { Button } from '@/presentation/components/common/Button'
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  MdOutlineBadge,
-  MdOutlineCalendarToday,
-  MdOutlinePhone,
-  MdOutlinePlace,
-} from 'react-icons/md';
+import { FiCalendar, FiCreditCard, FiMapPin, FiPhone } from 'react-icons/fi';
 import { fetchSolicitudes, responderSolicitud } from '@/infrastructure/services/partner.service';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { Avatar } from '@/presentation/components/common/Avatar';
@@ -14,7 +9,7 @@ import Paginator from '@/presentation/components/common/Paginator';
 import Alert from '@/presentation/components/common/Alert';
 import { SettingsSkeleton } from '@/presentation/components/common/skeleton';
 import { formatearFecha } from '@/shared/fechas';
-import { SettingCard } from './piezas';
+import { DocumentoPrivado } from './DocumentoPrivado';
 import { estiloDe } from './estadoSolicitud';
 
 const ESTADOS = ['Pendiente', 'Aprobada', 'Rechazada'];
@@ -24,35 +19,35 @@ const Dato = ({ Icono, etiqueta, valor }) => (
   <div className="flex items-start gap-2">
     <Icono className="mt-0.5 shrink-0 text-base text-gray-400" />
     <div className="min-w-0">
-      <dt className="text-xs uppercase tracking-wide text-gray-400">{etiqueta}</dt>
+      <dt className="text-sm text-gray-500">{etiqueta}</dt>
       <dd className="truncate text-sm text-secondary">{valor}</dd>
     </div>
   </div>
 );
 
-const Documento = ({ url, etiqueta, verTexto, sinFoto }) =>
-  url ? (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      title={`${etiqueta} - ${verTexto}`}
-      className="group relative overflow-hidden rounded-lg border border-gray-200"
-    >
-      <img
-        src={url}
-        alt={etiqueta}
-        className="h-20 w-28 object-cover transition-transform group-hover:scale-105"
-      />
-      <span className="absolute inset-x-0 bottom-0 bg-secondary/70 px-2 py-0.5 text-[11px] text-white">
-        {etiqueta}
-      </span>
-    </a>
-  ) : (
-    <span className="flex h-20 w-28 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-gray-400">
-      {sinFoto}
-    </span>
-  );
+const Documento = ({ valor, etiqueta, verTexto }) => (
+  <DocumentoPrivado valor={valor}
+    vacio="flex h-20 w-28 items-center justify-center rounded-lg border border-dashed border-gray-300 text-center text-xs text-gray-500">
+    {(url) => (
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        title={`${etiqueta} - ${verTexto}`}
+        className="group relative overflow-hidden rounded-lg border border-gray-200"
+      >
+        <img
+          src={url}
+          alt={etiqueta}
+          className="h-20 w-28 object-cover transition-transform group-hover:scale-105"
+        />
+        <span className="absolute inset-x-0 bottom-0 bg-secondary/70 px-2 py-0.5 text-xs text-white">
+          {etiqueta}
+        </span>
+      </a>
+    )}
+  </DocumentoPrivado>
+);
 
 export default function PartnerRequests() {
   const { t } = useTranslation();
@@ -95,7 +90,7 @@ export default function PartnerRequests() {
     <div className="space-y-6">
       {aviso && <Alert message={aviso.mensaje} type={aviso.tipo} onClose={() => setAviso(null)} />}
 
-      <SettingCard titulo={t('solicitudes.titulo')} descripcion={t('solicitudes.nota')}>
+      <section>
         <div className="mb-5 flex flex-wrap gap-2">
           {ESTADOS.map((opcion) => (
             <button
@@ -155,23 +150,23 @@ export default function PartnerRequests() {
                 <div className="space-y-5 px-5 py-4">
                   <dl className="grid gap-4 sm:grid-cols-3">
                     <Dato
-                      Icono={MdOutlineBadge}
+                      Icono={FiCreditCard}
                       etiqueta={t('solicitudes.dni')}
                       valor={solicitud.n_dni}
                     />
                     <Dato
-                      Icono={MdOutlinePhone}
+                      Icono={FiPhone}
                       etiqueta={t('solicitudes.telefono')}
                       valor={solicitud.telefono}
                     />
                     <Dato
-                      Icono={MdOutlineCalendarToday}
+                      Icono={FiCalendar}
                       etiqueta={t('solicitudes.enviada')}
                       valor={formatearFecha(solicitud.fecha_solicitud)}
                     />
                     <div className="sm:col-span-3">
                       <Dato
-                        Icono={MdOutlinePlace}
+                        Icono={FiMapPin}
                         etiqueta={t('solicitudes.direccion')}
                         valor={solicitud.direccion}
                       />
@@ -179,21 +174,19 @@ export default function PartnerRequests() {
                   </dl>
 
                   <div>
-                    <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
+                    <p className="mb-2 text-sm text-gray-500">
                       {t('solicitudes.documentos')}
                     </p>
                     <div className="flex gap-3">
                       <Documento
-                        url={solicitud.dni_frontal}
+                        valor={solicitud.dni_frontal}
                         etiqueta={t('perfil.dniFrontal')}
                         verTexto={t('solicitudes.verDocumento')}
-                        sinFoto={t('comun.sinFoto')}
                       />
                       <Documento
-                        url={solicitud.dni_trasero}
+                        valor={solicitud.dni_trasero}
                         etiqueta={t('perfil.dniTrasero')}
                         verTexto={t('solicitudes.verDocumento')}
-                        sinFoto={t('comun.sinFoto')}
                       />
                     </div>
                   </div>
@@ -233,7 +226,7 @@ export default function PartnerRequests() {
                           type="button"
                           disabled={respondiendo === solicitud.solicitud_id}
                           onClick={() => responder(solicitud.solicitud_id, 'Rechazada')}
-                          className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-secondary transition hover:bg-gray-50 disabled:opacity-60"
+                          className="rounded-xl border border-gray-300 px-5 py-2 text-sm font-medium text-secondary transition hover:bg-gray-50 disabled:opacity-60"
                         >
                           {t('solicitudes.rechazar')}
                         </button>
@@ -247,7 +240,7 @@ export default function PartnerRequests() {
         )}
 
         {paginacion && <Paginator paginacion={paginacion} onPageChange={irAPagina} />}
-      </SettingCard>
+      </section>
     </div>
   );
 }

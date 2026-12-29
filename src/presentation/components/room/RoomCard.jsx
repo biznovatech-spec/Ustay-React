@@ -1,27 +1,20 @@
 import { simbolo } from '@/shared/moneda';
-import { FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowUpRight, FiTag } from 'react-icons/fi';
 import { rutaCuarto } from '@/shared/rutasCuarto';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PiTag, PiLightning, PiDrop, PiWifiHigh, PiLock, PiFlame, PiBroom, PiCar } from 'react-icons/pi';
-import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import { traducirPeriodo, traducirServicio, traducirTipo } from '@/shared/catalogo';
 import { SERVICIOS, normalizarServicio } from '@/shared/servicios';
 import { primeraFoto, segundaFoto } from '@/shared/fotos';
 import { Avatar } from '@/presentation/components/common/Avatar';
+import Foto from '@/presentation/components/common/Foto';
+import BotonFavorito from '@/presentation/components/common/BotonFavorito';
 import { Rating } from '@/presentation/components/common/Rating';
+import { IconoUniversidad } from '@/presentation/assets/icons/marca';
 import { useFavorites } from '@/presentation/contexts/FavoritesContext';
+import { distancia } from '@/shared/busqueda';
+import { sedeQueImporta } from '@/shared/cerca';
 import { CAPAS } from '@/shared/capas';
-
-const iconosPortada = {
-  luz: PiLightning,
-  agua: PiDrop,
-  wifi: PiWifiHigh,
-  seguridad: PiLock,
-  calefaccion: PiFlame,
-  limpieza: PiBroom,
-  garage: PiCar,
-};
 
 const entero = (precio) => Math.round(Number(precio) || 0);
 
@@ -43,7 +36,8 @@ const serviciosDe = (cuarto) => {
 };
 
 // la misma tarjeta en dos formas: en reja para el buscador, en fila para las listas
-export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => {
+// donde: la sede o universidad que se busca y la preferida del estudiante
+export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra, donde }) => {
   const { t } = useTranslation();
   const navegar = useNavigate();
   const { esFavorito, alternar } = useFavorites();
@@ -54,6 +48,11 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
   const adelanto = segundaFoto(cuarto);
   const enFila = variante === 'fila';
 
+  const sede = sedeQueImporta(cuarto.cerca, donde);
+  const cercania = sede && (
+    <p className="room-cerca"><IconoUniversidad />{t('confianza.cerca', { distancia: distancia(sede.metros), sigla: sede.sigla })}</p>
+  );
+
   const abrir = () => navegar(rutaCuarto(cuarto));
 
   const marcar = async (evento) => {
@@ -62,37 +61,43 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
     onFavorito?.(resultado);
   };
 
+  const favorito = {
+    guardado, onAlternar: marcar,
+    etiqueta: t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito'),
+  };
+
   const fotoPrincipal = primeraFoto(cuarto);
   const ejemplo = muestra && fotoPrincipal.startsWith('https://picsum.photos/seed/ustay-');
   const imagen = ejemplo ? '/home/' + muestra + '.webp' : fotoPrincipal;
 
   if (variante === 'explorar') {
+    // un cuarto guardado que dejo de publicarse se sigue viendo, pero ya no abre
+    const cerrado = cuarto.publico === false;
+    const Marco = cerrado ? 'div' : Link;
     return (
-      <article className="explore-card">
-        <Link to={rutaCuarto(cuarto)}>
+      <article className="explore-card" data-cerrado={cerrado || undefined}>
+        <Marco {...(cerrado ? {} : { to: rutaCuarto(cuarto) })}>
           <div className="explore-photo">
-            <img src={imagen} loading="lazy" alt="" />
-            {cuarto.destacado && <b>{t('cuartos.destacado')}</b>}
+            <Foto src={imagen} sizes="(max-width: 700px) 78vw, 25vw" loading="lazy" alt="" />
+            {cerrado ? <b>{t('favoritos.noDisponible')}</b> : cuarto.destacado && <b>{t('cuartos.destacado')}</b>}
             {ejemplo && <small>{t('portada.example')}</small>}
           </div>
           <div className="explore-info">
             <span>{[cuarto.zona, traducirTipo(cuarto.tipo_cuarto)].filter(Boolean).join(' · ')}</span>
             <h3>{cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}</h3>
             <div><strong>{simbolo(cuarto.moneda)} {entero(cuarto.precio)}</strong> / {traducirPeriodo(cuarto.periodo)}
-              <Rating valor={cuarto.valoracion} className="ml-2" />
+              <Rating valor={cuarto.valoracion} total={cuarto.resenas} className="ml-2" />
             </div>
+            {cercania}
             {servicios.length > 0 && <div className="explore-services">
               {servicios.map(({ id, Icono }) => (
                 <span key={id} title={traducirServicio(id)}><Icono aria-label={traducirServicio(id)} /></span>
               ))}
             </div>}
-            <FiArrowUpRight aria-hidden />
+            {!cerrado && <FiArrowUpRight aria-hidden />}
           </div>
-        </Link>
-        <button onClick={marcar} aria-pressed={guardado}
-          aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}>
-          {guardado ? <FaHeart /> : <FaRegHeart />}
-        </button>
+        </Marco>
+        <BotonFavorito {...favorito} />
       </article>
     );
   }
@@ -101,18 +106,17 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
     return (
       <article className="stay-card">
         <Link to={rutaCuarto(cuarto)}>
-          <img src={imagen} alt="" loading="lazy" />
+          <Foto src={imagen} sizes="(max-width: 700px) 85vw, 30vw" alt="" loading="lazy" />
           <h3>{cuarto.zona || cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}</h3>
           <div className="stay-card-meta">
             <span className="stay-card-rate">
-              <PiTag aria-hidden="true" />
+              <FiTag aria-hidden="true" />
               <strong>{simbolo(cuarto.moneda)} {entero(cuarto.precio)}</strong>
               / {traducirPeriodo(cuarto.periodo)}
             </span>
-            {servicios.slice(0, 3).map(({ id, Icono }) => {
-              const IconoServicio = iconosPortada[id] || Icono;
-              return <span key={id}><IconoServicio aria-hidden="true" />{traducirServicio(id)}</span>;
-            })}
+            {servicios.slice(0, 3).map(({ id, Icono }) => (
+              <span key={id}><Icono aria-hidden="true" />{traducirServicio(id)}</span>
+            ))}
           </div>
           <div className="stay-card-detail">
             <span>{cuarto.nombre}</span>
@@ -120,36 +124,23 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
             {ejemplo && <small>{t('portada.example')}</small>}
           </div>
         </Link>
-        <button onClick={marcar} aria-pressed={guardado}
-          aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}>
-          {guardado ? <FaHeart/> : <FaRegHeart/>}
-        </button>
+        <BotonFavorito {...favorito} />
       </article>
     );
   }
 
   const foto = (
     <div className={`relative overflow-hidden ${enFila ? 'h-48 w-1/3 min-w-44' : 'h-60'}`}>
-      <img
+      <Foto
         src={imagen}
+        sizes="(max-width: 700px) 90vw, 33vw"
         alt={cuarto.nombre || traducirTipo(cuarto.tipo_cuarto)}
         className="h-full w-full object-cover transition-transform duration-500 ease-out"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-      <button
-        type="button"
-        onClick={marcar}
-        aria-pressed={guardado}
-        aria-label={t(guardado ? 'cuartos.quitarFavorito' : 'cuartos.guardarFavorito')}
-        className={`absolute top-4 left-4 ${CAPAS.tarjeta} flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-md transition hover:bg-white`}
-      >
-        {guardado ? (
-          <FaHeart className="h-4 w-4 text-primary" />
-        ) : (
-          <FaRegHeart className="h-4 w-4 text-secondary" />
-        )}
-      </button>
+      <BotonFavorito {...favorito}
+        className={`absolute top-4 left-4 ${CAPAS.tarjeta} flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-secondary shadow-md transition hover:bg-white`} />
 
       <div className="absolute bottom-4 left-4 flex items-baseline gap-0.5 text-white drop-shadow-md">
         <span className="text-sm">{simbolo(cuarto.moneda)}</span>
@@ -158,7 +149,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
       </div>
 
       {ejemplo ? (
-        <small className="absolute right-3 top-3 rounded bg-black/60 px-2 py-1 text-white">{t('portada.example')}</small>
+        <small className="absolute right-3 top-3 rounded-lg bg-black/60 px-2 py-1 text-white">{t('portada.example')}</small>
       ) : adelanto ? (
         <img
           src={adelanto}
@@ -181,7 +172,7 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
     <div className={`flex flex-1 flex-col p-5 ${enFila ? 'w-2/3' : ''}`}>
       <div className="mb-3 min-h-6">
         {cuarto.destacado && (
-          <span className="rounded bg-primary px-3 py-1 text-xs font-bold tracking-wide text-white">
+          <span className="rounded-lg bg-primary px-3 py-1 text-xs font-bold tracking-wide text-white">
             {t('cuartos.destacado')}
           </span>
         )}
@@ -192,9 +183,10 @@ export const RoomCard = ({ cuarto, variante = 'reja', onFavorito, muestra }) => 
       </h3>
       <p className="text-gray-500">{traducirTipo(cuarto.tipo_cuarto)}</p>
       {enFila && <p className="text-sm text-gray-400">{cuarto.direccion_propiedad}</p>}
+      {cercania}
 
       <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-        <Rating valor={cuarto.valoracion} className="font-medium text-secondary" />
+        <Rating valor={cuarto.valoracion} total={cuarto.resenas} className="font-medium text-secondary" />
         <div className="flex gap-2">
           {servicios.map(({ id, Icono }) => (
             <ServicioRedondo key={id} id={id} Icono={Icono} />

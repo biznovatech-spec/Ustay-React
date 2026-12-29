@@ -28,7 +28,8 @@ it('filtra cuartos y habilita el registro al elegir una propiedad verificada', a
   expect(registrar).toBeDisabled();
   expect(await screen.findByText('Destacado')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Editar Suite' })).toHaveAttribute('href', '/IMS/room/editar-cuarto/3');
-  await userEvent.selectOptions(screen.getByLabelText('Propiedad'), '2');
+  await userEvent.click(screen.getByLabelText('Propiedad'));
+  await userEvent.click(screen.getByRole('option', { name: 'Lima' }));
   await waitFor(() => expect(get).toHaveBeenLastCalledWith(1, { propiedadId: 2, pagina: 1, porPagina: 6 }));
   await userEvent.click(registrar);
   expect(screen.getByText('Registro en Lima')).toBeInTheDocument();

@@ -5,4 +5,4 @@
 3. Apunta el DNS de ustay.example al servidor usando tu dominio real. Configura Domains con HTTPS y puerto interno **8080**. Registra ese mismo origen en FRONTEND_URL y CORS_ORIGINS de la API.
 4. Despliega y comprueba /salud, la portada y la recarga de /room/8. En la pestaña Red del navegador verifica que las solicitudes llegan a tu API y prueba iniciar sesión.
 
-Al recrear el contenedor, Nginx usa VITE_API_URL de Environment. Si falta, se usa el Build Arg de Vite y, en último lugar, https://api.truskis.xyz. Verifica que sea tu API antes de publicar. Si cambias un Build Arg, reconstruye la imagen. Nginx sirve los archivos estáticos y resuelve las rutas de React sin necesitar Node en ejecución.
+Al recrear el contenedor, Nginx usa VITE_API_URL de Environment. Si falta, se usa el Build Arg de Vite y, en último lugar, http://localhost:3000, que solo sirve para desarrollo. En producción configúrala siempre: sin ella la web no encuentra la API. Si cambias un Build Arg, reconstruye la imagen. Nginx sirve los archivos estáticos y resuelve las rutas de React sin necesitar Node en ejecución.

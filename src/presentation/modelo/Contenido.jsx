@@ -1,13 +1,16 @@
-import { useEffect } from 'react';
+import { useTitulo } from '@/presentation/hooks/useTitulo';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FiChevronRight, FiFileText, FiHelpCircle, FiShield } from 'react-icons/fi';
+import { api } from '@/infrastructure/http';
+import { huellaDe } from '@/shared/huella';
 import Formulario from './Formulario';
 import paginas from './paginas.json';
 
 const enlaces = {
   Descubre: { Inicio: '/home', Nosotros: '/nosotros', Habitaciones: '/room' },
-  Estudiantes: { Favoritos: '/favorite', 'Mi perfil': '/profile/information', Seguridad: '/profile/security' },
+  Estudiantes: { 'Encuentra por mí': '/encuentra-por-mi', Favoritos: '/favorite', 'Mi perfil': '/profile/information', Seguridad: '/profile/security' },
   Partners: { 'Conviértete en Partner': '/ascendPartner', 'Condiciones para Partners': '/legal/partner-terms', Publicaciones: '/legal/listings', Publicidad: '/legal/advertising' },
   Ayuda: { 'Preguntas frecuentes': '/faq', 'Centro de seguridad': '/safety', Contacto: '/contact', 'Libro de Reclamaciones': '/complaints' },
   Legal: { Términos: '/legal/terms', Privacidad: '/legal/privacy', Cookies: '/legal/cookies', Comunidad: '/legal/community', Reservas: '/legal/reservations', Pagos: '/legal/payments', Reembolsos: '/legal/refunds' },
@@ -25,7 +28,7 @@ function Mapa() {
 function texto(linea) {
   return linea.split(/(\*\*[^*]+\*\*|\{\{[^}]+\}\})/g).map((parte, i) => {
     if (parte.startsWith('**')) return <strong key={i}>{parte.slice(2,-2)}</strong>;
-    if (parte.startsWith('{{')) return <span key={i} className="rounded bg-amber-50 px-1 text-sm text-amber-900">Pendiente de confirmar</span>;
+    if (parte.startsWith('{{')) return <span key={i} className="rounded-lg bg-amber-50 px-1 text-sm text-amber-900">Pendiente de confirmar</span>;
     return parte;
   });
 }
@@ -55,27 +58,43 @@ function Bloques({ lineas, ruta }) {
   });
 }
 
+// deja de ser borrador solo si este texto, letra por letra, es el que se publico
+function Vigencia({ ruta }) {
+  const { i18n, t } = useTranslation();
+  const [vigente, setVigente] = useState(null);
+  useEffect(() => {
+    let sigue = true;
+    if (ruta.startsWith('/legal/')) {
+      Promise.all([api.get('/legal/vigentes'), huellaDe(paginas[ruta])])
+        .then(([{ documentos }, huella]) => sigue && setVigente(documentos.find(d => d.ruta === ruta && d.huella === huella) ?? null))
+        .catch(() => {});
+    }
+    return () => { sigue = false; };
+  }, [ruta]);
+  const borrador = { en: 'Spanish draft · For review only', pt: 'Rascunho em espanhol · Somente para revisão' }[i18n.resolvedLanguage] ?? 'Borrador de revisión · Sin vigencia oficial';
+  return <p className="mt-4 text-sm text-suave">{vigente
+    ? t('terminos.version', { version: vigente.version }) + ' · ' + new Date(vigente.vigente_desde).toLocaleDateString('es-PE', { timeZone: 'America/Lima' })
+    : borrador + ' · v0.1 · 13/12/2026'}</p>;
+}
+
 export default function Contenido({ ruta }) {
-  const { i18n } = useTranslation();
   const { hash } = useLocation();
   const { titulo, inicio, secciones } = paginas[ruta];
   const Icono = ruta === '/safety' ? FiShield : ruta === '/faq' ? FiHelpCircle : FiFileText;
+  useTitulo(titulo);
   useEffect(() => {
-    const original = document.title;
-    document.title = titulo + ' · Viveaca';
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
-    return () => { document.title = original; };
   }, [hash, titulo]);
   const indice = <nav aria-label="En esta página" className="flex flex-col gap-1">
     {secciones.map(({ nombre }, i) => <a key={nombre} href={'#tema-' + i} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-orange-50 hover:text-orange-900">{nombre}</a>)}
   </nav>;
-  return <main lang="es-PE" className="mt-5 bg-gray-50 pb-14 text-secondary">
-    <div className="bg-secondary text-white">
-      <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8">
-        <nav className="mb-5 flex items-center gap-2 text-sm"><Link to="/home">Inicio</Link><FiChevronRight /><Link to="/sitemap">Mapa del sitio</Link></nav>
-        <h1 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Icono className="shrink-0 text-orange-300" />{titulo}</h1>
-        <p className="mt-4 text-sm text-orange-200">{i18n.language?.startsWith('en') ? 'Spanish draft · For review only' : 'Borrador de revisión · Sin vigencia oficial'} · v0.1 · 13/12/2026</p>
+  return <main lang="es-PE" className="pb-14 text-secondary">
+    <div className="border-b border-linea">
+      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+        <nav className="mb-6 flex items-center gap-2 text-sm"><Link to="/home">Inicio</Link><FiChevronRight /><Link to="/sitemap">Mapa del sitio</Link></nav>
+        <h1 className="flex items-center gap-4 font-semibold leading-tight tracking-tight" style={{ fontSize: 'var(--t-titulo)' }}><Icono className="shrink-0 text-teja" aria-hidden />{titulo}</h1>
+        <Vigencia key={ruta} ruta={ruta} />
       </div>
     </div>
     <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8">
@@ -93,7 +112,7 @@ export default function Contenido({ ruta }) {
               {ruta === '/contact' && nombre === 'Envíanos un mensaje' && <Formulario />}
               {ruta === '/complaints' && <Formulario libro />}
             </section>)}
-            {ruta === '/safety' && <div className="flex flex-wrap gap-3">{['Publicación','Usuario','Pago'].map(tipo => <Link className="rounded-lg bg-secondary px-3 py-2 text-sm text-white" key={tipo} to={'/contact?tema=' + tipo + '#tema-3'}>Reportar {tipo.toLowerCase()}</Link>)}</div>}
+            {ruta === '/safety' && <div className="flex flex-wrap gap-3">{['Publicación','Usuario','Pago'].map(tipo => <Link data-variant="outline" className="ui-button" key={tipo} to={'/contact?tema=' + tipo + '#tema-3'}>Reportar {tipo.toLowerCase()}</Link>)}</div>}
             <div className="flex flex-wrap gap-4 text-sm font-semibold underline">{Object.entries(enlaces.Ayuda).filter(([, url]) => url !== ruta).map(([nombre,url]) => <Link key={url} to={url}>{nombre}</Link>)}</div>
           </article>
         </div>}

@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { FiUsers, FiDroplet, FiWifi, FiLink, FiPlusCircle, FiMoon, FiCoffee,
-  FiHeart, FiWind, FiCompass, FiArrowUpRight, FiCalendar, FiShield, FiCreditCard } from 'react-icons/fi';
+import { IconoUniversidad } from '@/presentation/assets/icons/marca';
+import {
+  FiArrowUpRight, FiCalendar, FiCoffee, FiCreditCard, FiDroplet, FiHeart, FiLink, FiMoon, FiPlusCircle, FiShield, FiUsers, FiWifi, FiWind,
+} from 'react-icons/fi';
 import { simbolo } from '@/shared/moneda';
 import { fotoPublica, esMuestra } from '@/shared/fotos';
 import './ficha-estudiante.css';
+import Recorrido from '@/presentation/components/geo/Recorrido';
 
 function Datos({ filas, titulo, clase = '' }) {
   const { t } = useTranslation();
@@ -79,10 +82,11 @@ export function Campus({ casa }) {
     <p>{t('ficha.distancia')}</p>
     {casa.sedes.map(s => <a key={s.sigla + s.sede} target="_blank" rel="noopener noreferrer"
       href={`https://www.google.com/maps/dir/?api=1&origin=${casa.latitud},${casa.longitud}&destination=${s.latitud},${s.longitud}&travelmode=walking`}>
-      <FiCompass aria-hidden />
-      <span><strong>{s.sigla} · {s.sede}</strong><small>{s.universidad}</small></span>
+      <IconoUniversidad aria-hidden />
+      <span><strong>{s.sigla} · {s.sede}</strong><small>{s.universidad}{s.rango_metros ? " · "+t("geo.rango"+s.rango_metros) : ""}</small></span>
       <b>{s.metros < 1000 ? s.metros + ' m' : (s.metros/1000).toLocaleString(i18n.language, { maximumFractionDigits: 1 }) + ' km'}</b>
       <span>{t('ficha.ruta')} <FiArrowUpRight aria-hidden /></span>
     </a>)}
+    <Recorrido casa={casa} />
   </section>;
 }

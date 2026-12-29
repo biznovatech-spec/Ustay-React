@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { MdCheck, MdClose } from 'react-icons/md';
+import { FiCheck, FiX } from 'react-icons/fi';
 
 // la edicion de una fila. Con un solo campo se queda en la misma linea para no
 // mover lo de abajo; los formularios con su propio texto de accion siguen apilados
@@ -31,7 +31,7 @@ export const EditForm = ({ onGuardar, onCancelar, guardando, children, textoGuar
               title={t('comun.guardar')}
               aria-label={t('comun.guardar')}
             >
-              <MdCheck />
+              <FiCheck />
             </button>
             <button
               type="button"
@@ -40,15 +40,15 @@ export const EditForm = ({ onGuardar, onCancelar, guardando, children, textoGuar
               title={t('comun.cancelar')}
               aria-label={t('comun.cancelar')}
             >
-              <MdClose />
+              <FiX />
             </button>
           </>
         ) : (
           <>
-            <button type="submit" className="profile-guardar" disabled={guardando}>
+            <button type="submit" className="ui-button" disabled={guardando}>
               {guardando ? t('comun.guardando') : textoGuardar}
             </button>
-            <button type="button" className="profile-cancelar" onClick={onCancelar}>
+            <button type="button" data-variant="ghost" className="ui-button" onClick={onCancelar}>
               {t('comun.cancelar')}
             </button>
           </>

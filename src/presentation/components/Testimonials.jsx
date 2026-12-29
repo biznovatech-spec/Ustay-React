@@ -52,7 +52,7 @@ export default function Testimonials() {
                     <defs>
                         <linearGradient id="review-amber" x2="100%" y2="75%">
                             <stop stopColor="var(--ember-bright)"/>
-                            <stop offset="1" stopColor="#ffb52e"/>
+                            <stop offset="1" stopColor="var(--miel)"/>
                         </linearGradient>
                     </defs>
                     <path fill="url(#review-amber)" d="M19 1C8 4 1 13 1 22a9 9 0 1 0 10-9c1-4 4-7 9-9ZM42 1C31 4 24 13 24 22a9 9 0 1 0 10-9c1-4 4-7 9-9Z"/>
@@ -77,7 +77,7 @@ export default function Testimonials() {
                             <blockquote>“{testimonio}”</blockquote>
                         </figure>)}
                 </div>
-                {count > 1 && <button type="button" className="stay-link" aria-expanded={expanded}
+                {count > 1 && <button type="button" data-variant="outline" className="ui-button stay-link" aria-expanded={expanded}
                     aria-controls="stay-reviews-list" onClick={() => setExpanded(value => !value)}>
                     {t(expanded ? 'portada.lessReviews' : 'portada.allReviews')}
                 </button>}

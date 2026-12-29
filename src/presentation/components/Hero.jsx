@@ -2,16 +2,22 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button } from '@/presentation/components/common/Button'
 import { useTranslation } from 'react-i18next'
-import { FiArrowDown, FiArrowUpRight, FiMapPin, FiShield, FiUsers } from 'react-icons/fi'
+import { IconoCamino, IconoDueno, IconoVerificada } from '@/presentation/assets/icons/marca'
+import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi'
 import Daylight from './Daylight'
 import './hero.css'
+
+// La entrada sale una vez por carga de página y solo si se abre en la portada.
+// Al volver desde otra sección, todo está visible y se puede usar al momento.
+let entradaPendiente = /^\/(home\/?)?$/.test(window.location.pathname)
 
 export default function Hero() {
   const { t } = useTranslation()
   const { hash } = useLocation()
   const [phase, setPhase] = useState(() =>
-    hash || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'ready' : 'scene'
+    !entradaPendiente || hash || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'ready' : 'scene'
   )
+  useEffect(() => { entradaPendiente = false }, [])
   useEffect(() => {
     if (phase === 'ready') return
     const finish = () => setPhase('ready')
@@ -52,9 +58,9 @@ export default function Hero() {
       </div>
       <div className="hero-perks-band">
         <ul className="hero-perks">
-          <li><FiMapPin />{t('inicio.cerca')}</li>
-          <li><FiShield />{t('inicio.verificados')}</li>
-          <li><FiUsers />{t('inicio.directo')}</li>
+          <li><IconoCamino />{t('inicio.cerca')}</li>
+          <li><IconoVerificada />{t('inicio.verificados')}</li>
+          <li><IconoDueno />{t('inicio.directo')}</li>
         </ul>
       </div>
     </section>

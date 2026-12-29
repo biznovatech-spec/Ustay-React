@@ -8,7 +8,7 @@ export default function RoomPage() {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.search.includes('token=')) {
+    if (/[?&](google|error)=/.test(location.search)) {
       handleGoogleLogin();
       window.history.replaceState(null, '', '/room');
     }

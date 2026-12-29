@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const TAMANOS = {
   sm: 'w-8 h-8 text-xs',
@@ -31,7 +32,9 @@ export const Avatar = ({
   tamano = 'md',
   className = '',
 }) => {
+  const { t } = useTranslation();
   const [fallo, setFallo] = useState(false);
+  const quien = nombre || correo || t('comun.usuario');
   const iniciales = inicialesDe(nombre, apellido, correo);
   const medidas = TAMANOS[tamano] || TAMANOS.md;
 
@@ -39,7 +42,7 @@ export const Avatar = ({
     return (
       <img
         src={foto}
-        alt={`Foto de ${nombre || correo || 'usuario'}`}
+        alt={t('comun.fotoDe', { quien })}
         onError={() => setFallo(true)}
         className={`${medidas} rounded-full object-cover bg-gray-100 ${className}`}
       />
@@ -48,7 +51,7 @@ export const Avatar = ({
 
   return (
     <span
-      aria-label={`Iniciales de ${nombre || correo || 'usuario'}`}
+      aria-label={t('comun.inicialesDe', { quien })}
       className={`${medidas} ${fondoDe(nombre || correo)} rounded-full text-white font-semibold flex items-center justify-center select-none ${className}`}
     >
       {iniciales}

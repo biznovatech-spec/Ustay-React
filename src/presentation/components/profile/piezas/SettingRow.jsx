@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { MdEdit } from 'react-icons/md';
-import { CgAddR } from 'react-icons/cg';
+import { FiEdit2, FiPlus } from 'react-icons/fi';
 
 // una fila de ajustes: etiqueta, valor y el boton que abre su edicion
 export const SettingRow = ({ etiqueta, nota, valor, vacio, onEditar, children }) => {
@@ -28,7 +27,7 @@ export const SettingRow = ({ etiqueta, nota, valor, vacio, onEditar, children })
             onClick={onEditar}
             className="profile-action shrink-0"
           >
-            {tieneValor ? <MdEdit /> : <CgAddR />}
+            {tieneValor ? <FiEdit2 /> : <FiPlus />}
             {tieneValor ? t('comun.editar') : t('comun.agregar')}
           </button>
         )}

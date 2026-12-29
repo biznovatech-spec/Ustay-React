@@ -1,8 +1,8 @@
 // Aplicar la paleta antes del primer pintado, incluso en enlaces directos.
 (() => {
-  const day = ['ffffff', 'ffffff', 'f6f5f3', 'efeeeb']
-  const golden = ['f6f5f2', 'fcfbf9', 'f0ede8', 'e9e6e1']
-  const night = ['e4e8ef', 'f0f2f6', 'e9edf3', 'd7dde7']
+  const day = ['fbf9f6', 'ffffff', 'f4efe8', 'efe8de']
+  const golden = ['f8f4ed', 'fefcf9', 'f1ebe2', 'ebe3d7']
+  const night = ['f1ebe2', 'faf7f2', 'e9e1d6', 'dfd5c7']
   const stops = [
     [0, night], [5, night], [6.5, golden], [8, day],
     [16, day], [18, golden], [20, night], [24, night],

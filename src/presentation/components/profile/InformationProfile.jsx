@@ -1,21 +1,26 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdEdit, MdOutlineVerified } from 'react-icons/md';
+import { FiCheckCircle, FiEdit2 } from 'react-icons/fi';
 import { updateEmail, updatePartnerData, updateProfile } from '@/infrastructure/services/user.service';
 import { subirImagen } from '@/infrastructure/cloudinary/upload';
+import { MAX_FOTO, TIPOS_FOTO, subirDocumento } from '@/infrastructure/services/documento.service';
+import { traducirError } from '@/shared/errores';
 import { Avatar } from '@/presentation/components/common/Avatar';
 import Alert from '@/presentation/components/common/Alert';
 import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { ROLES, NOMBRE_ROL } from '@/shared/roles';
+import { regionActiva } from '@/i18n';
+import { DocumentoPrivado } from './DocumentoPrivado';
 import { usePerfil } from './usePerfil';
+import PreferenciaUniversidad from '@/presentation/components/geo/PreferenciaUniversidad';
 import { SettingCard, SettingRow, EditForm } from './piezas';
 
 const campo = 'profile-field';
 
-const fechaLarga = (valor, idioma) => {
+const fechaLarga = (valor) => {
   if (!valor) return '';
-  return new Date(valor).toLocaleString(idioma === 'en' ? 'en-US' : 'es-PE', {
+  return new Date(valor).toLocaleString(regionActiva(), {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
@@ -27,18 +32,15 @@ const fechaLarga = (valor, idioma) => {
 // una foto de documento: se ve en pequeño y se cambia subiendo otra
 const FotoDni = ({ url, onSubir, subiendo, textos }) => (
   <div className="flex items-center gap-4">
-    {url ? (
-      <img src={url} alt={textos.documento} className="h-16 w-24 rounded border object-cover" />
-    ) : (
-      <div className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-gray-300 text-xs text-gray-400">
-        {textos.sinFoto}
-      </div>
-    )}
+    <DocumentoPrivado valor={url}
+      vacio="flex h-16 w-24 items-center justify-center rounded-lg border border-dashed border-gray-300 text-center text-xs text-gray-500">
+      {(visible) => <img src={visible} alt={textos.documento} className="h-16 w-24 rounded-lg border object-cover" />}
+    </DocumentoPrivado>
     <label className="cursor-pointer text-sm text-primary hover:underline">
       {subiendo ? textos.subiendo : url ? textos.cambiar : textos.subir}
       <input
         type="file"
-        accept="image/*"
+        accept={TIPOS_FOTO.join(',')}
         className="hidden"
         disabled={subiendo}
         onChange={(evento) => evento.target.files?.[0] && onSubir(evento.target.files[0])}
@@ -48,7 +50,7 @@ const FotoDni = ({ url, onSubir, subiendo, textos }) => (
 );
 
 export default function InformationProfile() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { perfil, setPerfil, cargando, error } = usePerfil();
   const { refrescarUsuario } = useAuth();
   const [editando, setEditando] = useState(null);
@@ -99,7 +101,7 @@ export default function InformationProfile() {
       setAviso({ mensaje: exito, tipo: 'success' });
       cerrar();
     } catch (fallo) {
-      setAviso({ mensaje: fallo.message || t('comun.errorGuardar'), tipo: 'error' });
+      setAviso({ mensaje: traducirError(fallo.message) || t('comun.errorGuardar'), tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -108,16 +110,16 @@ export default function InformationProfile() {
   const subirFoto = async (archivo, campoDestino) => {
     setSubiendo(campoDestino);
     try {
-      const url = await subirImagen(archivo);
-      const datos =
-        campoDestino === 'foto'
-          ? await updateProfile({ foto: url })
-          : await updatePartnerData({ [campoDestino]: url });
+      const esFoto = campoDestino === 'foto';
+      if (!esFoto && (!TIPOS_FOTO.includes(archivo.type) || archivo.size > MAX_FOTO)) throw new Error(t('partners.invalid'));
+      const datos = esFoto
+        ? await updateProfile({ foto: await subirImagen(archivo) })
+        : await updatePartnerData({ [campoDestino]: await subirDocumento(archivo, campoDestino) });
       setPerfil(datos.user);
       refrescarUsuario();
       setAviso({ mensaje: t('perfil.imagenActualizada'), tipo: 'success' });
     } catch (fallo) {
-      setAviso({ mensaje: fallo.message || t('comun.errorImagen'), tipo: 'error' });
+      setAviso({ mensaje: traducirError(fallo.message) || t('comun.errorImagen'), tipo: 'error' });
     } finally {
       setSubiendo('');
     }
@@ -154,7 +156,7 @@ export default function InformationProfile() {
               disabled={subiendo === 'foto'}
               className="profile-action disabled:opacity-60"
             >
-              <MdEdit />
+              <FiEdit2 />
               {subiendo === 'foto' ? t('comun.subiendo') : t('comun.cambiarFoto')}
             </button>
             {(perfil.foto || perfil.google_foto) && (
@@ -261,7 +263,7 @@ export default function InformationProfile() {
               {perfil.correo_electronico}
               {perfil.correo_verificado && (
                 <span className="flex items-center gap-1 text-xs text-secondary/70">
-                  <MdOutlineVerified /> {t('comun.verificado')}
+                  <FiCheckCircle /> {t('comun.verificado')}
                 </span>
               )}
             </span>
@@ -302,10 +304,11 @@ export default function InformationProfile() {
         <div className="pt-4">
           <p className="font-medium text-secondary">{t('perfil.fechaRegistro')}</p>
           <p className="mt-0.5 text-gray-600">
-            {fechaLarga(perfil.fecha_registro, i18n.language)}
+            {fechaLarga(perfil.fecha_registro)}
           </p>
         </div>
       </SettingCard>
+      {perfil.rol_id === ROLES.USUARIO && <PreferenciaUniversidad />}
 
       {esPartner && (
         <SettingCard
@@ -339,20 +342,20 @@ export default function InformationProfile() {
             )}
           </SettingRow>
 
-          <SettingRow etiqueta="Correo de contacto público" valor={perfil.correo_contacto}
+          <SettingRow etiqueta={t('perfil.contactoPublico')} valor={perfil.correo_contacto}
             onEditar={() => abrir('correo_contacto', { correo_contacto: perfil.correo_contacto || '' })}>
             {editando === 'correo_contacto' && <EditForm guardando={guardando} onCancelar={cerrar}
-              onGuardar={() => guardar(() => updatePartnerData({ correo_contacto: borrador.correo_contacto }), 'Correo de contacto actualizado')}>
+              onGuardar={() => guardar(() => updatePartnerData({ correo_contacto: borrador.correo_contacto }), t('perfil.contactoActualizado'))}>
               <input className={campo} type="email" maxLength={150} value={borrador.correo_contacto}
                 onChange={cambiar('correo_contacto')} placeholder="contacto@ejemplo.com" autoFocus />
             </EditForm>}
           </SettingRow>
 
           {['instagram', 'facebook'].map(red => (
-            <SettingRow key={red} etiqueta={red === 'instagram' ? 'Instagram público' : 'Facebook público'}
+            <SettingRow key={red} etiqueta={red === 'instagram' ? t('perfil.instagramPublico') : t('perfil.facebookPublico')}
               valor={perfil[red]} onEditar={() => abrir(red, { [red]: perfil[red] || '' })}>
               {editando === red && <EditForm guardando={guardando} onCancelar={cerrar}
-                onGuardar={() => guardar(() => updatePartnerData({ [red]: borrador[red] }), 'Enlace actualizado')}>
+                onGuardar={() => guardar(() => updatePartnerData({ [red]: borrador[red] }), t('perfil.enlaceActualizado'))}>
                 <input className={campo} type="url" maxLength={250} value={borrador[red]}
                   onChange={cambiar(red)} placeholder={'https://www.' + red + '.com/tu-perfil'} autoFocus />
               </EditForm>}

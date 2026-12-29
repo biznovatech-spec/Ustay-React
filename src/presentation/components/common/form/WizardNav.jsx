@@ -4,7 +4,7 @@ export const StepProgress = ({ paso, total }) => (
   <>
     <div className="flex gap-2 mb-4">
       {Array.from({ length: total }).map((_, i) => (
-        <div key={i} className={`flex-1 h-1 rounded ${paso >= i + 1 ? 'bg-orange-500' : 'bg-gray-200'}`} />
+        <div key={i} className={`flex-1 h-1 rounded-lg ${paso >= i + 1 ? 'bg-orange-500' : 'bg-gray-200'}`} />
       ))}
     </div>
     <div className="text-sm text-orange-600 mb-4">

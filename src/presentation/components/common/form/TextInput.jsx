@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next';
+import { SelectUI } from '@/presentation/components/common/ChoiceField';
 import { Field } from './Field';
 
-const CLASES = 'w-full border rounded px-3 py-2';
+const CLASES = 'w-full border rounded-lg px-3 py-2';
 
 export const TextInput = ({ label, className = '', ...props }) => (
   <Field label={label}>
@@ -14,17 +16,19 @@ export const TextArea = ({ label, rows = 5, className = '', ...props }) => (
   </Field>
 );
 
-export const Select = ({ label, opciones = [], placeholder = 'Seleccionar', className = '', ...props }) => (
-  <Field label={label}>
-    <select className={`${CLASES} ${className}`} {...props}>
-      {placeholder && <option value="">{placeholder}</option>}
+export const Select = ({ label, opciones = [], placeholder, ...props }) => {
+  const { t } = useTranslation();
+  const vacio = placeholder ?? t('comun.seleccionar');
+  return <Field label={label}>
+    <SelectUI aria-label={label} {...props}>
+      {vacio && <option value="">{vacio}</option>}
       {opciones.map(({ value, label: texto }) => (
         <option key={value} value={value}>
           {texto}
         </option>
       ))}
-    </select>
-  </Field>
-);
+    </SelectUI>
+  </Field>;
+};
 
 export default TextInput;

@@ -9,6 +9,7 @@ import { Paginator } from '@/presentation/components/common/Paginator';
 import { PropertyGridSkeleton } from '@/presentation/components/common/skeleton';
 import { usePaginado } from '@/presentation/hooks/usePaginado';
 import { useUsuarioId } from '@/presentation/contexts/AuthContext';
+import { tp } from '@/i18n/panel';
 
 const POR_PAGINA = 6;
 
@@ -45,23 +46,22 @@ export default function PropertyContent() {
   return (
     <div>
       <PropertyHeader
-        title="Propiedades"
-        descripcion="Registra tus propiedades, solicita su verificación y consulta el estado de cada una."
+        title={tp('Propiedades')}
+        descripcion={tp('Registra tus propiedades, solicita su verificación y consulta el estado de cada una.')}
       />
 
-      <div className={mostrarRegistro || (!cargando && !propiedades.length) ? 'mx-auto max-w-7xl px-4 py-6 sm:px-8' : 'mx-auto w-full max-w-[1055px] px-4 pt-8 pb-4 sm:px-5'}>
+      <div className="ims-catalogo">
       {!mostrarRegistro && propiedades.length > 0 && (
         <div className="flex justify-end mb-[18px]">
-          <Button variant="outline"
-            className="inline-flex h-9 min-h-9 w-[110px] px-2 py-0 items-center justify-center gap-1.5 rounded border border-secondary bg-white text-sm font-semibold text-black transition-colors hover:bg-gray-100"
+          <Button
             onClick={() => setMostrarRegistro(true)}
           >
-            Registrar <FiPlus size={16} aria-hidden="true" />
+            {tp('Registrar')} <FiPlus size={16} aria-hidden="true" />
           </Button>
         </div>
       )}
 
-      {error ? <button onClick={recargar}>No se pudieron cargar las propiedades. Reintentar</button> : mostrarRegistro ? (
+      {error ? <button onClick={recargar}>{tp('No se pudieron cargar las propiedades. Reintentar')}</button> : mostrarRegistro ? (
         <RegisterProperty onClose={() => { setMostrarRegistro(false); recargar(); }} hasProperties={propiedades.length > 0} />
       ) : cargando ? (
         <PropertyGridSkeleton cards={POR_PAGINA} />
@@ -69,7 +69,7 @@ export default function PropertyContent() {
         <RegisterProperty onClose={recargar} hasProperties={false} />
       ) : (
         <>
-          <div className="grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 min-[1140px]:grid-cols-3">
             {propiedades.map((propiedad, indice) => (
               <PropertyRoomCard
                 key={propiedad.propiedad_id}

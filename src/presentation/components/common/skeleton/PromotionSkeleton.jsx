@@ -20,7 +20,7 @@ export const PromotionTableSkeleton = ({ filas = 6 }) => (
           <tbody className='bg-white'>
             {Array.from({ length: filas }).map((_, f) => (
               <tr key={f} className='border-t'>
-                <td className='px-4 py-2'><Skeleton className='w-16 h-16 rounded' /></td>
+                <td className='px-4 py-2'><Skeleton className='w-16 h-16 rounded-lg' /></td>
                 <td className='px-4 py-2'><Skeleton className='h-4 w-8' /></td>
                 <td className='px-4 py-2'><Skeleton className='h-4 w-6' /></td>
                 <td className='px-4 py-2'><Skeleton className='h-5 w-20 rounded-full' /></td>
@@ -31,8 +31,8 @@ export const PromotionTableSkeleton = ({ filas = 6 }) => (
                 <td className='px-4 py-2'><Skeleton className='h-4 w-16' /></td>
                 <td className='px-4 py-2'>
                   <div className='flex items-center gap-3'>
-                    <Skeleton className='h-5 w-5 rounded' />
-                    <Skeleton className='h-5 w-5 rounded' />
+                    <Skeleton className='h-5 w-5 rounded-lg' />
+                    <Skeleton className='h-5 w-5 rounded-lg' />
                   </div>
                 </td>
               </tr>
@@ -91,7 +91,7 @@ export const PromotionSkeleton = ({ filas = 6, soloTabla = false }) =>
           <tbody className='bg-white'>
             {Array.from({ length: filas }).map((_, f) => (
               <tr key={f} className='border-t'>
-                <td className='px-4 py-2'><Skeleton className='w-16 h-16 rounded' /></td>
+                <td className='px-4 py-2'><Skeleton className='w-16 h-16 rounded-lg' /></td>
                 <td className='px-4 py-2'><Skeleton className='h-4 w-8' /></td>
                 <td className='px-4 py-2'><Skeleton className='h-4 w-6' /></td>
                 <td className='px-4 py-2'><Skeleton className='h-5 w-20 rounded-full' /></td>
@@ -102,8 +102,8 @@ export const PromotionSkeleton = ({ filas = 6, soloTabla = false }) =>
                 <td className='px-4 py-2'><Skeleton className='h-4 w-16' /></td>
                 <td className='px-4 py-2'>
                   <div className='flex items-center gap-3'>
-                    <Skeleton className='h-5 w-5 rounded' />
-                    <Skeleton className='h-5 w-5 rounded' />
+                    <Skeleton className='h-5 w-5 rounded-lg' />
+                    <Skeleton className='h-5 w-5 rounded-lg' />
                   </div>
                 </td>
               </tr>

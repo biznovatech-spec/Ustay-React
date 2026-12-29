@@ -1,77 +1,101 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MdExpandMore, MdOutlineMailOutline, MdOutlineWhatsapp } from 'react-icons/md';
-import { SettingCard } from './piezas';
+import { FiArrowRight, FiPlus, FiSearch, FiX } from 'react-icons/fi';
+import { useAuth } from '@/presentation/contexts/AuthContext';
+import { useArriba } from '@/presentation/hooks/useArriba';
+import CanalesContacto from '@/presentation/components/publico/CanalesContacto';
+import { normalizar } from '@/shared/texto';
+import '@/presentation/components/publico/pagina.css';
+import './ayuda.css';
 
-const PREGUNTAS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+// cada pregunta con la pagina donde se resuelve, si la hay; la ultima marca pide sesion
+const TEMAS = [
+  ['buscar', [
+    ['p1', '/room', 'cabecera.cuartos'], ['p10'],
+    ['p2', '/favorite', 'cabecera.favoritos'], ['p7', '/encuentra-por-mi', 'encuentra.titulo'],
+  ]],
+  ['reservar', [['p3'], ['p8'], ['p9']]],
+  ['cuenta', [['p6'], ['p11', '/profile/security', 'perfil.nav.seguridad', true], ['p12', '/complaints', 'pie.reclamaciones']]],
+  ['publicar', [['p4', '/ascendPartner', 'pie.partner'], ['p13'], ['p5']]],
+];
 
-const Pregunta = ({ pregunta, respuesta }) => {
-  const [abierta, setAbierta] = useState(false);
-
-
-  return (
-    <div className="border-b border-gray-200 last:border-0">
-      <button
-        type="button"
-        onClick={() => setAbierta(!abierta)}
-        aria-expanded={abierta}
-        className="flex w-full items-center justify-between gap-4 py-4 text-left"
-      >
-        <span className="font-medium text-secondary">{pregunta}</span>
-        <MdExpandMore
-          className={`shrink-0 text-xl text-gray-500 transition-transform ${abierta ? 'rotate-180' : ''}`}
-        />
-      </button>
-      {abierta && <p className="pb-4 text-sm leading-relaxed text-gray-600">{respuesta}</p>}
-    </div>
-  );
-};
-
-export default function HelpCenter() {
+// como pagina propia (/help) o como un apartado del perfil: cambia el nivel de los titulos
+export default function HelpCenter({ pagina = false }) {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const [texto, setTexto] = useState('');
+  const campo = useRef(null);
+  useArriba(pagina);
+
+  const Marco = pagina ? 'main' : 'section';
+  const Titulo = pagina ? 'h1' : 'h2';
+  const Tema = pagina ? 'h2' : 'h3';
+
+  const palabras = normalizar(texto).split(/\s+/).filter(Boolean);
+  const buscando = palabras.length > 0;
+  const temas = TEMAS.map(([tema, preguntas]) => {
+    const nombre = t(`ayuda.temas.${tema}`);
+    const visibles = preguntas
+      .map(([clave, ruta, enlace, conSesion]) => ({
+        clave, ruta: conSesion && !isAuthenticated ? null : ruta, enlace,
+        pregunta: t(`ayuda.${clave}`), respuesta: t(`ayuda.${clave.replace('p', 'r')}`),
+      }))
+      .filter(({ pregunta, respuesta }) => {
+        const contenido = normalizar([nombre, pregunta, respuesta].join(' '));
+        return palabras.every((palabra) => contenido.includes(palabra));
+      });
+    return { tema, nombre, visibles };
+  }).filter(({ visibles }) => visibles.length);
+  const total = temas.reduce((suma, { visibles }) => suma + visibles.length, 0);
+
+  const limpiar = () => {
+    setTexto('');
+    campo.current?.focus();
+  };
 
   return (
-    <div className="space-y-6">
-      <SettingCard titulo={t('ayuda.titulo')} descripcion={t('ayuda.nota')}>
-        {PREGUNTAS.map((clave) => (
-          <Pregunta
-            key={clave}
-            pregunta={t(`ayuda.${clave}`)}
-            respuesta={t(`ayuda.${clave.replace('p', 'r')}`)}
-          />
-        ))}
-      </SettingCard>
-
-      <SettingCard titulo={t('ayuda.contactoTitulo')} descripcion={t('ayuda.contactoNota')}>
-{import.meta.env.DEV && <div className="my-3 flex flex-wrap gap-3 text-xs font-semibold underline"><a href="/faq" target="_blank" rel="noreferrer">Preguntas frecuentes</a><a href="/safety" target="_blank" rel="noreferrer">Seguridad</a><a href="/contact" target="_blank" rel="noreferrer">Contacto</a></div>}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <a
-            href="mailto:soporte@ustay.pe"
-            className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50"
-          >
-            <MdOutlineMailOutline className="text-xl text-primary" />
-            <span>
-              <span className="block text-sm font-medium text-secondary">{t('ayuda.correo')}</span>
-              <span className="block text-sm text-gray-500">soporte@ustay.pe</span>
-            </span>
-          </a>
-
-          <a
-            href="https://wa.me/51999888777"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50"
-          >
-            <MdOutlineWhatsapp className="text-xl text-emerald-600" />
-            <span>
-              <span className="block text-sm font-medium text-secondary">
-                {t('ayuda.whatsapp')}
-              </span>
-              <span className="block text-sm text-gray-500">+51 999 888 777</span>
-            </span>
-          </a>
+    <Marco className="pagina ayuda" data-apartado={!pagina || undefined}>
+      <header>
+        <Titulo>{t('ayuda.pagina')}</Titulo>
+        <p className="pagina-intro">{t('ayuda.intro')}</p>
+        <div role="search" className="pagina-buscar">
+          <FiSearch aria-hidden />
+          <input ref={campo} type="search" value={texto} onChange={(e) => setTexto(e.target.value)}
+            aria-label={t('ayuda.buscar')} placeholder={t('ayuda.buscar')} />
+          {texto && <button type="button" onClick={limpiar} aria-label={t('ayuda.limpiar')}><FiX aria-hidden /></button>}
         </div>
-      </SettingCard>
-    </div>
+        <p role="status" className="ayuda-estado">
+          {buscando && (total ? t('ayuda.resultados', { count: total }) : t('ayuda.sinResultados', { texto: texto.trim() }))}
+        </p>
+        {buscando && !total && <button type="button" className="pagina-enlace" onClick={limpiar}>{t('ayuda.verTodas')}</button>}
+      </header>
+
+      {temas.map(({ tema, nombre, visibles }) => (
+        <section key={tema} className="pagina-tramo" aria-labelledby={`ayuda-${tema}`}>
+          <Tema id={`ayuda-${tema}`}>{nombre}</Tema>
+          <div>
+            {visibles.map(({ clave, ruta, enlace, pregunta, respuesta }) => (
+              // al buscar, la respuesta sale abierta: es lo que se vino a leer
+              <details key={clave + buscando} open={buscando}>
+                <summary>{pregunta}<FiPlus aria-hidden /></summary>
+                <div>
+                  <p>{respuesta}</p>
+                  {ruta && <Link className="pagina-enlace" to={ruta}>{t(enlace)}<FiArrowRight aria-hidden /></Link>}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section className="pagina-tramo" aria-labelledby="ayuda-contacto">
+        <div>
+          <Tema id="ayuda-contacto">{t('ayuda.contactoTitulo')}</Tema>
+          <p className="pagina-nota">{t('ayuda.contactoNota')}</p>
+        </div>
+        <CanalesContacto />
+      </section>
+    </Marco>
   );
 }

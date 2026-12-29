@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdOutlineDeleteOutline } from 'react-icons/md';
+import { FiTrash2 } from 'react-icons/fi';
 import { darDeBajaCuenta } from '@/infrastructure/services/user.service';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import Alert from '@/presentation/components/common/Alert';
@@ -41,7 +41,7 @@ export default function CerrarCuenta({ perfil }) {
 
       <div className="profile-row flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <MdOutlineDeleteOutline className="profile-icono" />
+          <FiTrash2 className="profile-icono" />
           <div>
             <p className="profile-value">{t('baja.que')}</p>
             <p className="profile-label">{t('baja.detalle')}</p>

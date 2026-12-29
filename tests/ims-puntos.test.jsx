@@ -29,6 +29,14 @@ describe('el historial de movimientos', () => {
     expect(screen.getByText('Plan Semana')).toBeInTheDocument();
   });
 
+  it('lo que espera confirmacion o se rechazo no aparece como abono', async () => {
+    const recargas = ['Pendiente', 'Rechazada'].map((estado, i) => ({ ...RECARGAS.recargas[0], recarga_id: i + 2, estado }));
+    render(<HistoryModal consultar={() => Promise.resolve({ ...RECARGAS, recargas })} recargas />);
+    expect(await screen.findByText(/Por confirmar ·/)).toBeInTheDocument();
+    expect(screen.getByText(/Rechazada ·/)).toBeInTheDocument();
+    expect(screen.queryByText('+100 pts')).not.toBeInTheDocument();
+  });
+
   it('un historial vacio lo dice con palabras, no con una lista en blanco', async () => {
     const vacio = { recargas: [], paginacion: { pagina: 1, porPagina: 8, total: 0, totalPaginas: 0 } };
     render(<HistoryModal consultar={() => Promise.resolve(vacio)} recargas />);
@@ -55,8 +63,8 @@ describe('la cabecera de puntos', () => {
     const abrir = vi.fn();
     render(<PointsHeader saldo={saldo} abrir={abrir} />);
 
-    expect(screen.getByText('1130')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Deposite aquí/ }));
+    expect(screen.getByText('1,130')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Recargar puntos/ }));
     expect(abrir).toHaveBeenCalledWith('recargar');
 
     await userEvent.click(screen.getByRole('button', { name: /Ver historial/ }));
@@ -65,6 +73,6 @@ describe('la cabecera de puntos', () => {
 
   it('sin depositos todavia no inventa una fecha', () => {
     render(<PointsHeader saldo={{ ...saldo, ultimaRecarga: null }} abrir={vi.fn()} />);
-    expect(screen.getByText(/Último depósito · —/)).toBeInTheDocument();
+    expect(screen.getByText(/Última recarga · —/)).toBeInTheDocument();
   });
 });

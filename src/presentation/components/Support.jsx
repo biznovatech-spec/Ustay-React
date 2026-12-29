@@ -1,12 +1,10 @@
-import { MdOutlinePhone } from 'react-icons/md';
-import { LuShieldCheck } from 'react-icons/lu';
-import { SlEarphonesAlt } from 'react-icons/sl';
+import { FiHeadphones, FiPhone, FiShield } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 
 const APOYOS = [
-    { clave: 'apoyo1', icon: <MdOutlinePhone size={32} className='text-white' /> },
-    { clave: 'apoyo2', icon: <LuShieldCheck size={32} className='text-white' /> },
-    { clave: 'apoyo3', icon: <SlEarphonesAlt size={32} className='text-white' /> },
+    { clave: 'apoyo1', icon: <FiPhone size={32} className='text-white' /> },
+    { clave: 'apoyo2', icon: <FiShield size={32} className='text-white' /> },
+    { clave: 'apoyo3', icon: <FiHeadphones size={32} className='text-white' /> },
 ];
 
 export default function Support() {
