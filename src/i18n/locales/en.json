@@ -623,5 +623,17 @@
     "incluido": "Included in rent",
     "aparte": "Billed separately",
     "consumo": "Based on usage"
+  },
+  "baja": {
+    "titulo": "Close account",
+    "que": "Close my account",
+    "detalle": "Your personal data is deleted and you will not be able to sign in again. This cannot be undone.",
+    "pedir": "Close account",
+    "pideClave": "Enter your password to confirm it is you.",
+    "pideCorreo": "Enter your email to confirm it is you.",
+    "tuClave": "Your password",
+    "tuCorreo": "Your email",
+    "confirmar": "Yes, close my account",
+    "error": "The account could not be closed"
   }
 }

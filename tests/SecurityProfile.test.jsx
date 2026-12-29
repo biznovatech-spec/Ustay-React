@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event';
 import SecurityProfile from '@/presentation/components/profile/SecurityProfile';
 import * as servicio from '@/infrastructure/services/user.service';
 
+// la pantalla incluye el cierre de cuenta, que necesita saber de la sesion
+vi.mock('@/presentation/contexts/AuthContext', () => ({
+  useAuth: () => ({ logout: vi.fn() }),
+}));
+
 const PERFIL = {
   usuario_id: 5,
   correo_electronico: 'diego@ustay.pe',

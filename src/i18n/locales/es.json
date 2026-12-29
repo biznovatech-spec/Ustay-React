@@ -623,5 +623,17 @@
     "incluido": "Incluido en el alquiler",
     "aparte": "Se paga aparte",
     "consumo": "Según consumo"
+  },
+  "baja": {
+    "titulo": "Cerrar cuenta",
+    "que": "Dar de baja mi cuenta",
+    "detalle": "Tus datos personales se borran y no podrás volver a entrar. No se puede deshacer.",
+    "pedir": "Cerrar cuenta",
+    "pideClave": "Escribe tu contraseña para confirmar que eres tú.",
+    "pideCorreo": "Escribe tu correo para confirmar que eres tú.",
+    "tuClave": "Tu contraseña",
+    "tuCorreo": "Tu correo",
+    "confirmar": "Sí, cerrar mi cuenta",
+    "error": "No se pudo cerrar la cuenta"
   }
 }

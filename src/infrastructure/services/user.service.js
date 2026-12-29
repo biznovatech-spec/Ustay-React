@@ -28,3 +28,8 @@ export const fetchNotificaciones = () => api.get('/usuario/notificaciones', { au
 
 export const updateNotificaciones = (preferencias) =>
   api.put('/usuario/notificaciones', preferencias, { auth: true });
+
+// cerrar la cuenta pide la clave otra vez: el token por si solo no basta para algo
+// que no se deshace. Quien entro con Google confirma escribiendo su correo.
+export const darDeBajaCuenta = (confirmacion) =>
+  api.delete('/usuario/cuenta', { cuerpo: confirmacion, auth: true });

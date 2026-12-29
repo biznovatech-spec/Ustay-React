@@ -7,6 +7,7 @@ import Alert from '@/presentation/components/common/Alert';
 import { ProfileSkeleton } from '@/presentation/components/common/skeleton';
 import { usePerfil } from './usePerfil';
 import { SettingCard, EditForm } from './piezas';
+import CerrarCuenta from './CerrarCuenta';
 
 const campo = 'profile-field';
 const MINIMO = 8;
@@ -237,6 +238,8 @@ export default function SecurityProfile() {
           })}
         </div>
       </SettingCard>
+
+      <CerrarCuenta perfil={perfil} />
     </div>
   );
 }
