@@ -4,13 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import Asistente from '@/presentation/components/asistente/Asistente';
 import ChatWidget from '@/presentation/components/chat/ChatWidget';
+import BotonMensajes from '@/presentation/components/chat/BotonMensajes';
 import { ChatProvider } from '@/presentation/contexts/ChatContext';
 import { ApiError } from '@/infrastructure/http';
-import { fetchAsistente, preguntarAsistente } from '@/infrastructure/services/asistente.service';
+import { fetchChatbot, preguntarChatbot } from '@/infrastructure/services/chatbot.service';
 import * as chat from '@/infrastructure/services/chat.service';
 import { cambiarIdioma } from '@/i18n';
 
-vi.mock('@/infrastructure/services/asistente.service');
+vi.mock('@/infrastructure/services/chatbot.service');
 vi.mock('@/infrastructure/services/chat.service');
 
 let sesion;
@@ -18,8 +19,13 @@ vi.mock('@/presentation/contexts/AuthContext', () => ({ useAuth: () => sesion })
 
 const VISITANTE = { user: null, usuarioId: null, isAuthenticated: false };
 const cuenta = (rol_id, usuarioId = 5) => ({ user: { usuario_id: usuarioId, rol_id }, usuarioId, isAuthenticated: true });
-const HILO = '0b9f7f0e-6a51-4c1e-9d3b-2f6d2a0c7e11';
-const respuesta = (cambios = {}) => ({ respuesta: 'Abre un cuarto y pulsa Contactar.', resuelta: true, conversacion: HILO, ...cambios });
+const respuesta = (cambios = {}) => ({
+  tipo: 'answer', intencion: 'rooms_contact', mensaje: 'Abre un cuarto y pulsa Contactar.',
+  acciones: [], degradado: false, ...cambios,
+});
+const navegar = (etiqueta, ruta) => ({ etiqueta, tipo: 'navegar', ruta });
+const asesor = { etiqueta: 'Hablar con un asesor', tipo: 'whatsapp', enlace: 'https://wa.me/51953337473?text=Hola' };
+const opcion = (etiqueta, mensaje) => ({ etiqueta, tipo: 'mensaje', mensaje });
 const fallo = (estado, codigo, mensaje = 'del servidor') => new ApiError(mensaje, estado, codigo && { codigo });
 
 const Ruta = () => <span data-testid="ruta">{useLocation().pathname}</span>;
@@ -40,8 +46,8 @@ const preguntar = (texto) => userEvent.type(campo(), `${texto}{Enter}`);
 beforeEach(() => {
   sesion = VISITANTE;
   vi.clearAllMocks();
-  fetchAsistente.mockResolvedValue({ disponible: true });
-  preguntarAsistente.mockResolvedValue(respuesta());
+  fetchChatbot.mockResolvedValue({ disponible: true });
+  preguntarChatbot.mockResolvedValue(respuesta());
   chat.fetchConversaciones.mockResolvedValue({ conversaciones: [] });
   chat.escucharChat.mockImplementation(() => () => {});
 });
@@ -74,7 +80,7 @@ describe('abrir y cerrar', () => {
 
     await userEvent.click(await boton());
     expect(screen.getByText('Abre un cuarto y pulsa Contactar.')).toBeInTheDocument();
-    expect(fetchAsistente).toHaveBeenCalledTimes(1);
+    expect(fetchChatbot).toHaveBeenCalledTimes(1);
   });
 
   it('administración e inspección no lo ven', () => {
@@ -84,18 +90,18 @@ describe('abrir y cerrar', () => {
       expect(screen.queryByRole('button', { name: 'Asistente' })).not.toBeInTheDocument();
       unmount();
     }
-    expect(fetchAsistente).not.toHaveBeenCalled();
+    expect(fetchChatbot).not.toHaveBeenCalled();
   });
 });
 
 describe('preguntar', () => {
   it('muestra el envío, la espera y la respuesta sin recargar', async () => {
     let contestar;
-    preguntarAsistente.mockReturnValue(new Promise((listo) => { contestar = listo; }));
+    preguntarChatbot.mockReturnValue(new Promise((listo) => { contestar = listo; }));
     await abrir();
     await preguntar('  ¿Cómo contacto?  ');
 
-    expect(preguntarAsistente).toHaveBeenCalledWith({ mensaje: '¿Cómo contacto?', idioma: 'es', conversacion: undefined });
+    expect(preguntarChatbot).toHaveBeenCalledWith({ mensaje: '¿Cómo contacto?' });
     expect(screen.getByText('¿Cómo contacto?')).toBeInTheDocument();
     expect(screen.getByText('Enviando…')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Buscando la respuesta…');
@@ -103,7 +109,7 @@ describe('preguntar', () => {
 
     // mientras espera se puede escribir, pero no mandar otra
     await preguntar('Otra');
-    expect(preguntarAsistente).toHaveBeenCalledTimes(1);
+    expect(preguntarChatbot).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Enviar pregunta' })).toBeDisabled();
     expect(campo()).toHaveValue('Otra');
 
@@ -114,21 +120,22 @@ describe('preguntar', () => {
     expect(screen.queryByText('No pude resolver tu duda. Puedes seguir aquí:')).not.toBeInTheDocument();
   });
 
-  it('la segunda pregunta sigue la misma conversación', async () => {
+  it('cada pregunta se manda sola y las anteriores siguen a la vista', async () => {
     await abrir();
     await preguntar('Una');
     await screen.findByText('Enviado');
     await preguntar('Dos');
 
-    expect(preguntarAsistente).toHaveBeenLastCalledWith({ mensaje: 'Dos', idioma: 'es', conversacion: HILO });
+    expect(preguntarChatbot).toHaveBeenLastCalledWith({ mensaje: 'Dos' });
     await waitFor(() => expect(screen.getAllByText('Enviado')).toHaveLength(2));
+    expect(screen.getByText('Una')).toBeInTheDocument();
   });
 
   it('una pregunta sugerida se manda al pulsarla y el foco no se pierde', async () => {
     await abrir();
     await userEvent.click(screen.getByRole('button', { name: '¿Cómo contacto al dueño de un cuarto?' }));
 
-    expect(preguntarAsistente).toHaveBeenCalledWith(expect.objectContaining({ mensaje: '¿Cómo contacto al dueño de un cuarto?' }));
+    expect(preguntarChatbot).toHaveBeenCalledWith(expect.objectContaining({ mensaje: '¿Cómo contacto al dueño de un cuarto?' }));
     await screen.findByText('Enviado');
     expect(campo()).toHaveFocus();
   });
@@ -137,12 +144,12 @@ describe('preguntar', () => {
     await abrir();
     expect(screen.getByRole('button', { name: 'Enviar pregunta' })).toBeDisabled();
     await userEvent.type(campo(), '   {Enter}');
-    expect(preguntarAsistente).not.toHaveBeenCalled();
+    expect(preguntarChatbot).not.toHaveBeenCalled();
 
     await userEvent.clear(campo());
     await userEvent.type(campo(), 'a{Shift>}{Enter}{/Shift}b');
     expect(campo()).toHaveValue('a\nb');
-    expect(preguntarAsistente).not.toHaveBeenCalled();
+    expect(preguntarChatbot).not.toHaveBeenCalled();
 
     expect(campo()).toHaveAttribute('maxlength', '500');
     await userEvent.clear(campo());
@@ -153,7 +160,7 @@ describe('preguntar', () => {
   });
 
   it('la respuesta se muestra como texto y nunca como código', async () => {
-    preguntarAsistente.mockResolvedValue(respuesta({ respuesta: '<img src=x onerror=alert(1)> <a href="https://otro.example">entra</a>' }));
+    preguntarChatbot.mockResolvedValue(respuesta({ mensaje: '<img src=x onerror=alert(1)> <a href="https://otro.example">entra</a>' }));
     await abrir();
     await preguntar('Hola');
 
@@ -167,7 +174,7 @@ describe('preguntar', () => {
     await abrir();
     await preguntar('algo privado');
     await screen.findByText('Enviado');
-    preguntarAsistente.mockRejectedValue(fallo(502, 'asistente_error'));
+    preguntarChatbot.mockRejectedValue(fallo(502, 'chatbot_error'));
     await preguntar('otra cosa privada');
     await screen.findByRole('alert');
 
@@ -178,13 +185,13 @@ describe('preguntar', () => {
 
 describe('cuando algo falla', () => {
   it.each([
-    ['el asistente falla', fallo(502, 'asistente_error'), 'El asistente no pudo responder. Inténtalo de nuevo.'],
-    ['la respuesta no vale', fallo(502, 'asistente_respuesta_invalida'), 'El asistente no pudo responder. Inténtalo de nuevo.'],
-    ['tarda demasiado', fallo(504, 'asistente_sin_tiempo'), 'El asistente tardó demasiado en responder. Inténtalo de nuevo.'],
+    ['el asistente falla', fallo(502, 'chatbot_error'), 'El asistente no pudo responder. Inténtalo de nuevo.'],
+    ['la respuesta no vale', fallo(502, 'chatbot_respuesta_invalida'), 'El asistente no pudo responder. Inténtalo de nuevo.'],
+    ['tarda demasiado', fallo(504, 'chatbot_sin_tiempo'), 'El asistente tardó demasiado en responder. Inténtalo de nuevo.'],
     ['hay demasiados mensajes', fallo(429, null, 'Demasiados intentos, espera unos minutos.'), 'Demasiados intentos, espera unos minutos.'],
     ['no hay conexión', fallo(0, null, 'No pudimos conectar con el servidor. Revisa tu conexión.'), 'No pudimos conectar con el servidor. Revisa tu conexión.'],
   ])('%s: lo dice como aviso y no como respuesta', async (_caso, error, texto) => {
-    preguntarAsistente.mockRejectedValue(error);
+    preguntarChatbot.mockRejectedValue(error);
     await abrir();
     await preguntar('Hola');
 
@@ -195,33 +202,33 @@ describe('cuando algo falla', () => {
   });
 
   it('reintentar vuelve a mandar la misma pregunta sin repetirla en pantalla', async () => {
-    preguntarAsistente.mockRejectedValueOnce(fallo(502, 'asistente_error'));
+    preguntarChatbot.mockRejectedValueOnce(fallo(502, 'chatbot_error'));
     await abrir();
     await preguntar('Hola');
     await userEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('Abre un cuarto y pulsa Contactar.')).toBeInTheDocument();
-    expect(preguntarAsistente).toHaveBeenCalledTimes(2);
-    expect(preguntarAsistente).toHaveBeenLastCalledWith(expect.objectContaining({ mensaje: 'Hola' }));
+    expect(preguntarChatbot).toHaveBeenCalledTimes(2);
+    expect(preguntarChatbot).toHaveBeenLastCalledWith(expect.objectContaining({ mensaje: 'Hola' }));
     expect(screen.getAllByText('Hola')).toHaveLength(1);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(campo()).toHaveFocus();
   });
 
   it.each([
-    ['no está conectado', () => fetchAsistente.mockResolvedValue({ disponible: false })],
-    ['el servidor todavía no lo tiene', () => fetchAsistente.mockRejectedValue(fallo(404, null, 'Ruta no encontrada'))],
-    ['no se puede comprobar', () => fetchAsistente.mockRejectedValue(fallo(0))],
+    ['no está conectado', () => fetchChatbot.mockResolvedValue({ disponible: false })],
+    ['el servidor todavía no lo tiene', () => fetchChatbot.mockRejectedValue(fallo(404, null, 'Ruta no encontrada'))],
+    ['no se puede comprobar', () => fetchChatbot.mockRejectedValue(fallo(0))],
   ])('si %s, no se ofrece', async (_caso, preparar) => {
     preparar();
     pintar();
-    await waitFor(() => expect(fetchAsistente).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(fetchChatbot).toHaveBeenCalledTimes(1));
     await Promise.resolve();
     expect(screen.queryByRole('button', { name: 'Asistente' })).not.toBeInTheDocument();
   });
 
   it('si se apaga mientras se usa, pasa al mismo aviso', async () => {
-    preguntarAsistente.mockRejectedValue(fallo(503, 'asistente_no_configurado'));
+    preguntarChatbot.mockRejectedValue(fallo(503, 'chatbot_no_configurado'));
     await abrir();
     await preguntar('Hola');
 
@@ -238,9 +245,11 @@ describe('cuando algo falla', () => {
 
 });
 
-describe('a dónde manda', () => {
+describe('las acciones que llegan con la respuesta', () => {
   it('lo que no resuelve queda dicho y lleva a la ayuda', async () => {
-    preguntarAsistente.mockResolvedValue(respuesta({ respuesta: 'No lo sé.', resuelta: false }));
+    preguntarChatbot.mockResolvedValue(respuesta({
+      tipo: 'handoff', mensaje: 'No lo sé.', degradado: true, acciones: [navegar('Centro de ayuda', '/help')],
+    }));
     await abrir();
     await preguntar('Hola');
 
@@ -248,56 +257,78 @@ describe('a dónde manda', () => {
     expect(screen.getAllByRole('link').map((enlace) => enlace.getAttribute('href'))).toEqual(['/help']);
   });
 
-  it('al partner le ofrece su soporte y preguntas de su panel', async () => {
-    sesion = cuenta(2);
-    preguntarAsistente.mockResolvedValue(respuesta({ resuelta: false, pagina: 'panel' }));
-    await abrir({ enPanel: true });
-    expect(screen.getByRole('button', { name: '¿Cómo publico un cuarto?' })).toBeInTheDocument();
-    await preguntar('Hola');
+  it('una respuesta resuelta no dice que no pudo, y muestra sus enlaces', async () => {
+    preguntarChatbot.mockResolvedValue(respuesta({ acciones: [navegar('Información para Partners', '/ascendPartner')] }));
+    await abrir();
+    await preguntar('Quiero publicar mis cuartos');
 
     await screen.findByText('Enviado');
-    expect(screen.getAllByRole('link').map((enlace) => enlace.getAttribute('href'))).toEqual(['/IMS', '/IMS/support', '/help']);
+    expect(screen.queryByText('No pude resolver tu duda. Puedes seguir aquí:')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Información para Partners' })).toHaveAttribute('href', '/ascendPartner');
   });
 
-  it('la página sugerida se abre sin recargar; una desconocida no se pinta', async () => {
-    preguntarAsistente.mockResolvedValueOnce(respuesta({ pagina: 'cuartos' })).mockResolvedValueOnce(respuesta({ pagina: 'inventada' }));
+  it('la página se abre sin recargar y el panel sigue abierto', async () => {
+    preguntarChatbot.mockResolvedValue(respuesta({ acciones: [navegar('Explorar cuartos', '/room')] }));
     await abrir();
     await preguntar('Hola');
     await userEvent.click(await screen.findByRole('link', { name: 'Explorar cuartos' }));
 
     expect(screen.getByTestId('ruta')).toHaveTextContent('/room');
     expect(panel()).toBeInTheDocument();
+  });
 
-    await preguntar('Otra');
+  it('el asesor sale como enlace a WhatsApp, en otra pestaña y sin la conversación', async () => {
+    preguntarChatbot.mockResolvedValue(respuesta({ tipo: 'handoff', acciones: [asesor] }));
+    await abrir();
+    await preguntar('algo privado');
+
+    const enlace = await screen.findByRole('link', { name: 'Hablar con un asesor' });
+    expect(enlace).toHaveAttribute('href', asesor.enlace);
+    expect(enlace).toHaveAttribute('target', '_blank');
+    expect(enlace).toHaveAttribute('rel', expect.stringContaining('noreferrer'));
+    expect(enlace.getAttribute('href')).not.toContain('algo privado');
+  });
+
+  it('una opción del menú se manda como la siguiente pregunta', async () => {
+    preguntarChatbot.mockResolvedValueOnce(respuesta({
+      tipo: 'menu', mensaje: '¿En qué podemos ayudarte?', acciones: [opcion('Partners', 'Quiero publicar mis cuartos')],
+    }));
+    await abrir();
+    await preguntar('hola');
+    await userEvent.click(await screen.findByRole('button', { name: 'Partners' }));
+
+    expect(preguntarChatbot).toHaveBeenLastCalledWith({ mensaje: 'Quiero publicar mis cuartos' });
     await waitFor(() => expect(screen.getAllByText('Enviado')).toHaveLength(2));
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('una respuesta sin acciones no pinta ningún botón de más', async () => {
+    await abrir();
+    await preguntar('Hola');
+
+    await screen.findByText('Enviado');
+    expect(within(screen.getByRole('log')).queryAllByRole('link')).toHaveLength(0);
   });
 
   it('en el móvil el panel se cierra al ir a la página', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation((consulta) => ({ matches: consulta.includes('max-width') }));
-    preguntarAsistente.mockResolvedValue(respuesta({ pagina: 'ayuda' }));
+    preguntarChatbot.mockResolvedValue(respuesta({ acciones: [navegar('Centro de ayuda', '/help')] }));
     await abrir();
     await preguntar('Hola');
     await userEvent.click(await screen.findByRole('link', { name: 'Centro de ayuda' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('para las reservas abre los mensajes, y nunca se ven los dos paneles a la vez', async () => {
+  it('nunca se ven a la vez los mensajes y el asistente', async () => {
     sesion = cuenta(1);
-    preguntarAsistente.mockResolvedValue(respuesta({ resuelta: false, pagina: 'mensajes' }));
-    await abrir();
-    await preguntar('¿Aceptaron mi reserva?');
-    const log = await screen.findByRole('log');
-    await userEvent.click(await within(log).findByRole('button', { name: 'Mensajes' }));
-
-    expect(await screen.findByRole('button', { name: 'Cerrar mensajes' })).toHaveFocus();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    render(<MemoryRouter><ChatProvider><BotonMensajes /><ChatWidget /><Asistente /></ChatProvider></MemoryRouter>);
+    await userEvent.click(screen.getByRole('button', { name: 'Mensajes' }));
+    expect(await screen.findByRole('button', { name: 'Cerrar mensajes' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Asistente' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cerrar mensajes' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Mensajes' }));
     await userEvent.click(await boton());
-    expect(screen.getByText('¿Aceptaron mi reserva?')).toBeInTheDocument();
+    expect(panel()).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cerrar mensajes' })).not.toBeInTheDocument();
   });
 });
 
@@ -312,7 +343,7 @@ it('al cambiar de cuenta no queda nada de la conversación anterior', async () =
   await userEvent.click(await boton());
   expect(screen.queryByText('algo de la cuenta 5')).not.toBeInTheDocument();
   await preguntar('Hola');
-  expect(preguntarAsistente).toHaveBeenLastCalledWith(expect.objectContaining({ conversacion: undefined }));
+  expect(preguntarChatbot).toHaveBeenLastCalledWith({ mensaje: 'Hola' });
 });
 
 it.each([
@@ -320,11 +351,10 @@ it.each([
   ['pt', 'Assistente', 'Escreva sua pergunta', 'Não consegui resolver sua dúvida. Você pode continuar aqui:'],
 ])('en %s pregunta y responde en ese idioma', async (idioma, nombre, etiqueta, noResuelta) => {
   cambiarIdioma(idioma);
-  preguntarAsistente.mockResolvedValue(respuesta({ resuelta: false }));
+  preguntarChatbot.mockResolvedValue(respuesta({ degradado: true }));
   pintar();
   await userEvent.click(await boton(nombre));
   await userEvent.type(screen.getByRole('textbox', { name: etiqueta }), 'Hola{Enter}');
 
   expect(await screen.findByText(noResuelta)).toBeInTheDocument();
-  expect(preguntarAsistente).toHaveBeenCalledWith(expect.objectContaining({ idioma }));
 });

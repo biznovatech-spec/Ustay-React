@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { FiAlertCircle, FiHelpCircle, FiSend, FiX } from 'react-icons/fi';
-import { fetchAsistente, preguntarAsistente } from '@/infrastructure/services/asistente.service';
+import { fetchChatbot, preguntarChatbot } from '@/infrastructure/services/chatbot.service';
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { useChat } from '@/presentation/contexts/ChatContext';
 import { Button } from '@/presentation/components/common/Button';
@@ -13,19 +12,6 @@ import './asistente.css';
 // el mismo tope que pone el servidor
 const LARGO = 500;
 
-// el servidor manda el nombre de la pagina y la ruta esta aqui: una respuesta nunca trae direcciones
-const PAGINAS = {
-  ayuda: ['/help', 'perfil.nav.ayuda'],
-  cuartos: ['/room', 'cabecera.cuartos'],
-  reclamaciones: ['/complaints', 'pie.reclamaciones'],
-  partners: ['/ascendPartner', 'pie.partner'],
-  favoritos: ['/favorite', 'cabecera.favoritos'],
-  perfil: ['/profile/information', 'cabecera.miPerfil'],
-  seguridad: ['/profile/security', 'perfil.nav.seguridad'],
-  panel: ['/IMS', 'partners.panel'],
-  soporte: ['/IMS/support', 'asistente.soporte'],
-};
-
 const SUGERENCIAS = {
   visitante: ['ayuda.p1', 'ayuda.p3', 'ayuda.p4'],
   estudiante: ['ayuda.p1', 'ayuda.p3', 'ayuda.p2'],
@@ -33,35 +19,36 @@ const SUGERENCIAS = {
 };
 
 const FALLOS = {
-  asistente_error: 'asistente.fallo',
-  asistente_respuesta_invalida: 'asistente.fallo',
-  asistente_sin_tiempo: 'asistente.demora',
+  chatbot_error: 'asistente.fallo',
+  chatbot_respuesta_invalida: 'asistente.fallo',
+  chatbot_sin_tiempo: 'asistente.demora',
 };
 
-function Enlaces({ paginas, alElegir, abrirMensajes }) {
-  const { t } = useTranslation();
+// cada accion viene ya resuelta por el servidor: aqui solo se elige con que se dibuja
+function Acciones({ acciones, alElegir, preguntar }) {
+  if (!acciones.length) return null;
   return (
     <div className="asistente-enlaces">
-      {paginas.map((pagina) => {
-        if (pagina === 'mensajes') {
-          return <Button key={pagina} size="sm" variant="outline" onClick={abrirMensajes}>{t('chat.mensajes')}</Button>;
+      {acciones.map((accion, i) => {
+        const comun = { key: i, size: 'sm', variant: 'outline', children: accion.etiqueta };
+        if (accion.tipo === 'navegar') return <Button {...comun} to={accion.ruta} onClick={alElegir} />;
+        if (accion.tipo === 'whatsapp') {
+          return <Button {...comun} href={accion.enlace} target="_blank" rel="noreferrer" />;
         }
-        const [ruta, texto] = PAGINAS[pagina];
-        return <Button key={pagina} size="sm" variant="outline" to={ruta} onClick={alElegir}>{t(texto)}</Button>;
+        return <Button {...comun} onClick={() => preguntar(accion.mensaje)} />;
       })}
     </div>
   );
 }
 
 function Panel({ perfil, enPanel }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { abierto: chatAbierto, setAbierto: mostrarChat } = useChat();
   const [abierto, setAbierto] = useState(false);
   const [apagado, setApagado] = useState(false);
   // la conversacion vive solo aqui: no se guarda en el navegador ni en el servidor
   const [turnos, setTurnos] = useState([]);
   const [texto, setTexto] = useState('');
-  const conversacion = useRef();
   const boton = useRef(null);
   const panel = useRef(null);
   const campo = useRef(null);
@@ -74,7 +61,6 @@ function Panel({ perfil, enPanel }) {
 
   const ultimo = turnos.at(-1);
   const enCurso = ultimo?.estado === 'enviando';
-  const canales = perfil === 'partner' ? ['soporte', 'ayuda'] : ['ayuda'];
 
   // en una pantalla tactil, llevar el foco al campo abriria el teclado encima de las preguntas
   const enfocar = () => {
@@ -109,26 +95,17 @@ function Panel({ perfil, enPanel }) {
   // en el movil el panel tapa la pagina a la que lleva el enlace
   const alElegir = () => { if (window.matchMedia('(max-width: 640px)').matches) setAbierto(false); };
 
-  // el panel de mensajes no recoge el foco al abrirse, y el boton que lo tenia desaparece
-  const abrirMensajes = () => {
-    flushSync(() => mostrarChat(true));
-    document.querySelector('.chat-panel button')?.focus();
-  };
-
   const preguntar = async (mensaje, previos = turnos) => {
     const anotar = (cambio) => setTurnos([...previos, { mensaje, ...cambio }]);
     anotar({ estado: 'enviando' });
     enfocar();
     try {
-      const { conversacion: hilo, ...respuesta } = await preguntarAsistente({
-        mensaje, idioma: i18n.resolvedLanguage, conversacion: conversacion.current,
-      });
-      conversacion.current = hilo;
-      anotar({ estado: 'respondido', ...respuesta });
+      const datos = await preguntarChatbot({ mensaje });
+      anotar({ estado: 'respondido', respuesta: datos.mensaje, acciones: datos.acciones || [], degradado: datos.degradado });
     } catch (fallo) {
       const codigo = fallo.body?.codigo;
       anotar({ estado: 'fallido', fallo: FALLOS[codigo] ? t(FALLOS[codigo]) : traducirError(fallo.message) });
-      if (codigo === 'asistente_no_configurado') setApagado(true);
+      if (codigo === 'chatbot_no_configurado') setApagado(true);
     }
   };
 
@@ -140,7 +117,7 @@ function Panel({ perfil, enPanel }) {
     preguntar(mensaje);
   };
 
-  const enlaces = (paginas) => <Enlaces paginas={paginas} alElegir={alElegir} abrirMensajes={abrirMensajes} />;
+  const acciones = (lista) => <Acciones acciones={lista} alElegir={alElegir} preguntar={preguntar} />;
 
   if (!abierto) {
     if (chatAbierto || apagado) return null;
@@ -187,10 +164,8 @@ function Panel({ perfil, enPanel }) {
               {turno.estado === 'respondido' && (
                 <div className="asistente-respuesta" data-ultima={turno === ultimo || undefined}>
                   <p><span className="sr-only">{t('asistente.boton')}: </span>{turno.respuesta}</p>
-                  {!turno.resuelta && <strong>{t('asistente.noResuelta')}</strong>}
-                  {(turno.pagina || !turno.resuelta) && enlaces([
-                    ...new Set([turno.pagina, ...(turno.resuelta ? [] : canales)].filter((p) => p === 'mensajes' || PAGINAS[p])),
-                  ])}
+                  {turno.degradado && <strong>{t('asistente.noResuelta')}</strong>}
+                  {acciones(turno.acciones)}
                 </div>
               )}
             </div>
@@ -204,7 +179,7 @@ function Panel({ perfil, enPanel }) {
         {apagado ? (
           <div role="alert" className="asistente-aviso">
             <p>{t('asistente.noDisponible')}</p>
-            {enlaces(canales)}
+            <Button size="sm" variant="outline" to="/help" onClick={alElegir}>{t('perfil.nav.ayuda')}</Button>
           </div>
         ) : ultimo?.estado === 'fallido' && (
           <div role="alert" className="asistente-aviso" data-fallo>
@@ -250,7 +225,7 @@ export default function Asistente({ enPanel = false }) {
   // sin un flujo conectado no se ofrece: seria un boton que solo sabe disculparse
   useEffect(() => {
     if (ajeno) return;
-    fetchAsistente().then((r) => setDisponible(r?.disponible === true)).catch(() => setDisponible(false));
+    fetchChatbot().then((r) => setDisponible(r?.disponible === true)).catch(() => setDisponible(false));
   }, [ajeno]);
 
   if (ajeno || !disponible) return null;
