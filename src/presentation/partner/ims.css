@@ -618,6 +618,8 @@
 .ims-recargas-monto strong { display: block; color: var(--tinta); font-size: var(--t-lectura); font-weight: 600; }
 .ims-recargas form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; grid-column: 1 / -1; padding-top: 4px; }
 .ims-recargas form label { flex: 0 1 280px; }
+/* anular acompana al estado, no parte la fila */
+.ims-recargas-anular { grid-column: 3; justify-self: start; }
 
 /* las diecisiete secciones de administracion caben sin desplazar el menu */
 @media (min-width: 961px) {
@@ -631,6 +633,7 @@
   .ims-recargas li { padding: 18px; grid-template-columns: minmax(0, 1fr) auto; }
   .ims-recargas form label { flex-basis: 100%; }
   .ims-recargas form .ui-button { flex: 1; }
+  .ims-recargas-anular { grid-column: 2; justify-self: end; }
   .ims-layout .ims-fichas { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
   .ims-fichas .overflow-x-auto { overflow: visible; }
   .ims-fichas table { display: block; min-width: 0; }

@@ -6,6 +6,7 @@ import Usuarios from '@/presentation/components/supervision/Usuarios';
 import Reservas from '@/presentation/components/supervision/Reservas';
 import TextosLegales from '@/presentation/components/supervision/TextosLegales';
 import Testimonios from '@/presentation/components/supervision/Testimonios';
+import Recargas from '@/presentation/components/supervision/Recargas';
 import { api } from '@/infrastructure/http';
 
 afterEach(() => vi.restoreAllMocks());
@@ -61,4 +62,54 @@ it('oculta un testimonio de la portada sin borrarlo', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Ocultar el testimonio de Rosa' }));
   expect(await screen.findByRole('button', { name: 'Mostrar el testimonio de Rosa' })).toBeInTheDocument();
   expect(put).toHaveBeenCalledWith('/testimonio/4', { visible: false }, { auth: true });
+});
+
+const recarga = (extra) => ({
+  recarga_id: 40, partner_id: 2, nombre: 'Lucia Ramos', monto_soles: '1000000.00',
+  puntos_obtenidos: 2000000, estado: 'Acreditada', origen: 'Solicitud',
+  fecha_recarga: '2026-12-13T22:49:00Z', ...extra,
+});
+
+it('una recarga acreditada solo se anula con un motivo escrito', async () => {
+  vi.spyOn(api, 'get').mockResolvedValue({ items: [recarga()] });
+  const put = vi.spyOn(api, 'put').mockResolvedValue({ recarga: { saldo: 1370 } });
+  pintar(<Recargas />);
+
+  // no se anula de un clic: primero hay que pedirlo y decir por que
+  await userEvent.click(await screen.findByRole('button', { name: 'Anular' }));
+  expect(screen.getByText(/Se retiran 2,000,000 puntos/)).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Anular recarga' }));
+  expect(put).not.toHaveBeenCalled();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Escribe por qué se anula esta recarga.');
+
+  await userEvent.type(screen.getByLabelText('Motivo de la anulación'), 'el pago nunca llego');
+  await userEvent.click(screen.getByRole('button', { name: 'Anular recarga' }));
+  await waitFor(() => expect(put).toHaveBeenCalledWith('/ims/admin/recargas/40/anular', { motivo: 'el pago nunca llego' }, { auth: true }));
+  expect(await screen.findByRole('status')).toHaveTextContent('El partner queda con 1,370 puntos');
+});
+
+it('se puede desistir de anular, y una pendiente no ofrece anular', async () => {
+  vi.spyOn(api, 'get').mockResolvedValue({ items: [recarga()] });
+  const put = vi.spyOn(api, 'put').mockResolvedValue({});
+  const { unmount } = pintar(<Recargas />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Anular' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+  expect(screen.queryByLabelText('Motivo de la anulación')).not.toBeInTheDocument();
+  expect(put).not.toHaveBeenCalled();
+  unmount();
+
+  // lo pendiente todavia no sumo puntos: se rechaza, no se anula
+  vi.spyOn(api, 'get').mockResolvedValue({ items: [recarga({ estado: 'Pendiente' })] });
+  pintar(<Recargas />);
+  expect(await screen.findByRole('button', { name: 'Rechazar' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Anular' })).not.toBeInTheDocument();
+});
+
+it('una recarga anulada se queda en la lista con su motivo', async () => {
+  vi.spyOn(api, 'get').mockResolvedValue({ items: [recarga({ estado: 'Anulada', motivo_anulacion: 'recarga de prueba' })] });
+  pintar(<Recargas />);
+  expect(await screen.findByText('Anulada')).toBeVisible();
+  expect(screen.getByText(/Anulada: recarga de prueba/)).toBeVisible();
+  expect(screen.getByText(/2,000,000 puntos/)).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Anular' })).not.toBeInTheDocument();
 });

@@ -41,7 +41,7 @@ const navAdmin = [
   ['testimonios', 'Testimonios', 'Los que salen en la portada. Ocultar uno no lo borra.', 'Catálogo'],
   ['puntos', 'Puntos', 'Ajusta el saldo de un partner y revisa los ajustes anteriores.', 'Pagos'],
   ['comisiones', 'Comisiones', 'Revisa los pagos mensuales de los partners y su historial.', 'Pagos'],
-  ['recargas', 'Recargas', 'Acredita una recarga solo cuando compruebes que el pago llegó. Los puntos se suman en ese momento.', 'Pagos'],
+  ['recargas', 'Recargas', 'Acredita una recarga solo cuando compruebes que el pago llegó. Los puntos se suman en ese momento. Si acreditaste una por error, anúlala: los puntos se van y queda el motivo.', 'Pagos'],
   ['premium', 'Premium', 'Activa o termina el plan de un partner. Hoy se hace a mano, después de comprobar el pago.', 'Pagos'],
   ['reportes', 'Reportes', 'Comentarios que otras personas reportaron.', 'Revisión'],
   ['reclamaciones', 'Reclamaciones', 'El libro de reclamaciones y lo que se hizo en cada caso.', 'Revisión'],
