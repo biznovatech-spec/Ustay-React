@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, CircleMarker, useMapEvents, useMap } from 'react-leaflet';
 import { useMemo, useEffect } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -28,6 +28,27 @@ function RecenterMap({ latlng }) {
   return null;
 }
 
+// Encuadra el recorrido entero; al quitarlo, el mapa vuelve al cuarto
+function EncuadrarRuta({ puntos, centro }) {
+  const map = useMap();
+  useEffect(() => {
+    if (puntos?.length > 1) map.fitBounds(puntos, { padding: [28, 28] });
+    else if (centro) map.setView(centro, 16);
+  }, [puntos, centro, map]);
+  return null;
+}
+
+// Leaflet fija estos controles al montar: con un recorrido encima hay que reabrirlos a mano
+function Manejo({ quieto }) {
+  const map = useMap();
+  useEffect(() => {
+    const partes = [map.dragging, map.scrollWheelZoom, map.doubleClickZoom, map.touchZoom];
+    partes.forEach((p) => (quieto ? p?.disable() : p?.enable()));
+    quieto ? map.zoomControl?.remove() : map.zoomControl?.addTo(map);
+  }, [quieto, map]);
+  return null;
+}
+
 function ClickToAddMarker({ onSelect, markerPos }) {
   const customIcon = useMemo(() => createReactIcon(), []);
 
@@ -40,9 +61,15 @@ function ClickToAddMarker({ onSelect, markerPos }) {
   return markerPos ? <Marker position={markerPos} icon={customIcon} /> : null;
 }
 
-export default function MapaLeaflet({ selectedCoords, onSelect, readOnly = false }) {
+export default function MapaLeaflet({ selectedCoords, onSelect, readOnly = false, ruta = null }) {
   const center = selectedCoords || defaultCenter;
   const customIcon = useMemo(() => createReactIcon(), []);
+  const puntos = useMemo(
+    () => (ruta?.coordinates?.length > 1 ? ruta.coordinates.map(([lng, lat]) => [lat, lng]) : null),
+    [ruta]
+  );
+  // con un recorrido dibujado hace falta moverse por el mapa, aunque la ficha sea de solo lectura
+  const quieto = readOnly && !puntos;
 
   return (
     <div className="w-full h-[400px] rounded-lg overflow-hidden">
@@ -50,14 +77,20 @@ export default function MapaLeaflet({ selectedCoords, onSelect, readOnly = false
         center={center}
         zoom={16}
         style={{ height: '100%', width: '100%' }}
-        scrollWheelZoom={!readOnly}
-        dragging={!readOnly}
-        doubleClickZoom={!readOnly}
-        zoomControl={!readOnly}
+        scrollWheelZoom={!quieto}
+        dragging={!quieto}
+        doubleClickZoom={!quieto}
+        zoomControl={!quieto}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
-        <RecenterMap latlng={selectedCoords} />
+        <Manejo quieto={quieto} />
+        {puntos ? <EncuadrarRuta puntos={puntos} centro={selectedCoords} /> : <RecenterMap latlng={selectedCoords} />}
+
+        {puntos && <>
+          <Polyline positions={puntos} pathOptions={{ color: 'var(--teja)', weight: 5 }} />
+          <CircleMarker center={puntos.at(-1)} radius={7} />
+        </>}
 
         {readOnly ? (
           selectedCoords && <Marker position={selectedCoords} icon={customIcon} />

@@ -62,7 +62,7 @@ export default function CasaPublica() {
         </section>
         <Reglas reglas={propiedad.reglas} />
         <Campus casa={propiedad} />
-        <Ubicacion latitud={propiedad.latitud} longitud={propiedad.longitud} />
+        <Ubicacion latitud={propiedad.latitud} longitud={propiedad.longitud} casa={propiedad} />
       </div>
       <aside className="room-host casa-cuartos">
         <h2>{t('casa.cuartos')}</h2>

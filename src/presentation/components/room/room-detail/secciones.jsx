@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Recorrido from '@/presentation/components/geo/Recorrido';
 import ReservaModal from './ReservaModal';
 import { simbolo } from '@/shared/moneda';
 import { useAuth } from '@/presentation/contexts/AuthContext';
@@ -174,15 +175,19 @@ export const Servicios = ({ servicios, children }) => {
   );
 };
 
-export const Ubicacion = ({ latitud, longitud }) => {
+export const Ubicacion = ({ latitud, longitud, casa }) => {
   const { t } = useTranslation();
+  // un solo mapa: el del cuarto, y el recorrido se dibuja encima cuando se calcula
+  const [ruta, setRuta] = useState(null);
 
   return (
     <div id="ubicacion">
       <h2 className="mb-4 font-semibold text-secondary">{t('cuartos.ubicacion')}</h2>
+      {casa && <Recorrido casa={casa} onRuta={setRuta} />}
       {latitud != null && longitud != null && latitud !== '' && longitud !== '' ? (
         <MapSelector
           selectedCoords={{ lat: parseFloat(latitud), lng: parseFloat(longitud) }}
+          ruta={ruta}
           readOnly
         />
       ) : (

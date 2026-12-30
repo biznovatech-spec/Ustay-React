@@ -110,7 +110,7 @@ const PropertyRoomDetail = () => {
             )}
           </section>
 
-          <Ubicacion latitud={propiedad.latitud} longitud={propiedad.longitud} />
+          <Ubicacion latitud={propiedad.latitud} longitud={propiedad.longitud} casa={propiedad} />
         </div>
 
         <div className="ims-room-side">

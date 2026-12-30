@@ -117,7 +117,7 @@ function FichaCuarto({ referencia }) {
           </section>
           <Reglas reglas={cuarto.reglas} />
           <Campus casa={cuarto} />
-          <Ubicacion latitud={cuarto.latitud} longitud={cuarto.longitud} />
+          <Ubicacion latitud={cuarto.latitud} longitud={cuarto.longitud} casa={cuarto} />
         </div>
         <Propietario partner={cuarto.partner} propiedadId={cuarto.propiedad_id} />
       </div>

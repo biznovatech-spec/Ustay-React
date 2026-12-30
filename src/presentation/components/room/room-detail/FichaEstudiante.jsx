@@ -6,7 +6,6 @@ import {
 import { simbolo } from '@/shared/moneda';
 import { fotoPublica, esMuestra } from '@/shared/fotos';
 import './ficha-estudiante.css';
-import Recorrido from '@/presentation/components/geo/Recorrido';
 
 function Datos({ filas, titulo, clase = '' }) {
   const { t } = useTranslation();
@@ -87,6 +86,5 @@ export function Campus({ casa }) {
       <b>{s.metros < 1000 ? s.metros + ' m' : (s.metros/1000).toLocaleString(i18n.language, { maximumFractionDigits: 1 }) + ' km'}</b>
       <span>{t('ficha.ruta')} <FiArrowUpRight aria-hidden /></span>
     </a>)}
-    <Recorrido casa={casa} />
   </section>;
 }
