@@ -1,5 +1,5 @@
 import { MapContainer, TileLayer, Marker, Polyline, CircleMarker, useMapEvents, useMap } from 'react-leaflet';
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -41,10 +41,17 @@ function EncuadrarRuta({ puntos, centro }) {
 // Leaflet fija estos controles al montar: con un recorrido encima hay que reabrirlos a mano
 function Manejo({ quieto }) {
   const map = useMap();
+  const botones = useRef(null);
   useEffect(() => {
     const partes = [map.dragging, map.scrollWheelZoom, map.doubleClickZoom, map.touchZoom];
     partes.forEach((p) => (quieto ? p?.disable() : p?.enable()));
-    quieto ? map.zoomControl?.remove() : map.zoomControl?.addTo(map);
+    // el mapa nace sin los botones de zoom, asi que hay que crearlos la primera vez que hacen falta
+    if (quieto) {
+      botones.current?.remove();
+      botones.current = null;
+    } else if (!botones.current && !map.zoomControl) {
+      botones.current = L.control.zoom().addTo(map);
+    }
   }, [quieto, map]);
   return null;
 }
