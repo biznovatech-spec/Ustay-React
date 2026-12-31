@@ -65,16 +65,25 @@ function Title({ words }) {
   return <h2>{words[0]} <em>{words[1]}</em></h2>;
 }
 
-function Zones({ copy }) {
+// el mapa marca las tres zonas con mas cuartos publicados: una zona vacia no se dibuja
+export function Zones({ copy, t }) {
+  const [conteo, setConteo] = useState(null);
+  useEffect(() => {
+    fetchFiltrosCuarto().then((d) => setConteo(d?.conteoZonas || [])).catch(() => setConteo([]));
+  }, []);
+  const zonas = [...(conteo || [])].sort((a, b) => b.cuartos - a.cuartos).slice(0, 3).map((z) => z.zona);
+  const panel = useEntrance(zonas.length > 0);
+  if (!zonas.length) return null;
+
   return <section id="zonas" className="stay-zones">
-    <div className="stay-zone-panel" ref={useEntrance()}>
+    <div className="stay-zone-panel" ref={panel}>
       <div className="stay-map" role="group" aria-label={copy.map}>
-        {['San Miguel', 'Lince', 'Ate'].map((name) =>
+        {zonas.map((name) =>
           <Link key={name} to={'/room?zona=' + encodeURIComponent(name)}>{name}</Link>)}
       </div>
       <div className="stay-zone-copy">
         <h2><em>{copy.near[0]}</em> {copy.near[1]}</h2>
-        <p>{copy.zones}</p>
+        <p>{t('portada.zones', { zonas: zonas.join(', ') })}</p>
         <Link data-variant="outline" className="ui-button stay-link" to="/room">{copy.explore}<FiArrowRight aria-hidden/></Link>
       </div>
     </div>
@@ -182,7 +191,7 @@ export default function HomeSection() {
           ))}
         </div>
       </section>
-      <Zones copy={copy}/>
+      <Zones copy={copy} t={t}/>
       <section className="stay-center stay-process">
         <Title words={copy.start}/>
         <div className="stay-steps" ref={steps}>

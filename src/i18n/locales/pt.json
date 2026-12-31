@@ -322,7 +322,7 @@
       "Menos distância.",
       "Mais tempo para você."
     ],
-    "zones": "Encontre quartos em San Miguel, Lince e Ate. Compare localizações e encurte o caminho até as aulas.",
+    "zones": "Encontre quartos em {{zonas}}. Compare localizações e encurte o caminho até as aulas.",
     "example": "Imagem ilustrativa",
     "map": "Mapa ilustrativo das regiões",
     "explore": "Explorar regiões",

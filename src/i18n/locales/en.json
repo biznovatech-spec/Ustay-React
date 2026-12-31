@@ -322,7 +322,7 @@
       "Less travel.",
       "More time for you."
     ],
-    "zones": "Find rooms in San Miguel, Lince and Ate. Compare locations and shorten your commute.",
+    "zones": "Find rooms in {{zonas}}. Compare locations and shorten your commute.",
     "example": "Illustrative image",
     "map": "Illustrative area map",
     "explore": "Explore areas",
