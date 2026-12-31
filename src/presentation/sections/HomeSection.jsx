@@ -65,21 +65,46 @@ function Title({ words }) {
   return <h2>{words[0]} <em>{words[1]}</em></h2>;
 }
 
+// coloca cada zona donde le toca: el este a la derecha y el norte arriba, con margen para que
+// la etiqueta no se salga. Si todas caen en el mismo punto, se reparten en linea
+export const situarZonas = (zonas, margen = 16) => {
+  const dentro = zonas.filter((z) => Number.isFinite(z.latitud) && Number.isFinite(z.longitud));
+  if (dentro.length !== zonas.length || !zonas.length) return null;
+
+  const ancho = 100 - margen * 2;
+  const entre = (valor, minimo, maximo, invertido) => {
+    if (maximo === minimo) return 50;
+    const parte = (valor - minimo) / (maximo - minimo);
+    return margen + (invertido ? 1 - parte : parte) * ancho;
+  };
+  const longitudes = zonas.map((z) => z.longitud);
+  const latitudes = zonas.map((z) => z.latitud);
+
+  return zonas.map((z) => ({
+    ...z,
+    izquierda: entre(z.longitud, Math.min(...longitudes), Math.max(...longitudes), false),
+    arriba: entre(z.latitud, Math.min(...latitudes), Math.max(...latitudes), true),
+  }));
+};
+
 // el mapa marca las tres zonas con mas cuartos publicados: una zona vacia no se dibuja
 export function Zones({ copy, t }) {
   const [conteo, setConteo] = useState(null);
   useEffect(() => {
     fetchFiltrosCuarto().then((d) => setConteo(d?.conteoZonas || [])).catch(() => setConteo([]));
   }, []);
-  const zonas = [...(conteo || [])].sort((a, b) => b.cuartos - a.cuartos).slice(0, 3).map((z) => z.zona);
+  const elegidas = [...(conteo || [])].sort((a, b) => b.cuartos - a.cuartos).slice(0, 3);
+  const situadas = situarZonas(elegidas);
+  const zonas = elegidas.map((z) => z.zona);
   const panel = useEntrance(zonas.length > 0);
   if (!zonas.length) return null;
 
   return <section id="zonas" className="stay-zones">
     <div className="stay-zone-panel" ref={panel}>
       <div className="stay-map" role="group" aria-label={copy.map}>
-        {zonas.map((name) =>
-          <Link key={name} to={'/room?zona=' + encodeURIComponent(name)}>{name}</Link>)}
+        {(situadas || elegidas).map((z) =>
+          <Link key={z.zona} to={'/room?zona=' + encodeURIComponent(z.zona)}
+            style={situadas ? { left: z.izquierda + '%', top: z.arriba + '%' } : undefined}>{z.zona}</Link>)}
       </div>
       <div className="stay-zone-copy">
         <h2><em>{copy.near[0]}</em> {copy.near[1]}</h2>

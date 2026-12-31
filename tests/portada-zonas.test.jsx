@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 const filtros = vi.fn();
 vi.mock('@/infrastructure/services/room.service', () => ({ fetchFiltrosCuarto: () => filtros() }));
 
-const { Zones } = await import('@/presentation/sections/HomeSection');
+const { Zones, situarZonas } = await import('@/presentation/sections/HomeSection');
 
 const copy = { map: 'Mapa orientativo de zonas', near: ['Menos distancia.', 'Mas tiempo para ti.'], explore: 'Explorar zonas' };
 const t = (clave, datos) => (clave === 'portada.zones' ? 'Encuentra habitaciones en ' + datos.zonas + '.' : clave);
@@ -56,5 +56,47 @@ describe('el mapa de zonas de la portada', () => {
 
     expect(vista.container.querySelector('#zonas')).toBeNull();
     expect(filtros).toHaveBeenCalled();
+  });
+});
+
+describe('donde se pinta cada zona en el mapa', () => {
+  // Cercado esta al oeste, Ate en medio y Nana muy al este
+  const lima = [
+    { zona: 'Cercado de Lima', latitud: -12.055, longitud: -77.045 },
+    { zona: 'Ate', latitud: -12.030, longitud: -76.920 },
+    { zona: 'Nana', latitud: -11.990, longitud: -76.840 },
+  ];
+
+  it('el este queda a la derecha', () => {
+    const [cercado, ate, nana] = situarZonas(lima);
+    expect(cercado.izquierda).toBeLessThan(ate.izquierda);
+    expect(ate.izquierda).toBeLessThan(nana.izquierda);
+  });
+
+  it('el norte queda arriba', () => {
+    const [cercado, ate, nana] = situarZonas(lima);
+    expect(nana.arriba).toBeLessThan(ate.arriba);
+    expect(ate.arriba).toBeLessThan(cercado.arriba);
+  });
+
+  it('los extremos dejan margen para que la etiqueta no se salga', () => {
+    const situadas = situarZonas(lima);
+    for (const z of situadas) {
+      expect(z.izquierda).toBeGreaterThanOrEqual(16);
+      expect(z.izquierda).toBeLessThanOrEqual(84);
+      expect(z.arriba).toBeGreaterThanOrEqual(16);
+      expect(z.arriba).toBeLessThanOrEqual(84);
+    }
+  });
+
+  it('una sola zona se pinta en el centro', () => {
+    const [sola] = situarZonas([{ zona: 'Nana', latitud: -11.99, longitud: -76.84 }]);
+    expect(sola.izquierda).toBe(50);
+    expect(sola.arriba).toBe(50);
+  });
+
+  it('sin coordenadas no inventa posiciones', () => {
+    expect(situarZonas([{ zona: 'Nana', cuartos: 13 }])).toBeNull();
+    expect(situarZonas([...lima, { zona: 'Surco' }])).toBeNull();
   });
 });
