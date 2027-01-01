@@ -89,6 +89,19 @@ it('conserva la solicitud si falla la aprobación y permite reintentar', async (
   expect(await screen.findByText('No hay solicitudes pendientes.')).toBeInTheDocument();
 });
 
+it('administración compara el nombre anterior con el nuevo antes de aprobarlo', async () => {
+  vi.spyOn(api, 'pendientes').mockResolvedValue({ propiedades: [{ propiedad_id: 4, nombre: 'Casa Los Olivos', direccion: 'Calle 4',
+    revisa: 'administracion', tipo_solicitud: 'cambios', cambios_revision: [{ campo: 'nombre', antes: 'Casa Olivos', despues: 'Casa Los Olivos' }] }] });
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  const resolver = vi.spyOn(api, 'resolver').mockResolvedValue({});
+  render(<Inspecciones />);
+  expect(await screen.findByText('Antes · Casa Olivos')).toBeInTheDocument();
+  expect(screen.getByText('Ahora · Casa Los Olivos')).toBeInTheDocument();
+  expect(screen.getByText('Lo decide administración')).toBeInTheDocument();
+  await userEvent.click(screen.getByText('Aprobar'));
+  expect(resolver).toHaveBeenCalledWith(4, 'Aprobado', '');
+});
+
 it('recupera el conteo faltante sin confundirlo con una propiedad vacía', async () => {
   vi.spyOn(Storage.prototype, 'getItem').mockReturnValue('4');
   vi.spyOn(api, 'getPropertiesByPartner').mockResolvedValue({ propiedades: [

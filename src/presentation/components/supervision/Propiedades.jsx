@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, consultaDe } from '@/infrastructure/http';
 import { Button } from '@/presentation/components/common/Button';
 import { useConsulta } from '@/presentation/hooks/useConsulta';
@@ -30,7 +31,8 @@ export default function Propiedades() {
       setEstado({ aviso: quien ? tp('{{nombre}} la revisará {{quien}}.', { nombre, quien }) : tp('{{nombre}} la puede revisar cualquier inspector.', { nombre }) });
     } catch (error) { setEstado({ error: error.message }); }
   }
-  const revisor = p => p.por_verificar ? <select className={campo} aria-label={tp('Quién revisa {{propiedad}}', { propiedad: nombrePropiedad(p) })}
+  const revisor = p => p.revisa === 'administracion' ? <Link className="underline" to="/IMS/admin/nombres">{tp('Revisar el nombre')}</Link>
+    : p.por_verificar ? <select className={campo} aria-label={tp('Quién revisa {{propiedad}}', { propiedad: nombrePropiedad(p) })}
     value={p.inspector_id ?? ''} disabled={!equipo || estado.ocupado === p.propiedad_id} onChange={e => asignar(p, e.target.value)}>
     <option value="">{tp('Cualquiera')}</option>
     {inspectores.filter(i => i.usuario_id !== p.partner_id).map(i => <option key={i.usuario_id} value={i.usuario_id}>{i.nombre}</option>)}

@@ -50,6 +50,9 @@ function CambiosRevision({ propiedad }) {
   </section>;
 }
 
+// quien puede decidirla: administracion los nombres; lo demas, el inspector asignado o cualquiera
+const aCargo = p => p.revisa === 'administracion' ? tp('Lo decide administración') : p.asignada ? tp('Asignada a ti') : tp('Abierta a cualquier inspector');
+
 function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver }) {
   const [error, setError] = useState('');
   const fotos = [p.foto, p.foto_2, p.foto_3].filter(Boolean);
@@ -77,7 +80,7 @@ function Solicitud({ propiedad: p, nota, editar, ocupado, setOcupado, alResolver
     <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
       <div className="space-y-4 p-5 sm:p-6">
         <div className="flex items-center justify-between text-sm font-semibold">
-          <span className="text-gray-500">{[p.asignada ? tp('Asignada a ti') : tp('Abierta a cualquier inspector'), p.fecha_programada && tp('Visita: {{fecha}}', { fecha: fecha(p.fecha_programada) })].filter(Boolean).join(' · ')}</span>
+          <span className="text-gray-500">{[aCargo(p), p.fecha_programada && tp('Visita: {{fecha}}', { fecha: fecha(p.fecha_programada) })].filter(Boolean).join(' · ')}</span>
           <span className="flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-orange-800"><span className="size-2 rounded-full bg-primary" />{tp('Pendiente')}</span>
         </div>
         <div>

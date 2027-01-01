@@ -54,6 +54,14 @@ it('solo deja elegir inspector en lo que espera inspección', async () => {
   expect(put).toHaveBeenCalledWith('/ims/admin/propiedades/2/inspector', { inspector_id: 6 }, auth);
 });
 
+it('un cambio de nombre no se reparte: lleva a su bandeja', async () => {
+  vi.spyOn(api, 'get').mockImplementation(async (ruta) => (ruta.includes('/inspectores') ? { inspectores: [{ usuario_id: 6, nombre: 'Ines' }] }
+    : { items: [{ propiedad_id: 2, nombre: 'Las tunas', cuartos: 1, por_verificar: true, revisa: 'administracion', estado_verificacion: 'Pendiente' }] }));
+  pintar(<Propiedades />);
+  expect(await screen.findByRole('link', { name: 'Revisar el nombre' })).toHaveAttribute('href', '/IMS/admin/nombres');
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+});
+
 it('no publica un texto legal con datos pendientes y firma el que sí está completo', async () => {
   const paginas = { '/legal/terms': { titulo: 'Términos', inicio: ['De {{RUC}}'] }, '/legal/privacy': { titulo: 'Privacidad', inicio: ['Completo'] } };
   const post = vi.spyOn(api, 'post').mockResolvedValue({ documento: { documento_id: 5 } });

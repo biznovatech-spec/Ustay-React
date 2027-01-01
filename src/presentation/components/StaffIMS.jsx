@@ -36,6 +36,7 @@ const navAdmin = [
   ['partners', 'Partners', 'Propietarios registrados, con sus propiedades y su saldo de puntos.', 'Personas'],
   ['solicitudes', 'Solicitudes de partner', 'Revisa los datos y documentos antes de aprobar.', 'Personas'],
   ['propiedades', 'Propiedades', 'Las que esperan inspección salen primero. Puedes elegir quién las revisa o dejarlas abiertas.', 'Catálogo'],
+  ['nombres', 'Cambios de nombre', 'Compara el nombre anterior con el nuevo y decide. Lo demás lo revisa un inspector.', 'Catálogo'],
   ['anuncios', 'Anuncios', 'Cuartos destacados, con su plan y sus fechas.', 'Catálogo'],
   ['universidades', 'Universidades', 'Sedes, accesos y tiempos de traslado.', 'Catálogo'],
   ['testimonios', 'Testimonios', 'Los que salen en la portada. Ocultar uno no lo borra.', 'Catálogo'],
@@ -191,6 +192,7 @@ export default function StaffIMS({ esAdmin }) {
           <Route path="partners" element={<Partners />} />
           <Route path="solicitudes" element={<PartnerRequests />} />
           <Route path="propiedades" element={<Propiedades />} />
+          <Route path="nombres" element={<Inspecciones />} />
           <Route path="anuncios" element={<Anuncios />} />
           <Route path="puntos" element={<Puntos />} />
           <Route path="reportes" element={<Reportes />} />

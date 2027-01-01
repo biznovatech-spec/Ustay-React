@@ -15,10 +15,11 @@ import { cuantos, tp } from '@/i18n/panel';
 const acceso = { auth: true };
 const cifra = valor => new Intl.NumberFormat('es-PE').format(valor ?? 0);
 
-// las propiedades las revisa un inspector: administracion las ve, pero las resuelve otra persona
+// administracion decide los cambios de nombre; las demas propiedades las ve, pero las resuelve un inspector
 const BANDEJAS = [
   ['solicitudes', 'Solicitudes de partner', 'solicitudes'],
   ['verificaciones', 'Propiedades por verificar', 'propiedades'],
+  ['nombres', 'Cambios de nombre por aprobar', 'nombres'],
   ['recargas', 'Recargas por confirmar', 'recargas'],
   ['comisiones', 'Comisiones por revisar', 'comisiones'],
   ['reclamaciones', 'Reclamaciones nuevas', 'reclamaciones'],

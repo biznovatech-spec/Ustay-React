@@ -15,16 +15,17 @@ const servidor = (bandejas) => vi.spyOn(api, 'get').mockImplementation(async (ru
 });
 const pintar = () => render(<MemoryRouter><ResumenAdmin /></MemoryRouter>);
 
-const vacias = Object.fromEntries(['solicitudes', 'verificaciones', 'recargas', 'comisiones', 'reclamaciones', 'reportes', 'sedes']
+const vacias = Object.fromEntries(['solicitudes', 'verificaciones', 'nombres', 'recargas', 'comisiones', 'reclamaciones', 'reportes', 'sedes']
   .map((clave) => [clave, { cantidad: 0, desde: null }]));
 
 it('lleva a cada bandeja y dice cuánto espera la más antigua', async () => {
   const desde = new Date(Date.now() - 3.2 * 86400000).toISOString();
   servidor((ruta) => (ruta.includes('/pendientes')
-    ? { ...vacias, recargas: { cantidad: 2, desde }, verificaciones: { cantidad: 1, desde: null } } : {}));
+    ? { ...vacias, recargas: { cantidad: 2, desde }, verificaciones: { cantidad: 1, desde: null }, nombres: { cantidad: 3, desde: null } } : {}));
   pintar();
   expect(await screen.findByRole('link', { name: /Recargas por confirmar.*hace 3 días.*2/ })).toHaveAttribute('href', '/IMS/admin/recargas');
   expect(screen.getByRole('link', { name: 'Propiedades por verificar 1' })).toHaveAttribute('href', '/IMS/admin/propiedades');
+  expect(screen.getByRole('link', { name: 'Cambios de nombre por aprobar 3' })).toHaveAttribute('href', '/IMS/admin/nombres');
   expect(screen.queryByText('Todo está al día.')).not.toBeInTheDocument();
   expect(screen.getByRole('img', { name: '118 de 170 cuartos disponibles' })).toHaveTextContent('69%');
 });
@@ -35,7 +36,7 @@ it('si no se puede consultar no dice que todo está al día', async () => {
     return {};
   });
   pintar();
-  expect(await screen.findAllByText('No se pudo consultar')).toHaveLength(7);
+  expect(await screen.findAllByText('No se pudo consultar')).toHaveLength(8);
   expect(screen.queryByText('Todo está al día.')).not.toBeInTheDocument();
 });
 
